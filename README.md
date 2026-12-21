@@ -4,6 +4,9 @@
 
 Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Every mod and the launcher come in an English and a German version.
 
+> [!NOTE]
+> **Sad Socket, the developer of 9 Kings, knows about this mod project and is fine with it.** This is still an unofficial fan project, not made or supported by Sad Socket – please report problems with the mods here, not to the developers.
+
 > Made with the help of AI (Claude).
 
 ![GameStar Mod Launcher](docs/images/launcher.png)
