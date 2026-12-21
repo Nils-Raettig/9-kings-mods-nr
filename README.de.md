@@ -100,7 +100,7 @@ Die deutsche Fassung ist das Original. Die englische entsteht so:
 
 ## Hinweise
 
-- Dies ist ein Fan-Projekt. Es steht in keiner Verbindung zu Sad Socket, dem Entwickler von 9 Kings. Spieldateien sind nicht enthalten.
+- **Sad Socket, der Entwickler von 9 Kings, weiß von diesem Mod-Projekt und ist damit einverstanden.** Es bleibt trotzdem ein inoffizielles Fan-Projekt: Sad Socket hat die Mods weder gemacht noch betreut oder unterstützt sie. Probleme mit den Mods bitte hier melden, nicht bei den Entwicklern. Spieldateien sind nicht enthalten.
 - Die Mods ändern keine Spieldateien. Zum Entfernen die DLLs aus `BepInEx\plugins` löschen oder im Launcher den Haken entfernen.
 - Erstellt mit Hilfe von KI (Claude).
 

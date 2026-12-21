@@ -109,7 +109,7 @@ Config setting names (e.g. `Groesse`) are the same in both versions; section nam
 
 ## Notes
 
-- This is a fan project, not affiliated with Sad Socket, the developer of 9 Kings. No game files are included.
+- **Sad Socket, the developer of 9 Kings, knows about this mod project and is fine with it.** It is still an unofficial fan project: it is not made, maintained or supported by Sad Socket. Please report problems with the mods here, not to the developers. No game files are included.
 - The mods don't change any game files. To remove them, delete the DLLs from `BepInEx\plugins` or untick them in the launcher.
 - Made with the help of AI (Claude).
 
