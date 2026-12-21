@@ -1,0 +1,51 @@
+2	9 Kings Perk Shelf
+3	1 - Keys
+5	Turns the shelves on or off. When off, all perks are back in the normal row. Shift+key writes the layout of the perk screen to the log (for troubleshooting).
+7	Hover over a perk and press this key: the perk goes to the 'Not' shelf.
+9	Hover over a perk and press this key: the perk goes to the 'Maybe' shelf.
+11	Hover over a perk on a shelf and press this key: the perk goes back to the normal row.
+12	2 - Display
+14	Size factor for the shelves (e.g. 0.8 or 1.3).
+16	Size of a perk icon on the shelves (pixels at 1080p).
+18	Width of a shelf (pixels at 1080p). As many perks fit side by side as there is room for.
+20	Height of a shelf (pixels at 1080p). If not all perks fit, the shelf can be scrolled with the mouse wheel.
+22	Text size of the names below the icons (at 1080p).
+24	true = the perk's name is shown below each icon.
+26	true = the shelves use the game's fonts. false = simple default font.
+28	Size of the game's description text at the bottom centre (for the selected perk), as a share of the original size. 
+29	The text also gets line breaks so it doesn't disappear under the shelves. 1 = original size.
+30	4 - Sound
+32	Name of the sound played when a perk is put back into the row. Learned automatically as soon as you take a perk out of the grid once. Leave empty = learn again.
+35	Left edge of the 'Not' shelf (0 = left screen edge, 1 = right). Saved when moving it with the mouse.
+37	Top edge of the 'Not' shelf (0 = top, 1 = bottom).
+39	Left edge of the 'Maybe' shelf.
+41	Top edge of the 'Maybe' shelf.
+42	Shelf file could not be read: 
+43	# 9 Kings Perk Shelf: shelf <Tab> king <Tab> view <Tab> perk
+44	Shelf file could not be saved: 
+45	Perk Shelf active.
+46	Error in Update: 
+47	Error in OnGUI: 
+48	Sound observation not possible: 
+49	Sound when taking out of the grid: 
+50	Sound for 'back into the row' learned: 
+51	Sound cannot be played: 
+53	Game's description text cannot be adjusted: 
+54	Perks could not be read: 
+55	Perks permanently cannot be read, the shelves are turned off. A game update probably changed the code. Please press Shift+
+56	 and send the log.
+57	Shelf font: 
+59	Game font not found: 
+63	Description from the game not readable: 
+70	Row could not be rebuilt: 
+71	Click block not possible: 
+76	Shelves on
+77	Shelves off
+78	Drag a perk here\nor hover + 
+81	 error: 
+82	Shelf text size: 
+83	Categories not readable: 
+98	Diagnostics written: 
+99	Diagnostics file not writable: 
+105	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+106	Can be changed in the game with the A- and A+ switches.

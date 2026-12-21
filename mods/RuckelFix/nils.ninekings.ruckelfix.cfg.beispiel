@@ -1,0 +1,26 @@
+## Settings file was created by plugin 9 Kings RuckelFix v1.0.0
+## Plugin GUID: nils.ninekings.ruckelfix
+
+[1 - Erfolge]
+
+## Lässt pro Erfolg nur noch einen Freischalt-Versuch alle paar Sekunden durch, statt tausende pro Kampf. Erfolge werden trotzdem freigeschaltet, wenn du bei GOG angemeldet bist.
+Bremse = true
+
+## Wie lange nach einem Versuch weitere Versuche für denselben Erfolg verworfen werden. Erlaubt: 1 bis 3600.
+SekundenZwischenVersuchen = 60
+
+[2 - Log]
+
+## Schaltet die Stacktraces bei normalen Log- und Warnmeldungen von Unity ab. Fehlermeldungen behalten ihren Stacktrace.
+KeineStacktraces = true
+
+[3 - Messung]
+
+## Schreibt jeden Ruckler ins Log, mit der Zahl der Erfolgs-Aufrufe in diesem Bild.
+RucklerProtokollieren = true
+
+## Ab wie vielen Millisekunden pro Bild ein Ruckler protokolliert wird. Erlaubt: 50 bis 5000.
+GrenzwertMs = 150
+
+## Mit Shift schreibt diese Taste eine Zusammenfassung ins Log.
+Taste = F10

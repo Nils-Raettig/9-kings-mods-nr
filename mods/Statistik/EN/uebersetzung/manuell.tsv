@@ -1,0 +1,15 @@
+﻿Plugin.cs	NumberDecimalSeparator = ",", NumberGroupSeparator = ".", NumberDecimalDigits = 0,	NumberDecimalSeparator = ".", NumberGroupSeparator = ",", NumberDecimalDigits = 0,
+Plugin.cs	PipFarben.Verlauf => "Verlauf",	PipFarben.Verlauf => "Gradient",
+Plugin.cs	PipFarben.Gruppen => "Gruppen",	PipFarben.Gruppen => "Groups",
+Plugin.cs	_ => "Einfarbig",	_ => "Single colour",
+Plugin.cs	$"Sieg-Farben: {PipName(S.PipColors.Value)} ({S.PipKey.Value})"	$"Win colours: {PipName(S.PipColors.Value)} ({S.PipKey.Value})"
+Plugin.cs	$"3 mit niedrigstem Sieg ({S.SkullKey.Value})"	$"3 with lowest win ({S.SkullKey.Value})"
+Plugin.cs	$"3 mit wenigster Spielzeit ({S.TimeKey.Value})"	$"3 with least play time ({S.TimeKey.Value})"
+Plugin.cs	$"Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben"	$"Close: {S.ToggleKey.Value}, Back or click outside"
+Plugin.cs	$"* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König     Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben"	$"* Counted from the first installation of the mod on     Bars: compared to the best king     Close: {S.ToggleKey.Value}, Back or click outside"
+Plugin.cs	$"noch <color=#FFCC52>{k.XpToNext.ToString("N0", De)} XP</color> bis Stufe {k.Level + 1}"	$"<color=#FFCC52>{k.XpToNext.ToString("N0", De)} XP</color> to level {k.Level + 1}"
+Plugin.cs	$"Stufe {k.Level}"	$"Level {k.Level}"
+Plugin.cs	$"Höchster Sieg: <color=#FFCC52>{k.BestDifficultyName} ({k.BestDifficultyIndex + 1})</color>"	$"Highest win: <color=#FFCC52>{k.BestDifficultyName} ({k.BestDifficultyIndex + 1})</color>"
+Plugin.cs	$" ({k.BestDifficultyYears} Jahre*)"	$" ({k.BestDifficultyYears} years*)"
+Plugin.cs	$"<b>Totenkopf, Platz {rank} von 3</b>\n"	$"<b>Skull, rank {rank} of 3</b>\n"
+Plugin.cs	$"<b>Sanduhr, Platz {rank} von 3</b>\n"	$"<b>Hourglass, rank {rank} of 3</b>\n"

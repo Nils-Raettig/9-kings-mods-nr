@@ -1,0 +1,108 @@
+5	Button '
+6	' added to the main menu.
+7	Button could not be added to the main menu: 
+9	Game font not found: 
+10	BACK
+11	Performance & Graphics
+12	Performance text size: 
+13	Text
+14	Low-PC Mode
+15	Resolution scale
+16	Below 100 % saves performance, above 100 % = supersampling (sharper, expensive).
+17	off
+18	Image sharpening
+19	Has no effect with supersampling (scale above 100 %).
+20	Sharpening with AMD FSR. Renders at 94 % resolution at most for this.
+21	Upscaling
+22	Sharpening always uses FSR.
+23	FSR = sharper, Linear = soft and cheapest.
+28	Blur effects off
+29	Depth of field and motion blur, colour fringes, film grain, lens distortion.
+30	Texture sharpness
+31	Sharper texture levels and anisotropic filtering. Costs hardly any performance.
+32	light
+33	strong
+34	Anti-aliasing off
+35	The game uses no MSAA here, so this switch changes little.
+36	Always off in Low-PC Mode.
+37	Turn off MSAA and camera anti-aliasing.
+38	HDR off
+39	The game already renders without HDR here, the switch changes nothing.
+40	Saves memory bandwidth, glow looks a bit flatter.
+41	Post-processing off
+42	Turn off bloom and colour grading. Saves a lot, but changes the look.
+43	Textures
+44	Less graphics memory for integrated graphics.
+45	full
+46	half
+47	quarter
+48	Particle effects
+49	Blood, explosions, sparks. 100 % = all.
+50	Background frame rate
+51	When the game window is not in front.
+52	Frame rate limit
+53	Less heat, less throttling.
+54	FPS display
+55	Top right, with “1 % low” for stutters (also Shift+
+56	Active now: 
+57	ON
+59	Pause menu buttons: 
+65	Click: 
+68	Button could not be added to the pause menu: 
+71	Esc protection for the pause menu (
+72	) not possible: 
+74	9 Kings Low-PC Mode
+75	Esc protection for the pause menu not possible: 
+76	1 - General
+78	The big switch: true = all savings with proven values on (resolution scale 0.7 with FSR, anti-aliasing off, HDR off, 
+79	50 % particles, 15 FPS in the background, at most 60 FPS). The individual options below apply in addition: where an individual option 
+80	saves more, it wins. Can be toggled in the game at any time with the key.
+82	Toggles Low-PC Mode live on and off (for comparison). With Shift held, the FPS display is shown or hidden.
+84	true = a button above 'Quit' in the main menu opens the page with all settings of this mod.
+86	Performance
+87	Label of the button in the main menu.
+89	true = the button also appears in the pause menu, which opens with Esc during a run.
+91	Shows the frame rate at the top right (average and the slowest 1 % of frames).
+92	2 - Graphics
+94	The game image is rendered at this share of the screen resolution. Below 1.0 saves performance (0.75 is about 44 % of the pixels), 
+95	above 1.0 is supersampling: sharper edges and details, but costs a lot of performance (1.5 = 2.25 times the pixels). Allowed: 0.3 to 2.0 (1.0 = off).
+96	How the smaller image is upscaled. FSR = AMD FidelityFX (sharper, costs a little), Linear = soft and cheapest, 
+97	Point = pixelated, Auto = Unity decides.
+99	Turns off MSAA and the cameras' anti-aliasing. Saves a lot of performance, especially with integrated graphics.
+101	Renders without an HDR colour buffer (half the memory throughput). Glow effects can look a bit flatter.
+103	Turns off post-processing such as bloom/glow and colour grading. Saves a lot, but changes the look of the game. 
+104	Not included in Low-PC Mode either.
+106	0 = full texture resolution, 1 = half, 2 = quarter. Helps with little graphics memory. Not included in Low-PC Mode either.
+108	Sharpens the image (AMD FSR/RCAS). 0 = off, 0.5 = medium, 1 = maximum. Uses FSR upscaling: 
+109	If the resolution scale is 1.0, the mod renders at 94 % for this (a small gap Unity needs for FSR). Allowed: 0 to 1.
+111	Turns off softening effects: depth of field, motion blur, colour fringes (chromatic aberration), film grain and lens distortion. 
+112	Bloom and colours stay.
+114	0 = off, 1 = light, 2 = strong. Lets Unity choose sharper texture levels (mip bias -0.5 or -1) and forces anisotropic filtering. Costs hardly any performance.
+115	3 - Particles
+117	What percentage of particle effects (blood, explosions, sparks etc.) is still drawn. 100 = all, 50 = about every second effect. Allowed: 10 to 100.
+119	How often to look for newly created particle effects. Allowed: 1 to 30.
+120	4 - Frame rate
+122	Frame rate while the game window is not in front (saves battery and heat). 0 = don't limit. Allowed: 0 or 5 to 60.
+124	Fixed frame rate limit, e.g. 60 or 45. A laptop that doesn't run at full load 
+125	gets less hot, throttles less often and therefore stutters less. 0 = use the game's setting.
+126	9 - Internal
+128	Don't change. Needed to convert old config files.
+129	 (all original)
+130	Low-PC Mode ON
+131	Low-PC Mode OFF
+132	Low-PC Mode turned on in the menu
+133	Low-PC Mode turned off in the menu
+134	Upscaling 
+136	Particles all
+137	Frame rate unlimited
+138	Low-PC Mode turned on
+139	Low-PC Mode turned off
+140	Applied: 
+141	Error in Low-PC Mode: 
+142	Error in the menu: 
+143	Graphics could not be reset: 
+149	 (off)
+153	   Low-PC on
+154	   individual options
+157	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+158	Can be changed in the game with the A- and A+ switches.

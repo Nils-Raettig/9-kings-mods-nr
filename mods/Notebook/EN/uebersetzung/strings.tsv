@@ -1,0 +1,158 @@
+1	Menu.cs	NineKingsLeistungPauseBtn
+2	Menu.cs	NineKingsLeistungBtn
+3	Menu.cs	Locali
+4	Menu.cs	Translat
+5	Menu.cs	Knopf '
+6	Menu.cs	' im Hauptmenü eingefügt.
+7	Menu.cs	Knopf im Hauptmenü konnte nicht eingefügt werden: 
+8	Menu.cs	TauSans
+9	Menu.cs	Spielschrift nicht gefunden: 
+10	Menu.cs	ZURÜCK
+11	Menu.cs	Leistung & Bild
+12	Menu.cs	Schriftgröße Leistung: 
+13	Menu.cs	Schrift
+14	Menu.cs	Low-PC-Modus
+15	Menu.cs	Auflösungsskala
+16	Menu.cs	Unter 100 % spart Leistung, über 100 % = Supersampling (schärfer, teuer).
+17	Menu.cs	aus
+18	Menu.cs	Bildschärfe
+19	Menu.cs	Wirkt nicht beim Supersampling (Skala über 100 %).
+20	Menu.cs	Nachschärfen mit AMD FSR. Rechnet dafür mit höchstens 94 % Auflösung.
+21	Menu.cs	Hochskalierung
+22	Menu.cs	Beim Schärfen wird immer FSR benutzt.
+23	Menu.cs	FSR = schärfer, Linear = weich und am billigsten.
+24	Menu.cs	FSR
+25	Menu.cs	Linear
+26	Menu.cs	Point
+27	Menu.cs	Auto
+28	Menu.cs	Unschärfe-Effekte aus
+29	Menu.cs	Tiefen- und Bewegungsunschärfe, Farbsäume, Filmkorn, Linsenverzerrung.
+30	Menu.cs	Texturschärfe
+31	Menu.cs	Schärfere Texturstufen und anisotrope Filterung. Kostet kaum Leistung.
+32	Menu.cs	leicht
+33	Menu.cs	stark
+34	Menu.cs	Kantenglättung aus
+35	Menu.cs	Das Spiel nutzt hier kein MSAA, der Schalter ändert daher kaum etwas.
+36	Menu.cs	Im Low-PC-Modus immer aus.
+37	Menu.cs	MSAA und Kamera-Kantenglättung abschalten.
+38	Menu.cs	HDR aus
+39	Menu.cs	Das Spiel rechnet hier schon ohne HDR, der Schalter ändert nichts.
+40	Menu.cs	Spart Speicherbandbreite, Leuchten wirkt etwas flacher.
+41	Menu.cs	Nachbearbeitung aus
+42	Menu.cs	Bloom und Farbkorrektur abschalten. Spart viel, ändert aber den Look.
+43	Menu.cs	Texturen
+44	Menu.cs	Weniger Grafikspeicher für Onboard-Grafik.
+45	Menu.cs	voll
+46	Menu.cs	halb
+47	Menu.cs	viertel
+48	Menu.cs	Partikeleffekte
+49	Menu.cs	Blut, Explosionen, Funken. 100 % = alle.
+50	Menu.cs	Bildrate im Hintergrund
+51	Menu.cs	Wenn das Spielfenster nicht vorne ist.
+52	Menu.cs	Bildraten-Obergrenze
+53	Menu.cs	Weniger Hitze, weniger Takt-Drosselung.
+54	Menu.cs	FPS-Anzeige
+55	Menu.cs	Oben rechts, mit „1 % tief“ für Ruckler (auch Shift+
+56	Menu.cs	Jetzt aktiv: 
+57	Menu.cs	AN
+58	PauseMenuButton.cs	NineKings
+59	PauseMenuButton.cs	Pause-Menü-Knöpfe: 
+60	PauseMenuButton.cs	Option
+61	PauseMenuButton.cs	Menu
+62	PauseMenuButton.cs	Quit
+63	PauseMenuButton.cs	Exit
+64	PauseMenuButton.cs	Leave
+65	PauseMenuButton.cs	Klick: 
+66	PauseMenuButton.cs	)}{(before != null ? 
+67	PauseMenuButton.cs	 + before.name : 
+68	PauseMenuButton.cs	Knopf im Pause-Menü konnte nicht eingefügt werden: 
+69	PauseMenuButton.cs	SwitchVisibility
+70	PauseMenuButton.cs	Hide
+71	PauseMenuButton.cs	Esc-Schutz für Pause-Menü (
+72	PauseMenuButton.cs	) nicht möglich: 
+73	Plugin.cs	nils.ninekings.notebook
+74	Plugin.cs	9 Kings Low-PC-Modus
+75	Plugin.cs	Esc-Schutz für das Pause-Menü nicht möglich: 
+76	Plugin.cs	1 - Allgemein
+77	Plugin.cs	LowPCModus
+78	Plugin.cs	Der große Schalter: true = alle Sparmaßnahmen mit bewährten Werten an (Auflösungsskala 0.7 mit FSR, Kantenglättung aus, HDR aus, 
+79	Plugin.cs	50 % Partikel, 15 FPS im Hintergrund, höchstens 60 FPS). Die Einzeloptionen unten gelten zusätzlich: Wo eine Einzeloption 
+80	Plugin.cs	stärker spart, gewinnt sie. Im Spiel jederzeit mit der Taste umschaltbar.
+81	Plugin.cs	Taste
+82	Plugin.cs	Schaltet den Low-PC-Modus live an und aus (zum Vergleichen). Mit gedrückter Umschalttaste (Shift) wird die FPS-Anzeige ein- und ausgeblendet.
+83	Plugin.cs	KnopfImHauptmenue
+84	Plugin.cs	true = im Hauptmenü erscheint über 'Beenden' ein Knopf, der die Seite mit allen Einstellungen dieser Mod öffnet.
+85	Plugin.cs	KnopfText
+86	Plugin.cs	Leistung
+87	Plugin.cs	Beschriftung des Knopfes im Hauptmenü.
+88	Plugin.cs	KnopfImPausemenue
+89	Plugin.cs	true = der Knopf erscheint auch im Pause-Menü, das während eines Durchgangs mit Esc geöffnet wird.
+90	Plugin.cs	FPSAnzeige
+91	Plugin.cs	Zeigt oben rechts die Bildrate (Durchschnitt und die langsamsten 1 % der Bilder) an.
+92	Plugin.cs	2 - Grafik
+93	Plugin.cs	Aufloesungsskala
+94	Plugin.cs	Das Spielbild wird mit diesem Anteil der Bildschirmauflösung berechnet. Unter 1.0 spart Leistung (0.75 etwa 44 % der Pixel), 
+95	Plugin.cs	über 1.0 ist Supersampling: schärfere Kanten und Details, kostet aber viel Leistung (1.5 = 2,25-fache Pixelzahl). Erlaubt: 0.3 bis 2.0 (1.0 = aus).
+96	Plugin.cs	Wie das kleinere Bild hochgerechnet wird. FSR = AMD FidelityFX (schärfer, kostet etwas), Linear = weich und am billigsten, 
+97	Plugin.cs	Point = pixelig, Auto = Unity entscheidet.
+98	Plugin.cs	KantenglaettungAus
+99	Plugin.cs	Schaltet MSAA und die Kantenglättung der Kameras ab. Spart vor allem bei Onboard-Grafik viel Leistung.
+100	Plugin.cs	HDRAus
+101	Plugin.cs	Rechnet ohne HDR-Farbpuffer (halber Speicherdurchsatz). Leuchteffekte können etwas flacher wirken.
+102	Plugin.cs	NachbearbeitungAus
+103	Plugin.cs	Schaltet Nachbearbeitung wie Bloom/Leuchten und Farbkorrektur ab. Spart viel, verändert aber den Look des Spiels. 
+104	Plugin.cs	Ist auch im Low-PC-Modus nicht enthalten.
+105	Plugin.cs	TexturStufe
+106	Plugin.cs	0 = volle Texturauflösung, 1 = halbe, 2 = viertel. Hilft bei wenig Grafikspeicher. Auch im Low-PC-Modus nicht enthalten.
+107	Plugin.cs	Schaerfe
+108	Plugin.cs	Schärft das Bild nach (AMD FSR/RCAS). 0 = aus, 0.5 = mittel, 1 = maximal. Nutzt die FSR-Hochskalierung: 
+109	Plugin.cs	Steht die Auflösungsskala auf 1.0, rechnet die Mod dafür mit 94 % (kleiner Abstand, den Unity für FSR braucht). Erlaubt: 0 bis 1.
+110	Plugin.cs	UnschaerfeEffekteAus
+111	Plugin.cs	Schaltet weichzeichnende Effekte ab: Tiefenunschärfe, Bewegungsunschärfe, Farbsäume (chromatische Aberration), Filmkorn und Linsenverzerrung. 
+112	Plugin.cs	Bloom und Farben bleiben.
+113	Plugin.cs	TexturSchaerfe
+114	Plugin.cs	0 = aus, 1 = leicht, 2 = stark. Lässt Unity schärfere Texturstufen wählen (Mip-Bias -0.5 bzw. -1) und erzwingt anisotrope Filterung. Kostet kaum Leistung.
+115	Plugin.cs	3 - Partikel
+116	Plugin.cs	Anteil
+117	Plugin.cs	Wie viel Prozent der Partikeleffekte (Blut, Explosionen, Funken usw.) noch gezeichnet werden. 100 = alle, 50 = etwa jeder zweite Effekt. Erlaubt: 10 bis 100.
+118	Plugin.cs	SuchenAlleSekunden
+119	Plugin.cs	Wie oft nach neu erzeugten Partikeleffekten gesucht wird. Erlaubt: 1 bis 30.
+120	Plugin.cs	4 - Bildrate
+121	Plugin.cs	ImHintergrund
+122	Plugin.cs	Bildrate, solange das Spielfenster nicht im Vordergrund ist (spart Akku und Hitze). 0 = nicht drosseln. Erlaubt: 0 oder 5 bis 60.
+123	Plugin.cs	Obergrenze
+124	Plugin.cs	Feste Obergrenze der Bildrate, z.B. 60 oder 45. Ein Notebook, das nicht voll ausgelastet läuft, 
+125	Plugin.cs	wird weniger heiß, drosselt seltener seinen Takt und ruckelt dadurch weniger. 0 = Einstellung des Spiels verwenden.
+126	Plugin.cs	9 - Intern
+127	Plugin.cs	KonfigVersion
+128	Plugin.cs	Nicht ändern. Wird für die Umstellung alter Konfig-Dateien gebraucht.
+129	Plugin.cs	 (alles original)
+130	Plugin.cs	Low-PC-Modus AN
+131	Plugin.cs	Low-PC-Modus AUS
+132	Plugin.cs	Low-PC-Modus im Menü eingeschaltet
+133	Plugin.cs	Low-PC-Modus im Menü ausgeschaltet
+134	Plugin.cs	Hochskalierung 
+135	Plugin.cs	HDR 
+136	Plugin.cs	Partikel alle
+137	Plugin.cs	Bildrate frei
+138	Plugin.cs	Low-PC-Modus eingeschaltet
+139	Plugin.cs	Low-PC-Modus ausgeschaltet
+140	Plugin.cs	Angewendet: 
+141	Plugin.cs	Fehler im Low-PC-Modus: 
+142	Plugin.cs	Fehler im Menü: 
+143	Plugin.cs	Grafik konnte nicht zurückgesetzt werden: 
+144	Plugin.cs	DepthOfField
+145	Plugin.cs	MotionBlur
+146	Plugin.cs	ChromaticAberration
+147	Plugin.cs	FilmGrain
+148	Plugin.cs	LensDistortion
+149	Plugin.cs	 (aus)
+150	Plugin.cs	, names) : 
+151	Plugin.cs	)}, FPS Ø {_fpsAvg:0}, 1 % tief {_fpsLow:0}, Bildschirm {Screen.width}x{Screen.height}, 
+152	Plugin.cs	)}, MSAA erlaubt {cam.allowMSAA}
+153	Plugin.cs	   Low-PC an
+154	Plugin.cs	   Einzeloptionen
+155	Plugin.cs	   original
+156	Schrift.cs	Schriftgroesse
+157	Schrift.cs	Eigene SchriftgrÃ¶ÃŸe dieser Mod (1 = Standard, 1.2 = 20 % grÃ¶ÃŸer). Grundlage ist immer die aktuelle BildschirmauflÃ¶sung. 
+158	Schrift.cs	LÃ¤sst sich im Spiel mit den Schaltern Aâˆ’ und A+ Ã¤ndern.

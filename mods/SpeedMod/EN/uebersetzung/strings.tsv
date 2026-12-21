@@ -1,0 +1,64 @@
+1	Plugin.cs	nils.ninekings.speedmod
+2	Plugin.cs	9 Kings Speed Mod
+3	Plugin.cs	1 - Felder (Effekte und Verbesserungen)
+4	Plugin.cs	Taste
+5	Plugin.cs	Schaltet das Tempo außerhalb des Kampfes eine Stufe hoch (Effekte, Verbesserungen, Jahreswechsel auf den Feldern). Mit gedrückter Umschalttaste (Shift) eine Stufe runter.
+6	Plugin.cs	Stufen
+7	Plugin.cs	Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.
+8	Plugin.cs	Beschriftung
+9	Plugin.cs	FELDER
+10	Plugin.cs	Text vor der Knopfreihe im Spiel.
+11	Plugin.cs	2 - Kampf
+12	Plugin.cs	Schaltet das Kampftempo eine Stufe hoch. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.
+13	Plugin.cs	Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe ist der Startwert.
+14	Plugin.cs	KAMPF
+15	Plugin.cs	3 - Allgemein
+16	Plugin.cs	ZuruecksetzenTaste
+17	Plugin.cs	Setzt beide Reihen auf ihre erste Stufe zurück.
+18	Plugin.cs	KonfigNeuLadenTaste
+19	Plugin.cs	Liest diese Datei neu ein, ohne das Spiel neu zu starten (z.B. nach dem Ändern der Stufen).
+20	Plugin.cs	4 - Darstellung
+21	Plugin.cs	KnoepfeAnzeigen
+22	Plugin.cs	Zeigt die Knopfreihen unter der Tempo-Anzeige des Spiels oben rechts.
+23	Plugin.cs	Groesse
+24	Plugin.cs	Größe der Knöpfe. 1 = passend zu den Tempo-Knöpfen des Spiels, 1.5 = anderthalbmal so groß.
+25	Plugin.cs	VerschiebungX
+26	Plugin.cs	Verschiebt die Knöpfe nach rechts (positiv) oder links (negativ), in Spiel-Pixeln.
+27	Plugin.cs	VerschiebungY
+28	Plugin.cs	Verschiebt die Knöpfe nach oben (positiv) oder unten (negativ), in Spiel-Pixeln.
+29	Plugin.cs	SchriftSchalterAnzeigen
+30	Plugin.cs	true = unter den Knopfreihen steht eine Zeile SCHRIFT mit A- und A+, mit der sich die Schriftgröße der Knöpfe im Spiel ändern lässt.
+31	Plugin.cs	springen
+32	Plugin.cs	Knöpfe konnten nicht angezeigt werden, neuer Versuch in 5 s: 
+33	Plugin.cs	Core.Game.GetGameSpeed() nicht verfügbar, nutze Tempo 1 als Basis. 
+34	Plugin.cs	Kampferkennung (Core.Wave.Data.CombatOn) nicht verfügbar. Es wird nur die Felder-Stufe benutzt. 
+35	Plugin.cs	Tempo-Knöpfe des Spiels noch nicht sichtbar, warte mit dem Einbau.
+36	Plugin.cs	NineKingsSpeedMod_Buttons
+37	Plugin.cs	)}, Größe {fontSize:0.#}).
+38	Plugin.cs	Row_
+39	Plugin.cs	Label
+40	Plugin.cs	Speed_
+41	Plugin.cs	hängenbleibender
+42	Plugin.cs	SCHRIFT  A-  100 %  A+
+43	Plugin.cs	Row_Schrift
+44	Plugin.cs	SCHRIFT
+45	Plugin.cs	Schrift_
+46	Plugin.cs	Schriftgröße Tempo-Knöpfe: 
+47	Plugin.cs	Outline
+48	Plugin.cs	JAHR
+49	Plugin.cs	JAHR 23
+50	Plugin.cs	Keine Spielschrift gefunden, nutze die Standardschrift.
+51	Schrift.cs	Schriftgroesse
+52	Schrift.cs	Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. 
+53	Schrift.cs	Lässt sich im Spiel mit den Schaltern A− und A+ ändern.
+54	SegenMarkierung.cs	SegenMarkierungVerlaengern
+55	SegenMarkierung.cs	true = nach der Wahl eines Segens bleibt die Markierung der betroffenen Felder bei beschleunigter Felder-Stufe so lange sichtbar wie bei normalem Tempo.
+56	SegenMarkierung.cs	SegenMarkierungMaxSekunden
+57	SegenMarkierung.cs	Höchstens so viele echte Sekunden bleibt die Segen-Markierung sichtbar.
+58	SegenMarkierung.cs	.segen
+59	SegenMarkierung.cs	ShowTerrains
+60	SegenMarkierung.cs	HideTerrains
+61	SegenMarkierung.cs	Segen-Markierung: 
+62	SegenMarkierung.cs	 nicht abgefangen: 
+63	SegenMarkierung.cs	 Stellen abgefangen.
+64	SegenMarkierung.cs	Segen-Markierung konnte nicht ausgeblendet werden: 

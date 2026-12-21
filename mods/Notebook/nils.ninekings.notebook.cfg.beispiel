@@ -1,0 +1,74 @@
+## Settings file was created by plugin 9 Kings Low-PC-Modus v1.2.0
+## Plugin GUID: nils.ninekings.notebook
+## Vorlage: So sieht die Datei mit den Standardwerten aus. Ohne Änderungen fasst die Mod nichts an.
+
+[1 - Allgemein]
+
+## Der große Schalter: true = alle Sparmaßnahmen mit bewährten Werten an (Auflösungsskala 0.7 mit FSR, Kantenglättung aus, HDR aus, 50 % Partikel, 15 FPS im Hintergrund, höchstens 60 FPS). Die Einzeloptionen unten gelten zusätzlich: Wo eine Einzeloption stärker spart, gewinnt sie. Im Spiel jederzeit mit der Taste umschaltbar.
+LowPCModus = false
+
+## Schaltet den Low-PC-Modus live an und aus (zum Vergleichen). Mit Shift wird die FPS-Anzeige ein- und ausgeblendet.
+Taste = F3
+
+## true = im Hauptmenü erscheint über 'Beenden' ein Knopf, der die Seite mit allen Einstellungen dieser Mod öffnet.
+KnopfImHauptmenue = true
+
+## true = der Knopf erscheint auch im Pause-Menü (Esc während eines Durchgangs).
+KnopfImPausemenue = true
+
+## Beschriftung des Knopfes im Hauptmenü.
+KnopfText = Leistung
+
+## Zeigt oben rechts die Bildrate (Durchschnitt und die langsamsten 1 % der Bilder) an.
+FPSAnzeige = false
+
+[2 - Grafik]
+
+## Anteil der Bildschirmauflösung, mit dem das Spielbild berechnet wird. Unter 1.0 spart Leistung, über 1.0 = Supersampling (schärfer, teuer). Erlaubt: 0.3 bis 2.0 (1.0 = aus).
+Aufloesungsskala = 1
+
+## Wie das kleinere Bild hochgerechnet wird: FSR, Linear, Point, Auto.
+Hochskalierung = FSR
+
+## Schaltet MSAA und die Kantenglättung der Kameras ab.
+KantenglaettungAus = false
+
+## Rechnet ohne HDR-Farbpuffer. Leuchteffekte können etwas flacher wirken.
+HDRAus = false
+
+## Schaltet Bloom/Leuchten und Farbkorrektur ab. Verändert den Look. Nicht im Low-PC-Modus enthalten.
+NachbearbeitungAus = false
+
+## 0 = volle Texturauflösung, 1 = halbe, 2 = viertel. Nicht im Low-PC-Modus enthalten.
+TexturStufe = 0
+
+## Schärft das Bild nach (AMD FSR/RCAS). 0 = aus, 0.5 = mittel, 1 = maximal. Rechnet dafür mit höchstens 94 % Auflösung. Erlaubt: 0 bis 1.
+Schaerfe = 0
+
+## Schaltet Tiefen- und Bewegungsunschärfe, Farbsäume, Filmkorn und Linsenverzerrung ab. Bloom und Farben bleiben.
+UnschaerfeEffekteAus = false
+
+## 0 = aus, 1 = leicht, 2 = stark. Schärfere Texturstufen (Mip-Bias) und anisotrope Filterung.
+TexturSchaerfe = 0
+
+[3 - Partikel]
+
+## Wie viel Prozent der Partikeleffekte noch gezeichnet werden. Erlaubt: 10 bis 100.
+Anteil = 100
+
+## Wie oft nach neu erzeugten Partikeleffekten gesucht wird. Erlaubt: 1 bis 30.
+SuchenAlleSekunden = 3
+
+[4 - Bildrate]
+
+## Bildrate, solange das Spielfenster nicht im Vordergrund ist. 0 = nicht drosseln.
+ImHintergrund = 0
+
+## Feste Obergrenze der Bildrate, z.B. 60 oder 45. 0 = Einstellung des Spiels verwenden.
+Obergrenze = 0
+
+[1 - Allgemein]
+
+## Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. Im Spiel mit A– / A+ änderbar.
+# Acceptable value range: From 0.6 to 2.5
+Schriftgroesse = 1

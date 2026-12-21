@@ -1,0 +1,2349 @@
+﻿using System;
+using System.Collections.Generic;
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
+using Core.Kingdoms;
+using Core.UI;
+using GameplayInterface;
+using UnityEngine;
+
+namespace NineKingsFeldAnzeige;
+
+[BepInPlugin(Guid, Name, Version)]
+public class Plugin : BasePlugin
+{
+    public const string Guid = "nils.ninekings.feldanzeige";
+    public const string Name = "9 Kings Tile Info";
+    public const string Version = "3.25.0";
+
+    internal static ManualLogSource Logger;
+    internal static FieldSettings Settings;
+
+    public override void Load()
+    {
+        Logger = Log;
+        Settings = new FieldSettings(Config);
+        PercentMode.Init(Guid);
+        AddComponent<FieldLevelBadges>();
+        Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
+    }
+}
+
+public enum TypeColorMode
+{
+    Aus,
+    An,
+    Alternativ
+}
+
+public enum MarkingMode
+{
+    WieBisher,
+    Immer,
+    Aus
+}
+
+public enum HoverMode
+{
+    Ueberdeckt,
+    Nachbarn,
+    Feld,
+    Alle,
+    Aus
+}
+
+public enum Position
+{
+    Oben,
+    Mitte,
+    Unten
+}
+
+/// <summary>Alle Einstellungen aus BepInEx\config\nils.ninekings.feldanzeige.cfg</summary>
+internal class FieldSettings
+{
+    private readonly ConfigFile _config;
+
+    public ConfigEntry<KeyCode> ToggleKey;
+    public ConfigEntry<KeyCode> ReloadKey;
+    public ConfigEntry<KeyCode> PercentKey;
+    public ConfigEntry<bool> PercentOnStart;
+    public ConfigEntry<bool> FormatNumbers;
+    public ConfigEntry<bool> VisibleOnStart;
+    public ConfigEntry<bool> ShowInCombat;
+    public ConfigEntry<bool> ShowInTerrainView;
+    public ConfigEntry<bool> MarkBlocked;
+    public ConfigEntry<string> ColorBlocked;
+    public ConfigEntry<bool> MarkExpansion;
+    public ConfigEntry<string> ColorExpansion;
+    public ConfigEntry<bool> MarkFree, TypeColors, MarkInTerrainView, MarkSame;
+    public ConfigEntry<TypeColorMode> TypeColorModeCfg;
+    public ConfigEntry<string> AltTroop, AltTower, AltBuilding, AltBase, AltSpell;
+    public ConfigEntry<string> ColorSame;
+    public ConfigEntry<MarkingMode> Marking;
+    public ConfigEntry<string> ColorFree, ColorTroop, ColorTower, ColorBuilding, ColorBase, ColorSpell;
+    public ConfigEntry<bool> ShowText;
+    public ConfigEntry<bool> ShowName;
+    public ConfigEntry<bool> ShowButton;
+    public ConfigEntry<bool> AutoScale;
+    public ConfigEntry<float> MaxWidth;
+    public ConfigEntry<float> OffsetX, OffsetY;
+    public ConfigEntry<float> TextScale;
+    public ConfigEntry<float> ButtonX;
+    public ConfigEntry<float> ButtonY;
+    public ConfigEntry<string> FontName;
+    public ConfigEntry<bool> ShowType;
+    public ConfigEntry<bool> ShowTroops;
+    public ConfigEntry<bool> ProgressBonus;
+    public ConfigEntry<bool> HideInMenus;
+    public ConfigEntry<HoverMode> HideOnHover;
+    public ConfigEntry<string> IgnoredMenus;
+    public ConfigEntry<Position> Place;
+    public ConfigEntry<float> Scale;
+    public ConfigEntry<int> MaxPips;
+    public ConfigEntry<string> ColorFilled;
+    public ConfigEntry<string> ColorEmpty;
+    public ConfigEntry<string> ColorMax;
+
+    public FieldSettings(ConfigFile config)
+    {
+        _config = config;
+
+        ToggleKey = config.Bind("1 - Keys", "Taste", KeyCode.F10,
+            "Shows or hides the level displays on the tiles.");
+        ReloadKey = config.Bind("1 - Keys", "KonfigNeuLadenTaste", KeyCode.F11,
+            "Reloads this file without restarting the game.");
+        PercentKey = config.Bind("1 - Keys", "ProzentTaste", KeyCode.F2,
+            "Switches the damage number on the tiles and the values in the hover window to percent (100 % = best tile in that category) and back. Shift+key writes the maximum values of all tiles to the log.");
+        PercentOnStart = config.Bind("5 - Percent", "ProzentAn", false,
+            "true = values are shown as a percentage of the best tile. Saved automatically when toggled in the game.");
+        FormatNumbers = config.Bind("5 - Percent", "ZahlenLesbar", true,
+            "true = the damage number on the tiles and the values in the hover window (from 1,000) are written readably: 1,450,000 instead of 1450000, 89,187.1 instead of 89187.1, 40.1 M instead of 4.01E+7, 2.15 B instead of 2.15E+9 (applies while the percentage view is off).");
+
+        VisibleOnStart = config.Bind("2 - Display", "BeimStartSichtbar", true,
+            "true = the displays are visible right after the game starts.");
+        ShowInCombat = config.Bind("2 - Display", "ImKampfSichtbar", false,
+            "true = the displays stay visible during a battle too. Default: only on the normal map.");
+        ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
+            "true = the displays are visible during card selection when you look at your own tiles via the eye icon.");
+        MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
+            "true = while a card is dragged with the left mouse button held, tiles that are not unlocked yet are highlighted red.");
+        MarkExpansion = config.Bind("2 - Display", "ErweiterungMarkieren", true,
+            "true = in expansion mode (unlocking new tiles), tiles that are not unlocked yet are highlighted blue.");
+        HideOnHover = config.Bind("2 - Display", "BeiMausAusblenden", HoverMode.Ueberdeckt,
+            "What is hidden while the mouse is over a tile and the game shows its own info there: Ueberdeckt = exactly the displays that would overlap the game's info window (if the window cannot be found, all), Nachbarn = this tile and all adjacent tiles (also diagonally), Feld = only this tile, Alle = all displays, Aus = hide nothing.");
+        HideInMenus = config.Bind("2 - Display", "InMenuesAusblenden", true,
+            "true = the displays disappear while a game menu is open (reward selection, merchant, edicts, diplomat, prophet, year overview, pause menu, compendium, game over etc.).");
+        IgnoredMenus = config.Bind("2 - Display", "MenuesIgnorieren", "",
+            "Names of menus (comma-separated) for which the displays should stay visible anyway. Which menu is currently hiding the displays is written to BepInEx\\LogOutput.log, e.g. 'Feldanzeige ausgeblendet: Shop'. Shift+key writes the state of all menus to the log. Possible names: ShowingUI, ShowingSingleUI, Shop, Merchant, Policy, Diplomat, Prophet, YearShowcase, Cataclysm, EndUI, Stats, PauseMenu.");
+        ShowButton = config.Bind("4 - Button", "SchaltflaecheAnzeigen", true,
+            "true = the game has a button to turn the display on and off (like F10).");
+        ButtonX = config.Bind("4 - Button", "PositionX", 0.012f,
+            "Distance of the button from the left edge, as a share of the screen width (0 = far left, 1 = far right).");
+        ButtonY = config.Bind("4 - Button", "PositionY", 0.36f,
+            "Distance of the button from the top edge, as a share of the screen height (0 = top, 1 = bottom). Default: below the round buttons on the left.");
+        FontName = config.Bind("2 - Display", "Schriftart", "",
+            "Empty = automatically use the game's font. Otherwise part of the font name (the available names are in the log after starting).");
+        ShowName = config.Bind("2 - Display", "NameAnzeigen", true,
+            "true = the card's name is shown above the stars (in the game language).");
+        ShowType = config.Bind("2 - Display", "ArtAnzeigen", true,
+            "true = the card's type is shown above the stars (building, troop etc.).");
+        ShowText = config.Bind("2 - Display", "ZahlAnzeigen", true,
+            "true = the number is also shown next to the stars, e.g. 3/5.");
+        ProgressBonus = config.Bind("2 - Display", "ZusatzstufenBeachten", true,
+            "true = if you have the edict that lets your own king's cards level up one step higher, the display shows correspondingly more stars for those cards (e.g. 4 instead of 3).");
+        ShowTroops = config.Bind("2 - Display", "EinheitenAnzeigen", true,
+            "true = for troop tiles the number of units is shown after the level, e.g. '3/5  ×12'. Buildings and the castle have no unit count.");
+        Place = config.Bind("2 - Display", "Position", Position.Unten,
+            "Where on the tile the display sits: Oben (top), Mitte (middle) or Unten (bottom).");
+        Scale = config.Bind("2 - Display", "Groesse", 1f,
+            "Size factor for stars, bar and the number next to them (e.g. 0.8 or 1.5). Adjustable in the game with - and + in the \"Stars\" row. How wide the display may become at most is set by MaxBreite.");
+        AutoScale = config.Bind("2 - Display", "AnAufloesungAnpassen", true,
+            "true = the display grows with the screen resolution (reference: 1080 pixels height), e.g. one third larger at 1440p. Groesse applies in addition.");
+        TextScale = config.Bind("2 - Display", "SchriftGroesse", 1f,
+            "Size factor for the text above the stars (name, type), independent of the stars. Adjustable in the game with - and + in the \"Text\" row.");
+        OffsetX = config.Bind("2 - Display", "VerschiebungX", 0f,
+            "Moves the displays on the tiles right (positive) or left (negative), as a share of the tile width (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.");
+        OffsetY = config.Bind("2 - Display", "VerschiebungY", 0f,
+            "Moves the displays on the tiles down (positive) or up (negative), as a share of the tile height (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.");
+        MaxWidth = config.Bind("2 - Display", "MaxBreite", 2f,
+            "How wide the display may be at most, as a multiple of the tile width (1 = never wider than the tile). Larger values allow larger displays, which can then reach over neighbouring tiles.");
+        MaxPips = config.Bind("2 - Display", "MaxSterne", 10,
+            "Up to this maximum level, the level is shown as a row of stars. Above that (and for cards without a level limit) a bar is shown.");
+
+        ColorFilled = config.Bind("3 - Colours", "Erreicht", "#F2C230",
+            "Colour for reached levels (HTML colour code).");
+        ColorEmpty = config.Bind("3 - Colours", "Offen", "#3A3A3A",
+            "Colour for levels not reached yet.");
+        ColorMax = config.Bind("3 - Colours", "Maximal", "#5BD66B",
+            "Colour when the maximum level is reached.");
+        ColorBlocked = config.Bind("3 - Colours", "NichtBelegbar", "#E03131",
+            "Colour of the red highlight for tiles not unlocked yet when dragging a card.");
+        ColorExpansion = config.Bind("3 - Colours", "Erweiterung", "#2F7DE1",
+            "Colour of the blue highlight for tiles not unlocked yet in expansion mode.");
+        Marking = config.Bind("2 - Display", "Feldmarkierungen", MarkingMode.Immer,
+            "Red (locked) and blue (free) tile highlights: WieBisher = when dragging a card, in eye view and in expansion mode; Immer = always; Aus = never. Can be toggled in the game with the \"Tiles\" button.");
+        MarkInTerrainView = config.Bind("2 - Display", "BeiAugenansichtMarkieren", true,
+            "true = when you look at your own tiles via the eye icon during card selection, tiles not unlocked yet are highlighted red and free tiles blue, as when dragging a card.");
+        MarkSame = config.Bind("2 - Display", "GleicheKarteMarkieren", true,
+            "true = while a card is dragged, tiles that already hold an identical card are highlighted green.");
+        ColorSame = config.Bind("3 - Colours", "GleicheKarte", "#3FD467",
+            "Colour of the green highlight for tiles with an identical card when dragging.");
+        MarkFree = config.Bind("2 - Display", "FreieFelderMarkieren", true,
+            "true = while a card is dragged, unlocked empty tiles are highlighted blue.");
+        TypeColors = config.Bind("2 - Display", "TypFarben", true,
+            "true = every display (frame, background, stars, number, name and type) is kept in the colour of its card type (troop, tower, building, base, spell); false = default colours. Can be toggled in the game with the \"Colours by type\" button.");
+        TypeColorModeCfg = config.Bind("2 - Display", "FarbenNachTyp", TypeColors.Value ? TypeColorMode.An : TypeColorMode.Aus,
+            "Colours by card type: Aus = default colours; An = troop light red, tower light blue, building light green, base light yellow, spell light violet; Alternativ = colours that stand out clearly from the red, blue and green tile highlights (troop orange, tower turquoise, building yellow, base silver-white, spell violet). Can be toggled in the game with the \"Colours by type\" button. Replaces TypFarben.");
+        AltTroop = config.Bind("3 - Colours", "AltTruppe", "#FF9F40", "Alternative colour for troops.");
+        AltTower = config.Bind("3 - Colours", "AltTurm", "#40E0C8", "Alternative colour for towers.");
+        AltBuilding = config.Bind("3 - Colours", "AltGebaeude", "#FFE14D", "Alternative colour for buildings.");
+        AltBase = config.Bind("3 - Colours", "AltBasis", "#E8E8F0", "Alternative colour for the base.");
+        AltSpell = config.Bind("3 - Colours", "AltZauber", "#C68CFF", "Alternative colour for spells.");
+        ColorFree = config.Bind("3 - Colours", "FreiesFeld", "#2F7DE1",
+            "Colour of the blue highlight for free tiles when dragging a card.");
+        ColorTroop = config.Bind("3 - Colours", "Truppe", "#FF9E80", "Text colour for troops.");
+        ColorTower = config.Bind("3 - Colours", "Turm", "#80D8FF", "Text colour for towers.");
+        ColorBuilding = config.Bind("3 - Colours", "Gebaeude", "#B9F6CA", "Text colour for buildings.");
+        ColorBase = config.Bind("3 - Colours", "Basis", "#FFE57F", "Text colour for the base (castle).");
+        ColorSpell = config.Bind("3 - Colours", "Zauber", "#EA80FC", "Text colour for spells.");
+    }
+
+    public void Reload() => _config.Reload();
+
+    public static Color ParseColor(string html, Color fallback)
+        => ColorUtility.TryParseHtmlString(html?.Trim(), out var c) ? c : fallback;
+}
+
+/// <summary>Was über ein belegtes Feld angezeigt wird.</summary>
+internal class FieldBadge
+{
+    public KingdomArea Area;
+    public int Level;
+    public int MaxLevel; // 0 = keine Stufengrenze
+    public Bounds WorldBounds;   // Felder bewegen sich nicht: einmal pro Auffrischung ermitteln
+    public bool HasBounds;
+    public Vector3 Center;
+    public int Troops = -1;      // -1 = kein Truppenfeld oder unbekannt
+    public string Label;         // "Name · Art" oder null
+    public int Kind;             // 0 unbekannt, 1 Truppe, 2 Turm, 3 Gebäude, 4 Basis, 5 Zauber
+}
+
+/// <summary>
+/// Liest viermal pro Sekunde alle belegten Felder (KingdomAreaManager.areas) aus
+/// und zeichnet jedes Bild an jedes Feld eine kleine Stufenanzeige:
+/// eine Reihe Sterne (gelb = erreicht, dunkel = noch offen) plus "3/5".
+/// </summary>
+public class FieldLevelBadges : MonoBehaviour
+{
+    // Bewusst schlank: Il2CppInterop meldet diese Klasse beim Spiel an und verträgt dabei
+    // nicht jeden Methoden-Typ. Die ganze Logik steckt deshalb in der normalen C#-Klasse BadgeLogic.
+    public FieldLevelBadges(IntPtr ptr) : base(ptr) { }
+
+    private BadgeLogic _logic;
+    private bool _updateErrorLogged;
+    private bool _guiErrorLogged;
+
+    private void Awake()
+    {
+        _logic = new BadgeLogic();
+        Plugin.Logger.LogInfo("Feldanzeige aktiv.");
+    }
+
+    private void Update()
+    {
+        try { _logic?.Update(); }
+        catch (Exception e)
+        {
+            if (!_updateErrorLogged) { _updateErrorLogged = true; Plugin.Logger.LogError("Fehler in Update: " + e); }
+        }
+    }
+
+    private bool _lateErrorLogged;
+    private void LateUpdate()
+    {
+        try { PercentMode.LateUpdate(); }
+        catch (Exception e)
+        {
+            if (!_lateErrorLogged) { _lateErrorLogged = true; Plugin.Logger.LogError("Fehler in LateUpdate: " + e); }
+        }
+    }
+
+    private void OnGUI()
+    {
+        try { _logic?.OnGUI(); }
+        catch (Exception e)
+        {
+            if (!_guiErrorLogged) { _guiErrorLogged = true; Plugin.Logger.LogError("Fehler in OnGUI: " + e); }
+        }
+    }
+}
+
+/// <summary>Die eigentliche Logik (normale C#-Klasse, wird nicht beim Spiel angemeldet).</summary>
+internal class BadgeLogic
+{
+
+    private const float RefreshSeconds = 0.5f;
+    private const float MenuSeconds = 0.15f;
+    private bool _placingErrorLogged;
+
+    private bool _visible;
+    private float _nextRefresh;
+    private bool _broken;
+    private int _errorCount;
+    private bool _combatCheckBroken;
+    private bool _drawErrorLogged;
+
+    private readonly List<FieldBadge> _badges = new();
+    private readonly List<FieldBadge> _same = new();    // Felder mit identischer Karte beim Ziehen (grün)
+    private string _lastDragName;
+    private string _dragName;                            // interner Name der gezogenen Karte, sonst null
+    private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
+    private readonly List<FieldBadge> _blocked = new(); // Felder, auf die die gerade gespielte Karte nicht passt
+    private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau)
+    private float _nextPlacingCheck;
+    private string _placingSource = "-";
+
+    // Menü-Erkennung
+    private bool _menuOpen;
+    private float _nextMenuCheck;
+    private bool _inCombat; // zuletzt ermittelter Kampfzustand (nur wenn im Kampf ausgeblendet werden soll)
+    private string _lastMenu;
+    private bool _menuCheckBroken;
+    private string _ignoredRaw;
+    private HashSet<string> _ignored = new(StringComparer.OrdinalIgnoreCase);
+
+    private Texture2D _white;
+    private Texture2D _star;        // gefüllter Stern (weiß, wird eingefärbt)
+    private Texture2D _starOutline; // nur der Rand eines Sterns
+    private GUIStyle _textStyle;
+    private Color _cFilled, _cEmpty, _cMax, _cBlocked, _cExpansion;
+    private Color _markColor;
+
+    private static FieldSettings S => Plugin.Settings;
+
+    public BadgeLogic()
+    {
+        _visible = S.VisibleOnStart.Value;
+        LoadColors();
+        LogSizes();
+    }
+
+    private void LoadColors()
+    {
+        _kindPanels?.Clear();
+        _cFilled = FieldSettings.ParseColor(S.ColorFilled.Value, new Color(0.95f, 0.76f, 0.19f));
+        _cEmpty = FieldSettings.ParseColor(S.ColorEmpty.Value, new Color(0.23f, 0.23f, 0.23f));
+        _cMax = FieldSettings.ParseColor(S.ColorMax.Value, new Color(0.36f, 0.84f, 0.42f));
+        _cBlocked = FieldSettings.ParseColor(S.ColorBlocked.Value, new Color(0.88f, 0.19f, 0.19f));
+        _cExpansion = FieldSettings.ParseColor(S.ColorExpansion.Value, new Color(0.18f, 0.49f, 0.88f));
+        _aTroop = FieldSettings.ParseColor(S.AltTroop.Value, new Color(1f, 0.62f, 0.25f));
+        _aTower = FieldSettings.ParseColor(S.AltTower.Value, new Color(0.25f, 0.88f, 0.78f));
+        _aBuilding = FieldSettings.ParseColor(S.AltBuilding.Value, new Color(1f, 0.88f, 0.3f));
+        _aBase = FieldSettings.ParseColor(S.AltBase.Value, new Color(0.91f, 0.91f, 0.94f));
+        _aSpell = FieldSettings.ParseColor(S.AltSpell.Value, new Color(0.78f, 0.55f, 1f));
+        _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0.25f, 0.83f, 0.4f));
+        _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
+        _cTroop = FieldSettings.ParseColor(S.ColorTroop.Value, new Color(1f, 0.62f, 0.5f));
+        _cTower = FieldSettings.ParseColor(S.ColorTower.Value, new Color(0.5f, 0.85f, 1f));
+        _cBuilding = FieldSettings.ParseColor(S.ColorBuilding.Value, new Color(0.73f, 0.96f, 0.79f));
+        _cBase = FieldSettings.ParseColor(S.ColorBase.Value, new Color(1f, 0.9f, 0.5f));
+        _cSpell = FieldSettings.ParseColor(S.ColorSpell.Value, new Color(0.92f, 0.5f, 0.99f));
+    }
+    private Color _aTroop, _aTower, _aBuilding, _aBase, _aSpell;
+    private Color _cSame, _cFree, _cTroop, _cTower, _cBuilding, _cBase, _cSpell;
+
+    public void Update()
+    {
+        if (Input.GetKeyDown(S.ToggleKey.Value))
+        {
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (shift)
+            {
+                DumpMenuStates(); DumpLevels();
+            }
+            else
+            {
+                _visible = !_visible;
+                _nextRefresh = 0f;
+                _lastMenu = "-"; // Menü-Zustand nach dem Umschalten erneut ins Log schreiben
+                Plugin.Logger.LogInfo(_visible ? "Feldanzeige eingeschaltet" : "Feldanzeige ausgeschaltet");
+            }
+        }
+
+        if (Input.GetKeyDown(S.PercentKey.Value))
+        {
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            if (shift) PercentMode.Dump();
+            else PercentMode.Toggle(" (key)");
+        }
+
+        if (Input.GetKeyDown(S.ReloadKey.Value))
+        {
+            S.Reload();
+            LoadColors();
+            _labelCache.Clear();
+            _langCandidates = null; // Sprache neu ermitteln
+            _fontSearched = false; _gameFont = null; _buttonStyle = null; _hoverStyles.Clear(); _smallButtonStyle = null; _shadowStyle = null; _panelStyle = null; _textStyle = null;
+            _textStyle = null;
+            _nextRefresh = 0f;
+            Plugin.Logger.LogInfo("Konfiguration neu geladen.");
+            LogSizes();
+        }
+
+        if (_broken) return;
+        HandleButtonClicks();
+        if (!_visible)
+        {
+            // Ausgeschaltet: nur so viel prüfen, wie die Schaltfläche braucht (Menü/Kampf).
+            if (S.ShowButton.Value && Time.realtimeSinceStartup >= _nextMenuCheck)
+            {
+                _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
+                _inCombat = !S.ShowInCombat.Value && IsInCombat();
+                UpdateMenuState(false);
+            }
+            return;
+        }
+
+        // Menüs etwa sechsmal pro Sekunde abfragen (schnell genug für das Augensymbol).
+        if (Time.realtimeSinceStartup >= _nextMenuCheck)
+        {
+            _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
+            bool terrainView = S.ShowInTerrainView.Value && IsTerrainViewFromShop();
+            _inCombat = !terrainView && !S.ShowInCombat.Value && IsInCombat();
+            UpdateMenuState(false);
+        }
+
+        // Markierung der gesperrten Felder: rot beim Ziehen einer Karte, blau im Erweiterungsmodus.
+        // Bei einem Wechsel sofort neu berechnen.
+        if (Time.realtimeSinceStartup >= _nextPlacingCheck)
+        {
+            _nextPlacingCheck = Time.realtimeSinceStartup + MenuSeconds;
+            try
+            {
+                int mode = MarkMode();
+                if (mode != _markMode || _dragName != _lastDragName)
+                {
+                    _lastDragName = _dragName;
+                    _markMode = mode;
+                    _markColor = mode == 2 ? _cExpansion : _cBlocked;
+                    CollectLocked(mode != 0 || _dragName != null);
+                }
+            }
+            catch (Exception e)
+            {
+                _blocked.Clear();
+                if (!_placingErrorLogged) { _placingErrorLogged = true; Plugin.Logger.LogWarning("Markierung der gesperrten Felder nicht möglich: " + e.Message); }
+            }
+        }
+
+        if (Time.realtimeSinceStartup < _nextRefresh) return;
+        _nextRefresh = Time.realtimeSinceStartup + RefreshSeconds;
+
+        try
+        {
+            Collect();
+            _errorCount = 0;
+        }
+        catch (Exception e)
+        {
+            _badges.Clear();
+            _errorCount++;
+            if (_errorCount == 1)
+                Plugin.Logger.LogWarning("Felder konnten nicht gelesen werden: " + e);
+            if (_errorCount >= 20)
+            {
+                _broken = true;
+                Plugin.Logger.LogError("Felder lassen sich dauerhaft nicht lesen, die Anzeige wird abgeschaltet. Vermutlich hat ein Spielupdate den Code geändert.");
+            }
+        }
+    }
+
+    private void Collect()
+    {
+        _badges.Clear();
+        UpdateProgressBonus();
+
+        var areas = KingdomAreaManager.areas;
+        if (areas == null) return;
+
+        for (int i = 0; i < areas.Length; i++)
+        {
+            var area = areas[i];
+            if (area == null) continue; // zerstört, z.B. nach Rückkehr ins Hauptmenü
+            if (!area.Unlocked || !area.HasPlaced) continue;
+            var card = area.Placed;
+            if (card == null) continue;
+
+            var badge = new FieldBadge
+            {
+                Area = area,
+                Level = ShownLevel(card),
+                MaxLevel = card.LimitlessLevels ? 0 : card.MaxLevel + ExtraLevels(card),
+            };
+            FillWorldBounds(area, badge);
+            if (S.ShowTroops.Value) badge.Troops = ReadTroops(area);
+            if (S.ShowName.Value || S.ShowType.Value) badge.Label = CardLabel(card);
+            badge.Kind = CardKind(card);
+            _badges.Add(badge);
+        }
+
+        if (_cam == null) _cam = Camera.main;
+
+        // Freigeschaltete Felder können sich ändern: mit auffrischen.
+        if (_markMode != 0 || _dragName != null)
+        {
+            try { CollectLocked(true); }
+            catch { _blocked.Clear(); }
+        }
+    }
+
+    /// <summary>
+    /// Die Karte, die gerade mit gedrückter linker Maustaste aus der Hand gezogen wird, sonst null.
+    /// Beim Ziehen meldet das Spiel GameplayUI.HoverCardView.IsDragging (CardUI.IsDragging bleibt dabei aus).
+    /// </summary>
+    private Core.Itens.CardSo FindPlacingCard(out string source)
+    {
+        source = "-";
+        if (!Input.GetMouseButton(0)) return null;
+        if (GameplayUI.Instance == null) return null;
+        try
+        {
+            var h = GameplayUI.HoverCardView;
+            if (h == null || !h.IsDragging) return null;
+            var c = h.SelectedCard;
+            if (c != null) source = "gezogen";
+            return c;
+        }
+        catch { return null; }
+    }
+
+    /// <summary>1 = Karte wird gezogen, 2 = Erweiterungsmodus, sonst 0.</summary>
+    private int MarkMode()
+    {
+        _dragName = null;
+        var drag = FindPlacingCard(out _placingSource);
+        if (drag != null && S.MarkSame.Value) { try { _dragName = (drag.name ?? "").Replace("(Clone)", "").Trim(); } catch { } }
+        var m = S.Marking.Value;
+        if (m == MarkingMode.Aus) return 0;
+        if (m == MarkingMode.Immer)
+        {
+            try { if (GameplayUI.Instance == null) return 0; } catch { return 0; }
+            return IsExpansionMode() ? 2 : 1;
+        }
+        if (S.MarkBlocked.Value && drag != null) return 1;
+        if (S.MarkInTerrainView.Value && IsTerrainViewFromShop()) { _placingSource = "Augenansicht"; return 1; }
+        if (S.MarkExpansion.Value && IsExpansionMode()) return 2;
+        return 0;
+    }
+
+    /// <summary>Erweiterungsmodus (neue Felder freischalten): GameplayUI.ConstructionView ist aktiv.</summary>
+    private static bool IsExpansionMode()
+    {
+        try { if (GameplayUI.Instance == null) return false; } catch { return false; }
+        // Hinweis: ConstructionPit.ConstructionModeEnabled bleibt nach dem Verlassen des Modus gesetzt
+        // und taugt deshalb nicht. Maßgeblich ist, ob das Erweiterungsfenster aktiv ist.
+        try { var v = GameplayUI.ConstructionView; return v != null && v.IsActive(); } catch { return false; }
+    }
+
+    /// <summary>Alle noch nicht freigeschalteten Felder (rot bzw. blau unterlegt).</summary>
+    private void CollectLocked(bool active)
+    {
+        _blocked.Clear();
+        _free.Clear();
+        _same.Clear();
+        if (!active) return;
+        var areas = KingdomAreaManager.areas;
+        if (areas == null) return;
+        for (int i = 0; i < areas.Length; i++)
+        {
+            var area = areas[i];
+            if (area == null) continue;
+            bool free = false;
+            try
+            {
+                if (!area.gameObject.activeInHierarchy) continue;
+                if (area.Unlocked)
+                {
+                    if (area.HasPlaced)
+                    {
+                        if (_dragName == null) continue;
+                        string pn; try { pn = (area.Placed?.name ?? "").Replace("(Clone)", "").Trim(); } catch { pn = ""; }
+                        if (!string.Equals(pn, _dragName, StringComparison.Ordinal)) continue;
+                        var sb = new FieldBadge { Area = area };
+                        FillWorldBounds(area, sb);
+                        _same.Add(sb);
+                        continue;
+                    }
+                    if (_markMode != 1 || !S.MarkFree.Value) continue;
+                    free = true;
+                }
+                else if (_markMode == 0) continue;
+            }
+            catch { continue; }
+            if (free)
+            {
+                var fb = new FieldBadge { Area = area };
+                FillWorldBounds(area, fb);
+                _free.Add(fb);
+                continue;
+            }
+            var b = new FieldBadge { Area = area };
+            FillWorldBounds(area, b);
+            _blocked.Add(b);
+        }
+    }
+
+    private Camera _cam;
+    private bool _troopsBroken;
+
+    // Name und Art ändern sich für eine Karte nicht: pro Karte einmal ermitteln.
+    private readonly Dictionary<string, string> _labelCache = new();
+    private bool _labelCacheName, _labelCacheType;
+    private bool _nameBroken, _typeBroken;
+    private int _labelLogCount;
+
+    private string CardLabel(Core.Itens.CardSo card)
+    {
+        bool wantName = S.ShowName.Value, wantType = S.ShowType.Value;
+        if (wantName != _labelCacheName || wantType != _labelCacheType)
+        {
+            _labelCache.Clear();
+            _labelCacheName = wantName; _labelCacheType = wantType;
+        }
+        // Schlüssel aus Adresse und internem Namen: Das Spiel verwendet Kartenobjekte (bzw. deren Speicher)
+        // wieder, z.B. nach dem Ersetzen oder Umwandeln einer Karte. Nur die Adresse führte dann zu alten
+        // Beschriftungen (z.B. "Raptor" auf einem Paladin).
+        string rawKey; try { rawKey = card.name; } catch { rawKey = ""; }
+        var key = card.Pointer.ToString() + "|" + rawKey;
+        if (_labelCache.TryGetValue(key, out var cached)) return cached;
+
+        string name = wantName ? CardName(card) : null;
+        string type = wantType ? CardType(card) : null;
+        string label = string.IsNullOrEmpty(name) ? type
+                     : string.IsNullOrEmpty(type) ? name
+                     : name + " · " + type;
+        if (string.IsNullOrEmpty(label)) label = null;
+        if (_labelCache.Count > 500) _labelCache.Clear();
+        _labelCache[key] = label;
+        if (_labelLogCount < 40)
+        {
+            _labelLogCount++;
+            string raw; try { raw = card.name; } catch { raw = "?"; }
+            Plugin.Logger.LogInfo($"Beschriftung: intern='{raw}' -> '{label}'");
+        }
+        return label;
+    }
+
+    /// <summary>
+    /// Kartenname in der Spielsprache. Das Spiel legt die Namen als I2-Begriffe ab,
+    /// z.B. "Building_Farm" -> "Bauernhof", "Troop_Archer", "Spell_...".
+    /// GetTranslatedName() liefert bei platzierten Karten nur den englischen Namen.
+    /// </summary>
+    private string CardName(Core.Itens.CardSo card)
+    {
+        string raw = null;
+        try { raw = card.name; } catch { }
+        if (raw != null) raw = raw.Replace("(Clone)", "").Trim();
+
+        if (!_nameBroken && !string.IsNullOrEmpty(raw))
+        {
+            try
+            {
+                string first = null, second = null;
+                try
+                {
+                    if (card.IsTroop) first = "Troop_";
+                    else if (card.IsBuilding || card.IsCastle) first = "Building_";
+                    else if (card.IsSpell) first = "Spell_";
+                }
+                catch { }
+                // Begriffe heißen wie der interne Name ohne Leer- und Sonderzeichen:
+                // "Demon's Altar" -> "Building_DemonsAltar".
+                string key = Compact(raw);
+                foreach (var prefix in new[] { first, "Building_", "Troop_", "Spell_", "Castle_", "Base_", "King_", second })
+                {
+                    if (prefix == null) continue;
+                    var t = Translate(prefix + key);
+                    if (t != null) return t;
+                }
+                // Sonst über den englischen Namen den passenden Begriff suchen (z.B. "Wall Maker" -> "Building_Wall").
+                var term = TermForEnglishName(raw);
+                if (term == null) { try { term = TermForEnglishName(StripTags(card.GetTranslatedName())); } catch { } }
+                if (term != null)
+                {
+                    var t = Translate(term);
+                    if (t != null) return t;
+                }
+            }
+            catch (Exception e) { _nameBroken = true; Plugin.Logger.LogWarning("Kartenname nicht übersetzbar: " + e.Message); }
+        }
+        if (!string.IsNullOrEmpty(raw) && _unresolvedLogged.Add(raw)) LogTermCandidates(raw);
+        try
+        {
+            var n = StripTags(card.GetTranslatedName());
+            if (!string.IsNullOrWhiteSpace(n)) return n.Trim();
+        }
+        catch { }
+        return raw;
+    }
+
+    private static readonly HashSet<string> _unresolvedLogged = new();
+
+    /// <summary>Für Karten ohne gefundene Übersetzung: passende Begriffe ins Log, damit sich die Zuordnung ergänzen lässt.</summary>
+    private static void LogTermCandidates(string raw)
+    {
+        try
+        {
+            var key = Compact(raw);
+            var hits = new List<string>();
+            var terms = I2.Loc.LocalizationManager.GetTermsList(null);
+            int n = terms == null ? 0 : terms.Count;
+            for (int i = 0; i < n && hits.Count < 8; i++)
+            {
+                var t = terms[i];
+                if (t != null && t.IndexOf(key, StringComparison.OrdinalIgnoreCase) >= 0) hits.Add(t + "='" + (Translate(t) ?? "-") + "'");
+            }
+            Plugin.Logger.LogInfo($"Keine Übersetzung für Karte '{raw}' gefunden. Passende Begriffe: {(hits.Count > 0 ? string.Join(", ", hits) : "keine")}");
+        }
+        catch { }
+    }
+
+    private static string Compact(string s)
+    {
+        var sb = new System.Text.StringBuilder(s.Length);
+        foreach (char c in s) if (char.IsLetterOrDigit(c)) sb.Append(c);
+        return sb.ToString();
+    }
+
+    // Englischer Kartenname (kompakt, klein) -> I2-Begriff. Einmal aus allen Begriffen aufgebaut.
+    private static Dictionary<string, string> _termByEnglish;
+
+    private static string TermForEnglishName(string english)
+    {
+        if (string.IsNullOrWhiteSpace(english)) return null;
+        if (_termByEnglish == null)
+        {
+            _termByEnglish = new Dictionary<string, string>();
+            var others = new List<string>();
+            try
+            {
+                var terms = I2.Loc.LocalizationManager.GetTermsList(null);
+                int n = terms == null ? 0 : terms.Count;
+                for (int i = 0; i < n; i++)
+                {
+                    string term = terms[i];
+                    if (term == null) continue;
+                    if (term.EndsWith("_desc", StringComparison.OrdinalIgnoreCase) || term.IndexOf("desc", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                    bool card = term.StartsWith("Building_") || term.StartsWith("Troop_") || term.StartsWith("Spell_");
+                    if (!card) { others.Add(term); continue; }
+                    string en;
+                    try { en = I2.Loc.LocalizationManager.GetTranslation(term, true, 0, true, false, null, "English", true); }
+                    catch { continue; }
+                    en = StripTags(en);
+                    if (string.IsNullOrWhiteSpace(en)) continue;
+                    var k = Compact(en).ToLowerInvariant();
+                    if (k.Length > 0 && !_termByEnglish.ContainsKey(k)) _termByEnglish[k] = term;
+                }
+                int cardTerms = _termByEnglish.Count;
+                // Danach alle übrigen Begriffe, damit auch Basiskarten wie "Warlord" einen deutschen Namen finden.
+                // Kartenbegriffe haben dabei Vorrang.
+                foreach (var term in others)
+                {
+                    string en;
+                    try { en = I2.Loc.LocalizationManager.GetTranslation(term, true, 0, true, false, null, "English", true); }
+                    catch { continue; }
+                    en = StripTags(en);
+                    if (string.IsNullOrWhiteSpace(en) || en.Length > 40) continue;
+                    var k = Compact(en).ToLowerInvariant();
+                    if (k.Length > 0 && !_termByEnglish.ContainsKey(k)) _termByEnglish[k] = term;
+                }
+                Plugin.Logger.LogInfo($"Kartenbegriffe gelesen: {cardTerms} (insgesamt {_termByEnglish.Count} Begriffe)");
+            }
+            catch (Exception e) { Plugin.Logger.LogWarning("Kartenbegriffe nicht lesbar: " + e.Message); }
+        }
+        return _termByEnglish.TryGetValue(Compact(english).ToLowerInvariant(), out var t) ? t : null;
+    }
+
+    /// <summary>Übersetzung eines I2-Begriffs in die Spielsprache, sonst null.</summary>
+    private static string Translate(string term)
+    {
+        EnsureLanguage();
+        string t = null;
+        foreach (var lang in _langCandidates)
+        {
+            try { t = StripTags(I2.Loc.LocalizationManager.GetTranslation(term, true, 0, true, false, null, lang, true)); }
+            catch { t = null; }
+            if (!string.IsNullOrWhiteSpace(t) && t != term) return t.Trim();
+        }
+        return null;
+    }
+
+    // Die Spielsprache steht in den Spieleinstellungen (Settings.LocalizationSettings.Language).
+    // I2 meldet als aktuelle Sprache unter Umständen Englisch, deshalb die Sprache ausdrücklich mitgeben.
+    private static List<string> _langCandidates;
+
+    private static void EnsureLanguage()
+    {
+        if (_langCandidates != null) return;
+        _langCandidates = new List<string>();
+        string setting = null, current = null, code = null;
+        try { var st = I2.Loc.LocalizationManager.settings; setting = st == null ? null : st.Language; } catch { }
+        try { current = I2.Loc.LocalizationManager.CurrentLanguage; } catch { }
+        try { code = I2.Loc.LocalizationManager.CurrentLanguageCode; } catch { }
+        if (!string.IsNullOrEmpty(setting))
+        {
+            _langCandidates.Add(setting);
+            var name = LanguageName(setting);
+            if (name != null && name != setting) _langCandidates.Add(name);
+        }
+        _langCandidates.Add(null); // aktuelle I2-Sprache
+        string probe;
+        try { probe = I2.Loc.LocalizationManager.GetTranslation("Building_Farm", true, 0, true, false, null, setting, true); } catch (Exception e) { probe = "Error: " + e.Message; }
+        Plugin.Logger.LogInfo($"Sprache: Einstellung='{setting}', I2 aktuell='{current}' ({code}), Probe Building_Farm='{probe}'");
+    }
+
+    /// <summary>I2 erwartet Sprachnamen ("German"), die Einstellung enthält evtl. einen Code ("de").</summary>
+    private static string LanguageName(string codeOrName)
+    {
+        switch (codeOrName.Trim().ToLowerInvariant())
+        {
+            case "de": case "de-de": case "deutsch": return "German";
+            case "en": case "en-us": case "en-gb": return "English";
+            case "fr": return "French";
+            case "es": return "Spanish";
+            case "it": return "Italian";
+            case "pt": case "pt-br": return "Portuguese (Brazil)";
+            case "ru": return "Russian";
+            case "pl": return "Polish";
+            case "nl": return "Dutch";
+            case "tr": return "Turkish";
+            default: return null;
+        }
+    }
+
+    private readonly Dictionary<string, int> _kindCache = new();
+
+    /// <summary>Kartenart für die Schriftfarbe: 1 Truppe, 2 Turm, 3 Gebäude, 4 Basis, 5 Zauber, sonst 0.</summary>
+    private int CardKind(Core.Itens.CardSo card)
+    {
+        string raw; try { raw = card.name; } catch { raw = ""; }
+        string ck = card.Pointer.ToString() + "|" + raw;
+        if (_kindCache.TryGetValue(ck, out var k)) return k;
+        k = 0;
+        try
+        {
+            var key = (card.GetTypeLocalizationKey() ?? "").ToLowerInvariant();
+            if (key.Contains("tower")) k = 2;
+            else if (key.Contains("troop") || key.Contains("unit")) k = 1;
+            else if (key.Contains("base") || key.Contains("castle")) k = 4;
+            else if (key.Contains("spell")) k = 5;
+            else if (key.Contains("building")) k = 3;
+        }
+        catch { }
+        if (k == 0)
+        {
+            try
+            {
+                if (card.IsCastle) k = 4;
+                else if (card.IsTroop) k = 1;
+                else if (card.IsBuilding) k = 3;
+                else if (card.IsSpell) k = 5;
+            }
+            catch { }
+        }
+        if (_kindCache.Count > 500) _kindCache.Clear();
+        _kindCache[ck] = k;
+        return k;
+    }
+
+    private Color KindColor(int kind) => S.TypeColorModeCfg.Value == TypeColorMode.Alternativ ? kind switch
+    {
+        1 => _aTroop,
+        2 => _aTower,
+        3 => _aBuilding,
+        4 => _aBase,
+        5 => _aSpell,
+        _ => Color.white,
+    } : kind switch
+    {
+        1 => _cTroop,
+        2 => _cTower,
+        3 => _cBuilding,
+        4 => _cBase,
+        5 => _cSpell,
+        _ => Color.white,
+    };
+
+    private string CardType(Core.Itens.CardSo card)
+    {
+        if (!_typeBroken)
+        {
+            try
+            {
+                var key = card.GetTypeLocalizationKey();
+                if (!string.IsNullOrEmpty(key))
+                {
+                    var t = Translate(key);
+                    if (t != null) return t;
+                }
+            }
+            catch (Exception e) { _typeBroken = true; Plugin.Logger.LogWarning("Kartenart nicht übersetzbar, nutze eigene Bezeichnungen: " + e.Message); }
+        }
+        try
+        {
+            if (card.IsCastle) return "Castle";
+            if (card.IsTroop) return "Truppe";
+            if (card.IsBuilding) return "Building";
+            if (card.IsSpell) return "Zauber";
+        }
+        catch { }
+        return null;
+    }
+
+    private static string StripTags(string s)
+    {
+        if (string.IsNullOrEmpty(s) || s.IndexOf('<') < 0) return s;
+        var sb = new System.Text.StringBuilder(s.Length);
+        bool inTag = false;
+        foreach (char c in s)
+        {
+            if (c == '<') inTag = true;
+            else if (c == '>') inTag = false;
+            else if (!inTag) sb.Append(c);
+        }
+        return sb.ToString();
+    }
+    private bool _tooltipLevelBroken, _levelOffsetBroken;
+
+    // ---------- Zusatzstufen (Erlass für die Karten des Königs des Fortschritts) ----------
+
+    private int _progressLevels;                 // wie viele Stufen zusätzlich erlaubt sind (0 = nicht aktiv)
+    private bool _progressBroken;
+    private float _progressNextCheck;
+    private int _progressLogged = -1;
+
+    /// <summary>
+    /// Liest alle zwei Sekunden PolicyVariables.PROGRESS_CARDS_ADDITIONAL_LEVELS. Den Wert erhöht das Spiel,
+    /// wenn man den Erlass hat, durch den die Karten des eigenen Königs eine Stufe höher aufsteigen können.
+    /// Welche Karten davon profitieren, sagt das Spiel selbst über CardSo.CanReceiveProgressAdditionalLevels.
+    /// </summary>
+    private void UpdateProgressBonus()
+    {
+        if (_progressBroken || !S.ProgressBonus.Value) { _progressLevels = 0; return; }
+        if (Time.realtimeSinceStartup < _progressNextCheck) return;
+        _progressNextCheck = Time.realtimeSinceStartup + 2f;
+        try
+        {
+            var pv = Policies.PolicyVariables.Instance;
+            int levels = pv != null ? Mathf.Max(0, pv.PROGRESS_CARDS_ADDITIONAL_LEVELS) : 0;
+            _progressLevels = levels;
+            if (levels != _progressLogged)
+            {
+                _progressLogged = levels;
+                Plugin.Logger.LogInfo($"Zusatzstufen für die Karten des Königs (Erlass): {levels}" + (pv == null ? " (Spielwerte noch nicht geladen)" : ""));
+            }
+        }
+        catch (Exception e)
+        {
+            _progressBroken = true;
+            _progressLevels = 0;
+            Plugin.Logger.LogWarning("Zusatzstufen nicht lesbar, es werden nur die normalen Sterne angezeigt: " + e.Message);
+        }
+    }
+
+    /// <summary>Zusätzliche Maximalstufen dieser Karte durch den Erlass.</summary>
+    private int ExtraLevels(Core.Itens.CardSo card)
+    {
+        if (_progressLevels <= 0) return 0;
+        try { if (card.CanReceiveProgressAdditionalLevels) return _progressLevels; } catch { }
+        // Die Basiskarte (Mutterschiff) steigt laut Spiel ebenfalls eine Stufe höher auf.
+        try { if ((card.name ?? "").IndexOf("Mothership", StringComparison.OrdinalIgnoreCase) >= 0) return _progressLevels; } catch { }
+        return 0;
+    }
+
+    /// <summary>
+    /// Stufe so, wie das Spiel sie selbst anzeigt. Wird ein Feld per Karte in der Stufe
+    /// zurückgesetzt, verschiebt das Spiel nur die angezeigte Stufe (ShownLevelOffset/TooltipLevel),
+    /// CardLevel bleibt dabei unverändert. Deshalb zuerst TooltipLevel lesen.
+    /// </summary>
+    private int ShownLevel(Core.Itens.CardSo card)
+    {
+        int raw = card.CardLevel;
+        if (!_tooltipLevelBroken)
+        {
+            try { return card.TooltipLevel; }
+            catch (Exception e) { _tooltipLevelBroken = true; Plugin.Logger.LogWarning("TooltipLevel nicht verfügbar, nutze CardLevel/ShownLevelOffset: " + e.Message); }
+        }
+        if (!_levelOffsetBroken)
+        {
+            try { return raw + card.ShownLevelOffset; }
+            catch { _levelOffsetBroken = true; }
+        }
+        return raw;
+    }
+
+    /// <summary>Shift+F10: Stufenwerte aller belegten Felder ins Log.</summary>
+    private void DumpLevels()
+    {
+        try
+        {
+            var areas = KingdomAreaManager.areas;
+            if (areas == null) return;
+            var sb = new System.Text.StringBuilder("Tile levels:");
+            for (int i = 0; i < areas.Length; i++)
+            {
+                var area = areas[i];
+                if (area == null || !area.Unlocked || !area.HasPlaced) continue;
+                var c = area.Placed;
+                if (c == null) continue;
+                string name; try { name = c.name; } catch { name = "?"; }
+                string tip; try { tip = c.TooltipLevel.ToString(); } catch { tip = "n/a"; }
+                string off; try { off = c.ShownLevelOffset.ToString(); } catch { off = "n/a"; }
+                string max; try { max = c.MaxLevel + (c.LimitlessLevels ? "(unlimited)" : ""); } catch { max = "n/a"; }
+                sb.Append($"\n  #{i} {name}: CardLevel={c.CardLevel} TooltipLevel={tip} ShownLevelOffset={off} MaxLevel={max} Zusatz={ExtraLevels(c)} -> Anzeige={ShownLevel(c)} | {CardLabel(c) ?? "-"}");
+            }
+            Plugin.Logger.LogInfo(sb.ToString());
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning("Feldstufen konnten nicht gelesen werden: " + e.Message); }
+    }
+
+    /// <summary>Einheitenzahl, nur bei Truppenfeldern. Sonst -1.</summary>
+    private int ReadTroops(KingdomArea area)
+    {
+        if (_troopsBroken) return -1;
+        try
+        {
+            return TroopCountOf(area);
+        }
+        catch (Exception e)
+        {
+            _troopsBroken = true;
+            Plugin.Logger.LogWarning("Einheitenzahl ist in dieser Spielversion nicht lesbar und wird nicht angezeigt: " + e.Message);
+            return -1;
+        }
+    }
+
+    // Eigene Methode, damit eine fehlende Spielfunktion nur diese Abfrage betrifft.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int TroopCountOf(KingdomArea area)
+    {
+        if (area.IsCastle || !area.IsTroop) return -1;
+        return area.GetTroopCount();
+    }
+
+    /// <summary>Weltposition des Feldes: Umriss der Feld-Grafik, ersatzweise Min/Max-Koordinaten bzw. Mitte.</summary>
+    private static void FillWorldBounds(KingdomArea area, FieldBadge b)
+    {
+        try
+        {
+            var r = area._renderer;
+            if (r != null)
+            {
+                b.WorldBounds = r.bounds;
+                b.HasBounds = b.WorldBounds.size.sqrMagnitude > 0.0001f;
+            }
+        }
+        catch { }
+        if (!b.HasBounds)
+        {
+            try
+            {
+                var min = area.MinCoord;
+                var max = area.MaxCoord;
+                var bounds = new Bounds((min + max) * 0.5f, Vector3.zero);
+                bounds.Encapsulate(min);
+                bounds.Encapsulate(max);
+                b.WorldBounds = bounds;
+                b.HasBounds = bounds.size.sqrMagnitude > 0.0001f;
+            }
+            catch { }
+        }
+        try { b.Center = area.Center; }
+        catch { try { b.Center = area.transform.position; } catch { } }
+    }
+
+    /// <summary>
+    /// Prüft, ob gerade ein Spielmenü über der Karte liegt (Belohnungsauswahl, Händler usw.).
+    /// Jedes Menü ist im Spiel ein UISubController mit IsActive().
+    /// </summary>
+    private void UpdateMenuState(bool inCombat)
+    {
+        string menu = null;
+        if (S.HideInMenus.Value && !_menuCheckBroken)
+        {
+            try
+            {
+                menu = FindOpenMenu(inCombat);
+            }
+            catch (Exception e)
+            {
+                _menuCheckBroken = true;
+                Plugin.Logger.LogWarning("Menü-Erkennung nicht verfügbar, Anzeigen bleiben immer sichtbar. " + e.Message);
+                menu = null;
+            }
+        }
+
+        _menuOpen = menu != null;
+        if (menu != _lastMenu)
+        {
+            Plugin.Logger.LogInfo(menu != null ? $"Feldanzeige ausgeblendet: {menu}" : "Feldanzeige wieder sichtbar");
+            _lastMenu = menu;
+        }
+    }
+
+    private string FindOpenMenu(bool inCombat)
+    {
+        if (GameplayUI.Instance == null) return null; // kein laufender Durchgang
+
+        if (S.IgnoredMenus.Value != _ignoredRaw)
+        {
+            _ignoredRaw = S.IgnoredMenus.Value;
+            _ignored = new HashSet<string>(
+                (_ignoredRaw ?? "").Split(new[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        // Kartenauswahl mit Blick auf die eigenen Felder (Augensymbol): Anzeigen zeigen,
+        // obwohl die Bildschirmfolge nach dem Kampf (ShowingUI) noch läuft.
+        if (S.ShowInTerrainView.Value && IsTerrainViewFromShop()) { _nextRefresh = Mathf.Min(_nextRefresh, Time.realtimeSinceStartup); return null; }
+
+        // Ende des Durchgangs (verloren oder gewonnen) wird immer geprüft, auch wenn das Spiel
+        // noch "Kampf" meldet: Nach dem letzten Kampf bleibt dieser Zustand offenbar bestehen.
+        string end = FindRunEnd();
+        if (end != null) return end;
+
+        // Hinweis: Den Kampfzustand nutzen wir hier bewusst nicht. Das Spiel meldet "Kampf"
+        // auch noch während der Kartenauswahl nach dem Kampf.
+
+        // Beim Platzieren einer gerade gekauften Karte ist die Karte zu sehen: Anzeigen zeigen.
+        if (SafeBool(() => GameplayUI.IsPlacingViewVisibleFromShop(), ref _placingCheckBroken)) return null;
+
+
+        string open;
+        if ((open = Check("Shop", () => GameplayUI.ShopView)) != null) return open;
+        if ((open = Check("Merchant", () => GameplayUI.MerchantView)) != null) return open;
+        if ((open = Check("Policy", () => GameplayUI.PolicyView)) != null) return open;
+        // PolicyShowcase wird bewusst nicht geprüft: das Spiel meldet es dauerhaft als aktiv.
+        if ((open = Check("Diplomat", () => GameplayUI.DiplomatView)) != null) return open;
+        if ((open = Check("Prophet", () => GameplayUI.ProphetView)) != null) return open;
+        if ((open = Check("YearShowcase", () => GameplayUI.YearShowcasePanel)) != null) return open;
+        if ((open = Check("Cataclysm", () => GameplayUI.CataclysmUI)) != null) return open;
+        if ((open = Check("EndUI", () => GameplayUI.EndUI)) != null) return open;
+        if ((open = Check("Stats", () => GameplayUI.Stats)) != null) return open;
+        if ((open = Check("PauseMenu", () => GameplayUI.PauseMenu)) != null) return open;
+        return null;
+    }
+
+
+    /// <summary>
+    /// True, wenn bei der Kartenauswahl über das Augensymbol auf die Felder geschaut wird.
+    /// Das Spiel kennt dafür GameplayUI.IsPlayerTerrainVisible() und ShopView.m_IsTerrainViewActive.
+    /// </summary>
+    private bool IsTerrainViewFromShop() => TerrainViewSource() != null;
+
+    /// <summary>
+    /// Name des Fensters, in dem gerade über das Augensymbol auf die Felder geschaut wird, sonst null.
+    /// Kartenauswahl, Händler, Erlass und Diplomat haben jeweils ein eigenes m_IsTerrainViewActive.
+    /// Fehler werden nur übersprungen, nie dauerhaft gemerkt (Fenster werden zwischendurch neu erzeugt).
+    /// </summary>
+    private string TerrainViewSource()
+    {
+        try { if (GameplayUI.Instance == null) return null; } catch { return null; }
+        try { var v = GameplayUI.ShopView; if (v != null && v.m_IsTerrainViewActive && v.IsActive()) return "Kartenauswahl"; } catch { }
+        try { var v = GameplayUI.MerchantView; if (v != null && v.m_IsTerrainViewActive && v.IsActive()) return "Händler"; } catch { }
+        try { var v = GameplayUI.PolicyView; if (v != null && v.m_IsTerrainViewActive && v.IsActive()) return "Erlass"; } catch { }
+        try { var v = GameplayUI.DiplomatView; if (v != null && v.m_IsTerrainViewActive && v.IsActive()) return "Diplomat"; } catch { }
+        return null;
+    }
+
+    /// <summary>Erkennt das Ende eines Durchgangs: keine Leben mehr, Endbildschirm-Abfolge oder Endbildschirm offen.</summary>
+    private string FindRunEnd()
+    {
+        if (SafeBool(() => { var l = Core.PlayerLife.Instance; return l != null && l.HealthPoints <= 0; }, ref _lifeCheckBroken))
+            return "Spielende (keine Leben mehr)";
+        if (SafeBool(() => GameplayUI.ShowingEndUIEvents, ref _endEventsBroken))
+            return "Spielende (Endbildschirme)";
+        // Das Spiel zeigt nach einem Kampf eine Folge von Bildschirmen (Kartenauswahl, Segen,
+        // Erlass, Endbildschirme ...). Solange diese Folge läuft, ist ShowingUI bzw. ShowingSingleUI gesetzt.
+        if (!_ignored.Contains("ShowingUI") && SafeBool(() => GameplayUI.ShowingUI, ref _showingUiBroken))
+            return "ShowingUI";
+        if (!_ignored.Contains("ShowingSingleUI") && SafeBool(() => GameplayUI.ShowingSingleUI, ref _showingSingleBroken))
+            return "ShowingSingleUI";
+        string open;
+        if ((open = Check("EndUI", () => GameplayUI.EndUI)) != null) return open;
+        if ((open = Check("Stats", () => GameplayUI.Stats)) != null) return open;
+        return null;
+    }
+
+    /// <summary>Shift+F10: schreibt den Zustand aller Menüs ins Log (Hilfe bei der Fehlersuche).</summary>
+    private int _dumpCount;
+
+    private void DumpMenuStates()
+    {
+        try
+        {
+            if (GameplayUI.Instance == null) { _dumpCount++; Plugin.Logger.LogInfo($"Menüzustand #{_dumpCount}: kein laufender Durchgang."); return; }
+            _dumpCount++;
+            var sb = new System.Text.StringBuilder($"Menüzustand #{_dumpCount}:");
+            void Add(string n, Func<UISubController<GameplayUI>> get)
+            {
+                string st;
+                try
+                {
+                    var v = get();
+                    st = v == null ? "null" : (v.IsActive() ? "AKTIV" : "aus");
+                    if (v != null) st += v.gameObject.activeInHierarchy ? "/sichtbar" : "/versteckt";
+                }
+                catch { st = "Fehler"; }
+                sb.Append(' ').Append(n).Append('=').Append(st);
+            }
+            Add("Shop", () => GameplayUI.ShopView);
+            Add("Merchant", () => GameplayUI.MerchantView);
+            Add("Policy", () => GameplayUI.PolicyView);
+            Add("PolicyShowcase", () => GameplayUI.PolicyShowcase);
+            Add("Diplomat", () => GameplayUI.DiplomatView);
+            Add("Prophet", () => GameplayUI.ProphetView);
+            Add("YearShowcase", () => GameplayUI.YearShowcasePanel);
+            Add("EnemyShowcase", () => GameplayUI.EnemyShowcase);
+            Add("Cataclysm", () => GameplayUI.CataclysmUI);
+            Add("FinalWave", () => GameplayUI.FinalWave);
+            Add("Year99Warning", () => GameplayUI.Year99Warning);
+            Add("EndUI", () => GameplayUI.EndUI);
+            Add("Stats", () => GameplayUI.Stats);
+            Add("Compendium", () => GameplayUI.Compendium);
+            Add("PauseMenu", () => GameplayUI.PauseMenu);
+            Add("Tutorial", () => GameplayUI.Tutorial);
+            Add("Placing", () => GameplayUI.PlacingView);
+            Add("Construction", () => GameplayUI.ConstructionView);
+            Add("HandCards", () => GameplayUI.HandCards);
+            void Val(string n, Func<object> get)
+            {
+                string v;
+                try { v = Convert.ToString(get()); } catch { v = "n/a"; }
+                sb.Append(" | ").Append(n).Append('=').Append(v);
+            }
+            Val("Leben", () => { var l = Core.PlayerLife.Instance; return l == null ? "?" : l.HealthPoints + "/" + l.MaxHealthPoints; });
+            Val("ShowingUI", () => GameplayUI.ShowingUI);
+            Val("ShowingSingleUI", () => GameplayUI.ShowingSingleUI);
+            Val("ShowingEndUIEvents", () => GameplayUI.ShowingEndUIEvents);
+            Val("AnyUIActive", () => GameplayUI.AnyUIActive());
+            Val("IsInShop", () => GameplayUI.IsInShop());
+            Val("IsInPlacingView", () => GameplayUI.IsInPlacingView());
+            Val("PlacingFromShop", () => GameplayUI.IsPlacingViewVisibleFromShop());
+            Val("Kampf", () => IsInCombat());
+            Val("Augenansicht", () => { var v = GameplayUI.ShopView; return v == null ? "?" : v.m_IsTerrainViewActive.ToString(); });
+            Val("TerrainVisible", () => GameplayUI.IsPlayerTerrainVisible());
+            Val("Augenansicht erkannt", () => TerrainViewSource() ?? "nein");
+            Val("CardUI.IsDragging", () => Core.CardUI.IsDragging);
+            Val("HoverCard", () => { var h = GameplayUI.HoverCardView; var c = h == null ? null : h.SelectedCard; return c == null ? "-" : c.name + (h.IsDragging ? " (gezogen)" : ""); });
+            Val("HandCard", () => { var hc = GameplayUI.HandCards; var c = hc == null ? null : hc.SelectedCard; return c == null ? "-" : (c.Card == null ? "?" : c.Card.name) + (c.Selected ? " (ausgewählt)" : ""); });
+            Val("GespielteKarte", () => { var c = FindPlacingCard(out var src); return c == null ? "-" : c.name + " / " + src; });
+            Val("Erweiterungsmodus", () => IsExpansionMode());
+            Val("MarkierteFelder", () => _blocked.Count + (_markMode == 2 ? " (blau)" : _markMode == 1 ? " (rot)" : ""));
+            Plugin.Logger.LogInfo(sb.ToString());
+        }
+        catch (Exception e)
+        {
+            Plugin.Logger.LogWarning("Menüzustand konnte nicht gelesen werden: " + e.Message);
+        }
+    }
+
+    // Jede Abfrage steckt in einer eigenen kleinen Funktion (Lambda). Fehlt ein Teil davon in
+    // der installierten Spielversion, fällt nur diese eine Abfrage aus und nicht die ganze Erkennung.
+    private bool _lifeCheckBroken, _endEventsBroken, _placingCheckBroken, _showingUiBroken, _showingSingleBroken;
+    private readonly Dictionary<string, (UISubController<GameplayUI> view, float until)> _viewCache = new();
+
+    private static bool SafeBool(Func<bool> f, ref bool broken)
+    {
+        if (broken) return false;
+        try { return f(); }
+        catch (Exception e)
+        {
+            broken = true;
+            Plugin.Logger.LogWarning("Eine Abfrage ist in dieser Spielversion nicht verfügbar und wird übersprungen: " + e.Message);
+            return false;
+        }
+    }
+
+    private string Check(string name, Func<UISubController<GameplayUI>> getView)
+    {
+        if (_ignored.Contains(name)) return null;
+        try
+        {
+            // Menü-Objekte zwischenspeichern, statt sie bei jeder Abfrage neu zu holen
+            // (jedes Holen erzeugt ein neues Verweis-Objekt, das der Speicherbereiniger wieder abräumen muss).
+            float now = Time.realtimeSinceStartup;
+            if (!_viewCache.TryGetValue(name, out var cached) || now > cached.until || cached.view == null)
+            {
+                cached = (getView(), now + 10f);
+                _viewCache[name] = cached;
+            }
+            var view = cached.view;
+            if (view == null) return null;
+            return view.IsActive() ? name : null;
+        }
+        catch
+        {
+            return null; // einzelnes Menü nicht prüfbar: ignorieren
+        }
+    }
+
+    private bool IsInCombat()
+    {
+        if (_combatCheckBroken) return false;
+        try
+        {
+            var data = Core.Wave.Data;
+            return data != null && data.CombatOn;
+        }
+        catch (Exception e)
+        {
+            _combatCheckBroken = true;
+            Plugin.Logger.LogWarning("Kampferkennung nicht verfügbar, Anzeige bleibt auch im Kampf sichtbar. " + e.Message);
+            return false;
+        }
+    }
+
+    public void OnGUI()
+    {
+        if (_broken || Event.current == null) return;
+        if (_inCombat || _menuOpen) return;
+
+        if (S.ShowButton.Value) DrawToggleButton();
+
+        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0)) return;
+        if (Event.current.type != EventType.Repaint) return;
+
+        var cam = _cam;
+        if (cam == null) return; // wird bei der nächsten Auffrischung neu gesucht
+
+        EnsureResources();
+
+        try
+        {
+            foreach (var b in _blocked)
+            {
+                if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                DrawBlocked(plot, _markColor);
+            }
+            foreach (var b in _free)
+            {
+                if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                DrawBlocked(plot, _cFree);
+            }
+            foreach (var b in _same)
+            {
+                if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                DrawBlocked(plot, _cSame);
+            }
+            var hovered = HoveredArea();
+            if (!(hovered != null && S.HideOnHover.Value == HoverMode.Alle))
+            {
+                var hidden = HiddenAreas(hovered);
+                _popupRectsActive = false;
+                if (hovered != null && S.HideOnHover.Value == HoverMode.Ueberdeckt)
+                {
+                    ScanPopups(cam);
+                    if (_popupRects.Count == 0) goto badgesDone; // Info-Fenster nicht gefunden: alle ausblenden
+                    _popupRectsActive = true;
+                }
+                foreach (var b in _badges)
+                {
+                    if (hidden != null && b.Area != null && hidden.Contains(b.Area.Pointer)) continue; // Spiel-Info nicht verdecken
+                    if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                    DrawBadge(plot, b);
+                }
+                badgesDone:;
+            }
+        }
+        catch (Exception e)
+        {
+            if (!_drawErrorLogged)
+            {
+                _drawErrorLogged = true;
+                Plugin.Logger.LogWarning("Fehler beim Zeichnen: " + e);
+            }
+        }
+        finally
+        {
+            GUI.color = Color.white;
+        }
+    }
+
+    // ---------- Schaltfläche ----------
+
+    private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
+    private Rect _btnPercent;
+    private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
+
+    private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
+    {
+        int old = _textStyle.fontSize;
+        var oldAlign = _textStyle.alignment;
+        _textStyle.fontSize = Mathf.Max(8, _buttonStyle.fontSize - 1);
+        _textStyle.alignment = TextAnchor.MiddleLeft;
+        float cw = Mathf.Round(_textStyle.CalcSize(new GUIContent("Text")).x + gap);
+        var cr = new Rect(x, y, cw, h);
+        SharpLabel(new Rect(cr.x + 1f, cr.y + 1f, cr.width, cr.height), caption, ShadowStyle());
+        SharpLabel(cr, caption, _textStyle);
+
+        minus = new Rect(cr.xMax, y, h, h);
+        GUI.Box(minus, "-", Hover(minus) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+
+        _textStyle.alignment = TextAnchor.MiddleCenter;
+        string pct = Mathf.RoundToInt(value * 100) + " %";
+        float pw = Mathf.Round(_textStyle.CalcSize(new GUIContent("300 %")).x + 2f * gap);
+        var pr = new Rect(minus.xMax, y, pw, h);
+        SharpLabel(new Rect(pr.x + 1f, pr.y + 1f, pr.width, pr.height), pct, ShadowStyle());
+        SharpLabel(pr, pct, _textStyle);
+
+        plus = new Rect(pr.xMax, y, h, h);
+        GUI.Box(plus, "+", Hover(plus) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+
+        _textStyle.fontSize = old;
+        _textStyle.alignment = oldAlign;
+    }
+    private float _buttonsSeenAt = -10f;             // wann die Schaltflächen zuletzt gezeichnet wurden
+    private readonly Dictionary<GUIStyle, GUIStyle> _hoverStyles = new();
+
+    private static Vector2 MouseGui()
+    {
+        var m = Input.mousePosition;
+        return new Vector2(m.x, Screen.height - m.y);
+    }
+
+    private static bool Hover(Rect r) => r.Contains(MouseGui());
+
+    private GUIStyle HoverStyle(GUIStyle baseStyle)
+    {
+        if (!_hoverStyles.TryGetValue(baseStyle, out var h) || h == null)
+        {
+            h = new GUIStyle(baseStyle);
+            h.normal.background = _btnBgHover;
+            _hoverStyles[baseStyle] = h;
+        }
+        h.fontSize = baseStyle.fontSize;
+        h.padding = baseStyle.padding;
+        return h;
+    }
+
+    /// <summary>Mausklick auf die Schaltflächen auswerten (aus Update aufgerufen).</summary>
+    private void HandleButtonClicks()
+    {
+        if (!S.ShowButton.Value || !Input.GetMouseButtonDown(0)) return;
+        if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
+        var p = MouseGui();
+        if (_btnPercent.Contains(p)) PercentMode.Toggle(" (button)");
+        else if (_btnToggle.Contains(p))
+        {
+            _visible = !_visible;
+            _nextRefresh = 0f;
+            _lastMenu = "-";
+            Plugin.Logger.LogInfo(_visible ? "Feldanzeige eingeschaltet (Schaltfläche)" : "Feldanzeige ausgeschaltet (Schaltfläche)");
+        }
+        else if (_btnStarMinus.Contains(p)) StepScale(S.Scale, -1);
+        else if (_btnStarPlus.Contains(p)) StepScale(S.Scale, +1);
+        else if (_btnTextMinus.Contains(p)) StepScale(S.TextScale, -1);
+        else if (_btnTextPlus.Contains(p)) StepScale(S.TextScale, +1);
+        else if (_btnLeft.Contains(p)) StepOffset(-1, 0);
+        else if (_btnRight.Contains(p)) StepOffset(+1, 0);
+        else if (_btnUp.Contains(p)) StepOffset(0, -1);
+        else if (_btnDown.Contains(p)) StepOffset(0, +1);
+        else if (_btnCenter.Contains(p)) { S.OffsetX.Value = 0f; S.OffsetY.Value = 0f; LogOffset(); }
+        else if (_btnMarks.Contains(p))
+        {
+            S.Marking.Value = S.Marking.Value switch { MarkingMode.WieBisher => MarkingMode.Immer, MarkingMode.Immer => MarkingMode.Aus, _ => MarkingMode.WieBisher };
+            _nextPlacingCheck = 0f;
+            Plugin.Logger.LogInfo("Feldmarkierungen: " + S.Marking.Value);
+        }
+        else if (_btnColors.Contains(p))
+        {
+            S.TypeColorModeCfg.Value = S.TypeColorModeCfg.Value switch { TypeColorMode.Aus => TypeColorMode.An, TypeColorMode.An => TypeColorMode.Alternativ, _ => TypeColorMode.Aus };
+            S.TypeColors.Value = S.TypeColorModeCfg.Value != TypeColorMode.Aus;
+            _kindPanels.Clear();
+            Plugin.Logger.LogInfo("Farben nach Kartenart: " + S.TypeColorModeCfg.Value);
+        }
+    }
+
+    private GUIStyle ShadowStyle()
+    {
+        if (_shadowStyle == null) _shadowStyle = new GUIStyle(_textStyle);
+        _shadowStyle.font = _textStyle.font;
+        _shadowStyle.fontSize = _textStyle.fontSize;
+        _shadowStyle.alignment = _textStyle.alignment;
+        _shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
+        return _shadowStyle;
+    }
+    private Texture2D _btnBg, _btnBgHover;
+
+    /// <summary>Größenstufen, die über die Schaltflächen − und + gewählt werden.</summary>
+    private static readonly float[] ScaleSteps = { 0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f };
+
+    /// <summary>Gesamtfaktor: Größe aus der Konfig, auf Wunsch mal Auflösung (Bezug 1080p).</summary>
+    private static float EffectiveScale()
+    {
+        float f = Mathf.Clamp(S.Scale.Value, 0.25f, 4f);
+        if (S.AutoScale.Value) f *= Mathf.Clamp(Screen.height / 1080f, 0.6f, 3f);
+        return f;
+    }
+
+    /// <summary>Schriftgröße: eigener Faktor (SchriftGroesse), auf Wunsch mal Auflösung.</summary>
+    private static float TextScaleEff()
+    {
+        float f = Mathf.Clamp(S.TextScale.Value, 0.25f, 4f);
+        if (S.AutoScale.Value) f *= Schrift.Aufloesung; // gemeinsame Regel aller Mods: unter 1080p schrumpft Schrift weniger
+        return f;
+    }
+
+    private static void StepScale(ConfigEntry<float> entry, int dir)
+    {
+        float cur = entry.Value;
+        int idx = 0;
+        float best = float.MaxValue;
+        for (int i = 0; i < ScaleSteps.Length; i++)
+        {
+            float d = Mathf.Abs(ScaleSteps[i] - cur);
+            if (d < best) { best = d; idx = i; }
+        }
+        // Liegt der aktuelle Wert zwischen zwei Stufen, zur nächsten Stufe in Klickrichtung springen.
+        if (dir > 0 && ScaleSteps[idx] <= cur + 0.001f) idx++;
+        else if (dir < 0 && ScaleSteps[idx] >= cur - 0.001f) idx--;
+        idx = Mathf.Clamp(idx, 0, ScaleSteps.Length - 1);
+        entry.Value = ScaleSteps[idx]; // BepInEx speichert die Konfig dabei automatisch
+        LogSizes();
+    }
+
+    private const float OffsetStep = 0.02f; // 2 % der Feldgröße pro Klick
+
+    private static void StepOffset(int dx, int dy)
+    {
+        if (dx != 0) S.OffsetX.Value = Mathf.Clamp(Mathf.Round((S.OffsetX.Value + dx * OffsetStep) * 100f) / 100f, -0.5f, 0.5f);
+        if (dy != 0) S.OffsetY.Value = Mathf.Clamp(Mathf.Round((S.OffsetY.Value + dy * OffsetStep) * 100f) / 100f, -0.5f, 0.5f);
+        LogOffset();
+    }
+
+    private static void LogOffset()
+        => Plugin.Logger.LogInfo($"Lage: rechts {Mathf.RoundToInt(S.OffsetX.Value * 100)} %, unten {Mathf.RoundToInt(S.OffsetY.Value * 100)} % der Feldgröße");
+
+    /// <summary>Zeile "Position" mit vier Pfeilknöpfen und einem Knopf zum Zurücksetzen.</summary>
+    private void DrawMoveRow(float x, float y, float h, float gap)
+    {
+        int old = _textStyle.fontSize;
+        var oldAlign = _textStyle.alignment;
+        _textStyle.fontSize = Mathf.Max(8, _buttonStyle.fontSize - 1);
+        _textStyle.alignment = TextAnchor.MiddleLeft;
+        float cw = Mathf.Round(_textStyle.CalcSize(new GUIContent("Text")).x + gap);
+        var cr = new Rect(x, y, cw, h);
+        SharpLabel(new Rect(cr.x + 1f, cr.y + 1f, cr.width, cr.height), "Position", ShadowStyle());
+        SharpLabel(cr, "Position", _textStyle);
+        _textStyle.fontSize = old;
+        _textStyle.alignment = oldAlign;
+
+        // Wie die Pfeiltasten einer Tastatur:      [^]
+        //                                       [<][v][>]
+        //                                       [Standard]
+        float step = h + Mathf.Round(gap * 0.5f);
+        Rect Btn(float bx, float by, float bw, string t)
+        {
+            var b = new Rect(bx, by, bw, h);
+            GUI.Box(b, t, Hover(b) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            return b;
+        }
+        float x0 = cr.xMax;
+        _btnUp = Btn(x0 + step, y, h, "");
+        _btnLeft = Btn(x0, y + step, h, "");
+        _btnDown = Btn(x0 + step, y + step, h, "");
+        _btnRight = Btn(x0 + 2f * step, y + step, h, "");
+        if (Event.current.type == EventType.Repaint)
+        {
+            // Klassische Pfeile (gefüllte Dreiecke) statt ^ < v >
+            DrawArrow(_btnUp, 0); DrawArrow(_btnLeft, 1); DrawArrow(_btnDown, 2); DrawArrow(_btnRight, 3);
+        }
+        _btnCenter = Btn(x0, y + 2f * step, 2f * step + h, "Default");
+
+    }
+
+    /// <summary>Gefülltes Dreieck in einem Knopf, aus schmalen Streifen. dir: 0 hoch, 1 links, 2 runter, 3 rechts.</summary>
+    private void DrawArrow(Rect b, int dir)
+    {
+        float size = Mathf.Round(b.height * 0.42f);
+        var c = Hover(b) ? new Color(0.95f, 0.76f, 0.19f) : Color.white;
+        int steps = Mathf.Max(4, Mathf.RoundToInt(size));
+        float cx = b.center.x, cy = b.center.y;
+        var tex = Texture2D.whiteTexture;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            GUI.color = pass == 0 ? new Color(0f, 0f, 0f, 0.5f) : c;
+            float o = pass == 0 ? 1f : 0f;
+            for (int i = 0; i < steps; i++)
+            {
+                float t = (i + 1f) / steps;               // 0 an der Spitze, 1 an der Grundlinie
+                float len = size * t;                      // Breite der Zeile
+                float th = size / steps + 0.5f;
+                float d = -size / 2f + size * i / steps;   // Abstand von der Mitte in Pfeilrichtung (Spitze vorn)
+                Rect r = dir switch
+                {
+                    0 => new Rect(cx - len / 2f, cy + d, len, th),
+                    2 => new Rect(cx - len / 2f, cy - d - th, len, th),
+                    1 => new Rect(cx + d, cy - len / 2f, th, len),
+                    _ => new Rect(cx - d - th, cy - len / 2f, th, len),
+                };
+                r.x += o; r.y += o;
+                GUI.DrawTexture(Snap(r), tex);
+            }
+        }
+        GUI.color = Color.white;
+    }
+
+    /// <summary>Dünner Trennbalken zwischen den Schaltergruppen links.</summary>
+    private void DrawDivider(float x, float y, float w, float ui)
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        float th = Mathf.Max(1f, Mathf.Round(2f * ui));
+        var r = Snap(new Rect(x, y - th / 2f, w, th));
+        GUI.color = new Color(0f, 0f, 0f, 0.45f);
+        GUI.DrawTexture(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), Texture2D.whiteTexture);
+        GUI.color = new Color(0.47f, 0.82f, 0.75f, 0.8f);
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
+        GUI.color = Color.white;
+    }
+
+    private static void LogSizes()
+        => Plugin.Logger.LogInfo($"Größe: Schrift {Mathf.RoundToInt(S.TextScale.Value * 100)} %, Sterne {Mathf.RoundToInt(S.Scale.Value * 100)} %"
+            + (S.AutoScale.Value ? $" (mal {Screen.height / 1080f:0.00} wegen Auflösung {Screen.width}x{Screen.height})" : ""));
+
+    private void DrawToggleButton()
+    {
+        bool inRun;
+        try { inRun = GameplayUI.Instance != null; } catch { inRun = false; }
+        if (!inRun) return;
+
+        EnsureResources();
+        float ui = Schrift.Aufloesung; // Bedienfeld: gemeinsame Auflösungsregel aller Mods
+        if (_buttonStyle == null)
+        {
+            _btnBg = PanelTexture.Create(new Color32(18, 46, 48, 235), new Color32(70, 150, 140, 255), new Color32(8, 22, 24, 255));
+            _btnBgHover = PanelTexture.Create(new Color32(28, 66, 68, 245), new Color32(120, 210, 190, 255), new Color32(8, 22, 24, 255));
+            _buttonStyle = new GUIStyle(GUI.skin.button);
+            _buttonStyle.normal.background = _btnBg;
+            _buttonStyle.hover.background = _btnBgHover;
+            _buttonStyle.active.background = _btnBgHover;
+            _buttonStyle.focused.background = _btnBg;
+            _buttonStyle.normal.textColor = Color.white;
+            _buttonStyle.hover.textColor = Color.white;
+            _buttonStyle.active.textColor = new Color(0.95f, 0.76f, 0.19f);
+            _buttonStyle.border = new RectOffset(4, 4, 4, 4);
+            _buttonStyle.alignment = TextAnchor.MiddleLeft;
+            _buttonStyle.wordWrap = false;
+            if (_gameFont != null) _buttonStyle.font = _gameFont;
+        }
+        _buttonStyle.fontSize = (int)Mathf.Round(16f * ui);
+        float pad = Mathf.Round(8f * ui);
+        float icon = Mathf.Round(18f * ui);
+        _buttonStyle.padding = new RectOffset((int)(pad * 2f + icon), (int)pad, 0, 0);
+
+        string text = _visible ? "Levels: on" : "Levels: off";
+        float w = Mathf.Round(_buttonStyle.CalcSize(new GUIContent("Levels: off")).x + 2f);
+        float h = Mathf.Round(34f * ui);
+        float x = Mathf.Round(Mathf.Clamp01(S.ButtonX.Value) * Screen.width);
+        float y = Mathf.Round(Mathf.Clamp01(S.ButtonY.Value) * Screen.height);
+        x = Mathf.Min(x, Screen.width - w); y = Mathf.Min(y, Screen.height - h);
+        var r = new Rect(x, y, w, h);
+
+        // Klicks werten wir selbst in Update() aus (Input.GetMouseButtonDown), weil das Spiel
+        // die Mausereignisse von IMGUI-Schaltflächen nicht zuverlässig durchreicht.
+        _btnToggle = r;
+        if (Event.current.type == EventType.Repaint) _buttonsSeenAt = Time.realtimeSinceStartup;
+        GUI.Box(r, text, Hover(r) ? HoverStyle(_buttonStyle) : _buttonStyle);
+
+        if (_smallButtonStyle == null)
+        {
+            _smallButtonStyle = new GUIStyle(_buttonStyle);
+            _smallButtonStyle.alignment = TextAnchor.MiddleCenter;
+            _smallButtonStyle.padding = new RectOffset(0, 0, 0, 0);
+        }
+        _smallButtonStyle.fontSize = _buttonStyle.fontSize + 2;
+
+        // Direkt unter "Levels": Sterne [-] 100 % [+], Schrift [-] 100 % [+] und die Pfeile für die Lage
+        float gap = Mathf.Round(4f * ui);
+        float rowH = Mathf.Round(h * 0.8f);
+        float sy = r.yMax + Mathf.Round(8f * ui);
+        DrawStepper(x, sy, rowH, "Stars", S.Scale.Value, ref _btnStarMinus, ref _btnStarPlus, gap);
+        sy += rowH + Mathf.Round(gap * 0.5f);
+        DrawStepper(x, sy, rowH, "Text", S.TextScale.Value, ref _btnTextMinus, ref _btnTextPlus, gap);
+        sy += rowH + gap;
+        DrawMoveRow(x, sy, rowH, gap);
+        sy = _btnCenter.yMax;
+
+        // Darunter: Werte als Zahl oder in Prozent vom besten Feld
+        string ptext = PercentMode.On ? "Values: %" : "Values: number";
+        float pw = Mathf.Round(_buttonStyle.CalcSize(new GUIContent("Values: number")).x + 2f);
+        // Trennbalken zwischen den Gruppen: Statusanzeige | Werte | Felder
+        float sp = Mathf.Round(9f * ui);
+        float colW = Mathf.Max(w, Mathf.Max(_btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax) - x);
+        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent("Tiles: normal")).x + 2f * pad));
+        DrawDivider(x, sy + sp, colW, ui);
+        _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 2f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
+        GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
+        {
+            // "%" als Symbol links, wo bei "Levels" der Stern sitzt (gelb = an)
+            int oldSize = _textStyle.fontSize; var oldAlign = _textStyle.alignment; var oldCol = _textStyle.normal.textColor;
+            _textStyle.fontSize = _buttonStyle.fontSize + 1;
+            _textStyle.alignment = TextAnchor.MiddleCenter;
+            var ir = new Rect(_btnPercent.x + pad, _btnPercent.y, icon, _btnPercent.height);
+            SharpLabel(new Rect(ir.x + 1f, ir.y + 1f, ir.width, ir.height), "%", ShadowStyle());
+            _textStyle.normal.textColor = PercentMode.On ? _cFilled : new Color(0.45f, 0.45f, 0.45f);
+            SharpLabel(ir, "%", _textStyle);
+            _textStyle.fontSize = oldSize; _textStyle.alignment = oldAlign; _textStyle.normal.textColor = oldCol;
+        }
+
+        // Darunter: Farben nach Kartenart und Feldmarkierungen
+        {
+            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent("Tiles: normal")).x + 2f * pad));
+            DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
+            float by = _btnPercent.yMax + 2f * sp;
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent("Colours by type: off")).x + 2f * pad));
+            _btnColors = new Rect(x, by, bw, h);
+            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => "Colours by type: on", TypeColorMode.Alternativ => "Colours by type: alt.", _ => "Colours by type: off" }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            by = _btnColors.yMax + Mathf.Round(6f * ui);
+            _btnMarks = new Rect(x, by, bw, h);
+            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => "Tiles: always", MarkingMode.Aus => "Tiles: off", _ => "Tiles: normal" }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
+        }
+        if (Event.current.type == EventType.Repaint)
+        {
+            var ir = Snap(new Rect(x + pad, y + (h - icon) / 2f, icon, icon));
+            GUI.color = new Color(0f, 0f, 0f, 0.5f);
+            GUI.DrawTexture(new Rect(ir.x + 1f, ir.y + 1f, ir.width, ir.height), _star);
+            GUI.color = _visible ? _cFilled : new Color(0.45f, 0.45f, 0.45f);
+            GUI.DrawTexture(ir, _star);
+            GUI.color = Color.white;
+        }
+    }
+
+    // ---------- Schrift des Spiels ----------
+
+    private Font _gameFont;
+    private bool _fontSearched;
+
+    /// <summary>
+    /// Sucht die Schrift des Spiels. Das Spiel schreibt mit TextMeshPro; dessen Schriften haben meist
+    /// eine zugrundeliegende normale Schrift (sourceFontFile), die IMGUI verwenden kann.
+    /// </summary>
+    private void FindGameFont()
+    {
+        if (_fontSearched) return;
+        _fontSearched = true;
+        var names = new List<string>();
+        var candidates = new List<Font>();
+        try
+        {
+            var tmps = Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<TMPro.TMP_FontAsset>());
+            for (int i = 0; i < tmps.Length; i++)
+            {
+                var fa = tmps[i].TryCast<TMPro.TMP_FontAsset>();
+                if (fa == null) continue;
+                Font src = null;
+                try { src = fa.sourceFontFile; } catch { }
+                names.Add($"{fa.name} (TMP{(src != null ? ", Quelle " + src.name : ", ohne Quelle")})");
+                if (src != null && !candidates.Contains(src)) candidates.Add(src);
+            }
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning("TMP-Schriften nicht lesbar: " + e.Message); }
+        try
+        {
+            var fonts = Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<Font>());
+            for (int i = 0; i < fonts.Length; i++)
+            {
+                var f = fonts[i].TryCast<Font>();
+                if (f == null) continue;
+                if (!names.Contains(f.name)) names.Add(f.name);
+                if (!candidates.Contains(f)) candidates.Add(f);
+            }
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning("Schriften nicht lesbar: " + e.Message); }
+
+        Plugin.Logger.LogInfo("Verfügbare Schriften: " + string.Join(", ", names));
+
+        string wanted = (S.FontName.Value ?? "").Trim();
+        Font pick = null;
+        foreach (var f in candidates)
+        {
+            string n = f.name ?? "";
+            if (wanted.Length > 0)
+            {
+                if (n.IndexOf(wanted, StringComparison.OrdinalIgnoreCase) >= 0) { pick = f; break; }
+                continue;
+            }
+            // Automatisch: keine Unity-Standardschrift, keine Symbol-/Emoji-Schrift.
+            string l = n.ToLowerInvariant();
+            if (l.Contains("arial") || l.Contains("legacyruntime") || l.Contains("liberation") || l.Contains("emoji") || l.Contains("icon") || l.Contains("symbol")) continue;
+            // Schriften ohne dynamische Zeichen (nur fest gebackene Zeichen) taugen nicht für beliebigen Text.
+            try { if (!f.dynamic) continue; } catch { }
+            pick = f;
+            break;
+        }
+        _gameFont = pick;
+        Plugin.Logger.LogInfo(pick != null ? $"Feldanzeige nutzt die Schrift '{pick.name}'." : "Keine passende Spielschrift gefunden, nutze die Standardschrift.");
+    }
+
+    private void EnsureResources()
+    {
+        FindGameFont();
+        if (_white == null)
+            _white = Texture2D.whiteTexture; // eingebaute weiße Textur, wird per GUI.color eingefärbt
+        if (_star == null)
+            _star = StarTexture.Create(64, 0f);
+        if (_starOutline == null)
+            _starOutline = StarTexture.Create(64, 0.22f);
+        if (_textStyle == null)
+        {
+            _textStyle = new GUIStyle(GUI.skin.label);
+            _textStyle.alignment = TextAnchor.MiddleLeft;
+            _textStyle.fontStyle = FontStyle.Bold;
+            _textStyle.wordWrap = false;
+            _textStyle.normal.textColor = Color.white;
+            _textStyle.padding = new RectOffset(0, 0, 0, 0);
+            if (_gameFont != null) { _textStyle.font = _gameFont; _textStyle.fontStyle = FontStyle.Normal; }
+        }
+    }
+
+    /// <summary>Bildschirm-Rechteck des Feldes (GUI-Koordinaten, y nach unten).</summary>
+    private static bool TryGetScreenRect(Camera cam, FieldBadge b, out Rect rect)
+    {
+        rect = default;
+        if (b.HasBounds && ProjectBounds(cam, b.WorldBounds, out rect))
+        {
+            // Plausibel? Nicht winzig und nicht größer als der Bildschirm.
+            if (rect.width >= 12f && rect.height >= 8f && rect.width <= Screen.width && rect.height <= Screen.height)
+                return true;
+        }
+
+        // Notlösung: Feldmitte mit fester Größe.
+        var p = cam.WorldToScreenPoint(b.Center);
+        if (p.z < 0f) return false;
+        rect = new Rect(p.x - 60f, Screen.height - p.y - 40f, 120f, 80f);
+        return true;
+    }
+
+    private static bool ProjectBounds(Camera cam, Bounds b, out Rect rect)
+    {
+        rect = default;
+        Vector3 mn = b.min, mx = b.max;
+        float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
+        for (int i = 0; i < 8; i++)
+        {
+            var corner = new Vector3((i & 1) == 0 ? mn.x : mx.x, (i & 2) == 0 ? mn.y : mx.y, (i & 4) == 0 ? mn.z : mx.z);
+            var p = cam.WorldToScreenPoint(corner);
+            if (p.z < 0f) return false;
+            float y = Screen.height - p.y;
+            xMin = Mathf.Min(xMin, p.x); xMax = Mathf.Max(xMax, p.x);
+            yMin = Mathf.Min(yMin, y); yMax = Mathf.Max(yMax, y);
+        }
+        rect = Rect.MinMaxRect(xMin, yMin, xMax, yMax);
+        return true;
+    }
+
+    /// <summary>Rote Markierung: halbdurchsichtige Raute, die genau auf dem isometrischen Feld liegt.</summary>
+    private void DrawBlocked(Rect plot, Color c)
+    {
+        if (_diamond == null) _diamond = DiamondTexture.Create(128, 64);
+        if (_diamond == null) return;
+        // Das Bildschirm-Rechteck des Feldes umschließt die Raute genau; leicht einrücken,
+        // damit benachbarte Markierungen sich nicht berühren.
+        float w = plot.width * 0.94f, h = plot.height * 0.94f;
+        var r = new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h);
+        GUI.color = new Color(c.r, c.g, c.b, 0.45f);
+        GUI.DrawTexture(r, _diamond);
+        GUI.color = Color.white;
+    }
+
+    private Texture2D _diamond;
+
+    private bool _hoverBroken;
+    private Color _labelColor = Color.white;
+    private int _labelKind;
+    private bool _adjacentBroken;
+
+    // ---------- Info-Fenster des Spiels (TerrainPopup) ----------
+
+    private readonly List<Rect> _popupRects = new();   // GUI-Koordinaten (y nach unten)
+    private bool _popupRectsActive, _popupBroken, _popupLogged;
+    private float _popupNextScan;
+
+    /// <summary>
+    /// Sucht die sichtbaren Info-Fenster des Spiels (Core.Popups.TerrainPopup) und bestimmt ihre Fläche
+    /// auf dem Bildschirm aus den sichtbaren Bild- und Textelementen. Höchstens zehnmal pro Sekunde.
+    /// </summary>
+    private void ScanPopups(Camera cam)
+    {
+        if (_popupBroken) { _popupRects.Clear(); return; }
+        if (Time.realtimeSinceStartup < _popupNextScan) return;
+        _popupNextScan = Time.realtimeSinceStartup + 0.1f;
+        _popupRects.Clear();
+        try
+        {
+            var objs = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Core.Popups.TerrainPopup>());
+            if (objs == null) return;
+            var corners = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
+            for (int i = 0; i < objs.Length; i++)
+            {
+                var pop = objs[i]?.TryCast<Core.Popups.TerrainPopup>();
+                if (pop == null || !pop.isActiveAndEnabled || !pop.gameObject.activeInHierarchy) continue;
+                var canvas = pop.GetComponentInParent<Canvas>();
+                bool overlay = canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay;
+                Camera c = canvas != null && canvas.worldCamera != null ? canvas.worldCamera : cam;
+                var graphics = pop.GetComponentsInChildren<UnityEngine.UI.Graphic>(false);
+                float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
+                int n = graphics == null ? 0 : graphics.Length;
+                for (int g = 0; g < n; g++)
+                {
+                    var gr = graphics[g];
+                    if (gr == null || !gr.enabled || gr.color.a <= 0.01f) continue;
+                    gr.rectTransform.GetWorldCorners(corners);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        Vector3 sp = overlay || c == null ? corners[k] : c.WorldToScreenPoint(corners[k]);
+                        if (!overlay && sp.z < 0f) continue;
+                        float gx = sp.x, gy = Screen.height - sp.y;
+                        if (gx < minX) minX = gx; if (gx > maxX) maxX = gx;
+                        if (gy < minY) minY = gy; if (gy > maxY) maxY = gy;
+                    }
+                }
+                if (maxX <= minX || maxY <= minY) continue;
+                var rect = Rect.MinMaxRect(minX, minY, maxX, maxY);
+                _popupRects.Add(rect);
+                if (!_popupLogged)
+                {
+                    _popupLogged = true;
+                    Plugin.Logger.LogInfo($"Info-Fenster des Spiels gefunden: {Mathf.RoundToInt(rect.width)}x{Mathf.RoundToInt(rect.height)} Pixel bei ({Mathf.RoundToInt(rect.x)}, {Mathf.RoundToInt(rect.y)}), {(overlay ? "Bildschirm-Canvas" : "Welt-Canvas")}. Nur Anzeigen, die es überlagern, werden ausgeblendet.");
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            _popupBroken = true;
+            _popupRects.Clear();
+            Plugin.Logger.LogWarning("Info-Fenster des Spiels nicht lesbar, beim Überfahren werden alle Anzeigen ausgeblendet: " + e.Message);
+        }
+    }
+
+    private bool OverlapsPopup(Rect r)
+    {
+        if (!_popupRectsActive) return false;
+        for (int i = 0; i < _popupRects.Count; i++) if (_popupRects[i].Overlaps(r)) return true;
+        return false;
+    }
+    private IntPtr _hiddenFor;
+    private readonly HashSet<IntPtr> _hidden = new();
+
+    /// <summary>
+    /// Felder, deren Anzeige gerade nicht gezeichnet wird: das Feld unter der Maus und bei "Nachbarn"
+    /// die direkt angrenzenden Felder laut Spiel (KingdomArea.Adjacents und GetDiagonalAdjacentAreas, höchstens acht).
+    /// </summary>
+    private HashSet<IntPtr> HiddenAreas(KingdomArea hovered)
+    {
+        if (hovered == null) { _hiddenFor = IntPtr.Zero; return null; }
+        if (S.HideOnHover.Value == HoverMode.Ueberdeckt) { _hidden.Clear(); _hiddenFor = IntPtr.Zero; return null; }
+        if (_hiddenFor == hovered.Pointer) return _hidden;
+        _hiddenFor = hovered.Pointer;
+        _hidden.Clear();
+        _hidden.Add(hovered.Pointer);
+        if (S.HideOnHover.Value == HoverMode.Nachbarn && !_adjacentBroken)
+        {
+            try
+            {
+                var adj = hovered.Adjacents;
+                if (adj != null) for (int i = 0; i < adj.Length; i++) if (adj[i] != null) _hidden.Add(adj[i].Pointer);
+                var diag = hovered.GetDiagonalAdjacentAreas();
+                if (diag != null) for (int i = 0; i < diag.Count; i++) if (diag[i] != null) _hidden.Add(diag[i].Pointer);
+            }
+            catch (Exception e)
+            {
+                _adjacentBroken = true;
+                Plugin.Logger.LogWarning("Nachbarfelder nicht lesbar, es wird nur das Feld unter der Maus ausgeblendet: " + e.Message);
+            }
+        }
+        return _hidden;
+    }
+
+    /// <summary>Feld, über dem gerade die Maus steht (das Spiel zeigt dort seine eigene Info), sonst null.</summary>
+    private KingdomArea HoveredArea()
+    {
+        if (_hoverBroken || S.HideOnHover.Value == HoverMode.Aus) return null;
+        try
+        {
+            foreach (var b in _badges)
+            {
+                var a = b.Area;
+                if (a == null) continue;
+                if (a.m_IsMouseOver) return a;
+            }
+        }
+        catch (Exception e)
+        {
+            _hoverBroken = true;
+            Plugin.Logger.LogWarning("Mausposition über den Feldern nicht lesbar, die Anzeige bleibt beim Überfahren sichtbar: " + e.Message);
+        }
+        return null;
+    }
+
+    private void DrawBadge(Rect plot, FieldBadge b)
+    {
+        float scale = EffectiveScale();
+        int max = b.MaxLevel;
+        int level = Mathf.Max(0, b.Level);
+        bool atMax = max > 0 && level >= max;
+        bool usePips = max > 0 && max <= Mathf.Max(1, S.MaxPips.Value);
+        bool single = max <= 0; // ohne Stufengrenze: ein Stern + Zahl
+
+        string text = S.ShowText.Value ? (max > 0 ? $"{level}/{max}" : $"Lv. {level}") : null;
+        if (b.Troops >= 0)
+            text = (text == null ? "" : text + "  ") + "×" + b.Troops;
+
+        // Grundmaße (bei Größe 1)
+        float pip = 13f * scale;
+        float gap = 1.5f * scale;
+        float pad = 4f * scale;
+        float barW = 60f * scale;
+        float fontPx = Mathf.Round(13f * scale); // Stufenzahl wächst mit den Sternen, nicht mit SchriftGroesse
+        float height = Mathf.Max(pip, fontPx * 1.15f) + 2f * pad;
+
+        float symbolsW = usePips ? max * pip + (max - 1) * gap : single ? pip : barW;
+        float textW = 0f;
+        if (text != null)
+        {
+            _textStyle.fontSize = (int)Mathf.Max(8f, fontPx);
+            textW = _textStyle.CalcSize(new GUIContent(text)).x + 4f * scale;
+        }
+        float width = pad + symbolsW + (text != null ? 4f * scale + textW : 0f) + pad;
+
+        // Nie breiter als das Feld: notfalls verkleinern.
+        float limit = plot.width * Mathf.Clamp(S.MaxWidth.Value, 0.5f, 5f);
+        if (width > limit && width > 0f)
+        {
+            float f = limit / width;
+            pip *= f; gap *= f; pad *= f; barW *= f; textW *= f; height *= f;
+            symbolsW = usePips ? max * pip + (max - 1) * gap : single ? pip : barW;
+            width = limit;
+            _textStyle.fontSize = (int)Mathf.Max(7f, fontPx * f);
+        }
+
+        float x = plot.center.x - width / 2f;
+        float y = S.Place.Value switch
+        {
+            Position.Oben => plot.yMin + plot.height * 0.08f,
+            Position.Mitte => plot.center.y - height / 2f,
+            _ => plot.yMax - plot.height * 0.08f - height,
+        };
+        x += Mathf.Clamp(S.OffsetX.Value, -0.5f, 0.5f) * plot.width;
+        y += Mathf.Clamp(S.OffsetY.Value, -0.5f, 0.5f) * plot.height;
+
+        // Würde die Anzeige (samt Namenszeile) das Info-Fenster des Spiels überlagern, nicht zeichnen.
+        if (_popupRectsActive)
+        {
+            float labelH = b.Label != null ? Mathf.Round(13f * TextScaleEff()) * 1.6f : 0f;
+            var full = S.Place.Value == Position.Oben
+                ? new Rect(x, y, width, height + labelH)
+                : new Rect(x, y - labelH, width, height + labelH);
+            if (OverlapsPopup(full)) return;
+        }
+
+        // Farben nach Typ: Rahmen, Hintergrund, Sterne, Zahl und Beschriftung in der Farbe der Kartenart.
+        int kind = S.TypeColorModeCfg.Value != TypeColorMode.Aus ? b.Kind : 0;
+        Color kc = kind > 0 ? KindColor(kind) : Color.white;
+
+        // Hintergrund
+        Panel(new Rect(x, y, width, height), kind);
+
+        // Name und Art als eigene Zeile direkt über der Stufe (bei Position Oben darunter).
+        _labelColor = kc;
+        _labelKind = kind;
+        if (b.Label != null) DrawLabel(plot, b.Label, x, y, width, height, scale);
+
+        float cx = x + pad;
+        float cy = y + (height - pip) / 2f;
+        Color on = atMax ? _cMax : (kind > 0 ? kc : _cFilled);
+
+        if (usePips)
+        {
+            for (int i = 0; i < max; i++)
+                DrawStar(new Rect(cx + i * (pip + gap), cy, pip, pip), i < level, on);
+        }
+        else if (single)
+        {
+            DrawStar(new Rect(cx, cy, pip, pip), true, on);
+        }
+        else
+        {
+            // Balken: bei bekannter Höchststufe anteilig gefüllt, ohne Grenze ganz gefüllt.
+            float frac = max > 0 ? Mathf.Clamp01((float)level / max) : 1f;
+            Fill(new Rect(cx, cy, barW, pip), _cEmpty);
+            Fill(new Rect(cx, cy, barW * frac, pip), on);
+        }
+
+        if (text != null)
+        {
+            var tr = new Rect(cx + symbolsW + 4f * scale, y, textW, height);
+            // leichter Schatten für Lesbarkeit
+            GUI.color = new Color(0f, 0f, 0f, 0.8f);
+            SharpLabel(new Rect(tr.x + 1f, tr.y + 1f, tr.width, tr.height), text, _textStyle);
+            GUI.color = atMax ? _cMax : kc;
+            SharpLabel(tr, text, _textStyle);
+            GUI.color = Color.white;
+        }
+    }
+
+    private void DrawLabel(Rect plot, string label, float badgeX, float badgeY, float badgeW, float badgeH, float scale)
+    {
+        int oldSize = _textStyle.fontSize;
+        float fontPx = Mathf.Max(8f, Mathf.Round(13f * TextScaleEff())); // Grundgröße 13 px bei 1080p (vorher 11) für bessere Lesbarkeit
+        _textStyle.fontSize = (int)fontPx;
+        var content = new GUIContent(label);
+        float pad = 4f * TextScaleEff(); // Namensfeld hängt nur an SchriftGroesse, nicht an der Sterngröße
+        float w = _textStyle.CalcSize(content).x + 2f * pad;
+        float h = fontPx + 2f * pad * 0.6f;
+        float limit = plot.width * Mathf.Clamp(S.MaxWidth.Value, 0.5f, 5f);
+        if (w > limit)
+        {
+            float f = limit / w;
+            _textStyle.fontSize = (int)Mathf.Max(6f, fontPx * f);
+            w = limit;
+        }
+        float x = badgeX + badgeW / 2f - w / 2f;
+        float y = S.Place.Value == Position.Oben ? badgeY + badgeH : badgeY - h;
+        Panel(new Rect(x, y, w, h), _labelKind);
+        var tr = new Rect(x + pad, y, w - 2f * pad, h);
+        var oldAlign = _textStyle.alignment;
+        var oldClip = _textStyle.clipping;
+        _textStyle.alignment = TextAnchor.MiddleCenter;
+        _textStyle.clipping = TextClipping.Clip;
+        // Farbige Schrift: kräftiger dunkler Schatten in zwei Richtungen, damit sie auf jedem Untergrund lesbar bleibt.
+        GUI.color = new Color(0f, 0f, 0f, 0.9f);
+        SharpLabel(new Rect(tr.x + 1f, tr.y + 1f, tr.width, tr.height), label, _textStyle);
+        if (_labelColor != Color.white) SharpLabel(new Rect(tr.x - 1f, tr.y + 1f, tr.width, tr.height), label, _textStyle);
+        GUI.color = _labelColor;
+        SharpLabel(tr, label, _textStyle);
+        GUI.color = Color.white;
+        _textStyle.alignment = oldAlign;
+        _textStyle.clipping = oldClip;
+        _textStyle.fontSize = oldSize;
+    }
+
+    /// <summary>Erreichte Stufe: farbiger Stern mit Schatten. Offene Stufe: dunkler Stern mit hellem Rand.</summary>
+    private void DrawStar(Rect r, bool filled, Color on)
+    {
+        r = Snap(r);
+        if (_star == null) { Fill(r, filled ? on : _cEmpty); return; }
+        if (filled)
+        {
+            GUI.color = new Color(0f, 0f, 0f, 0.7f);
+            GUI.DrawTexture(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), _star);
+            GUI.color = on;
+            GUI.DrawTexture(r, _star);
+        }
+        else
+        {
+            GUI.color = _cEmpty;
+            GUI.DrawTexture(r, _star);
+            if (_starOutline != null)
+            {
+                GUI.color = new Color(0.65f, 0.65f, 0.65f, 0.9f);
+                GUI.DrawTexture(r, _starOutline);
+            }
+        }
+    }
+
+    /// <summary>Auf ganze Bildschirmpixel runden: verhindert verschwommene Kanten und Schrift.</summary>
+    private static Rect Snap(Rect r)
+        => Rect.MinMaxRect(Mathf.Round(r.xMin), Mathf.Round(r.yMin), Mathf.Round(r.xMax), Mathf.Round(r.yMax));
+
+    private static void SharpLabel(Rect r, string text, GUIStyle style) => GUI.Label(Snap(r), text, style);
+
+    private GUIStyle _panelStyle;
+
+    /// <summary>Hintergrund im Stil der Spiel-Oberfläche: dunkles Petrol mit hellem Rand (Pixel-Look).</summary>
+    private readonly Dictionary<int, GUIStyle> _kindPanels = new();
+
+    /// <summary>Hintergrund einer Anzeige; mit kind > 0 dunkel in der Farbe der Kartenart, Rahmen hell in dieser Farbe.</summary>
+    private void Panel(Rect r, int kind)
+    {
+        if (kind <= 0) { Panel(r); return; }
+        int pk = kind + (S.TypeColorModeCfg.Value == TypeColorMode.Alternativ ? 10 : 0);
+        if (!_kindPanels.TryGetValue(pk, out var st) || st == null || st.normal.background == null)
+        {
+            var c = KindColor(kind);
+            byte B(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);
+            var fill = new Color32(B(c.r * 0.20f), B(c.g * 0.20f), B(c.b * 0.20f), 225);
+            var border = new Color32(B(c.r * 0.85f), B(c.g * 0.85f), B(c.b * 0.85f), 240);
+            var outer = new Color32(B(c.r * 0.08f), B(c.g * 0.08f), B(c.b * 0.08f), 235);
+            st = new GUIStyle();
+            st.normal.background = PanelTexture.Create(fill, border, outer);
+            st.border = new RectOffset(3, 3, 3, 3);
+            _kindPanels[pk] = st;
+        }
+        if (Event.current.type == EventType.Repaint)
+            st.Draw(Snap(r), false, false, false, false);
+    }
+
+    private void Panel(Rect r)
+    {
+        if (_panelStyle == null)
+        {
+            _panelStyle = new GUIStyle();
+            _panelStyle.normal.background = PanelTexture.Create(new Color32(14, 38, 40, 215), new Color32(62, 132, 124, 230), new Color32(6, 16, 18, 230));
+            _panelStyle.border = new RectOffset(3, 3, 3, 3);
+        }
+        if (Event.current.type == EventType.Repaint)
+            _panelStyle.Draw(Snap(r), false, false, false, false);
+    }
+
+    private void Fill(Rect r, Color c)
+    {
+        r = Snap(r);
+        GUI.color = c;
+        GUI.DrawTexture(r, _white);
+    }
+}
+
+/// <summary>Erzeugt einmalig eine weiße Stern-Textur mit weichen Kanten.</summary>
+internal static class StarTexture
+{
+    /// <param name="size">Kantenlänge in Pixeln.</param>
+    /// <param name="ring">0 = gefüllter Stern, sonst Randstärke (Anteil vom Radius) für einen Umriss.</param>
+    public static Texture2D Create(int size, float ring)
+    {
+        try
+        {
+            var outer = StarPolygon(size, 1f);
+            var inner = ring > 0f ? StarPolygon(size, 1f - ring) : null;
+
+            var pixels = new Color32[size * size];
+            const int ss = 4; // 4x4 Unterabtastung für glatte Kanten
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int hits = 0;
+                    for (int sy = 0; sy < ss; sy++)
+                    for (int sx = 0; sx < ss; sx++)
+                    {
+                        float px = x + (sx + 0.5f) / ss;
+                        float py = y + (sy + 0.5f) / ss;
+                        bool inside = Inside(outer, px, py) && (inner == null || !Inside(inner, px, py));
+                        if (inside) hits++;
+                    }
+                    byte a = (byte)(255 * hits / (ss * ss));
+                    pixels[y * size + x] = new Color32(255, 255, 255, a);
+                }
+            }
+
+            // Mit Mipmaps: die Sterne werden stark verkleinert gezeichnet und bleiben so sauber.
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Trilinear;
+            tex.SetPixels32(pixels);
+            tex.Apply(true);
+            tex.hideFlags = HideFlags.HideAndDontSave;
+            return tex;
+        }
+        catch (Exception e)
+        {
+            Plugin.Logger.LogWarning("Stern-Grafik konnte nicht erzeugt werden, nutze Vierecke. " + e.Message);
+            return null;
+        }
+    }
+
+    // Fünfzackiger Stern, Spitze nach oben. Texturen haben y nach oben.
+    private static Vector2[] StarPolygon(int size, float factor)
+    {
+        float cx = size / 2f, cy = size / 2f - size * 0.03f;
+        float rOuter = size * 0.49f * factor;
+        float rInner = rOuter * 0.48f;
+        var pts = new Vector2[10];
+        for (int i = 0; i < 10; i++)
+        {
+            float r = (i % 2 == 0) ? rOuter : rInner;
+            float ang = Mathf.PI / 2f + i * Mathf.PI / 5f;
+            pts[i] = new Vector2(cx + r * Mathf.Cos(ang), cy + r * Mathf.Sin(ang));
+        }
+        return pts;
+    }
+
+    private static bool Inside(Vector2[] poly, float x, float y)
+    {
+        bool inside = false;
+        for (int i = 0, j = poly.Length - 1; i < poly.Length; j = i++)
+        {
+            if ((poly[i].y > y) != (poly[j].y > y) &&
+                x < (poly[j].x - poly[i].x) * (y - poly[i].y) / (poly[j].y - poly[i].y) + poly[i].x)
+                inside = !inside;
+        }
+        return inside;
+    }
+}
+
+/// <summary>Weiße, kantengeglättete Raute (für die isometrischen Felder), wird per GUI.color eingefärbt.</summary>
+internal static class DiamondTexture
+{
+    public static Texture2D Create(int w, int h)
+    {
+        try
+        {
+            var pixels = new Color32[w * h];
+            const int ss = 4;
+            float cx = w / 2f, cy = h / 2f;
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int hits = 0;
+                for (int sy = 0; sy < ss; sy++)
+                for (int sx = 0; sx < ss; sx++)
+                {
+                    float px = x + (sx + 0.5f) / ss, py = y + (sy + 0.5f) / ss;
+                    if (Math.Abs(px - cx) / cx + Math.Abs(py - cy) / cy <= 1f) hits++;
+                }
+                pixels[y * w + x] = new Color32(255, 255, 255, (byte)(255 * hits / (ss * ss)));
+            }
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.SetPixels32(pixels);
+            tex.Apply();
+            tex.hideFlags = HideFlags.HideAndDontSave;
+            return tex;
+        }
+        catch (Exception e)
+        {
+            Plugin.Logger.LogWarning("Rauten-Textur konnte nicht erzeugt werden: " + e.Message);
+            return null;
+        }
+    }
+}
+
+/// <summary>Kleine Kachel für Schaltflächen im Stil des Spiels: Fläche, heller Rand, dunkle Außenkante.</summary>
+internal static class PanelTexture
+{
+    public static Texture2D Create(Color32 fill, Color32 border, Color32 outer)
+    {
+        const int n = 12;
+        var px = new Color32[n * n];
+        for (int y = 0; y < n; y++)
+        for (int x = 0; x < n; x++)
+        {
+            int d = Math.Min(Math.Min(x, y), Math.Min(n - 1 - x, n - 1 - y));
+            bool corner = (x == 0 || x == n - 1) && (y == 0 || y == n - 1);
+            px[y * n + x] = corner ? new Color32(0, 0, 0, 0) : d == 0 ? outer : d == 1 ? border : fill;
+        }
+        var tex = new Texture2D(n, n, TextureFormat.RGBA32, false);
+        tex.filterMode = FilterMode.Point; // Pixel-Look wie im Spiel
+        tex.wrapMode = TextureWrapMode.Clamp;
+        tex.SetPixels32(px);
+        tex.Apply();
+        tex.hideFlags = HideFlags.HideAndDontSave;
+        return tex;
+    }
+}

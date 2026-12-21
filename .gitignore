@@ -1,0 +1,36 @@
+# Build-Ausgaben
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.bak
+*.rsp
+*.rsp.mod
+
+# Spieldateien und BepInEx gehören nicht ins Repository
+BepInEx/
+dotnet/
+interop/
+Mod-Paket/
+version.dll
+doorstop_config.ini
+.doorstop_version
+TauSans.ttf
+*.ico
+
+# Persönliche Einstellungen und Spielstände
+*.cfg
+launcher.ini
+nils.ninekings.*.txt
+GameSnapshot*.json
+Sicherungen/
+LogOutput.log
+
+# Werkzeuge
+.vs/
+.vscode/
+*.user
+*.zip
+Thumbs.db
+desktop.ini

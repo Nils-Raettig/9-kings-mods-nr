@@ -1,0 +1,91 @@
+2	9 Kings Tile Info
+3	1 - Keys
+5	Shows or hides the level displays on the tiles.
+7	Reloads this file without restarting the game.
+9	Switches the damage number on the tiles and the values in the hover window to percent (100 % = best tile in that category) and back. Shift+key writes the maximum values of all tiles to the log.
+10	5 - Percent
+12	true = values are shown as a percentage of the best tile. Saved automatically when toggled in the game.
+14	true = the damage number on the tiles and the values in the hover window (from 1,000) are written readably: 1,450,000 instead of 1450000, 89,187.1 instead of 89187.1, 40.1 M instead of 4.01E+7, 2.15 B instead of 2.15E+9 (applies while the percentage view is off).
+15	2 - Display
+17	true = the displays are visible right after the game starts.
+19	true = the displays stay visible during a battle too. Default: only on the normal map.
+21	true = the displays are visible during card selection when you look at your own tiles via the eye icon.
+23	true = while a card is dragged with the left mouse button held, tiles that are not unlocked yet are highlighted red.
+25	true = in expansion mode (unlocking new tiles), tiles that are not unlocked yet are highlighted blue.
+27	What is hidden while the mouse is over a tile and the game shows its own info there: Ueberdeckt = exactly the displays that would overlap the game's info window (if the window cannot be found, all), Nachbarn = this tile and all adjacent tiles (also diagonally), Feld = only this tile, Alle = all displays, Aus = hide nothing.
+29	true = the displays disappear while a game menu is open (reward selection, merchant, edicts, diplomat, prophet, year overview, pause menu, compendium, game over etc.).
+31	Names of menus (comma-separated) for which the displays should stay visible anyway. Which menu is currently hiding the displays is written to BepInEx\\LogOutput.log, e.g. 'Feldanzeige ausgeblendet: Shop'. Shift+key writes the state of all menus to the log. Possible names: ShowingUI, ShowingSingleUI, Shop, Merchant, Policy, Diplomat, Prophet, YearShowcase, Cataclysm, EndUI, Stats, PauseMenu.
+32	4 - Button
+34	true = the game has a button to turn the display on and off (like F10).
+36	Distance of the button from the left edge, as a share of the screen width (0 = far left, 1 = far right).
+38	Distance of the button from the top edge, as a share of the screen height (0 = top, 1 = bottom). Default: below the round buttons on the left.
+40	Empty = automatically use the game's font. Otherwise part of the font name (the available names are in the log after starting).
+42	true = the card's name is shown above the stars (in the game language).
+44	true = the card's type is shown above the stars (building, troop etc.).
+46	true = the number is also shown next to the stars, e.g. 3/5.
+48	true = if you have the edict that lets your own king's cards level up one step higher, the display shows correspondingly more stars for those cards (e.g. 4 instead of 3).
+50	true = for troop tiles the number of units is shown after the level, e.g. '3/5  ×12'. Buildings and the castle have no unit count.
+52	Where on the tile the display sits: Oben (top), Mitte (middle) or Unten (bottom).
+54	Size factor for stars, bar and the number next to them (e.g. 0.8 or 1.5). Adjustable in the game with - and + in the \"Stars\" row. How wide the display may become at most is set by MaxBreite.
+56	true = the display grows with the screen resolution (reference: 1080 pixels height), e.g. one third larger at 1440p. Groesse applies in addition.
+58	Size factor for the text above the stars (name, type), independent of the stars. Adjustable in the game with - and + in the \"Text\" row.
+60	Moves the displays on the tiles right (positive) or left (negative), as a share of the tile width (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.
+62	Moves the displays on the tiles down (positive) or up (negative), as a share of the tile height (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.
+64	How wide the display may be at most, as a multiple of the tile width (1 = never wider than the tile). Larger values allow larger displays, which can then reach over neighbouring tiles.
+66	Up to this maximum level, the level is shown as a row of stars. Above that (and for cards without a level limit) a bar is shown.
+67	3 - Colours
+69	Colour for reached levels (HTML colour code).
+71	Colour for levels not reached yet.
+74	Colour when the maximum level is reached.
+76	Colour of the red highlight for tiles not unlocked yet when dragging a card.
+79	Colour of the blue highlight for tiles not unlocked yet in expansion mode.
+81	Red (locked) and blue (free) tile highlights: WieBisher = when dragging a card, in eye view and in expansion mode; Immer = always; Aus = never. Can be toggled in the game with the \"Tiles\" button.
+83	true = when you look at your own tiles via the eye icon during card selection, tiles not unlocked yet are highlighted red and free tiles blue, as when dragging a card.
+85	true = while a card is dragged, tiles that already hold an identical card are highlighted green.
+88	Colour of the green highlight for tiles with an identical card when dragging.
+90	true = while a card is dragged, unlocked empty tiles are highlighted blue.
+92	true = every display (frame, background, stars, number, name and type) is kept in the colour of its card type (troop, tower, building, base, spell); false = default colours. Can be toggled in the game with the \"Colours by type\" button.
+94	Colours by card type: Aus = default colours; An = troop light red, tower light blue, building light green, base light yellow, spell light violet; Alternativ = colours that stand out clearly from the red, blue and green tile highlights (troop orange, tower turquoise, building yellow, base silver-white, spell violet). Can be toggled in the game with the \"Colours by type\" button. Replaces TypFarben.
+97	Alternative colour for troops.
+99	Alternative colour for towers.
+102	Alternative colour for buildings.
+104	Alternative colour for the base.
+107	Alternative colour for spells.
+109	Colour of the blue highlight for free tiles when dragging a card.
+112	Text colour for troops.
+115	Text colour for towers.
+118	Text colour for buildings.
+121	Text colour for the base (castle).
+124	Text colour for spells.
+132	 (key)
+162	Error: 
+195	Castle
+196	Building
+201	Tile levels:
+202	(unlimited)
+263	Text
+264	 (button)
+269	Position
+270	Default
+271	Levels: on
+272	Levels: off
+273	Levels
+274	Stars
+275	Values: %
+276	Values: number
+277	Tiles: normal
+278	Colours by type: off
+279	Colours by type: on
+280	Colours by type: alt.
+281	Tiles: always
+282	Tiles: off
+322	M
+323	B
+324	T
+325	Qa
+326	Qi
+327	Sx
+332	(hidden) 
+333	no values
+340	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+341	Can be changed in the game with the A- and A+ switches.

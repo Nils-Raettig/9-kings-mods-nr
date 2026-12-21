@@ -1,0 +1,5 @@
+﻿Prozent.cs	return t.Replace(',', '\u0001').Replace('.', ',').Replace('\u0001', '.');	return t;
+Prozent.cs	return v.ToString("0.##E+0", CultureInfo.InvariantCulture).Replace('.', ',');	return v.ToString("0.##E+0", CultureInfo.InvariantCulture);
+Prozent.cs	scaled.ToString(fmt, CultureInfo.InvariantCulture).Replace('.', ',') + " " + Units[idx]	scaled.ToString(fmt, CultureInfo.InvariantCulture) + " " + Units[idx]
+Prozent.cs	return s.Replace('.', ',') + " %";	return s + " %";
+Plugin.cs	$"St. {level}"	$"Lv. {level}"

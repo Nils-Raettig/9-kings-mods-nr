@@ -1,0 +1,109 @@
+# 9 Kings Mods and GameStar Mod Launcher
+
+🇩🇪 [Deutsche Version](README.md)
+
+Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Everything is available in German and English.
+
+> Made with the help of AI (Claude).
+
+![GameStar Mod Launcher](docs/bilder/launcher.png)
+
+## The mods
+
+| Mod | File | Version | What it does |
+|---|---|---|---|
+| Tile Info | `NineKingsFeldAnzeige.dll` | 3.25.0 | Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. Readable damage numbers, percentage view compared to the best tile (F2), coloured tile highlights while dragging a card. |
+| Statistics | `NineKingsStatistik.dll` | 1.18.0 | "Statistics" button in the main and pause menu (or F4): level, highest win, runs, most years, unlocked perks and play time for each of the nine kings. |
+| Perk Shelf | `NineKingsAblage.dll` | 1.12.1 | Two shelves "Not" and "Maybe" in the perk selection before a run, so the long row stays easy to scan. |
+| Low-PC Mode | `NineKingsNotebook.dll` | 1.6.0 | Less graphics load for weak PCs and laptops: resolution scale, particles, frame rate cap and more in the "Performance" menu. F3 toggles it live. |
+| Speed Mod | `NineKingsSpeedMod.dll` | 1.4.0 | Two extra speed rows: TILES (everything outside battle) and BATTLE, each 1x to 50x. |
+| StutterFix | `NineKingsRuckelFix.dll` | 1.0.0 | Fixes stutters in big late-game battles, where the game tries thousands of times to unlock an achievement and writes expensive log lines. |
+| Save Backup | `NineKingsSicherung.dll` | 1.1.0 | Backs up your save automatically every time the game starts and saves. The launcher can restore the backups. |
+
+There is also `NineKingsSpielstandOrdner.dll` (1.0.0), a small helper mod of the launcher for separate saves per game version. It does not appear in the mod list.
+
+The folders under [`mods/`](mods) contain detailed guides (German) and example settings.
+
+## GameStar Mod Launcher
+
+A Windows program that starts 9 Kings and manages the mods:
+
+- finds the GOG version, the Steam version and the Steam demo on its own,
+- turns mods on and off with check boxes and explains every mod,
+- installs BepInEx and all mods into a game version that lacks them,
+- restores backups of the Save Backup mod and manages separate or shared saves,
+- shows a progress window during the very first start with BepInEx.
+
+Details: [`launcher/EN/README.md`](launcher/EN/README.md) (German: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md)).
+
+## Installation
+
+### With the launcher
+
+The ready-made packages are under [**Releases**](https://github.com/GameStar-Tech-NR/9-kings-mods-gamestar/releases/latest): `GameStar-Mod-Launcher_1.21_EN.zip` (English) or `GameStar-Mod-Launcher_1.21_DE.zip` (German). Unzip the folder and start `GameStar-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+
+### By hand
+
+1. Download **BepInEx 6** for Unity IL2CPP (Windows x64). The launcher's mod package uses build `6.0.0-be.788`: <https://builds.bepinex.dev/projects/bepinex_be>
+2. Unzip it into the 9 Kings game folder (where `9Kings.exe` is) and start the game once. BepInEx creates its folders. The first start takes a few minutes.
+3. Copy the mod DLLs you want to `<game folder>\BepInEx\plugins\`.
+4. After the first start, each mod's settings are in `<game folder>\BepInEx\config\nils.ninekings.*.cfg`.
+
+BepInEx itself is not part of this repository. It is licensed under the LGPL-2.1 and provided by the BepInEx team: <https://github.com/BepInEx/BepInEx>
+
+## Building
+
+### Mods
+
+Requirements: .NET SDK 6 or newer and a game installation in which BepInEx 6 has run once (so that `BepInEx\interop\` exists). The mods are built against the files of that installation; the game files themselves are not in the repository.
+
+```
+cd mods\FeldAnzeige\EN
+dotnet build -c Release -p:GameDir="C:\Program Files (x86)\GOG Galaxy\Games\9 Kings"
+```
+
+`GameDir` is the game folder. Build in the `DE` folder for the German version.
+
+### Launcher
+
+The launcher only needs the C# compiler that comes with Windows (.NET Framework 4.x):
+
+```
+launcher\EN\build.cmd
+```
+
+The program icon (`src\spiel.ico`) is the game's icon and therefore not in the repository. Without it, `build.cmd` builds the launcher without its own icon. The game's pixel font (TauSans) is not included either; the launcher reads it from the game files on first start.
+
+## Layout
+
+```
+launcher/
+  DE/  EN/            launcher source (C#, WinForms) and build.cmd
+mods/
+  <Mod>/
+    DE/  EN/          source of the German and English version with .csproj
+    EN/uebersetzung/  translation tables (strings.tsv, en.tsv, manuell.tsv)
+    ANLEITUNG.md      detailed guide (German)
+    *.cfg.beispiel    example settings
+  SpielstandOrdner/   launcher helper mod
+tools/uebersetzung/   PowerShell scripts for the English version
+docs/bilder/          screenshots
+```
+
+## English version
+
+The German version is the original. The English one is made like this:
+
+1. `tools\uebersetzung\extrahieren.ps1 -Von mods\<Mod>\DE -Aus strings.tsv` collects all texts.
+2. `en.tsv` holds the translation for each number, `manuell.tsv` lists places adjusted by hand (e.g. number format).
+3. `tools\uebersetzung\anwenden.ps1 -Liste strings.tsv -Uebers en.tsv -Von mods\<Mod>\DE -Nach mods\<Mod>\EN` writes the translated sources.
+
+## Notes
+
+- This is a fan project, not affiliated with Sad Socket, the developer of 9 Kings. No game files are included.
+- The mods don't change any game files. To remove them, delete the DLLs from `BepInEx\plugins` or untick them in the launcher.
+- Made with the help of AI (Claude).
+
+## License
+
+See [LICENSE](LICENSE).

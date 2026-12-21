@@ -1,0 +1,47 @@
+## Diese Datei legt die Mod beim ersten Start selbst an unter:
+## <Spielordner>\BepInEx\config\nils.ninekings.speedmod.cfg
+## Hier nur als Vorschau. Änderungen dort machen, dann im Spiel F9 drücken.
+
+[1 - Felder (Effekte und Verbesserungen)]
+
+## Schaltet das Tempo außerhalb des Kampfes eine Stufe hoch (Effekte, Verbesserungen, Jahreswechsel auf den Feldern). Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+Taste = F6
+
+## Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.
+Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
+
+## Text vor der Knopfreihe im Spiel.
+Beschriftung = FELDER
+
+[2 - Kampf]
+
+## Schaltet das Kampftempo eine Stufe hoch. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+Taste = F7
+
+## Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe ist der Startwert.
+Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
+
+## Text vor der Knopfreihe im Spiel.
+Beschriftung = KAMPF
+
+[3 - Allgemein]
+
+## Setzt beide Schalter auf ihre erste Stufe zurück.
+ZuruecksetzenTaste = F8
+
+## Liest diese Datei neu ein, ohne das Spiel neu zu starten (z.B. nach dem Ändern der Stufen).
+KonfigNeuLadenTaste = F9
+
+[4 - Darstellung]
+
+## Zeigt die Knopfreihen unter der Tempo-Anzeige des Spiels oben rechts.
+KnoepfeAnzeigen = true
+
+## Größe der Knöpfe. 1 = passend zu den Tempo-Knöpfen des Spiels, 1.5 = anderthalbmal so groß.
+Groesse = 1
+
+## Verschiebt die Knöpfe nach rechts (positiv) oder links (negativ), in Spiel-Pixeln.
+VerschiebungX = 0
+
+## Verschiebt die Knöpfe nach oben (positiv) oder unten (negativ), in Spiel-Pixeln.
+VerschiebungY = 0

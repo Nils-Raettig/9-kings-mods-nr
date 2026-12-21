@@ -1,0 +1,18 @@
+﻿Menu.cs	$"Alles auf einmal: Skala {NotebookSettings.PresetScale * 100f:0} %, Kantenglättung und HDR aus, {NotebookSettings.PresetParticles:0} % Partikel, max. {NotebookSettings.PresetCap} FPS"	$"Everything at once: scale {NotebookSettings.PresetScale * 100f:0} %, anti-aliasing and HDR off, {NotebookSettings.PresetParticles:0} % particles, max. {NotebookSettings.PresetCap} FPS"
+Menu.cs	$"Im Low-PC-Modus höchstens {NotebookSettings.PresetScale * 100f:0} %. Beim Ausschalten gilt wieder dein Wert ({S.RenderScale.Value * 100f:0} %)."	$"At most {NotebookSettings.PresetScale * 100f:0} % in Low-PC Mode. When turned off, your value applies again ({S.RenderScale.Value * 100f:0} %)."
+Menu.cs	$"Blut, Explosionen, Funken. Im Low-PC-Modus höchstens {NotebookSettings.PresetParticles:0} %."	$"Blood, explosions, sparks. At most {NotebookSettings.PresetParticles:0} % in Low-PC Mode."
+Menu.cs	$"Im Low-PC-Modus {NotebookSettings.PresetBgFps} FPS."	$"{NotebookSettings.PresetBgFps} FPS in Low-PC Mode."
+Menu.cs	$"Im Low-PC-Modus {NotebookSettings.PresetCap} FPS."	$"{NotebookSettings.PresetCap} FPS in Low-PC Mode."
+Menu.cs	$"Änderungen wirken sofort und werden gespeichert.   {S.ToggleKey.Value}: Low-PC-Modus im Spiel umschalten   ·   Esc: schließen"	$"Changes take effect immediately and are saved.   {S.ToggleKey.Value}: toggle Low-PC Mode in the game   ·   Esc: close"
+Menu.cs	on ? "ON" : "AUS"	on ? "ON" : "OFF"
+Plugin.cs	$" (Skala {s.EffectiveScale * 100f:0} %, Partikel {s.ParticleFactor * 100f:0} %{(s.FpsCap > 0 ? $", max. {s.FpsCap} FPS" : "")})"	$" (scale {s.EffectiveScale * 100f:0} %, particles {s.ParticleFactor * 100f:0} %{(s.FpsCap > 0 ? $", max. {s.FpsCap} FPS" : "")})"
+Plugin.cs	$"Auflösung {a.renderScale * 100f:0} %"	$"Resolution {a.renderScale * 100f:0} %"
+Plugin.cs	$" (Spiel {_origScale * 100f:0} %)"	$" (game {_origScale * 100f:0} %)"
+Plugin.cs	"HDR " + (a.supportsHDR ? "an" : "off")	"HDR " + (a.supportsHDR ? "on" : "off")
+Plugin.cs	$"Partikel {s.ParticleFactor * 100f:0} % ({hidden} ausgeblendet)"	$"Particles {s.ParticleFactor * 100f:0} % ({hidden} hidden)"
+Plugin.cs	$"VSync an{(s.FpsCap > 0 ? " (Obergrenze greift nicht)" : "")}"	$"VSync on{(s.FpsCap > 0 ? " (limit has no effect)" : "")}"
+Plugin.cs	$"Hintergrund {s.BgFps} FPS"	$"Background {s.BgFps} FPS"
+Plugin.cs	$" (Skala {s.Scale * 100f:0} %, Partikel {s.ParticleFactor * 100f:0} %)"	$" (scale {s.Scale * 100f:0} %, particles {s.ParticleFactor * 100f:0} %)"
+Plugin.cs	1 % tief: {_fpsLow:0}	1 % low: {_fpsLow:0}
+Plugin.cs	$"Auflösungsskala {Settings.Scale:0.00}, Partikel {Settings.ParticleFactor * 100f:0} %, "	$"Resolution scale {Settings.Scale:0.00}, particles {Settings.ParticleFactor * 100f:0} %, "
+Plugin.cs	$"Umschalten mit {Settings.ToggleKey.Value}, FPS-Anzeige mit Shift+{Settings.ToggleKey.Value}"	$"toggle with {Settings.ToggleKey.Value}, FPS display with Shift+{Settings.ToggleKey.Value}"

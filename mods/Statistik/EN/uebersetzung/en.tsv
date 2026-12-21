@@ -1,0 +1,117 @@
+3	Pause menu buttons: 
+11	Click: 
+14	Button could not be added to the pause menu: 
+17	Esc protection for the pause menu (
+18	) not possible: 
+20	9 Kings Statistics
+22	Level sync not possible: 
+24	Esc protection for the pause menu not possible: 
+25	1 - Controls
+27	Opens or closes the statistics page (in the main menu).
+29	true = an extra 'Statistics' button appears in the main menu above 'Quit'.
+31	Statistics
+32	Label of the button in the main menu.
+34	true = the 'Statistics' button also appears in the pause menu, which opens with Esc during a run.
+36	true = the key also opens the statistics during a run in progress.
+37	2 - Display
+39	Size factor for the statistics page, e.g. 0.9 or 1.1.
+41	true = the statistics use the game's font. false = Unity's default font.
+43	Toggles the skull marker on the open statistics page.
+45	Switches the colouring of the difficulty squares on the open statistics page.
+49	Colours of the squares for the highest win: Groups (difficulty 1-9 red, 10-17 yellow, 18-25 green, each getting brighter), Single colour (gold), Gradient (violet, the higher the brighter and more vivid).
+51	Toggles the hourglass marker on the open statistics page.
+53	true (default) = the three kings with the least play time get an hourglass next to their name. As long as no king has any value yet, the switch starts off.
+55	true = the three kings with the lowest highest win get a skull, followed in brackets by the number of that win. Tie: less play time first. Can also be toggled at the top right of the statistics page. Default: on. As long as no king has any value yet, the switch starts off.
+56	3 - Years
+58	Added to the game's internal year counter. Only change it if the years per king are always off by one.
+60	true = runs in challenge mode count towards the best years per king.
+61	Statistics active.
+62	Error in Update: 
+63	Error in OnGUI: 
+64	King of Nothing
+65	King of Spells
+66	King of Blood
+67	King of Greed
+68	King of Progress
+69	King of Stone
+70	King of Nomads
+71	King of Nature
+72	King of Time
+74	Years 
+76	Years state: 
+78	Run
+83	Interim
+84	Years from interim state: 
+88	Save
+89	Years from save: 
+90	Years per difficulty from file: 
+91	Best values not readable: 
+92	# 9 Kings Statistics: most years in one run per king (counted by the mod)
+93	# King;Years
+94	# Per difficulty: S;King;Difficulty;Years
+95	Best values could not be saved: 
+97	Years in run: 
+98	Main menu detected.
+100	Removing from the statistics button: 
+101	Button 'Statistics' added to the main menu (copy of 
+102	Button could not be added to the main menu: 
+103	Skull: 
+104	Hourglass: 
+105	Statistics opened.
+106	Difficulties: 
+121	Save not found.
+123	Best years not found in the save.
+124	Best years: 
+125	XP per level (GetXpForLevel): 
+127	XP table: 
+129	Statistics font: 
+131	Game font not found: 
+132	BACK
+133	Statistics of the Kings
+134	<b>Win colours</b>\nClick or key switches the colours of the squares for the highest win:\n
+135	<b>Groups</b> (default): difficulty 1-9 red, 10-17 yellow, 18-25 green, each getting more vivid towards the end of the group\n
+136	<b>Single colour</b>: all gold\n<b>Gradient</b>: violet, the higher the level, the brighter and more vivid
+137	Text
+138	<b>Text size</b>\nA– and A+ enlarge or shrink this page including its text in 10 % steps. It is always based on the size of the game window. If the page no longer fits, the cards move into fewer columns and the page can be scrolled with the mouse wheel. Saved.
+139	* Counted from the first installation of the mod on     Bars: compared to the best king
+140	     Mouse wheel: scroll
+141	Statistics text size: 
+142	Statistics: Back clicked.
+143	Statistics: click outside the page, closing.
+144	Win colours: 
+147	Hourglass marker: 
+148	on
+149	off
+150	Skull marker: 
+151	TOTAL RUNS
+152	MOST YEARS IN ONE RUN
+153	TOTAL PLAY TIME
+154	KINGS WITH A WIN
+155	UNIVERSAL PERKS
+157	Not in the demo
+158	Not unlocked
+159	 (– years*)
+160	Highest win: none yet
+161	Runs
+162	Most years *
+163	Own perks
+164	Play time
+165	MISSING IN THE DEMO
+166	This king is only available in the full version.
+167	Size and colour show the rank: <color=#F2382E>red and large</color> = rank 1 (weakest), 
+168	<color=#FFD138>yellow and medium</color> = rank 2, <color=#59D959>green and small</color> = rank 3, <color=#A8A8AD>grey and medium</color> = tie: two or more kings did exactly the same.
+169	<b>Skull</b>\n
+170	Marks the three weakest kings. Order:\n
+171	1. lowest highest win (no win = lowest)\n
+172	2. with the same win: fewer years on exactly this difficulty*\n
+173	3. without a years value: weaker than kings with a years value, among them less play time counts\n
+174	The number in brackets is the number of the highest win (0 = none yet).\n
+175	<b>Hourglass</b>\n
+176	Marks the three kings with the least play time. With equal play time, the one with the lower highest win comes first.\n
+180	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+181	Can be changed in the game with the A- and A+ switches.
+182	Skull / hourglass:
+183	Rank 1
+184	Rank 2
+185	Rank 3
+186	Tie (exactly the same result)

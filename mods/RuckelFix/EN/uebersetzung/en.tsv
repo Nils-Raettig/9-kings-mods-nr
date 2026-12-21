@@ -1,0 +1,14 @@
+3	9 Kings StutterFix
+4	Stack traces for log and warning messages turned off (errors keep their stack trace).
+5	Stack traces could not be turned off: 
+6	1 - Achievements
+8	Lets only one unlock attempt per achievement through every few seconds instead of thousands per battle. 
+9	Achievements are still unlocked if you are signed in to GOG.
+11	How long further attempts for the same achievement are dropped after an attempt. Allowed: 1 to 3600.
+14	Turns off the stack traces of normal Unity log and warning messages. That makes every log line much cheaper. 
+15	Error messages (errors/exceptions) keep their stack trace.
+16	3 - Measurement
+18	Writes every stutter (a frame takes longer than the threshold) to the log, with the number of achievement calls in that frame.
+20	From how many milliseconds per frame a stutter is logged. Allowed: 50 to 5000.
+22	With Shift held, this key writes a summary to the log (stutters and achievement calls since last time).
+24	Achievement brake could not be installed: 

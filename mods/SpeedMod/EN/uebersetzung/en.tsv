@@ -1,0 +1,34 @@
+3	1 - Tiles (effects and upgrades)
+5	Raises the speed outside battle by one step (effects, upgrades, year change on the tiles). With Shift held, one step down.
+7	Speed steps, separated by commas. The first step is the starting value (1 = normal speed). Decimals with a dot, e.g. 1.5. Allowed: 0.1 to 100.
+9	TILES
+10	Text in front of the button row in the game.
+11	2 - Battle
+12	Raises the battle speed by one step. With Shift held, one step down.
+13	Speed steps for battle, separated by commas. The first step is the starting value.
+14	BATTLE
+15	3 - General
+17	Resets both rows to their first step.
+19	Reloads this file without restarting the game (e.g. after changing the steps).
+20	4 - Display
+22	Shows the button rows below the game's speed display at the top right.
+24	Size of the buttons. 1 = matching the game's speed buttons, 1.5 = one and a half times as big.
+26	Moves the buttons right (positive) or left (negative), in game pixels.
+28	Moves the buttons up (positive) or down (negative), in game pixels.
+30	true = below the button rows there is a TEXT row with A- and A+ to change the text size of the buttons in the game.
+32	Buttons could not be shown, trying again in 5 s: 
+33	Core.Game.GetGameSpeed() not available, using speed 1 as base. 
+34	Battle detection (Core.Wave.Data.CombatOn) not available. Only the tiles step is used. 
+35	The game's speed buttons are not visible yet, waiting before adding the rows.
+42	TEXT  A-  100 %  A+
+44	TEXT
+46	Text size of speed buttons: 
+50	No game font found, using the default font.
+52	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+53	Can be changed in the game with the A- and A+ switches.
+55	true = after choosing a blessing, the highlight on the affected tiles stays visible as long as at normal speed when the tiles speed is raised.
+57	The blessing highlight stays visible for at most this many real seconds.
+61	Blessing highlight: 
+62	 not intercepted: 
+63	 places intercepted.
+64	Blessing highlight could not be hidden: 

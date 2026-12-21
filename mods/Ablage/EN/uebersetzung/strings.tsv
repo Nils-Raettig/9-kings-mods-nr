@@ -1,0 +1,106 @@
+1	Plugin.cs	nils.ninekings.ablage
+2	Plugin.cs	9 Kings Faehigkeiten-Ablage
+3	Plugin.cs	1 - Tasten
+4	Plugin.cs	Taste
+5	Plugin.cs	Schaltet die Ablagefelder ein oder aus. Ausgeschaltet stehen alle Fähigkeiten wieder in der normalen Reihe. Shift+Taste schreibt den Aufbau des Fähigkeiten-Bildschirms ins Log (für die Fehlersuche).
+6	Plugin.cs	NotTaste
+7	Plugin.cs	Maus über eine Fähigkeit halten und diese Taste drücken: Fähigkeit kommt ins Feld 'Not'.
+8	Plugin.cs	MaybeTaste
+9	Plugin.cs	Maus über eine Fähigkeit halten und diese Taste drücken: Fähigkeit kommt ins Feld 'Maybe'.
+10	Plugin.cs	ZurueckTaste
+11	Plugin.cs	Maus über eine Fähigkeit in einem Feld halten und diese Taste drücken: Fähigkeit kommt zurück in die normale Reihe.
+12	Plugin.cs	2 - Anzeige
+13	Plugin.cs	Groesse
+14	Plugin.cs	Größenfaktor für die Felder (z.B. 0.8 oder 1.3).
+15	Plugin.cs	SymbolGroesse
+16	Plugin.cs	Größe eines Fähigkeiten-Symbols in den Feldern (Pixel bei 1080p).
+17	Plugin.cs	FeldBreite
+18	Plugin.cs	Breite eines Feldes (Pixel bei 1080p). Es passen so viele Fähigkeiten nebeneinander, wie Platz ist.
+19	Plugin.cs	FeldHoehe
+20	Plugin.cs	Höhe eines Feldes (Pixel bei 1080p). Passen nicht alle Fähigkeiten hinein, lässt sich das Feld mit dem Mausrad blättern.
+21	Plugin.cs	NamenSchrift
+22	Plugin.cs	Schriftgröße der Namen unter den Symbolen (bei 1080p).
+23	Plugin.cs	NamenAnzeigen
+24	Plugin.cs	true = unter jedem Symbol steht der Name der Fähigkeit.
+25	Plugin.cs	SpielSchrift
+26	Plugin.cs	true = die Felder nutzen die Schriftarten des Spiels. false = einfache Standardschrift.
+27	Plugin.cs	SpielErklaerungGroesse
+28	Plugin.cs	Größe des Erklärtextes des Spiels unten in der Mitte (zur gewählten Fähigkeit), als Anteil der Originalgröße. 
+29	Plugin.cs	Der Text bekommt außerdem Zeilenumbrüche, damit er nicht unter den Ablagefeldern verschwindet. 1 = Originalgröße.
+30	Plugin.cs	4 - Ton
+31	Plugin.cs	TonZurueck
+32	Plugin.cs	Name des Tons, der beim Zurücklegen einer Fähigkeit in die Reihe gespielt wird. Wird automatisch gelernt, sobald du einmal eine Fähigkeit aus dem Raster nimmst. Leer lassen = neu lernen.
+33	Plugin.cs	3 - Position
+34	Plugin.cs	NotX
+35	Plugin.cs	Linke Kante des Feldes 'Not' (0 = linker Bildschirmrand, 1 = rechter). Wird beim Verschieben mit der Maus gespeichert.
+36	Plugin.cs	NotY
+37	Plugin.cs	Obere Kante des Feldes 'Not' (0 = oben, 1 = unten).
+38	Plugin.cs	MaybeX
+39	Plugin.cs	Linke Kante des Feldes 'Maybe'.
+40	Plugin.cs	MaybeY
+41	Plugin.cs	Obere Kante des Feldes 'Maybe'.
+42	Plugin.cs	Ablage-Datei konnte nicht gelesen werden: 
+43	Plugin.cs	# 9 Kings Faehigkeiten-Ablage: Feld <Tab> Koenig <Tab> Ansicht <Tab> Faehigkeit
+44	Plugin.cs	Ablage-Datei konnte nicht gespeichert werden: 
+45	Plugin.cs	Faehigkeiten-Ablage aktiv.
+46	Plugin.cs	Fehler in Update: 
+47	Plugin.cs	Fehler in OnGUI: 
+48	Plugin.cs	Ton-Beobachtung nicht moeglich: 
+49	Plugin.cs	Ton beim Herausnehmen aus dem Raster: 
+50	Plugin.cs	Ton fuer 'zurueck in die Reihe' gelernt: 
+51	Plugin.cs	Ton nicht abspielbar: 
+52	Plugin.cs	nils.ninekings.ablage.txt
+53	Plugin.cs	Erklärtext des Spiels nicht anpassbar: 
+54	Plugin.cs	Fähigkeiten konnten nicht gelesen werden: 
+55	Plugin.cs	Fähigkeiten lassen sich dauerhaft nicht lesen, die Ablage wird abgeschaltet. Vermutlich hat ein Spielupdate den Code geändert. Bitte Shift+
+56	Plugin.cs	 drücken und das Log schicken.
+57	Plugin.cs	Schrift der Felder: 
+58	Plugin.cs	Standard
+59	Plugin.cs	Spielschrift nicht gefunden: 
+60	Plugin.cs	} (Besitzer {p.Owner}, universell {univ})
+61	Plugin.cs	Unbekannt
+62	Plugin.cs	Alle
+63	Plugin.cs	Beschreibung aus dem Spiel nicht lesbar: 
+64	Plugin.cs	color
+65	Plugin.cs	</color>
+66	Plugin.cs	^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$
+67	Plugin.cs	<color=
+68	Plugin.cs	<color=#ffffff>
+69	Plugin.cs	 : bin.ToString())} (Koenig {_king}, Stapel {view}, Bildschirm {_view})
+70	Plugin.cs	Reihe konnte nicht neu aufgebaut werden: 
+71	Plugin.cs	Klick-Sperre nicht möglich: 
+72	Plugin.cs	NK_Ablage_Klicksperre
+73	Plugin.cs	Not
+74	Plugin.cs	Maybe
+75	Plugin.cs	Sperre_
+76	Plugin.cs	Ablage eingeschaltet
+77	Plugin.cs	Ablage ausgeschaltet
+78	Plugin.cs	Fähigkeit hierher ziehen\noder Maus darüber + 
+79	Plugin.cs	OnPerkDrop=
+80	Plugin.cs	, SetPerk
+81	Plugin.cs	 Fehler: 
+82	Plugin.cs	Schriftgröße Ablage: 
+83	Plugin.cs	Kategorien nicht lesbar: 
+84	Plugin.cs	, _notItems.Select(i => i.PerkId))}
+85	Plugin.cs	, _maybeItems.Select(i => i.PerkId))}
+86	Plugin.cs	ablage_dump.txt
+87	Plugin.cs	=== A: aktive Skripte (Typname enthaelt Perk/Skill/Abilit/King/Select/Upgrade)
+88	Plugin.cs	perk
+89	Plugin.cs	skill
+90	Plugin.cs	abilit
+91	Plugin.cs	king
+92	Plugin.cs	select
+93	Plugin.cs	upgrade
+94	Plugin.cs	 (inaktiv)
+95	Plugin.cs	  Fehler: 
+96	Plugin.cs	=== B: UI-Aufbau (aktive Canvas)
+97	Plugin.cs	=== C: UI Toolkit (UIDocument)
+98	Plugin.cs	Diagnose geschrieben: 
+99	Plugin.cs	Diagnose-Datei nicht schreibbar: 
+100	Plugin.cs	Transform
+101	Plugin.cs	RectTransform
+102	Plugin.cs	CanvasRenderer
+103	Plugin.cs	, comps)}]{(text != null ? 
+104	Schrift.cs	Schriftgroesse
+105	Schrift.cs	Eigene SchriftgrÃ¶ÃŸe dieser Mod (1 = Standard, 1.2 = 20 % grÃ¶ÃŸer). Grundlage ist immer die aktuelle BildschirmauflÃ¶sung. 
+106	Schrift.cs	LÃ¤sst sich im Spiel mit den Schaltern Aâˆ’ und A+ Ã¤ndern.

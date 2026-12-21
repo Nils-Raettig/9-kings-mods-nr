@@ -1,0 +1,129 @@
+# 9 Kings Feldanzeige
+
+Zeigt an **jedem belegten Feld** direkt im Spiel die aktuelle Ausbaustufe und die Höchststufe. Das gilt auch für die Burg.
+
+So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
+
+```
+★ ★ ★ ☆ ☆  3/5
+```
+
+- **Sterne**: Ein Stern pro Stufe bis zur Höchststufe. Gelbe Sterne = erreicht, dunkle Sterne mit hellem Rand = noch offen. Man sieht also auf einen Blick die aktuelle Stufe und die Maximalstufe.
+- **Aussehen**: Die Beschriftungen und die Schaltfläche nutzen die Schrift des Spiels und dunkle Petrol-Felder mit hellem Rand wie die Spieloberfläche. Eine andere Schrift lässt sich mit `Schriftart` wählen (die verfügbaren Namen stehen nach dem Start im Log).
+- **Name und Art**: Über den Sternen steht in einer eigenen Zeile der Name der Karte und ihre Art, z.B. `Bauernhof · Gebäude`, in der Sprache des Spiels. Abschalten mit `NameAnzeigen = false` bzw. `ArtAnzeigen = false`.
+- **Einheiten**: Auf Truppenfeldern steht dahinter die Zahl der Einheiten, z.B. `★★★☆☆ 3/5  ×12`. Gebäude und Burg haben keine Einheitenzahl, dort steht nur die Stufe.
+- **Grün**: Hat das Feld die Höchststufe erreicht, werden alle Sterne und die Zahl grün.
+- **Balken statt Sterne**: Bei Karten mit sehr hoher Höchststufe (über 10) gibt es einen anteilig gefüllten Balken. Bei Karten ohne Stufengrenze steht ein einzelner Stern mit z.B. `St. 12`.
+- Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
+- **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
+- **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
+- **Nur auf der normalen Karte**: Im Kampf sind die Anzeigen standardmäßig aus.
+- **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
+- **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
+- **Rote Felder beim Ziehen**: Solange du eine Karte mit gedrückter linker Maustaste aus der Hand ziehst, sind alle noch nicht freigeschalteten Felder rot unterlegt, passend zur Rautenform der Felder. Abschalten mit `NichtBelegbarMarkieren = false`, Farbe über `NichtBelegbar`.
+- **Blaue Felder beim Erweitern**: Im Erweiterungsmodus (neue Felder freischalten) sind alle noch nicht freigeschalteten Felder blau unterlegt. Abschalten mit `ErweiterungMarkieren = false`, Farbe über `Erweiterung`.
+
+| Taste | Wirkung |
+|---|---|
+| **F10** | Anzeigen ein/aus |
+| **F2** / **Schaltfläche „Werte: Zahl/%“** | Feldschaden und Einheitenwerte in Prozent vom besten Feld ein/aus |
+| **Shift + F2** | Höchstwerte und Werte aller Felder ins Log schreiben (Fehlersuche Prozentanzeige) |
+| **Schaltfläche „Stufen: an/aus“** | Anzeigen ein/aus per Mausklick (links unter den runden Knöpfen) |
+| **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (75 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
+| **Shift + F10** | Zustand aller Spielmenüs und die Stufenwerte aller Felder ins Log schreiben (für die Fehlersuche) |
+| **F11** | Konfigdatei neu einlesen, ohne Neustart |
+
+Die Mod verträgt sich mit der Speed-Mod (F6 bis F9). Beide können gleichzeitig im Plugins-Ordner liegen.
+
+## Installation
+
+Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
+
+1. **BepInEx 6 (IL2CPP) installieren**:
+   - Seite: https://thunderstore.io/c/9-kings/p/BepInEx/BepInExPack_IL2CPP/ (Version 6.0.788 oder neuer)
+   - „Manual Download“, ZIP entpacken und den **Inhalt** des Ordners `BepInExPack` in den Spielordner kopieren, dorthin, wo `9Kings.exe` liegt:
+     `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
+2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
+3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.21.0 geladen.`
+
+## Einstellungen
+
+Die Schaltfläche lässt sich mit `SchaltflaecheAnzeigen = false` ausblenden und über `PositionX`/`PositionY` (Anteil der Bildschirmbreite/-höhe) verschieben.
+
+Nach dem ersten Start gibt es `...\9 Kings\BepInEx\config\nils.ninekings.feldanzeige.cfg`. Dort lässt sich ändern:
+
+- `Position` = `Oben`, `Mitte` oder `Unten` (wo auf dem Feld die Anzeige sitzt)
+- `Groesse`: Größe der Sterne samt Stufenzahl daneben, z.B. `1.25` (im Spiel: Zeile „Sterne“)
+- `SchriftGroesse`: Größe von Name und Art über den Sternen, z.B. `1.5` (im Spiel: Zeile „Schrift“)
+- `ZusatzstufenBeachten`: `true` = hat man den Erlass, durch den die Karten des eigenen Königs eine Stufe höher aufsteigen können, zeigen diese Karten samt Basiskarte entsprechend mehr Sterne (z.B. 4 statt 3). Im Log steht dazu die Zeile „Zusatzstufen für die Karten des Königs (Erlass): …“.
+- `VerschiebungX` / `VerschiebungY`: verschiebt die Anzeigen auf den Feldern, als Anteil der Feldgröße, z.B. `VerschiebungY = 0.04` = etwas nach unten (im Spiel: Zeile „Lage“ mit den Pfeilknöpfen, angeordnet wie auf der Tastatur; „Standard“ darunter setzt zurück). Sterne und Schrift lassen sich jetzt bis 25 % verkleinern.
+- `AnAufloesungAnpassen = true` (Standard): Die Anzeige wächst mit der Auflösung mit, Bezug 1080 Pixel Höhe
+- `EinheitenAnzeigen = false`, wenn die Einheitenzahl nicht angezeigt werden soll
+- `ZahlAnzeigen = false`, wenn nur die Sterne zu sehen sein sollen
+- `InMenuesAusblenden = false`, wenn die Anzeigen auch über Menüs sichtbar bleiben sollen
+- `Feldmarkierungen`: rote (gesperrte) und blaue (freie) Feldmarkierungen `Immer` (Standard), `WieBisher` (beim Ziehen, in der Augenansicht, im Erweiterungsmodus) oder `Aus`. Im Spiel umschaltbar mit dem Knopf „Felder“ links unter „Werte“, darüber liegt „Farben an/aus“.
+- `BeiAugenansichtMarkieren`: `true` = beim Blick über das Augensymbol (Kartenauswahl, Händler usw.) sind wie beim Ziehen einer Karte die gesperrten Felder rot und die freien Felder blau unterlegt.
+- `GleicheKarteMarkieren`: `true` = beim Ziehen einer Karte sind Felder mit einer identischen Karte grün unterlegt (Farbe `GleicheKarte`). Unabhängig vom Schalter `Feldmarkierungen`.
+- `FreieFelderMarkieren`: `true` = beim Ziehen einer Karte sind die freien Felder blau unterlegt (Farbe `FreiesFeld`).
+- `FarbenNachTyp`: `Aus` = Standardfarben. `An` = jede Anzeige komplett in der Farbe ihrer Kartenart: Rahmen, Hintergrund, Sterne, Zahl sowie Name und Art (Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Farben im Abschnitt [3 - Farben]). `Alternativ` = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben: Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett (Farben `AltTruppe` usw.). Im Spiel umschaltbar mit dem Knopf „Farben nach Typ“ (aus, an, alt.).
+- `BeiMausAusblenden`: Steht die Maus über einem Feld und das Spiel zeigt dort seine eigene Info, werden genau die Anzeigen ausgeblendet, die das Info-Fenster des Spiels überlagern würden (`Ueberdeckt`, Standard; findet die Mod das Fenster nicht, alle). `Nachbarn` blendet das Feld und die acht angrenzenden aus, `Feld` blendet nur dieses Feld aus, `Alle` blendet solange alle Anzeigen aus, `Aus` schaltet das ab.
+- `MenuesIgnorieren`: einzelne Menüs, bei denen die Anzeigen trotzdem sichtbar bleiben (siehe unten)
+- `ImKampfSichtbar = true`, wenn die Anzeigen auch im Kampf zu sehen sein sollen (Standard: nur auf der normalen Karte)
+- `MaxSterne`: bis zu welcher Höchststufe Sterne statt Balken gezeigt werden
+- Farben `Erreicht`, `Offen`, `Maximal` als HTML-Farbcode (z.B. `#F2C230`)
+- die Tasten (Namen wie `F10`, `L`, `Keypad5`)
+
+Speichern, im Spiel **F11** drücken. Die Datei `nils.ninekings.feldanzeige.cfg.beispiel` zeigt den Inhalt vorab.
+
+Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du sie löschen. Sie wird beim nächsten Start neu angelegt.
+
+## Wenn gar nichts erscheint
+
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.21.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+
+## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
+
+Die Mod schreibt in `BepInEx\LogOutput.log` jedes Mal, welches Menü die Anzeigen ausblendet, z.B. `Feldanzeige ausgeblendet: Tutorial`. Steht dort ein Menü, das gar nicht zu sehen ist, trag seinen Namen in der Konfig ein, z.B. `MenuesIgnorieren = Tutorial`, und drück **F11**. Mit **Shift + F10** schreibt die Mod außerdem den Zustand aller Menüs ins Log. Das hilft mir, die Erkennung anzupassen.
+
+## Deinstallieren
+
+`NineKingsFeldAnzeige.dll` aus `BepInEx\plugins` löschen.
+
+## Wie es funktioniert (technisch)
+
+- Liest zweimal pro Sekunde `Core.Kingdoms.KingdomAreaManager.areas`, also alle Felder des Königreichs. Angezeigt wird jedes Feld mit `Unlocked` und `HasPlaced`, die Burg eingeschlossen.
+- Stufe: `KingdomArea.Placed.TooltipLevel` (die Stufe, die das Spiel selbst anzeigt; berücksichtigt Zurücksetzen per Karte), ersatzweise `CardLevel`, Höchststufe: `Placed.MaxLevel` (bei `LimitlessLevels` ohne Grenze).
+- Name: I2-Begriff `Building_<Karte>`, `Troop_<Karte>` bzw. `Spell_<Karte>` (interner Name ohne Leer-/Sonderzeichen, sonst Suche über den englischen Namen) über `I2.Loc.LocalizationManager.GetTranslation` (ersatzweise `CardSo.GetTranslatedName()`), Art: `CardSo.GetTypeLocalizationKey()` übersetzt über `I2.Loc.LocalizationManager.GetTranslation` (ersatzweise aus `IsTroop`/`IsBuilding`/`IsCastle`/`IsSpell`).
+- Einheiten: `KingdomArea.GetTroopCount()`, nur wenn `IsTroop` gesetzt ist (nicht bei Burg und Gebäuden).
+- Position: Umriss der Feld-Grafik (`KingdomArea._renderer.bounds`), ersatzweise `MinCoord`/`MaxCoord` bzw. `Center`, umgerechnet über `Camera.main` auf den Bildschirm. Gezeichnet wird jedes Bild mit Unitys IMGUI.
+- Jede Abfrage an das Spiel steckt in einer eigenen kleinen Funktion. Fehlt etwas in der installierten Spielversion, fällt nur diese eine Abfrage aus (Hinweis im Log), nicht die ganze Erkennung.
+- Menüs: Jedes Spielmenü ist ein `UISubController<GameplayUI>` und wird über `IsActive()` abgefragt (z.B. `GameplayUI.ShopView`, `MerchantView`, `PolicyView`, `EndUI`). Ausnahme: `GameplayUI.IsPlacingViewVisibleFromShop()`.
+- Rote Felder: alle `KingdomArea` ohne `Unlocked`, solange `GameplayUI.HoverCardView.IsDragging` gilt und die linke Maustaste gedrückt ist (rot), bzw. im Erweiterungsmodus `GameplayUI.ConstructionView.IsActive()` (blau).
+- Augenansicht: `m_IsTerrainViewActive` von `ShopView`, `MerchantView`, `PolicyView` und `DiplomatView`.
+- Prozent: Feldschaden aus `KingdomArea.TotalDamage` (Text `m_DamageTxt`, abgefangen per Harmony-Postfix auf `UpdateTotalDamageText` und viermal pro Sekunde nachgeführt), Einheitenwerte aus `TerrainPopup` (`m_HealthVal` usw.), Höchstwerte über `KingdomArea.TryGetPopupData` aller belegten Felder (nur Werte, die das Spiel für das Feld auch anzeigt). Es wird nur der angezeigte Text ersetzt, nicht der Wert.
+- Sonst reine Anzeige: außer dem einen Postfix für den Text kein Harmony-Patch, ändert nichts am Spiel. Klappt das Auslesen nach einem Spielupdate dauerhaft nicht, schaltet sich die Anzeige ab und schreibt eine Meldung ins BepInEx-Log.
+
+## Selbst bauen
+
+Quellcode in `src/`. Voraussetzung: .NET SDK 6 oder neuer, BepInEx installiert und das Spiel einmal damit gestartet.
+
+```
+cd src
+dotnet build -c Release -p:GameDir="C:\Program Files (x86)\GOG Galaxy\Games\9 Kings"
+```
+
+Die DLL liegt dann in `src\bin\Release\net6.0\`.
+
+
+## Schriftgröße (neu in 3.22.0)
+
+Alle Mods wählen ihre Schriftgröße nach derselben Regel: Grundgröße bei 1080p mal Bildschirmhöhe/1080 (1440p = 133 %, 2160p = 200 %). Unter 1080p schrumpft die Schrift nur mit der Wurzel mit (720p = 82 %), und kein Text wird kleiner als 14 px bei 1080p.
+
+Die Schrift über den Sternen (Name, Art) ist jetzt standardmäßig 13 px statt 11 px bei 1080p, die Stufenzahl 13 statt 12 px und die Schaltflächen links 16 statt 15 px. Unter 1080p schrumpft die Schrift nur noch mit der Wurzel der Auflösung mit (720p = 82 % statt 67 %), damit sie lesbar bleibt. Zum Anpassen gibt es wie bisher die Zeile **Schrift [-] 100 % [+]** neben der Schaltfläche *Stufen*.
+
+Bauen ohne .NET SDK: Roslyn-Compiler aus dem NuGet-Paket microsoft.net.compilers.toolset (tasks\net472\csc.exe) mit /nostdlib gegen die DLLs in `9 Kings\dotnet` sowie die Referenzen aus der .csproj (BepInEx\core, BepInEx\interop).
+
+## Neue Anordnung der Schalter (neu in 3.23.0)
+
+Links steht alles untereinander: oben "Stufen", direkt darunter Sterne- und Schriftgröße und die Lage-Pfeile (jetzt als echte Pfeile gezeichnet). Darunter folgen ein Trennbalken, "Werte", ein Trennbalken, "Farben nach Typ", "Felder" und ein Trennbalken.

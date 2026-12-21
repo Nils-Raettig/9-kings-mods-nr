@@ -1,0 +1,154 @@
+﻿using System.Collections.Generic;
+
+namespace NineKingsLauncher
+{
+    // Erklärungen zu den bekannten Mods. Schlüssel = Dateiname ohne ".dll".
+    // Kurz = Text fürs Maus-Over, Lang = Text für den Tab "Ausführliche Erklärungen".
+    internal sealed class ModBeschreibung
+    {
+        public string Name;
+        public string Kurz;
+        public string Lang;
+
+        public ModBeschreibung(string name, string kurz, string lang)
+        {
+            Name = name;
+            Kurz = kurz;
+            Lang = lang;
+        }
+    }
+
+    internal static class Beschreibungen
+    {
+        public static readonly Dictionary<string, ModBeschreibung> Bekannt =
+            new Dictionary<string, ModBeschreibung>(System.StringComparer.OrdinalIgnoreCase)
+        {
+            {
+                "NineKingsAblage", new ModBeschreibung(
+                    "Fähigkeiten-Ablage",
+                    "Zwei Ablagefelder \"Not\" und \"Maybe\" in der Fähigkeitenauswahl vor dem Durchgang. " +
+                    "Abgelegte Fähigkeiten verschwinden aus der langen Reihe unten, damit sie übersichtlich bleibt.\n\n" +
+                    "Bedienung: Fähigkeit auf ein Feld ziehen oder Maus darüber und N / M drücken. " +
+                    "Klick auf ein Symbol im Feld holt es zurück. F5 schaltet die Ablage ein und aus.",
+                    "Fügt der Fähigkeitenauswahl vor dem Start eines Durchgangs zwei Ablagefelder hinzu: Not und Maybe. " +
+                    "Fähigkeiten, die du dort ablegst, verschwinden aus der langen Reihe unten. So siehst du getrennt, " +
+                    "was du nie nimmst und was vielleicht in Frage kommt.\n\n" +
+                    "• Jede Ansicht (königsspezifisch, universell, Regenbogen) hat ihre eigenen Felder, und jeder König hat seine eigene Ablage. " +
+                    "Sie bleibt auch nach einem Neustart erhalten.\n" +
+                    "• Das Ablegen ändert nichts an deinen Fähigkeiten oder Stufen, es geht nur um die Anzeige.\n" +
+                    "• Ablegen: Fähigkeit mit der Maus auf Not oder Maybe ziehen (auch direkt aus dem Raster), oder Maus darüber und N bzw. M drücken.\n" +
+                    "• Zurückholen: Symbol im Feld anklicken, herausziehen oder Maus darüber und Rücktaste. Direkt aus dem Feld ins Raster ziehen geht auch.\n" +
+                    "• Mausrad über einem Feld blättert, die farbige Kopfzeile verschiebt das Feld.\n" +
+                    "• F5: Ablage ein/aus (nichts geht verloren). Shift+F5: Aufbau des Bildschirms ins Log schreiben.\n" +
+                    "• Schrift: Die Größe richtet sich nach der Bildschirmauflösung. A– und A+ in der Kopfzeile eines Feldes machen sie kleiner oder größer.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.ablage.cfg (Größe, Schrift, Positionen, Tasten). " +
+                    "Die Ablage selbst steht in nils.ninekings.ablage.txt.")
+            },
+            {
+                "NineKingsFeldAnzeige", new ModBeschreibung(
+                    "Feldanzeige",
+                    "Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z.B. ★★★☆☆ 3/5), bei Truppen auch die Einheitenzahl. " +
+                    "Grün = Höchststufe erreicht.\n\n" +
+                    "Außerdem lesbare Schadenszahlen (1.450.000 bzw. 40,1 Mio), eine Prozentanzeige im Vergleich zum besten Feld (F2) " +
+                    "und farbige Feldmarkierungen beim Ziehen einer Karte. F10 schaltet die Anzeigen ein und aus.",
+                    "Zeigt an jedem belegten Feld (auch an der Burg) direkt im Spiel die aktuelle Ausbaustufe und die Höchststufe.\n\n" +
+                    "• Sterne: ein Stern pro Stufe bis zur Höchststufe, gelb = erreicht, dunkel = offen, alles grün = Höchststufe. " +
+                    "Bei sehr hohen Höchststufen gibt es einen Balken, bei Karten ohne Grenze z.B. \"St. 12\".\n" +
+                    "• Darüber Name und Art der Karte in der Sprache des Spiels, auf Wunsch nach Kartenart eingefärbt. Bei Truppen steht die Einheitenzahl dahinter (×12).\n" +
+                    "• Lesbare Zahlen: Schadenszahlen mit Tausenderpunkten, große Werte als Mio, Mrd, Bio statt 4,01E+7. Das gilt auch im Maus-Over-Fenster.\n" +
+                    "• Prozentanzeige (F2 oder Schaltfläche \"Werte: Zahl / %\"): Schaden und Einheitenwerte in Prozent vom stärksten Feld. Gut fürs Lategame.\n" +
+                    "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. " +
+                    "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
+                    "• Die Anzeigen sind im Kampf und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
+                    "• Schaltflächen links unten: Stufen an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
+                    "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
+                    "• Tasten: F10 Anzeigen ein/aus, F2 Prozent ein/aus, F11 Konfig neu einlesen, Shift+F10 bzw. Shift+F2 Daten ins Log.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. Die Mod liest nur aus und ändert nichts am Spielverlauf.")
+            },
+            {
+                "NineKingsNotebook", new ModBeschreibung(
+                    "Low-PC-Modus (Leistung)",
+                    "Weniger Grafiklast für schwache Rechner und Notebooks. Standardmäßig ändert die Mod nichts.\n\n" +
+                    "Im Hauptmenü und im Pause-Menü gibt es den Knopf \"Leistung\" mit Auflösungsskala, Partikeln, Bildraten-Grenze, " +
+                    "Schärfe und mehr. F3 schaltet den Low-PC-Modus live um, Shift+F3 zeigt die FPS.",
+                    "Weniger Grafiklast, damit 9 Kings auf schwachen Notebooks (Onboard-Grafik, wenig Kühlung) flüssiger läuft. " +
+                    "Das Spiel selbst bietet nur Auflösung, Vollbild, VSync und Bildrate an. Die Mod stellt zusätzlich ein, was Unity intern hat.\n\n" +
+                    "• Nach der Installation ist das Spiel unverändert. Alles stellst du im Hauptmenü oder im Pause-Menü (Esc) unter \"Leistung\" ein. " +
+                    "Änderungen wirken sofort und werden gespeichert.\n" +
+                    "• Der große Schalter Low-PC-Modus setzt eine bewährte Voreinstellung: 70 % Auflösung (per FSR hochgerechnet), " +
+                    "halb so viele Partikeleffekte, höchstens 60 FPS, 15 FPS im Hintergrund.\n" +
+                    "• Einzeloptionen: Auflösungsskala, Supersampling für starke Rechner (bis 200 %), Unschärfe-Effekte aus, " +
+                    "Texturschärfe, Bildschärfe (FSR), Nachbearbeitung aus, halbe Texturauflösung.\n" +
+                    "• Unten auf der Seite steht in Grün, was gerade wirklich gilt.\n" +
+                    "• Schrift: passend zur Bildschirmauflösung und gestochen scharf. Oben rechts auf der Seite machen A– und A+ sie kleiner oder größer (gilt auch für die FPS-Anzeige).\n" +
+                    "• Tasten: F3 Low-PC-Modus an/aus zum Vergleichen (nicht gespeichert), Shift+F3 FPS-Anzeige, Shift+F10 Systemdaten ins Log.\n\n" +
+                    "Alles wird nur im Arbeitsspeicher geändert. Ohne die Mod ist das Spiel genau wie vorher. Passt gut zum RuckelFix.")
+            },
+            {
+                "NineKingsRuckelFix", new ModBeschreibung(
+                    "RuckelFix",
+                    "Behebt Ruckler in großen Lategame-Kämpfen. Das Spiel versucht dort tausendfach, einen Erfolg freizuschalten, " +
+                    "und schreibt bei jedem Fehlschlag teure Log-Zeilen.\n\n" +
+                    "Die Mod lässt pro Erfolg nur einen Versuch pro Minute durch und misst Ruckler über 150 ms (Shift+F10 schreibt eine Zusammenfassung ins Log).",
+                    "Gegen das Ruckeln in großen Lategame-Kämpfen.\n\n" +
+                    "Ursache: Das Spiel versucht im Kampf ständig, den Erfolg \"BeefedUp\" freizuschalten. Ist GOG Galaxy nicht angemeldet, scheitert jeder Versuch " +
+                    "und schreibt zwei Log-Zeilen mit teurem Stacktrace, in einem einzigen Kampf rund 30.000 Zeilen. Das Bild stand dadurch beim Kampfbeginn fast eine Sekunde still.\n\n" +
+                    "• Erfolgs-Bremse: pro Erfolg höchstens ein Freischalt-Versuch pro Minute, der Rest wird sofort verworfen. " +
+                    "Bist du bei GOG angemeldet, wird der Erfolg beim ersten Versuch trotzdem freigeschaltet.\n" +
+                    "• Keine Stacktraces mehr bei normalen Log- und Warnmeldungen. Fehler behalten ihren Stacktrace.\n" +
+                    "• Ruckler-Messung: Jedes Bild über 150 ms landet im Log. Shift+F10 schreibt eine Zusammenfassung.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.ruckelfix.cfg.")
+            },
+            {
+                "NineKingsSicherung", new ModBeschreibung(
+                    "Spielstand-Sicherung",
+                    "Sichert deinen Spielstand automatisch bei jedem Spielstart und jeder Speicherung, " +
+                    "damit ein verlorener oder kaputter Lauf nicht alles kostet.\n\n" +
+                    "Die Sicherungen liegen in AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, je ein Ordner mit Datum, Uhrzeit und Welle. " +
+                    "Die fünf neuesten bleiben erhalten.",
+                    "Sichert deinen Spielstand automatisch, damit ein verlorener oder zurückgesetzter Lauf nicht alles kostet.\n\n" +
+                    "• Bei jedem Spielstart und jeder Speicherung kopiert die Mod den Spielstand in einen eigenen Ordner mit Datum, Uhrzeit und Welle.\n" +
+                    "• Ort: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, also direkt neben dem Spielstand des Spiels.\n" +
+                    "• Die fünf neuesten Sicherungen bleiben erhalten, ältere werden automatisch entfernt.\n" +
+                    "• Speicherungen, die sich nur in der Spielzeit unterscheiden (z.B. reines Neuladen), verdrängen keine ältere Sicherung.\n" +
+                    "\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.sicherung.cfg (z.B. wie viele Sicherungen behalten werden).")
+            },
+            {
+                "NineKingsSpeedMod", new ModBeschreibung(
+                    "Speed-Mod",
+                    "Zwei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts: FELDER (alles außerhalb des Kampfes) und KAMPF, je 1x bis 50x.\n\n" +
+                    "Das Tempo multipliziert die Einstellung des Spiels. Tasten: F6 Felder schneller, F7 Kampf schneller, Shift = langsamer, F8 zurück auf 1x, F9 Konfig neu einlesen.",
+                    "Zwei unabhängige Tempo-Reihen direkt im Spiel unter den Tempo-Knöpfen oben rechts:\n" +
+                    "FELDER 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
+                    "KAMPF  1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
+                    "• FELDER gilt für alles außerhalb des Kampfes (Effekte, Verbesserungen), KAMPF für die Kämpfe. Die Reihe, die gerade wirkt, leuchtet.\n" +
+                    "• Die Mod multipliziert das Tempo des Spiels: Steht das Spiel auf \"Schnell\" und die Mod auf 5x, läuft es 5x so schnell wie \"Schnell\". Pause bleibt Pause.\n" +
+                    "• Tasten: F6 Felder-Tempo eine Stufe hoch, F7 Kampftempo eine Stufe hoch, mit Shift jeweils runter, F8 beide auf die erste Stufe, F9 Konfig neu einlesen.\n" +
+                    "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
+                    "• Darunter die Zeile SCHRIFT mit A- und A+: macht die Schrift der Tempo-Knöpfe kleiner oder größer.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.speedmod.cfg (eigene Stufen, Beschriftung, Größe, Position, Tasten).")
+            },
+            {
+                "NineKingsStatistik", new ModBeschreibung(
+                    "Statistik",
+                    "Knopf \"Statistik\" im Hauptmenü und im Pause-Menü (oder F4). Zeigt für jeden der neun Könige Stufe, höchsten Sieg, " +
+                    "Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit.\n\n" +
+                    "Totenkopf (T) markiert die drei schwächsten Könige, Sanduhr (Z) die drei mit der wenigsten Spielzeit. F wechselt die Sieg-Farben.",
+                    "Fügt dem Hauptmenü (über \"Beenden\") und während eines Durchgangs dem Pause-Menü einen Knopf Statistik hinzu. " +
+                    "Er öffnet eine Seite mit einer Karte für jeden der neun Könige:\n\n" +
+                    "• Stufe des Königs mit Balken im Vergleich zum stärksten König und den XP bis zur nächsten Stufe.\n" +
+                    "• Höchster Sieg mit Schwierigkeitsgrad und den meisten Jahren auf genau diesem Grad, dazu 25 nummerierte Vierecke für alle Grade.\n" +
+                    "• Durchgänge, meiste Jahre in einem Durchgang, eigene freigeschaltete Fähigkeiten und Spielzeit.\n" +
+                    "• Oben eine Gesamtzeile mit Durchgängen, Spielzeit, Königen mit Sieg und universellen Fähigkeiten.\n" +
+                    "• Markierungen: Totenkopf (Taste T) für die drei schwächsten Könige, Sanduhr (Taste Z) für die drei mit der wenigsten Spielzeit. " +
+                    "Größe und Farbe zeigen den Platz (rot, gelb, grün).\n" +
+                    "• Sieg-Farben (Taste F): Gruppen, Einfarbig oder Verlauf.\n" +
+                    "• Öffnen und Schließen mit F4, Schließen auch mit Esc, Zurück oder Klick daneben.\n" +
+                    "• Schrift: passend zur Bildschirmauflösung und gestochen scharf. Rechts unten machen A– und A+ sie kleiner oder größer.\n\n" +
+                    "Die meisten Jahre je König zählt die Mod erst ab ihrer Installation selbst mit, alle anderen Werte kommen aus deinem Spielstand. " +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.statistik.cfg.")
+            },
+        };
+    }
+}

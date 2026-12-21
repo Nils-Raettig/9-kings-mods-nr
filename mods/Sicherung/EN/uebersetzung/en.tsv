@@ -1,0 +1,12 @@
+2	9 Kings Save Backup
+3	General
+5	How many backups are kept (the newest).
+7	Target folder of the backups. Empty = subfolder 'Sicherungen' in the save folder (AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen)
+12	game start
+13	save
+15	9 Kings Save Backup 1.1.0 loaded. Keeping 
+16	 backups in 
+17	Backup could not start: 
+19	Save read incompletely, backup skipped.
+25	Save backed up (
+26	Backup failed: 

@@ -1,0 +1,186 @@
+1	AssemblyInfo.cs	NineKingsStatistik
+2	PauseMenuButton.cs	NineKings
+3	PauseMenuButton.cs	Pause-Menü-Knöpfe: 
+4	PauseMenuButton.cs	Option
+5	PauseMenuButton.cs	Menu
+6	PauseMenuButton.cs	Quit
+7	PauseMenuButton.cs	Exit
+8	PauseMenuButton.cs	Leave
+9	PauseMenuButton.cs	Locali
+10	PauseMenuButton.cs	Translat
+11	PauseMenuButton.cs	Klick: 
+12	PauseMenuButton.cs	)}{(before != null ? 
+13	PauseMenuButton.cs	 + before.name : 
+14	PauseMenuButton.cs	Knopf im Pause-Menü konnte nicht eingefügt werden: 
+15	PauseMenuButton.cs	SwitchVisibility
+16	PauseMenuButton.cs	Hide
+17	PauseMenuButton.cs	Esc-Schutz für Pause-Menü (
+18	PauseMenuButton.cs	) nicht möglich: 
+19	Plugin.cs	nils.ninekings.statistik
+20	Plugin.cs	9 Kings Statistik
+21	Plugin.cs	SetExperience
+22	Plugin.cs	Stufen-Abgleich nicht möglich: 
+23	Plugin.cs	.pause
+24	Plugin.cs	Esc-Schutz für das Pause-Menü nicht möglich: 
+25	Plugin.cs	1 - Bedienung
+26	Plugin.cs	Taste
+27	Plugin.cs	Öffnet oder schließt die Statistik-Seite (im Hauptmenü).
+28	Plugin.cs	KnopfImHauptmenue
+29	Plugin.cs	true = im Hauptmenü erscheint ein zusätzlicher Knopf 'Statistik' über 'Beenden'.
+30	Plugin.cs	KnopfText
+31	Plugin.cs	Statistik
+32	Plugin.cs	Beschriftung des Knopfes im Hauptmenü.
+33	Plugin.cs	KnopfImPausemenue
+34	Plugin.cs	true = der Knopf 'Statistik' erscheint auch im Pause-Menü, das während eines Durchgangs mit Esc geöffnet wird.
+35	Plugin.cs	AuchImDurchgang
+36	Plugin.cs	true = die Taste öffnet die Statistik auch während eines laufenden Durchgangs.
+37	Plugin.cs	2 - Anzeige
+38	Plugin.cs	Groesse
+39	Plugin.cs	Größenfaktor für die Statistik-Seite, z.B. 0.9 oder 1.1.
+40	Plugin.cs	SpielSchrift
+41	Plugin.cs	true = die Statistik nutzt die Schrift des Spiels. false = Unitys Standardschrift.
+42	Plugin.cs	TotenkopfTaste
+43	Plugin.cs	Schaltet auf der offenen Statistik-Seite die Totenkopf-Markierung um.
+44	Plugin.cs	FarbenTaste
+45	Plugin.cs	Wechselt auf der offenen Statistik-Seite die Farbgebung der Schwierigkeits-Vierecke.
+46	Plugin.cs	SiegFarbe
+47	Plugin.cs	SiegFarben
+48	Plugin.cs	Gruppen
+49	Plugin.cs	Farben der Vierecke beim höchsten Sieg: Gruppen (Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils immer knalliger), Einfarbig (gold), Verlauf (violett, je höher desto heller und knalliger).
+50	Plugin.cs	SanduhrTaste
+51	Plugin.cs	Schaltet auf der offenen Statistik-Seite die Sanduhr-Markierung um.
+52	Plugin.cs	SanduhrMarkierung
+53	Plugin.cs	true (Standard) = die drei Könige mit der wenigsten Spielzeit bekommen eine Sanduhr neben dem Namen. Solange noch kein König irgendeinen Wert hat, startet der Schalter aus.
+54	Plugin.cs	TotenkopfMarkierung
+55	Plugin.cs	true = die drei Könige mit dem niedrigsten höchsten Sieg bekommen einen Totenkopf, dahinter in Klammern die Nummer dieses Siegs. Gleichstand: weniger Spielzeit zuerst. Lässt sich auch auf der Statistik-Seite oben rechts umschalten. Standard: an. Solange noch kein König irgendeinen Wert hat, startet der Schalter aus.
+56	Plugin.cs	3 - Jahre
+57	Plugin.cs	JahrVersatz
+58	Plugin.cs	Wird zum internen Jahreszähler des Spiels addiert. Nur ändern, wenn die Jahre je König immer um eins danebenliegen.
+59	Plugin.cs	HerausforderungenMitzaehlen
+60	Plugin.cs	true = Durchgänge im Challenge-Modus zählen beim Bestwert Jahre je König mit.
+61	Plugin.cs	Statistik aktiv.
+62	Plugin.cs	Fehler in Update: 
+63	Plugin.cs	Fehler in OnGUI: 
+64	Plugin.cs	König des Nichts
+65	Plugin.cs	König der Zauber
+66	Plugin.cs	König des Blutes
+67	Plugin.cs	König der Gier
+68	Plugin.cs	König des Fortschritts
+69	Plugin.cs	König des Steins
+70	Plugin.cs	König der Nomaden
+71	Plugin.cs	König der Natur
+72	Plugin.cs	König der Zeit
+73	Plugin.cs	nils.ninekings.statistik.txt
+74	Plugin.cs	Jahre 
+75	Plugin.cs	 : gs.PlayerKing.ToString())}, 
+76	Plugin.cs	Jahre-Zustand: 
+77	Plugin.cs	GameSnapshot.json
+78	Plugin.cs	Durchgang
+79	Plugin.cs	PlayerKing
+80	Plugin.cs	Wave
+81	Plugin.cs	Wave\\\\?\"\\s*:\\s*(\\d+)
+82	Plugin.cs	PlayerKing\\\\?\"\\s*:\\s*(\\d+)
+83	Plugin.cs	Zwischenstand
+84	Plugin.cs	Jahre aus Zwischenstand: 
+85	Plugin.cs	\"GameplayStatistics\"
+86	Plugin.cs	IsQuestRun\\\\?\"\\s*:\\s*(true|false)
+87	Plugin.cs	true
+88	Plugin.cs	Spielstand
+89	Plugin.cs	Jahre aus Spielstand: 
+90	Plugin.cs	Jahre je Schwierigkeitsgrad aus Datei: 
+91	Plugin.cs	Bestwerte nicht lesbar: 
+92	Plugin.cs	# 9 Kings Statistik: meiste Jahre in einem Durchgang je König (von der Mod mitgezählt)
+93	Plugin.cs	# König;Jahre
+94	Plugin.cs	# Je Schwierigkeitsgrad: S;König;Schwierigkeit;Jahre
+95	Plugin.cs	Bestwerte nicht speicherbar: 
+96	Plugin.cs	NineKingsStatistikPauseBtn
+97	Plugin.cs	Jahre im Durchgang: 
+98	Plugin.cs	Hauptmenü erkannt.
+99	Plugin.cs	NineKingsStatistikBtn
+100	Plugin.cs	Entferne vom Statistik-Knopf: 
+101	Plugin.cs	Knopf 'Statistik' im Hauptmenü eingefügt (Kopie von 
+102	Plugin.cs	Knopf im Hauptmenü konnte nicht eingefügt werden: 
+103	Plugin.cs	Totenkopf: 
+104	Plugin.cs	Sanduhr: 
+105	Plugin.cs	Statistik geöffnet.
+106	Plugin.cs	Schwierigkeiten: 
+107	Plugin.cs	XXXXXXXXXXXX
+108	Plugin.cs	.X.XXXXXX.X.
+109	Plugin.cs	..X.XXXX.X..
+110	Plugin.cs	...X.XX.X...
+111	Plugin.cs	..X..XXX.X..
+112	Plugin.cs	...XXXXXX...
+113	Plugin.cs	..XXXXXXXX..
+114	Plugin.cs	.XXXXXXXXXX.
+115	Plugin.cs	.XX..XX..XX.
+116	Plugin.cs	.X...XX...X.
+117	Plugin.cs	.XXXXX.XXXX.
+118	Plugin.cs	..XXX...XX..
+119	Plugin.cs	...XXXXXXX..
+120	Plugin.cs	9KingsSettings.json
+121	Plugin.cs	Spielstand nicht gefunden.
+122	Plugin.cs	HighScores\\\\?\"\\s*:\\s*\\{[^}]*?YearsSurvived\\\\?\"\\s*:\\s*(-?\\d+)
+123	Plugin.cs	Bestwert Jahre nicht im Spielstand gefunden.
+124	Plugin.cs	Bestwert Jahre: 
+125	Plugin.cs	XP je Stufe (GetXpForLevel): 
+126	Plugin.cs	XPLevels (XPToComplete): 
+127	Plugin.cs	XP-Tabelle: 
+128	Plugin.cs	TauSans
+129	Plugin.cs	Schrift der Statistik: 
+130	Plugin.cs	Standard
+131	Plugin.cs	Spielschrift nicht gefunden: 
+132	Plugin.cs	ZURÜCK
+133	Plugin.cs	Statistik der Könige
+134	Plugin.cs	<b>Sieg-Farben</b>\nKlick oder Taste wechselt die Farben der Vierecke beim höchsten Sieg:\n
+135	Plugin.cs	<b>Gruppen</b> (Standard): Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils zum Ende der Gruppe immer knalliger\n
+136	Plugin.cs	<b>Einfarbig</b>: alle gold\n<b>Verlauf</b>: violett, je höher die Stufe, desto heller und knalliger
+137	Plugin.cs	Schrift
+138	Plugin.cs	<b>Schriftgröße</b>\nA– und A+ vergrößern oder verkleinern diese Seite samt Schrift in 10-%-Schritten. Grundlage ist immer die Größe des Spielfensters. Passt die Seite nicht mehr, rücken die Karten in weniger Spalten und die Seite lässt sich mit dem Mausrad scrollen. Wird gespeichert.
+139	Plugin.cs	* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König
+140	Plugin.cs	     Mausrad: scrollen
+141	Plugin.cs	Schriftgröße Statistik: 
+142	Plugin.cs	Statistik: Zurück geklickt.
+143	Plugin.cs	Statistik: Klick neben die Seite, schließe.
+144	Plugin.cs	Sieg-Farben: 
+145	Plugin.cs	Verlauf
+146	Plugin.cs	Einfarbig
+147	Plugin.cs	Sanduhr-Markierung: 
+148	Plugin.cs	an
+149	Plugin.cs	aus
+150	Plugin.cs	Totenkopf-Markierung: 
+151	Plugin.cs	DURCHGÄNGE GESAMT
+152	Plugin.cs	MEISTE JAHRE IN EINEM DURCHGANG
+153	Plugin.cs	SPIELZEIT GESAMT
+154	Plugin.cs	KÖNIGE MIT SIEG
+155	Plugin.cs	UNIVERSELLE FÄHIGKEITEN
+156	Plugin.cs	, De)} XP</color> bis Stufe {k.Level + 1}
+157	Plugin.cs	Nicht in der Demo
+158	Plugin.cs	Nicht freigeschaltet
+159	Plugin.cs	 (– Jahre*)
+160	Plugin.cs	Höchster Sieg: noch keiner
+161	Plugin.cs	Durchgänge
+162	Plugin.cs	Meiste Jahre *
+163	Plugin.cs	Eigene Fähigkeiten
+164	Plugin.cs	Spielzeit
+165	Plugin.cs	FEHLT IN DER DEMO
+166	Plugin.cs	Diesen König gibt es nur in der Vollversion.
+167	Plugin.cs	Größe und Farbe zeigen den Platz: <color=#F2382E>rot und groß</color> = Platz 1 (am schwächsten), 
+168	Plugin.cs	<color=#FFD138>gelb und mittel</color> = Platz 2, <color=#59D959>grün und klein</color> = Platz 3, <color=#A8A8AD>grau und mittel</color> = Gleichstand: zwei oder mehr Könige schneiden identisch ab.
+169	Plugin.cs	<b>Totenkopf</b>\n
+170	Plugin.cs	Markiert die drei schwächsten Könige. Reihenfolge:\n
+171	Plugin.cs	1. niedrigster höchster Sieg (kein Sieg = am niedrigsten)\n
+172	Plugin.cs	2. bei gleichem Sieg: weniger Jahre auf genau diesem Schwierigkeitsgrad*\n
+173	Plugin.cs	3. ohne Jahreswert: schwächer als Könige mit Jahreswert, untereinander zählt dann weniger Spielzeit\n
+174	Plugin.cs	Die Zahl in Klammern ist die Nummer des höchsten Siegs (0 = noch keiner).\n
+175	Plugin.cs	<b>Sanduhr</b>\n
+176	Plugin.cs	Markiert die drei Könige mit der wenigsten Spielzeit. Bei gleicher Spielzeit kommt zuerst der mit dem niedrigeren höchsten Sieg.\n
+177	Plugin.cs	<color
+178	Plugin.cs	</?color[^>]*>
+179	Schrift.cs	Schriftgroesse
+180	Schrift.cs	Eigene SchriftgrÃ¶ÃŸe dieser Mod (1 = Standard, 1.2 = 20 % grÃ¶ÃŸer). Grundlage ist immer die aktuelle BildschirmauflÃ¶sung. 
+181	Schrift.cs	LÃ¤sst sich im Spiel mit den Schaltern Aâˆ’ und A+ Ã¤ndern.
+182	Plugin.cs	Totenkopf / Sanduhr:
+183	Plugin.cs	Platz 1
+184	Plugin.cs	Platz 2
+185	Plugin.cs	Platz 3
+186	Plugin.cs	Gleichstand (identisch abgeschnitten)

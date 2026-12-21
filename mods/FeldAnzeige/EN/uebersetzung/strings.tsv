@@ -1,0 +1,341 @@
+1	Plugin.cs	nils.ninekings.feldanzeige
+2	Plugin.cs	9 Kings Feldanzeige
+3	Plugin.cs	1 - Tasten
+4	Plugin.cs	Taste
+5	Plugin.cs	Blendet die Stufenanzeigen an den Feldern ein oder aus.
+6	Plugin.cs	KonfigNeuLadenTaste
+7	Plugin.cs	Liest diese Datei neu ein, ohne das Spiel neu zu starten.
+8	Plugin.cs	ProzentTaste
+9	Plugin.cs	Schaltet die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster auf Prozent um (100 % = bestes Feld in dieser Disziplin) und zurück. Shift+Taste schreibt die Höchstwerte aller Felder ins Log.
+10	Plugin.cs	5 - Prozent
+11	Plugin.cs	ProzentAn
+12	Plugin.cs	true = Werte werden in Prozent vom besten Feld angezeigt. Wird beim Umschalten im Spiel automatisch gespeichert.
+13	Plugin.cs	ZahlenLesbar
+14	Plugin.cs	true = die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster (ab 1.000) werden lesbar geschrieben: 1.450.000 statt 1450000, 89.187,1 statt 89187,1, 40,1 Mio statt 4,01E+7, 2,15 Mrd statt 2,15E+9 (gilt, solange die Prozentanzeige aus ist).
+15	Plugin.cs	2 - Anzeige
+16	Plugin.cs	BeimStartSichtbar
+17	Plugin.cs	true = die Anzeigen sind nach dem Spielstart sofort sichtbar.
+18	Plugin.cs	ImKampfSichtbar
+19	Plugin.cs	true = die Anzeigen bleiben auch während eines Kampfes sichtbar. Standard: nur auf der normalen Karte.
+20	Plugin.cs	BeiAugenansichtSichtbar
+21	Plugin.cs	true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
+22	Plugin.cs	NichtBelegbarMarkieren
+23	Plugin.cs	true = solange eine Karte mit gedrückter linker Maustaste gezogen wird, sind die noch nicht freigeschalteten Felder rot unterlegt.
+24	Plugin.cs	ErweiterungMarkieren
+25	Plugin.cs	true = im Erweiterungsmodus (neue Felder freischalten) sind die noch nicht freigeschalteten Felder blau unterlegt.
+26	Plugin.cs	BeiMausAusblenden
+27	Plugin.cs	Was ausgeblendet wird, solange die Maus über einem Feld steht und das Spiel dort seine eigene Info zeigt: Ueberdeckt = genau die Anzeigen, die das Info-Fenster des Spiels überlagern würden (lässt sich das Fenster nicht finden, alle), Nachbarn = dieses Feld und alle angrenzenden Felder (auch schräg), Feld = nur dieses Feld, Alle = alle Anzeigen, Aus = nichts ausblenden.
+28	Plugin.cs	InMenuesAusblenden
+29	Plugin.cs	true = die Anzeigen verschwinden, solange ein Spielmenü offen ist (Belohnungsauswahl, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Pausemenü, Kompendium, Spielende usw.).
+30	Plugin.cs	MenuesIgnorieren
+31	Plugin.cs	Namen von Menüs (durch Komma getrennt), bei denen die Anzeigen trotzdem sichtbar bleiben sollen. Welches Menü die Anzeigen gerade ausblendet, steht in BepInEx\\LogOutput.log, z.B. 'Feldanzeige ausgeblendet: Shop'. Shift+Taste schreibt den Zustand aller Menüs ins Log. Mögliche Namen: ShowingUI, ShowingSingleUI, Shop, Merchant, Policy, Diplomat, Prophet, YearShowcase, Cataclysm, EndUI, Stats, PauseMenu.
+32	Plugin.cs	4 - Schaltfläche
+33	Plugin.cs	SchaltflaecheAnzeigen
+34	Plugin.cs	true = im Spiel gibt es eine Schaltfläche, mit der sich die Anzeige ein- und ausschalten lässt (wie F10).
+35	Plugin.cs	PositionX
+36	Plugin.cs	Abstand der Schaltfläche vom linken Rand, als Anteil der Bildschirmbreite (0 = ganz links, 1 = ganz rechts).
+37	Plugin.cs	PositionY
+38	Plugin.cs	Abstand der Schaltfläche vom oberen Rand, als Anteil der Bildschirmhöhe (0 = ganz oben, 1 = ganz unten). Standard: unter den runden Knöpfen links.
+39	Plugin.cs	Schriftart
+40	Plugin.cs	Leer = automatisch die Schrift des Spiels verwenden. Sonst ein Teil des Schriftnamens (die verfügbaren Namen stehen nach dem Start im Log).
+41	Plugin.cs	NameAnzeigen
+42	Plugin.cs	true = über den Sternen steht der Name der Karte (in der Spielsprache).
+43	Plugin.cs	ArtAnzeigen
+44	Plugin.cs	true = über den Sternen steht die Art der Karte (Gebäude, Truppe usw.).
+45	Plugin.cs	ZahlAnzeigen
+46	Plugin.cs	true = neben den Sternen steht zusätzlich die Zahl, z.B. 3/5.
+47	Plugin.cs	ZusatzstufenBeachten
+48	Plugin.cs	true = hat man im Spiel den Erlass, durch den die Karten des eigenen Königs eine Stufe höher aufsteigen können, zeigt die Anzeige für diese Karten entsprechend mehr Sterne (z.B. 4 statt 3).
+49	Plugin.cs	EinheitenAnzeigen
+50	Plugin.cs	true = bei Truppenfeldern steht hinter der Stufe die Anzahl der Einheiten, z.B. '3/5  ×12'. Gebäude und Burg haben keine Einheitenzahl.
+51	Plugin.cs	Position
+52	Plugin.cs	Wo auf dem Feld die Anzeige sitzt: Oben, Mitte oder Unten.
+53	Plugin.cs	Groesse
+54	Plugin.cs	Größenfaktor für Sterne, Balken und die Zahl daneben (z.B. 0.8 oder 1.5). Im Spiel einstellbar mit - und + in der Zeile \"Sterne\". Wie breit die Anzeige höchstens werden darf, legt MaxBreite fest.
+55	Plugin.cs	AnAufloesungAnpassen
+56	Plugin.cs	true = die Anzeige wächst mit der Bildschirmauflösung mit (Bezug: 1080 Pixel Höhe), z.B. auf 1440p um ein Drittel größer. Groesse wirkt zusätzlich.
+57	Plugin.cs	SchriftGroesse
+58	Plugin.cs	Größenfaktor für die Schrift über den Sternen (Name, Art), unabhängig von den Sternen. Im Spiel einstellbar mit - und + in der Zeile \"Schrift\".
+59	Plugin.cs	VerschiebungX
+60	Plugin.cs	Verschiebt die Anzeigen auf den Feldern nach rechts (positiv) oder links (negativ), als Anteil der Feldbreite (z.B. 0.04). Im Spiel einstellbar mit den Pfeilknöpfen in der Zeile \"Lage\".
+61	Plugin.cs	VerschiebungY
+62	Plugin.cs	Verschiebt die Anzeigen auf den Feldern nach unten (positiv) oder oben (negativ), als Anteil der Feldhöhe (z.B. 0.04). Im Spiel einstellbar mit den Pfeilknöpfen in der Zeile \"Lage\".
+63	Plugin.cs	MaxBreite
+64	Plugin.cs	Wie breit die Anzeige höchstens sein darf, als Vielfaches der Feldbreite (1 = nie breiter als das Feld). Größere Werte lassen größere Anzeigen zu, die dann über Nachbarfelder ragen können.
+65	Plugin.cs	MaxSterne
+66	Plugin.cs	Bis zu dieser Maximalstufe wird die Stufe als Reihe von Sternen gezeigt. Darüber (und bei Karten ohne Stufengrenze) wird ein Balken gezeigt.
+67	Plugin.cs	3 - Farben
+68	Plugin.cs	Erreicht
+69	Plugin.cs	Farbe für erreichte Stufen (HTML-Farbcode).
+70	Plugin.cs	Offen
+71	Plugin.cs	Farbe für noch nicht erreichte Stufen.
+72	Plugin.cs	Maximal
+73	Plugin.cs	#5BD66B
+74	Plugin.cs	Farbe, wenn die Höchststufe erreicht ist.
+75	Plugin.cs	NichtBelegbar
+76	Plugin.cs	Farbe der roten Unterlegung für noch nicht freigeschaltete Felder beim Ziehen einer Karte.
+77	Plugin.cs	Erweiterung
+78	Plugin.cs	#2F7DE1
+79	Plugin.cs	Farbe der blauen Unterlegung für noch nicht freigeschaltete Felder im Erweiterungsmodus.
+80	Plugin.cs	Feldmarkierungen
+81	Plugin.cs	Rote (gesperrte) und blaue (freie) Feldmarkierungen: WieBisher = beim Ziehen einer Karte, in der Augenansicht und im Erweiterungsmodus; Immer = dauerhaft; Aus = nie. Im Spiel umschaltbar mit dem Knopf \"Felder\".
+82	Plugin.cs	BeiAugenansichtMarkieren
+83	Plugin.cs	true = schaut man bei der Kartenauswahl über das Augensymbol auf die eigenen Felder, sind wie beim Ziehen einer Karte die noch nicht freigeschalteten Felder rot und die freien Felder blau unterlegt.
+84	Plugin.cs	GleicheKarteMarkieren
+85	Plugin.cs	true = solange eine Karte gezogen wird, sind die Felder grün unterlegt, auf denen bereits eine identische Karte liegt.
+86	Plugin.cs	GleicheKarte
+87	Plugin.cs	#3FD467
+88	Plugin.cs	Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen.
+89	Plugin.cs	FreieFelderMarkieren
+90	Plugin.cs	true = solange eine Karte gezogen wird, sind die freigeschalteten, noch leeren Felder blau unterlegt.
+91	Plugin.cs	TypFarben
+92	Plugin.cs	true = jede Anzeige (Rahmen, Hintergrund, Sterne, Zahl, Name und Art) ist in der Farbe ihrer Kartenart gehalten (Truppe, Turm, Gebäude, Basis, Zauber); false = Standardfarben. Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\".
+93	Plugin.cs	FarbenNachTyp
+94	Plugin.cs	Farben nach Kartenart: Aus = Standardfarben; An = Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Alternativ = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben (Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett). Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\". Ersetzt TypFarben.
+95	Plugin.cs	AltTruppe
+96	Plugin.cs	#FF9F40
+97	Plugin.cs	Alternativ-Farbe für Truppen.
+98	Plugin.cs	AltTurm
+99	Plugin.cs	Alternativ-Farbe für Türme.
+100	Plugin.cs	AltGebaeude
+101	Plugin.cs	#FFE14D
+102	Plugin.cs	Alternativ-Farbe für Gebäude.
+103	Plugin.cs	AltBasis
+104	Plugin.cs	Alternativ-Farbe für die Basis.
+105	Plugin.cs	AltZauber
+106	Plugin.cs	#C68CFF
+107	Plugin.cs	Alternativ-Farbe für Zauber.
+108	Plugin.cs	FreiesFeld
+109	Plugin.cs	Farbe der blauen Unterlegung für freie Felder beim Ziehen einer Karte.
+110	Plugin.cs	Truppe
+111	Plugin.cs	#FF9E80
+112	Plugin.cs	Schriftfarbe für Truppen.
+113	Plugin.cs	Turm
+114	Plugin.cs	#80D8FF
+115	Plugin.cs	Schriftfarbe für Türme.
+116	Plugin.cs	Gebaeude
+117	Plugin.cs	#B9F6CA
+118	Plugin.cs	Schriftfarbe für Gebäude.
+119	Plugin.cs	Basis
+120	Plugin.cs	#FFE57F
+121	Plugin.cs	Schriftfarbe für die Basis (Burg).
+122	Plugin.cs	Zauber
+123	Plugin.cs	#EA80FC
+124	Plugin.cs	Schriftfarbe für Zauber.
+125	Plugin.cs	Name · Art
+126	Plugin.cs	Feldanzeige aktiv.
+127	Plugin.cs	Fehler in Update: 
+128	Plugin.cs	Fehler in LateUpdate: 
+129	Plugin.cs	Fehler in OnGUI: 
+130	Plugin.cs	Feldanzeige eingeschaltet
+131	Plugin.cs	Feldanzeige ausgeschaltet
+132	Plugin.cs	 (Taste)
+133	Plugin.cs	Konfiguration neu geladen.
+134	Plugin.cs	Markierung der gesperrten Felder nicht möglich: 
+135	Plugin.cs	Felder konnten nicht gelesen werden: 
+136	Plugin.cs	Felder lassen sich dauerhaft nicht lesen, die Anzeige wird abgeschaltet. Vermutlich hat ein Spielupdate den Code geändert.
+137	Plugin.cs	gezogen
+138	Plugin.cs	(Clone)
+139	Plugin.cs	Augenansicht
+140	Plugin.cs	Raptor
+141	Plugin.cs	Building_Farm
+142	Plugin.cs	Bauernhof
+143	Plugin.cs	Troop_Archer
+144	Plugin.cs	Spell_...
+145	Plugin.cs	Troop_
+146	Plugin.cs	Building_
+147	Plugin.cs	Spell_
+148	Plugin.cs	Demon's Altar
+149	Plugin.cs	Building_DemonsAltar
+150	Plugin.cs	Castle_
+151	Plugin.cs	Base_
+152	Plugin.cs	King_
+153	Plugin.cs	Wall Maker
+154	Plugin.cs	Building_Wall
+155	Plugin.cs	Kartenname nicht übersetzbar: 
+156	Plugin.cs	, hits) : 
+157	Plugin.cs	_desc
+158	Plugin.cs	desc
+159	Plugin.cs	English
+160	Plugin.cs	Warlord
+161	Plugin.cs	Kartenbegriffe nicht lesbar: 
+162	Plugin.cs	Fehler: 
+163	Plugin.cs	German
+164	Plugin.cs	de
+165	Plugin.cs	de-de
+166	Plugin.cs	deutsch
+167	Plugin.cs	en
+168	Plugin.cs	en-us
+169	Plugin.cs	en-gb
+170	Plugin.cs	fr
+171	Plugin.cs	French
+172	Plugin.cs	es
+173	Plugin.cs	Spanish
+174	Plugin.cs	it
+175	Plugin.cs	Italian
+176	Plugin.cs	pt
+177	Plugin.cs	pt-br
+178	Plugin.cs	Portuguese (Brazil)
+179	Plugin.cs	ru
+180	Plugin.cs	Russian
+181	Plugin.cs	pl
+182	Plugin.cs	Polish
+183	Plugin.cs	nl
+184	Plugin.cs	Dutch
+185	Plugin.cs	tr
+186	Plugin.cs	Turkish
+187	Plugin.cs	tower
+188	Plugin.cs	troop
+189	Plugin.cs	unit
+190	Plugin.cs	base
+191	Plugin.cs	castle
+192	Plugin.cs	spell
+193	Plugin.cs	building
+194	Plugin.cs	Kartenart nicht übersetzbar, nutze eigene Bezeichnungen: 
+195	Plugin.cs	Burg
+196	Plugin.cs	Gebäude
+197	Plugin.cs	 (Spielwerte noch nicht geladen)
+198	Plugin.cs	Zusatzstufen nicht lesbar, es werden nur die normalen Sterne angezeigt: 
+199	Plugin.cs	Mothership
+200	Plugin.cs	TooltipLevel nicht verfügbar, nutze CardLevel/ShownLevelOffset: 
+201	Plugin.cs	Feldstufen:
+202	Plugin.cs	(grenzenlos)
+203	Plugin.cs	Feldstufen konnten nicht gelesen werden: 
+204	Plugin.cs	Einheitenzahl ist in dieser Spielversion nicht lesbar und wird nicht angezeigt: 
+205	Plugin.cs	Menü-Erkennung nicht verfügbar, Anzeigen bleiben immer sichtbar. 
+206	Plugin.cs	Feldanzeige wieder sichtbar
+207	Plugin.cs	Kampf
+208	Plugin.cs	Shop
+209	Plugin.cs	Merchant
+210	Plugin.cs	Policy
+211	Plugin.cs	Diplomat
+212	Plugin.cs	Prophet
+213	Plugin.cs	YearShowcase
+214	Plugin.cs	Cataclysm
+215	Plugin.cs	EndUI
+216	Plugin.cs	Stats
+217	Plugin.cs	PauseMenu
+218	Plugin.cs	Kartenauswahl
+219	Plugin.cs	Händler
+220	Plugin.cs	Erlass
+221	Plugin.cs	Spielende (keine Leben mehr)
+222	Plugin.cs	Spielende (Endbildschirme)
+223	Plugin.cs	ShowingUI
+224	Plugin.cs	ShowingSingleUI
+225	Plugin.cs	null
+226	Plugin.cs	AKTIV
+227	Plugin.cs	aus
+228	Plugin.cs	/sichtbar
+229	Plugin.cs	/versteckt
+230	Plugin.cs	Fehler
+231	Plugin.cs	PolicyShowcase
+232	Plugin.cs	EnemyShowcase
+233	Plugin.cs	FinalWave
+234	Plugin.cs	Year99Warning
+235	Plugin.cs	Compendium
+236	Plugin.cs	Tutorial
+237	Plugin.cs	Placing
+238	Plugin.cs	Construction
+239	Plugin.cs	HandCards
+240	Plugin.cs	Leben
+241	Plugin.cs	ShowingEndUIEvents
+242	Plugin.cs	AnyUIActive
+243	Plugin.cs	IsInShop
+244	Plugin.cs	IsInPlacingView
+245	Plugin.cs	PlacingFromShop
+246	Plugin.cs	TerrainVisible
+247	Plugin.cs	Augenansicht erkannt
+248	Plugin.cs	nein
+249	Plugin.cs	CardUI.IsDragging
+250	Plugin.cs	HoverCard
+251	Plugin.cs	 (gezogen)
+252	Plugin.cs	HandCard
+253	Plugin.cs	 (ausgewählt)
+254	Plugin.cs	GespielteKarte
+255	Plugin.cs	Erweiterungsmodus
+256	Plugin.cs	MarkierteFelder
+257	Plugin.cs	 (blau)
+258	Plugin.cs	 (rot)
+259	Plugin.cs	Menüzustand konnte nicht gelesen werden: 
+260	Plugin.cs	Eine Abfrage ist in dieser Spielversion nicht verfügbar und wird übersprungen: 
+261	Plugin.cs	Kampferkennung nicht verfügbar, Anzeige bleibt auch im Kampf sichtbar. 
+262	Plugin.cs	Fehler beim Zeichnen: 
+263	Plugin.cs	Schrift
+264	Plugin.cs	 (Schaltfläche)
+265	Plugin.cs	Feldanzeige eingeschaltet (Schaltfläche)
+266	Plugin.cs	Feldanzeige ausgeschaltet (Schaltfläche)
+267	Plugin.cs	Feldmarkierungen: 
+268	Plugin.cs	Farben nach Kartenart: 
+269	Plugin.cs	Lage
+270	Plugin.cs	Standard
+271	Plugin.cs	Stufen: an
+272	Plugin.cs	Stufen: aus
+273	Plugin.cs	Stufen
+274	Plugin.cs	Sterne
+275	Plugin.cs	Werte: %
+276	Plugin.cs	Werte: Zahl
+277	Plugin.cs	Felder: normal
+278	Plugin.cs	Farben nach Typ: aus
+279	Plugin.cs	Farben nach Typ: an
+280	Plugin.cs	Farben nach Typ: alt.
+281	Plugin.cs	Felder: immer
+282	Plugin.cs	Felder: aus
+283	Plugin.cs	 + src.name : 
+284	Plugin.cs	TMP-Schriften nicht lesbar: 
+285	Plugin.cs	Schriften nicht lesbar: 
+286	Plugin.cs	Verfügbare Schriften: 
+287	Plugin.cs	arial
+288	Plugin.cs	legacyruntime
+289	Plugin.cs	liberation
+290	Plugin.cs	emoji
+291	Plugin.cs	icon
+292	Plugin.cs	symbol
+293	Plugin.cs	Keine passende Spielschrift gefunden, nutze die Standardschrift.
+294	Plugin.cs	)}. Nur Anzeigen, die es überlagern, werden ausgeblendet.
+295	Plugin.cs	Info-Fenster des Spiels nicht lesbar, beim Überfahren werden alle Anzeigen ausgeblendet: 
+296	Plugin.cs	Nachbarn
+297	Plugin.cs	Nachbarfelder nicht lesbar, es wird nur das Feld unter der Maus ausgeblendet: 
+298	Plugin.cs	Mausposition über den Feldern nicht lesbar, die Anzeige bleibt beim Überfahren sichtbar: 
+299	Plugin.cs	size
+300	Plugin.cs	ring
+301	Plugin.cs	Stern-Grafik konnte nicht erzeugt werden, nutze Vierecke. 
+302	Plugin.cs	Rauten-Textur konnte nicht erzeugt werden: 
+303	Prozent.cs	Gesundheit
+304	Prozent.cs	Schaden
+305	Prozent.cs	Angriffe/Sek.
+306	Prozent.cs	Betäubung
+307	Prozent.cs	Zweitangriff/Sek.
+308	Prozent.cs	Bew.-Tempo
+309	Prozent.cs	NativeMethodInfoPtr_TryGetPopupData_Public_Boolean_byref_CreationArgs_byref_PopupVisibility_byref_Boolean_0
+310	Prozent.cs	Prozentanzeige: TryGetPopupData nicht gefunden, Einheitenwerte bleiben Zahlen.
+311	Prozent.cs	Prozentanzeige: TryGetPopupData nicht lesbar: 
+312	Prozent.cs	UpdateTotalDamageText
+313	Prozent.cs	Prozentanzeige: Schadenszahl der Felder wird abgefangen.
+314	Prozent.cs	Prozentanzeige: KingdomArea.UpdateTotalDamageText nicht gefunden, Schadenszahl wird nur regelmäßig umgerechnet.
+315	Prozent.cs	Prozentanzeige: Patch fehlgeschlagen, Schadenszahl wird nur regelmäßig umgerechnet: 
+316	Prozent.cs	Prozentanzeige eingeschaltet
+317	Prozent.cs	Prozentanzeige ausgeschaltet
+318	Prozent.cs	Schadenszahl
+319	Prozent.cs	Aktualisierung
+320	Prozent.cs	Prozentanzeige abgeschaltet (zu viele Fehler). Die normalen Zahlen bleiben stehen.
+321	Prozent.cs	Prozentanzeige: Einheitenwerte der Felder nicht lesbar, Fenster zeigt weiter Zahlen: 
+322	Prozent.cs	Mio
+323	Prozent.cs	Mrd
+324	Prozent.cs	Bio
+325	Prozent.cs	Brd
+326	Prozent.cs	Trio
+327	Prozent.cs	Trd
+328	Prozent.cs	Prozentanzeige 
+329	Prozent.cs	an
+330	Prozent.cs	. Höchstwerte im Maus-Over-Fenster: 
+331	Prozent.cs	. Höchster Feldschaden: 
+332	Prozent.cs	(verborgen) 
+333	Prozent.cs	keine Werte
+334	Prozent.cs	, CultureInfo.InvariantCulture) : 
+335	Prozent.cs	)}, Schaden {(vis.ShowAttack ? args.attackStrength.ToString(
+336	Prozent.cs	)}, Tempo {(vis.ShowMoveSpeed ? args.moveSpeed.ToString(
+337	Prozent.cs	, CultureInfo.InvariantCulture)}, Feldtext '{dmgText}', {stats}
+338	Prozent.cs	Prozentanzeige, Protokoll: 
+339	Schrift.cs	Schriftgroesse
+340	Schrift.cs	Eigene SchriftgrÃ¶ÃŸe dieser Mod (1 = Standard, 1.2 = 20 % grÃ¶ÃŸer). Grundlage ist immer die aktuelle BildschirmauflÃ¶sung. 
+341	Schrift.cs	LÃ¤sst sich im Spiel mit den Schaltern Aâˆ’ und A+ Ã¤ndern.

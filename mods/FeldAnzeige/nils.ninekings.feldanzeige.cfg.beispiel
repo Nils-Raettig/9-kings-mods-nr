@@ -1,0 +1,189 @@
+## Settings file was created by plugin 9 Kings Feldanzeige v3.0.0
+## Plugin GUID: nils.ninekings.feldanzeige
+
+[1 - Tasten]
+
+## Blendet die Stufenanzeigen an den Feldern ein oder aus.
+# Setting type: KeyCode
+# Default value: F10
+Taste = F10
+
+## Liest diese Datei neu ein, ohne das Spiel neu zu starten.
+# Setting type: KeyCode
+# Default value: F11
+KonfigNeuLadenTaste = F11
+
+## Schaltet die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster auf Prozent um (100 % = bestes Feld in dieser Disziplin) und zurück. Shift+Taste schreibt die Höchstwerte aller Felder ins Log.
+# Setting type: KeyCode
+# Default value: F2
+ProzentTaste = F2
+
+[2 - Anzeige]
+
+## true = die Anzeigen sind nach dem Spielstart sofort sichtbar.
+# Setting type: Boolean
+# Default value: true
+BeimStartSichtbar = true
+
+## true = die Anzeigen bleiben auch während eines Kampfes sichtbar. Standard: nur auf der normalen Karte.
+# Setting type: Boolean
+# Default value: false
+ImKampfSichtbar = false
+
+## true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
+# Setting type: Boolean
+# Default value: true
+BeiAugenansichtSichtbar = true
+
+## true = solange eine Karte mit gedrückter linker Maustaste gezogen wird, sind die noch nicht freigeschalteten Felder rot unterlegt.
+# Setting type: Boolean
+# Default value: true
+NichtBelegbarMarkieren = true
+
+## true = im Erweiterungsmodus (neue Felder freischalten) sind die noch nicht freigeschalteten Felder blau unterlegt.
+# Setting type: Boolean
+# Default value: true
+ErweiterungMarkieren = true
+
+## true = über den Sternen steht der Name der Karte (in der Spielsprache).
+# Setting type: Boolean
+# Default value: true
+NameAnzeigen = true
+
+## true = über den Sternen steht die Art der Karte (Gebäude, Truppe usw.).
+# Setting type: Boolean
+# Default value: true
+ArtAnzeigen = true
+
+## Leer = automatisch die Schrift des Spiels verwenden. Sonst ein Teil des Schriftnamens (die verfügbaren Namen stehen nach dem Start im Log).
+# Setting type: String
+# Default value: 
+Schriftart = 
+
+## true = die Anzeige wächst mit der Bildschirmauflösung mit (Bezug: 1080 Pixel Höhe), z.B. auf 1440p um ein Drittel größer. Groesse wirkt zusätzlich.
+# Setting type: Boolean
+# Default value: true
+AnAufloesungAnpassen = true
+
+## Wie breit die Anzeige höchstens sein darf, als Vielfaches der Feldbreite (1 = nie breiter als das Feld). Größere Werte lassen größere Anzeigen zu, die dann über Nachbarfelder ragen können.
+# Setting type: Single
+# Default value: 2
+MaxBreite = 2
+
+## Größenfaktor für die Schrift über den Sternen (Name, Art), unabhängig von den Sternen. Im Spiel einstellbar mit - und + in der Zeile "Schrift".
+# Setting type: Single
+# Default value: 1
+SchriftGroesse = 1
+
+## Verschiebt die Anzeigen auf den Feldern nach rechts (positiv) oder links (negativ), als Anteil der Feldbreite (z.B. 0.04). Im Spiel einstellbar mit den Pfeilknöpfen in der Zeile "Lage".
+# Setting type: Single
+# Default value: 0
+VerschiebungX = 0
+
+## Verschiebt die Anzeigen auf den Feldern nach unten (positiv) oder oben (negativ), als Anteil der Feldhöhe (z.B. 0.04). Im Spiel einstellbar mit den Pfeilknöpfen in der Zeile "Lage".
+# Setting type: Single
+# Default value: 0
+VerschiebungY = 0
+
+## Was ausgeblendet wird, solange die Maus über einem Feld steht und das Spiel dort seine eigene Info zeigt: Ueberdeckt = genau die Anzeigen, die das Info-Fenster des Spiels überlagern würden (lässt sich das Fenster nicht finden, alle), Nachbarn = dieses Feld und alle angrenzenden Felder (auch schräg), Feld = nur dieses Feld, Alle = alle Anzeigen, Aus = nichts ausblenden.
+# Setting type: HoverMode
+# Default value: Ueberdeckt
+# Acceptable values: Ueberdeckt, Nachbarn, Feld, Alle, Aus
+BeiMausAusblenden = Ueberdeckt
+
+## true = die Anzeigen verschwinden, solange ein Spielmenü offen ist (Belohnungsauswahl, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Pausemenü, Kompendium, Spielende usw.).
+# Setting type: Boolean
+# Default value: true
+InMenuesAusblenden = true
+
+## Namen von Menüs (durch Komma getrennt), bei denen die Anzeigen trotzdem sichtbar bleiben sollen. Welches Menü die Anzeigen gerade ausblendet, steht in BepInEx\LogOutput.log, z.B. 'Feldanzeige ausgeblendet: Shop'. Shift+Taste schreibt den Zustand aller Menüs ins Log. Mögliche Namen: ShowingUI, ShowingSingleUI, Shop, Merchant, Policy, Diplomat, Prophet, YearShowcase, Cataclysm, EndUI, Stats, PauseMenu.
+# Setting type: String
+# Default value: 
+MenuesIgnorieren = 
+
+## true = neben den Sternen steht zusätzlich die Zahl, z.B. 3/5.
+# Setting type: Boolean
+# Default value: true
+ZahlAnzeigen = true
+
+## true = hat man im Spiel den Erlass, durch den die Karten des eigenen Königs eine Stufe höher aufsteigen können, zeigt die Anzeige für diese Karten entsprechend mehr Sterne (z.B. 4 statt 3).
+# Setting type: Boolean
+# Default value: true
+ZusatzstufenBeachten = true
+
+## true = bei Truppenfeldern steht hinter der Stufe die Anzahl der Einheiten, z.B. '3/5  ×12'. Gebäude und Burg haben keine Einheitenzahl.
+# Setting type: Boolean
+# Default value: true
+EinheitenAnzeigen = true
+
+## Wo auf dem Feld die Anzeige sitzt: Oben, Mitte oder Unten.
+# Setting type: Position
+# Default value: Unten
+# Acceptable values: Oben, Mitte, Unten
+Position = Unten
+
+## Größenfaktor für die Anzeige (z.B. 0.8 oder 1.5). Die Anzeige wird außerdem nie breiter als das Feld.
+# Setting type: Single
+# Default value: 1
+Groesse = 1
+
+## Bis zu dieser Maximalstufe wird die Stufe als Reihe von Sternen gezeigt. Darüber (und bei Karten ohne Stufengrenze) wird ein Balken gezeigt.
+# Setting type: Int32
+# Default value: 10
+MaxSterne = 10
+
+[3 - Farben]
+
+## Farbe für erreichte Stufen (HTML-Farbcode).
+# Setting type: String
+# Default value: #F2C230
+Erreicht = #F2C230
+
+## Farbe für noch nicht erreichte Stufen.
+# Setting type: String
+# Default value: #3A3A3A
+Offen = #3A3A3A
+
+## Farbe, wenn die Höchststufe erreicht ist.
+# Setting type: String
+# Default value: #5BD66B
+Maximal = #5BD66B
+
+## Farbe der roten Unterlegung für noch nicht freigeschaltete Felder beim Ziehen einer Karte.
+# Setting type: String
+# Default value: #E03131
+NichtBelegbar = #E03131
+
+## Farbe der blauen Unterlegung für noch nicht freigeschaltete Felder im Erweiterungsmodus.
+# Setting type: String
+# Default value: #2F7DE1
+Erweiterung = #2F7DE1
+
+[4 - Schaltfläche]
+
+## true = im Spiel gibt es eine Schaltfläche, mit der sich die Anzeige ein- und ausschalten lässt (wie F10).
+# Setting type: Boolean
+# Default value: true
+SchaltflaecheAnzeigen = true
+
+## Abstand der Schaltfläche vom linken Rand, als Anteil der Bildschirmbreite (0 = ganz links, 1 = ganz rechts).
+# Setting type: Single
+# Default value: 0.012
+PositionX = 0.012
+
+## Abstand der Schaltfläche vom oberen Rand, als Anteil der Bildschirmhöhe (0 = ganz oben, 1 = ganz unten). Standard: unter den runden Knöpfen links.
+# Setting type: Single
+# Default value: 0.36
+PositionY = 0.36
+
+[5 - Prozent]
+
+## true = Werte werden in Prozent vom besten Feld angezeigt. Wird beim Umschalten im Spiel automatisch gespeichert.
+# Setting type: Boolean
+# Default value: false
+ProzentAn = false
+
+## true = die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster (ab 1.000) werden lesbar geschrieben: 1.450.000 statt 1450000, 89.187,1 statt 89187,1, 40,1 Mio statt 4,01E+7, 2,15 Mrd statt 2,15E+9 (gilt, solange die Prozentanzeige aus ist).
+# Setting type: Boolean
+# Default value: true
+ZahlenLesbar = true

@@ -1,0 +1,154 @@
+﻿using System.Collections.Generic;
+
+namespace NineKingsLauncher
+{
+    // Erklärungen zu den bekannten Mods. Schlüssel = Dateiname ohne ".dll".
+    // Kurz = Text fürs Maus-Over, Lang = Text für den Tab "Detailed explanations".
+    internal sealed class ModBeschreibung
+    {
+        public string Name;
+        public string Kurz;
+        public string Lang;
+
+        public ModBeschreibung(string name, string kurz, string lang)
+        {
+            Name = name;
+            Kurz = kurz;
+            Lang = lang;
+        }
+    }
+
+    internal static class Beschreibungen
+    {
+        public static readonly Dictionary<string, ModBeschreibung> Bekannt =
+            new Dictionary<string, ModBeschreibung>(System.StringComparer.OrdinalIgnoreCase)
+        {
+            {
+                "NineKingsAblage", new ModBeschreibung(
+                    "Perk Shelf",
+                    "Two shelves \"Not\" and \"Maybe\" in the perk selection before a run. " +
+                    "Shelved perks disappear from the long row at the bottom, so it stays easy to scan.\n\n" +
+                    "How to use: drag a perk onto a shelf, or hover over it and press N / M. " +
+                    "Click an icon on a shelf to bring it back. F5 turns the shelves on and off.",
+                    "Adds two shelves to the perk selection before a run starts: Not and Maybe. " +
+                    "Perks you put there disappear from the long row at the bottom. That way you see separately " +
+                    "what you never take and what might be worth it.\n\n" +
+                    "• Every view (king-specific, universal, rainbow) has its own shelves, and every king has his own. " +
+                    "They are kept after a restart.\n" +
+                    "• Shelving changes nothing about your perks or levels, it only affects the display.\n" +
+                    "• Shelve: drag a perk onto Not or Maybe (also straight from the grid), or hover over it and press N or M.\n" +
+                    "• Bring back: click the icon on the shelf, drag it out, or hover over it and press Backspace. Dragging from the shelf straight into the grid works too.\n" +
+                    "• The mouse wheel over a shelf scrolls it, the coloured header moves it.\n" +
+                    "• F5: shelves on/off (nothing is lost). Shift+F5: write the screen layout to the log.\n" +
+                    "• Text: the size follows the screen resolution. A– and A+ in a shelf's header make it smaller or larger.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.ablage.cfg (size, text, positions, keys). " +
+                    "The shelves themselves are stored in nils.ninekings.ablage.txt.")
+            },
+            {
+                "NineKingsFeldAnzeige", new ModBeschreibung(
+                    "Tile Info",
+                    "Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. " +
+                    "Green = maximum level reached.\n\n" +
+                    "Also readable damage numbers (1,450,000 or 40.1 M), a percentage view compared to the best tile (F2) " +
+                    "and coloured tile highlights while dragging a card. F10 turns the displays on and off.",
+                    "Shows the current upgrade level and the maximum level right in the game on every occupied tile (including the castle).\n\n" +
+                    "• Stars: one star per level up to the maximum, yellow = reached, dark = open, all green = maximum level. " +
+                    "For very high maximum levels there is a bar, for cards without a limit e.g. \"Lv. 12\".\n" +
+                    "• Above that the card's name and type in the game's language, optionally coloured by card type. Troops show the unit count after it (×12).\n" +
+                    "• Readable numbers: damage numbers with thousands separators, large values as M, B, T instead of 4.01E+7. This also applies in the hover window.\n" +
+                    "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
+                    "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. " +
+                    "In expansion mode, unlockable tiles are blue.\n" +
+                    "• The displays are hidden during battle and behind game menus and follow the camera and zoom.\n" +
+                    "• Buttons at the bottom left: levels on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
+                    "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
+                    "• Keys: F10 displays on/off, F2 percent on/off, F11 reload config, Shift+F10 or Shift+F2 write data to the log.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. The mod only reads and changes nothing about how the game plays.")
+            },
+            {
+                "NineKingsNotebook", new ModBeschreibung(
+                    "Low-PC Mode (Performance)",
+                    "Less graphics load for weak PCs and laptops. By default the mod changes nothing.\n\n" +
+                    "The main menu and the pause menu get a \"Performance\" button with resolution scale, particles, frame rate limit, " +
+                    "sharpness and more. F3 toggles Low-PC Mode live, Shift+F3 shows the FPS.",
+                    "Less graphics load, so 9 Kings runs more smoothly on weak laptops (integrated graphics, little cooling). " +
+                    "The game itself only offers resolution, fullscreen, VSync and frame rate. The mod also sets what Unity has internally.\n\n" +
+                    "• After installing, the game is unchanged. You set everything in the main menu or the pause menu (Esc) under \"Performance\". " +
+                    "Changes take effect immediately and are saved.\n" +
+                    "• The big Low-PC Mode switch applies a proven preset: 70 % resolution (upscaled with FSR), " +
+                    "half the particle effects, at most 60 FPS, 15 FPS in the background.\n" +
+                    "• Individual options: resolution scale, supersampling for strong PCs (up to 200 %), blur effects off, " +
+                    "texture sharpness, image sharpening (FSR), post-processing off, half texture resolution.\n" +
+                    "• At the bottom of the page, green text shows what is actually in effect.\n" +
+                    "• Text: matched to the screen resolution and crisp. A– and A+ at the top right of the page make it smaller or larger (also for the FPS display).\n" +
+                    "• Keys: F3 Low-PC Mode on/off for comparison (not saved), Shift+F3 FPS display, Shift+F10 system data to the log.\n\n" +
+                    "Everything is changed in memory only. Without the mod the game is exactly as before. Goes well with StutterFix.")
+            },
+            {
+                "NineKingsRuckelFix", new ModBeschreibung(
+                    "StutterFix",
+                    "Fixes stutters in big late-game battles. There the game tries thousands of times to unlock an achievement " +
+                    "and writes expensive log lines on every failure.\n\n" +
+                    "The mod lets only one attempt per achievement per minute through and measures stutters over 150 ms (Shift+F10 writes a summary to the log).",
+                    "Against stuttering in big late-game battles.\n\n" +
+                    "Cause: during battle the game keeps trying to unlock the achievement \"BeefedUp\". If GOG Galaxy is not signed in, every attempt fails " +
+                    "and writes two log lines with an expensive stack trace, around 30,000 lines in a single battle. This froze the picture for almost a second when a battle started.\n\n" +
+                    "• Achievement brake: at most one unlock attempt per achievement per minute, the rest is dropped immediately. " +
+                    "If you are signed in to GOG, the achievement is still unlocked on the first attempt.\n" +
+                    "• No more stack traces for normal log and warning messages. Errors keep their stack trace.\n" +
+                    "• Stutter measurement: every frame over 150 ms goes to the log. Shift+F10 writes a summary.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.ruckelfix.cfg.")
+            },
+            {
+                "NineKingsSicherung", new ModBeschreibung(
+                    "Save Backup",
+                    "Backs up your save automatically every time the game starts and every time it saves, " +
+                    "so a lost or broken run doesn't cost you everything.\n\n" +
+                    "The backups are in AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, one folder each with date, time and wave. " +
+                    "The five newest are kept.",
+                    "Backs up your save automatically, so a lost or reset run doesn't cost you everything.\n\n" +
+                    "• Every time the game starts and every time it saves, the mod copies the save into its own folder with date, time and wave.\n" +
+                    "• Location: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, right next to the game's save.\n" +
+                    "• The five newest backups are kept, older ones are removed automatically.\n" +
+                    "• Saves that differ only in play time (e.g. just reloading) don't push out an older backup.\n" +
+                    "\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.sicherung.cfg (e.g. how many backups are kept).")
+            },
+            {
+                "NineKingsSpeedMod", new ModBeschreibung(
+                    "Speed Mod",
+                    "Two extra speed rows below the speed buttons at the top right: TILES (everything outside battle) and BATTLE, each 1x to 50x.\n\n" +
+                    "The speed multiplies the game's setting. Keys: F6 tiles faster, F7 battle faster, Shift = slower, F8 back to 1x, F9 reload config.",
+                    "Two independent speed rows right in the game, below the speed buttons at the top right:\n" +
+                    "TILES  1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
+                    "BATTLE 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
+                    "• TILES applies to everything outside battle (effects, upgrades), BATTLE to the battles. The row currently in effect lights up.\n" +
+                    "• The mod multiplies the game's speed: if the game is set to \"Fast\" and the mod to 5x, it runs 5x as fast as \"Fast\". Pause stays pause.\n" +
+                    "• Keys: F6 tile speed one step up, F7 battle speed one step up, with Shift one step down, F8 both to the first step, F9 reload config.\n" +
+                    "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
+                    "• Below that the TEXT row with A- and A+: makes the text of the speed buttons smaller or larger.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.speedmod.cfg (own steps, labels, size, position, keys).")
+            },
+            {
+                "NineKingsStatistik", new ModBeschreibung(
+                    "Statistics",
+                    "\"Statistics\" button in the main menu and the pause menu (or F4). Shows level, highest win, " +
+                    "runs, most years, unlocked perks and play time for each of the nine kings.\n\n" +
+                    "A skull (T) marks the three weakest kings, an hourglass (Z) the three with the least play time. F switches the win colours.",
+                    "Adds a Statistics button to the main menu (above \"Quit\") and, during a run, to the pause menu. " +
+                    "It opens a page with a card for each of the nine kings:\n\n" +
+                    "• The king's level with a bar compared to the strongest king, and the XP to the next level.\n" +
+                    "• Highest win with difficulty and the most years on exactly that difficulty, plus 25 numbered squares for all difficulties.\n" +
+                    "• Runs, most years in one run, own unlocked perks and play time.\n" +
+                    "• At the top a summary row with runs, play time, kings with a win and universal perks.\n" +
+                    "• Markers: skull (key T) for the three weakest kings, hourglass (key Z) for the three with the least play time. " +
+                    "Size and colour show the rank (red, yellow, green).\n" +
+                    "• Win colours (key F): groups, single colour or gradient.\n" +
+                    "• Open and close with F4, close also with Esc, Back or a click outside.\n" +
+                    "• Text: matched to the screen resolution and crisp. A– and A+ at the bottom right make it smaller or larger.\n\n" +
+                    "The mod counts the most years per king only from its installation on, all other values come from your save. " +
+                    "Settings: BepInEx\\config\\nils.ninekings.statistik.cfg.")
+            },
+        };
+    }
+}

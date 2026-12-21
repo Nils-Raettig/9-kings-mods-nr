@@ -1,0 +1,51 @@
+## Settings file was created by plugin 9 Kings Statistik v1.12.1
+## Plugin GUID: nils.ninekings.statistik
+
+[1 - Bedienung]
+
+## Öffnet oder schließt die Statistik-Seite (im Hauptmenü).
+Taste = F4
+
+## true = im Hauptmenü erscheint ein zusätzlicher Knopf 'Statistik' über 'Beenden'.
+KnopfImHauptmenue = true
+
+## true = der Knopf erscheint auch im Pause-Menü (Esc während eines Durchgangs).
+KnopfImPausemenue = true
+
+## Beschriftung des Knopfes im Hauptmenü.
+KnopfText = Statistik
+
+## true = die Taste öffnet die Statistik auch während eines laufenden Durchgangs.
+AuchImDurchgang = false
+
+[2 - Anzeige]
+
+## Farben der Vierecke beim höchsten Sieg: Gruppen (Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils immer knalliger), Einfarbig (gold), Verlauf (violett, je höher desto heller und knalliger).
+# Acceptable values: Gruppen, Einfarbig, Verlauf
+SiegFarbe = Gruppen
+
+## Größenfaktor für die Statistik-Seite, z.B. 0.9 oder 1.1.
+Groesse = 1
+
+## true = die Statistik nutzt die Schrift des Spiels. false = Unitys Standardschrift.
+SpielSchrift = true
+
+## true = die drei Könige mit dem niedrigsten höchsten Sieg bekommen einen Totenkopf, dahinter in Klammern die Nummer dieses Siegs. Gleichstand: weniger Spielzeit zuerst. Lässt sich auch auf der Statistik-Seite oben rechts umschalten.
+TotenkopfMarkierung = false
+
+## true = die drei Könige mit der wenigsten Spielzeit bekommen eine Sanduhr neben dem Namen.
+SanduhrMarkierung = false
+
+[3 - Jahre]
+
+## Wird zum internen Jahreszähler des Spiels addiert. Nur ändern, wenn die Jahre je König immer um eins danebenliegen.
+JahrVersatz = 0
+
+## true = Durchgänge im Challenge-Modus zählen beim Bestwert Jahre je König mit.
+HerausforderungenMitzaehlen = true
+
+[2 - Anzeige]
+
+## Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. Im Spiel mit A– / A+ änderbar.
+# Acceptable value range: From 0.6 to 2.5
+Schriftgroesse = 1

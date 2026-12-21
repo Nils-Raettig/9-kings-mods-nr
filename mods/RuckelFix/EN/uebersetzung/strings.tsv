@@ -1,0 +1,25 @@
+1	Plugin.cs	BeefedUp
+2	Plugin.cs	nils.ninekings.ruckelfix
+3	Plugin.cs	9 Kings RuckelFix
+4	Plugin.cs	Stacktraces für Log- und Warnmeldungen abgeschaltet (Fehler behalten ihren Stacktrace).
+5	Plugin.cs	Stacktraces konnten nicht abgeschaltet werden: 
+6	Plugin.cs	1 - Erfolge
+7	Plugin.cs	Bremse
+8	Plugin.cs	Lässt pro Erfolg nur noch einen Freischalt-Versuch alle paar Sekunden durch, statt tausende pro Kampf. 
+9	Plugin.cs	Erfolge werden trotzdem freigeschaltet, wenn du bei GOG angemeldet bist.
+10	Plugin.cs	SekundenZwischenVersuchen
+11	Plugin.cs	Wie lange nach einem Versuch weitere Versuche für denselben Erfolg verworfen werden. Erlaubt: 1 bis 3600.
+12	Plugin.cs	2 - Log
+13	Plugin.cs	KeineStacktraces
+14	Plugin.cs	Schaltet die Stacktraces bei normalen Log- und Warnmeldungen von Unity ab. Das macht jede Log-Zeile viel billiger. 
+15	Plugin.cs	Fehlermeldungen (Errors/Exceptions) behalten ihren Stacktrace.
+16	Plugin.cs	3 - Messung
+17	Plugin.cs	RucklerProtokollieren
+18	Plugin.cs	Schreibt jeden Ruckler (ein Bild dauert länger als der Grenzwert) ins Log, mit der Zahl der Erfolgs-Aufrufe in diesem Bild.
+19	Plugin.cs	GrenzwertMs
+20	Plugin.cs	Ab wie vielen Millisekunden pro Bild ein Ruckler protokolliert wird. Erlaubt: 50 bis 5000.
+21	Plugin.cs	Taste
+22	Plugin.cs	Mit gedrückter Umschalttaste (Shift) schreibt diese Taste eine Zusammenfassung ins Log (Ruckler und Erfolgs-Aufrufe seit dem letzten Mal).
+23	Plugin.cs	UnlockAchievement
+24	Plugin.cs	Erfolgs-Bremse konnte nicht eingebaut werden: 
+25	Plugin.cs	ACHIEV_

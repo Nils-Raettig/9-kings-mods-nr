@@ -1,0 +1,74 @@
+## Settings file was created by plugin 9 Kings Faehigkeiten-Ablage v1.1.0
+## Plugin GUID: nils.ninekings.ablage
+
+[1 - Tasten]
+
+## Schaltet die Ablagefelder ein oder aus. Ausgeschaltet stehen alle Fähigkeiten wieder in der normalen Reihe. Shift+Taste schreibt den Aufbau des Fähigkeiten-Bildschirms ins Log (für die Fehlersuche).
+# Setting type: KeyCode
+# Default value: F5
+Taste = F5
+
+## Maus über eine Fähigkeit halten und diese Taste drücken: Fähigkeit kommt ins Feld 'Not'.
+# Setting type: KeyCode
+# Default value: N
+NotTaste = N
+
+## Maus über eine Fähigkeit halten und diese Taste drücken: Fähigkeit kommt ins Feld 'Maybe'.
+# Setting type: KeyCode
+# Default value: M
+MaybeTaste = M
+
+## Maus über eine Fähigkeit in einem Feld halten und diese Taste drücken: Fähigkeit kommt zurück in die normale Reihe.
+# Setting type: KeyCode
+# Default value: Backspace
+ZurueckTaste = Backspace
+
+[2 - Anzeige]
+
+## Größenfaktor für die Felder (z.B. 0.8 oder 1.3).
+# Setting type: Single
+# Default value: 1
+Groesse = 1
+
+## Größe eines Fähigkeiten-Symbols in den Feldern (Pixel bei 1080p).
+# Setting type: Int32
+# Default value: 52
+SymbolGroesse = 104
+
+## Wie viele Fähigkeiten nebeneinander in ein Feld passen. Bei mehr wird das Feld höher.
+# Setting type: Int32
+# Default value: 4
+Spalten = 4
+
+## true = unter jedem Symbol steht der Name der Fähigkeit.
+# Setting type: Boolean
+# Default value: true
+NamenAnzeigen = true
+
+[3 - Position]
+
+## Linke Kante des Feldes 'Not' (0 = linker Bildschirmrand, 1 = rechter). Wird beim Verschieben mit der Maus gespeichert.
+# Setting type: Single
+# Default value: 0.8
+NotX = 0.65
+
+## Obere Kante des Feldes 'Not' (0 = oben, 1 = unten).
+# Setting type: Single
+# Default value: 0.12
+NotY = 0.25
+
+## Linke Kante des Feldes 'Maybe'.
+# Setting type: Single
+# Default value: 0.8
+MaybeX = 0.008
+
+## Obere Kante des Feldes 'Maybe'.
+# Setting type: Single
+# Default value: 0.42
+MaybeY = 0.25
+
+[2 - Anzeige]
+
+## Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. Im Spiel mit A– / A+ änderbar.
+# Acceptable value range: From 0.6 to 2.5
+Schriftgroesse = 1
