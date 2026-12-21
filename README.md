@@ -18,7 +18,7 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 | [Low-PC Mode](mods/Notebook) | `NineKingsNotebook.dll` | 1.6.0 | Less graphics load for weak PCs and laptops: resolution scale, particles, frame rate limit and more on the "Performance" page. F3 toggles it live. |
 | [Speed Mod](mods/SpeedMod) | `NineKingsSpeedMod.dll` | 1.4.0 | Two extra speed rows: TILES (everything outside battle) and BATTLE, each 1x to 50x. |
 | [StutterFix](mods/RuckelFix) | `NineKingsRuckelFix.dll` | 1.0.0 | Fixes stutters in big late-game battles, where the game tries thousands of times to unlock an achievement and writes expensive log lines. |
-| [Save Backup](mods/Sicherung) | `NineKingsSicherung.dll` | 1.1.0 | Backs up your save automatically every time the game starts and saves. The launcher can restore the backups. |
+| [Save Backup](mods/Sicherung) | `NineKingsSicherung.dll` | 1.2.0 | Backs up your save automatically every time the game starts and saves. The launcher can restore the backups. |
 
 There is also [`NineKingsSpielstandOrdner.dll`](mods/SpielstandOrdner) (1.0.0), a small helper mod of the launcher for separate saves per game version. It does not appear in the mod list.
 

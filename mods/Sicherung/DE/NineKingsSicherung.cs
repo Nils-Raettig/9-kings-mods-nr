@@ -13,7 +13,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Spielstand-Sicherung", "1.1.0")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Spielstand-Sicherung", "1.2.0")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -28,10 +28,9 @@ namespace NineKingsSicherung
             _anzahl = Config.Bind("Allgemein", "AnzahlSicherungen", 5,
                 "Wie viele Sicherungen behalten werden (die neuesten).");
             _ziel = Config.Bind("Allgemein", "Ordner", "",
-                "Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im Spielstand-Ordner (AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen)");
+                "Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)");
 
-            string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            _quelle = Path.Combine(profil, "AppData", "LocalLow", "SadSocket", "9Kings");
+            _quelle = SpielstandOrdner();
 
             try
             {
@@ -47,13 +46,35 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Spielstand-Sicherung 1.1.0 geladen. Behalte " + _anzahl.Value +
+                Log.LogInfo("9 Kings Spielstand-Sicherung 1.2.0 geladen. Behalte " + _anzahl.Value +
                             " Sicherungen in " + ZielOrdner());
             }
             catch (Exception ex)
             {
                 Log.LogError("Sicherung konnte nicht starten: " + ex);
             }
+        }
+
+        // Spielstand-Ordner, den das Spiel gerade nutzt. Standard ist SadSocket\9Kings (gemeinsam für alle
+        // Versionen). Hat der GameStar-Mod-Launcher für diese Version einen eigenen Spielstand eingerichtet,
+        // steht dessen Ordnername in BepInEx\config\nils.ninekings.spielstandordner.txt (dieselbe Datei
+        // liest die Mod NineKingsSpielstandOrdner).
+        private static string SpielstandOrdner()
+        {
+            string profil = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            string basis = Path.Combine(profil, "AppData", "LocalLow", "SadSocket");
+            string name = "9Kings";
+            try
+            {
+                string datei = Path.Combine(Paths.ConfigPath, "nils.ninekings.spielstandordner.txt");
+                if (File.Exists(datei))
+                {
+                    string n = File.ReadAllText(datei).Trim();
+                    if (n.Length > 0 && n.IndexOfAny(Path.GetInvalidFileNameChars()) < 0) name = n;
+                }
+            }
+            catch (Exception) { }
+            return Path.Combine(basis, name);
         }
 
         private string ZielOrdner()

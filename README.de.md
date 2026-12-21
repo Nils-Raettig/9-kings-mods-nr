@@ -18,7 +18,7 @@ Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, d
 | Low-PC-Modus | `NineKingsNotebook.dll` | 1.6.0 | Weniger Grafiklast für schwache Rechner und Notebooks: Auflösungsskala, Partikel, Bildraten-Grenze und mehr im Menü „Leistung“. F3 schaltet live um. |
 | Speed-Mod | `NineKingsSpeedMod.dll` | 1.4.0 | Zwei eigene Tempo-Reihen: FELDER (alles außerhalb des Kampfes) und KAMPF, je 1x bis 50x. |
 | RuckelFix | `NineKingsRuckelFix.dll` | 1.0.0 | Behebt Ruckler in großen Lategame-Kämpfen, in denen das Spiel tausendfach einen Erfolg freizuschalten versucht und teure Log-Zeilen schreibt. |
-| Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.1.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung. Der Launcher kann die Sicherungen wiederherstellen. |
+| Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.2.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung. Der Launcher kann die Sicherungen wiederherstellen. |
 
 Dazu kommt `NineKingsSpielstandOrdner.dll` (1.0.0), eine kleine Hilfs-Mod des Launchers für getrennte Spielstände je Spielversion. Sie taucht nicht in der Mod-Liste auf.
 

@@ -4,7 +4,7 @@
 4	NineKingsSicherung.cs	AnzahlSicherungen
 5	NineKingsSicherung.cs	Wie viele Sicherungen behalten werden (die neuesten).
 6	NineKingsSicherung.cs	Ordner
-7	NineKingsSicherung.cs	Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im Spielstand-Ordner (AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen)
+7	NineKingsSicherung.cs	Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)
 8	NineKingsSicherung.cs	AppData
 9	NineKingsSicherung.cs	LocalLow
 10	NineKingsSicherung.cs	SadSocket
@@ -12,7 +12,7 @@
 12	NineKingsSicherung.cs	Spielstart
 13	NineKingsSicherung.cs	Speicherung
 14	NineKingsSicherung.cs	GameSnapshot.json
-15	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung 1.1.0 geladen. Behalte 
+15	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung 1.2.0 geladen. Behalte 
 16	NineKingsSicherung.cs	 Sicherungen in 
 17	NineKingsSicherung.cs	Sicherung konnte nicht starten: 
 18	NineKingsSicherung.cs	Sicherungen
