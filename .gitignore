@@ -1,4 +1,4 @@
-# Build-Ausgaben
+# Build output
 bin/
 obj/
 *.dll
@@ -8,7 +8,7 @@ obj/
 *.rsp
 *.rsp.mod
 
-# Spieldateien und BepInEx gehören nicht ins Repository
+# Game files and BepInEx don't belong in the repository
 BepInEx/
 dotnet/
 interop/
@@ -19,7 +19,7 @@ doorstop_config.ini
 TauSans.ttf
 *.ico
 
-# Persönliche Einstellungen und Spielstände
+# Personal settings and saves
 *.cfg
 launcher.ini
 nils.ninekings.*.txt
@@ -27,7 +27,7 @@ GameSnapshot*.json
 Sicherungen/
 LogOutput.log
 
-# Werkzeuge
+# Tools
 .vs/
 .vscode/
 *.user

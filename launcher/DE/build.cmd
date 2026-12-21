@@ -1,6 +1,6 @@
 @echo off
-rem Baut GameStar-Mod-Launcher.exe mit dem C#-Compiler, der bei Windows (.NET Framework 4.x) dabei ist.
-rem Das Spiel-Symbol (src\spiel.ico) ist nicht im Repository. Liegt es dort, wird es eingebunden.
+rem Builds GameStar-Mod-Launcher.exe with the C# compiler that comes with Windows (.NET Framework 4.x).
+rem The game icon (src\spiel.ico) is not in the repository. If you put it there, it is included.
 cd /d "%~dp0"
 set ICON=
 if exist src\spiel.ico set ICON=/win32icon:src\spiel.ico

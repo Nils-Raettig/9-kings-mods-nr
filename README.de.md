@@ -1,0 +1,109 @@
+# 9 Kings Mods und GameStar-Mod-Launcher
+
+🇬🇧 [English version](README.md)
+
+Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
+
+> Erstellt mit Hilfe von KI (Claude).
+
+![GameStar-Mod-Launcher](docs/images/launcher.png)
+
+## Die Mods
+
+| Mod | Datei | Version | Was sie macht |
+|---|---|---|---|
+| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.25.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), farbige Feldmarkierungen beim Ziehen einer Karte. |
+| Statistik | `NineKingsStatistik.dll` | 1.18.0 | Knopf „Statistik“ im Haupt- und Pause-Menü (oder F4): Stufe, höchster Sieg, Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit für jeden der neun Könige. |
+| Fähigkeiten-Ablage | `NineKingsAblage.dll` | 1.12.1 | Zwei Ablagefelder „Not“ und „Maybe“ in der Fähigkeitenauswahl vor dem Durchgang, damit die lange Reihe übersichtlich bleibt. |
+| Low-PC-Modus | `NineKingsNotebook.dll` | 1.6.0 | Weniger Grafiklast für schwache Rechner und Notebooks: Auflösungsskala, Partikel, Bildraten-Grenze und mehr im Menü „Leistung“. F3 schaltet live um. |
+| Speed-Mod | `NineKingsSpeedMod.dll` | 1.4.0 | Zwei eigene Tempo-Reihen: FELDER (alles außerhalb des Kampfes) und KAMPF, je 1x bis 50x. |
+| RuckelFix | `NineKingsRuckelFix.dll` | 1.0.0 | Behebt Ruckler in großen Lategame-Kämpfen, in denen das Spiel tausendfach einen Erfolg freizuschalten versucht und teure Log-Zeilen schreibt. |
+| Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.1.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung. Der Launcher kann die Sicherungen wiederherstellen. |
+
+Dazu kommt `NineKingsSpielstandOrdner.dll` (1.0.0), eine kleine Hilfs-Mod des Launchers für getrennte Spielstände je Spielversion. Sie taucht nicht in der Mod-Liste auf.
+
+Ausführliche Anleitungen (`ANLEITUNG.de.md`) und Beispiel-Einstellungen liegen in den Ordnern unter [`mods/`](mods).
+
+## GameStar-Mod-Launcher
+
+Ein Windows-Programm, das 9 Kings startet und die Mods verwaltet:
+
+- findet die GOG-Version, die Steam-Version und die Steam-Demo selbst,
+- schaltet Mods per Haken ein und aus und erklärt jede Mod,
+- installiert BepInEx und alle Mods in eine Spielversion, in der sie fehlen,
+- stellt Sicherungen der Spielstand-Sicherung wieder her und verwaltet getrennte oder gemeinsame Spielstände,
+- zeigt beim allerersten Start mit BepInEx ein Fortschrittsfenster.
+
+Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`launcher/EN/README.md`](launcher/EN/README.md)).
+
+## Installation
+
+### Mit dem Launcher
+
+Die fertigen Pakete stehen unter [**Releases**](https://github.com/GameStar-Tech-NR/9-kings-mods-gamestar/releases/latest): `GameStar-Mod-Launcher_1.21_DE.zip` (deutsch) bzw. `GameStar-Mod-Launcher_1.21_EN.zip` (englisch). Ordner entpacken und `GameStar-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
+
+### Von Hand
+
+1. **BepInEx 6** für Unity IL2CPP (Windows x64) herunterladen. Das Mod-Paket des Launchers nutzt Build `6.0.0-be.788`: <https://builds.bepinex.dev/projects/bepinex_be>
+2. Den Inhalt in den Spielordner von 9 Kings entpacken (dorthin, wo `9Kings.exe` liegt) und das Spiel einmal starten. BepInEx legt dabei seine Ordner an. Der erste Start dauert einige Minuten.
+3. Die gewünschten Mod-DLLs nach `<Spielordner>\BepInEx\plugins\` kopieren.
+4. Die Einstellungen jeder Mod stehen nach dem ersten Start in `<Spielordner>\BepInEx\config\nils.ninekings.*.cfg`.
+
+BepInEx selbst ist nicht in diesem Repository enthalten. Es steht unter der LGPL-2.1 und wird vom BepInEx-Team bereitgestellt: <https://github.com/BepInEx/BepInEx>
+
+## Selbst bauen
+
+### Mods
+
+Voraussetzungen: .NET SDK 6 oder neuer und eine Spielinstallation, in der BepInEx 6 einmal gelaufen ist (damit `BepInEx\interop\` existiert). Die Mods werden gegen die Dateien dieser Installation gebaut, die Spieldateien selbst liegen nicht im Repository.
+
+```
+cd mods\FeldAnzeige\DE
+dotnet build -c Release -p:GameDir="C:\Program Files (x86)\GOG Galaxy\Games\9 Kings"
+```
+
+`GameDir` ist der Spielordner. Für die englische Fassung im Ordner `EN` bauen.
+
+### Launcher
+
+Der Launcher braucht nur den C#-Compiler, der bei Windows mit .NET Framework 4.x dabei ist:
+
+```
+launcher\DE\build.cmd
+```
+
+Das Programmsymbol (`src\spiel.ico`) ist das Symbol des Spiels und deshalb nicht im Repository. Ohne die Datei baut `build.cmd` den Launcher ohne eigenes Symbol. Die Pixelschrift des Spiels (TauSans) wird ebenfalls nicht mitgeliefert, der Launcher liest sie beim ersten Start aus den Spieldateien.
+
+## Aufbau
+
+```
+launcher/
+  DE/  EN/            Quellcode des Launchers (C#, WinForms) und build.cmd
+mods/
+  <Mod>/
+    DE/  EN/          Quellcode der deutschen und englischen Fassung mit .csproj
+    EN/translation/   Übersetzungstabellen (strings.tsv, en.tsv, manuell.tsv)
+    ANLEITUNG.de.md   ausführliche Anleitung (README.md: englisch)
+    *.cfg.example-de  Beispiel-Einstellungen
+  SpielstandOrdner/   Hilfs-Mod des Launchers
+tools/translation/    PowerShell-Skripte für die englische Fassung
+docs/images/          Bildschirmfotos
+```
+
+## Englische Fassung
+
+Die deutsche Fassung ist das Original. Die englische entsteht so:
+
+1. `tools\translation\extrahieren.ps1 -Von mods\<Mod>\DE -Aus strings.tsv` sammelt alle Texte.
+2. In `en.tsv` steht zu jeder Nummer die Übersetzung, in `manuell.tsv` stehen Stellen, die von Hand angepasst werden (z. B. Zahlenformat).
+3. `tools\translation\anwenden.ps1 -Liste strings.tsv -Uebers en.tsv -Von mods\<Mod>\DE -Nach mods\<Mod>\EN` schreibt die übersetzten Quellen.
+
+## Hinweise
+
+- Dies ist ein Fan-Projekt. Es steht in keiner Verbindung zu Sad Socket, dem Entwickler von 9 Kings. Spieldateien sind nicht enthalten.
+- Die Mods ändern keine Spieldateien. Zum Entfernen die DLLs aus `BepInEx\plugins` löschen oder im Launcher den Haken entfernen.
+- Erstellt mit Hilfe von KI (Claude).
+
+## Lizenz
+
+Siehe [LICENSE](LICENSE).

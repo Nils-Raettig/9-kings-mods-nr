@@ -1,0 +1,108 @@
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.25.0)
+
+Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
+
+A display looks like this (at the bottom of the tile, on a dark background):
+
+```
+★ ★ ★ ☆ ☆  3/5
+```
+
+- **Stars**: one star per level up to the maximum level. Yellow stars = reached, dark stars with a light border = still open. You see the current and the maximum level at a glance.
+- **Look**: labels and buttons use the game's font and dark teal panels with a light border, like the game's interface. Another font can be chosen with `Schriftart` (the available names are written to the log after start).
+- **Name and type**: above the stars, a separate line shows the card's name and type, e.g. `Farm · Building`, in the game's language. Turn off with `NameAnzeigen = false` or `ArtAnzeigen = false`.
+- **Units**: on troop tiles the unit count follows, e.g. `★★★☆☆ 3/5  ×12`. Buildings and the castle have no unit count, they only show the level.
+- **Green**: when a tile has reached its maximum level, all stars and the number turn green.
+- **Bar instead of stars**: cards with a very high maximum level (above 10) get a proportionally filled bar. Cards without a level limit show a single star with e.g. `Lv. 12`.
+- The displays follow the camera when it moves or zooms. A display is at most twice as wide as the tile (`MaxBreite`).
+- **Readable damage numbers**: the damage number the game shows on the tiles is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1 M`, `2.15 B`, `1.23 T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
+- **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the tiles and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100 % = the tile with the highest value in that category**, so `Damage: 42 %` means 42 % of the damage of your strongest tile. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
+- **Only on the normal map**: during battles the displays are off by default.
+- **Menus**: while a game menu covers the map (reward selection after a battle, merchant, decrees, diplomat, prophet, year summary, cataclysms, pause menu, end of game), the displays are hidden. They come back when you place a card you just picked.
+- **Eye view**: when you look at your tiles via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
+- **Tile highlights while dragging**: while you drag a card from your hand, locked tiles are highlighted red, free tiles blue and tiles holding the same card green, matching the diamond shape of the tiles. In expansion mode (unlocking new tiles) the tiles you can unlock are blue.
+
+| Key / button | Effect |
+|---|---|
+| **F10** | displays on/off |
+| **F2** / button **"Values: number/%"** | tile damage and unit values as percent of the best tile, on/off |
+| **Shift + F2** | write the maximum values and the values of all tiles to the log (for troubleshooting the percentage view) |
+| button **"Levels: on/off"** | displays on/off with the mouse (bottom left, below the round buttons) |
+| **Stars − / +** and **Text − / +** next to the button | make the stars or the text smaller or larger in steps (25 % to 300 %), applied immediately and saved in the config |
+| **Position** arrows | move the displays on the tiles; **Default** resets |
+| button **"Colours by type"** | off / on / alt. (see `FarbenNachTyp`) |
+| button **"Tiles"** | tile highlights normal / always / off (see `Feldmarkierungen`) |
+| **Shift + F10** | write the state of all game menus and the level values of all tiles to the log (for troubleshooting) |
+| **F11** | reload the config file without restarting |
+
+The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins folder at the same time.
+
+## Installation
+
+1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
+2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.25.0 geladen.` (the log lines of this mod are German in both versions).
+
+With the GameStar Mod Launcher, this happens automatically.
+
+## Settings
+
+After the first start you will find `...\9 Kings\BepInEx\config\nils.ninekings.feldanzeige.cfg`. The section names are English in the English version; the setting names are the same in both versions. You can change:
+
+- `Position` = `Oben`, `Mitte` or `Unten` (top, middle or bottom of the tile)
+- `Groesse`: size of the stars and the level number, e.g. `1.25` (in game: row "Stars")
+- `SchriftGroesse`: size of name and type above the stars, e.g. `1.5` (in game: row "Text")
+- `ZusatzstufenBeachten`: `true` = if you have the decree that lets your own king's cards rise one level higher, those cards and the base card show more stars accordingly (e.g. 4 instead of 3)
+- `VerschiebungX` / `VerschiebungY`: moves the displays on the tiles, as a fraction of the tile size, e.g. `VerschiebungY = 0.04` = a bit lower (in game: row "Position")
+- `AnAufloesungAnpassen = true` (default): the displays grow with the resolution, based on 1080 pixels height
+- `EinheitenAnzeigen = false` hides the unit count
+- `ZahlAnzeigen = false` shows only the stars
+- `InMenuesAusblenden = false` keeps the displays visible over menus
+- `Feldmarkierungen`: red (locked) and blue (free) tile highlights `Immer` (always, default), `WieBisher` (while dragging, in eye view and in expansion mode) or `Aus` (off)
+- `BeiAugenansichtMarkieren`: `true` = in eye view, locked tiles are red and free tiles blue, as while dragging a card
+- `GleicheKarteMarkieren`: `true` = while dragging a card, tiles with an identical card are green (colour `GleicheKarte`)
+- `FreieFelderMarkieren`: `true` = while dragging a card, free tiles are blue (colour `FreiesFeld`)
+- `NichtBelegbarMarkieren`, `ErweiterungMarkieren`: red highlights while dragging and blue highlights in expansion mode on/off (colours `NichtBelegbar`, `Erweiterung`)
+- `FarbenNachTyp`: `Aus` = default colours. `An` = every display fully in the colour of its card type (troop light red, tower light blue, building light green, base light yellow, spell light violet; colours in section `[3 - Colours]`). `Alternativ` = colours that stand out from the red, blue and green tile highlights: troop orange, tower turquoise, building yellow, base silver white, spell violet (colours `AltTruppe` etc.)
+- `BeiMausAusblenden`: when the mouse is over a tile and the game shows its own info, the displays that the game's info window would cover are hidden (`Ueberdeckt`, default). `Nachbarn` hides the tile and its eight neighbours, `Feld` only this tile, `Alle` all displays, `Aus` turns this off
+- `MenuesIgnorieren`: single menus over which the displays stay visible anyway (see below)
+- `ImKampfSichtbar = true` shows the displays during battles too
+- `MaxSterne`: up to which maximum level stars are shown instead of a bar
+- colours `Erreicht`, `Offen`, `Maximal` as HTML colour codes (e.g. `#F2C230`)
+- the keys (names like `F10`, `L`, `Keypad5`)
+
+Save and press **F11** in the game. The file `nils.ninekings.feldanzeige.cfg.example-de` shows the content in advance (German version).
+
+### Text size
+
+All mods choose their text size by the same rule: base size at 1080p times screen height/1080 (1440p = 133 %, 2160p = 200 %). Below 1080p the text shrinks only with the square root (720p = 82 %), and no text gets smaller than 14 px at 1080p.
+
+## If nothing appears
+
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.25.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+
+## If the displays are missing although no menu is open
+
+The mod writes to the log which menu hides the displays, e.g. `Feldanzeige ausgeblendet: Tutorial`. If a menu is named there that isn't visible, add its name to the config, e.g. `MenuesIgnorieren = Tutorial`, and press **F11**. **Shift + F10** also writes the state of all menus to the log.
+
+## Uninstall
+
+Delete `NineKingsFeldAnzeige.dll` from `BepInEx\plugins`.
+
+## How it works
+
+- Reads `Core.Kingdoms.KingdomAreaManager.areas` twice per second, i.e. all tiles of the kingdom. Every tile with `Unlocked` and `HasPlaced` is shown, including the castle.
+- Level: `KingdomArea.Placed.TooltipLevel` (the level the game itself shows), otherwise `CardLevel`. Maximum level: `Placed.MaxLevel` (no limit with `LimitlessLevels`).
+- Name: I2 term `Building_<card>`, `Troop_<card>` or `Spell_<card>` via `I2.Loc.LocalizationManager.GetTranslation` (fallback `CardSo.GetTranslatedName()`). Type: `CardSo.GetTypeLocalizationKey()` translated the same way (fallback `IsTroop`/`IsBuilding`/`IsCastle`/`IsSpell`).
+- Units: `KingdomArea.GetTroopCount()`, only if `IsTroop` is set.
+- Position: outline of the tile graphic (`KingdomArea._renderer.bounds`), otherwise `MinCoord`/`MaxCoord` or `Center`, converted to the screen via `Camera.main`. Drawn every frame with Unity's IMGUI.
+- Every query to the game is in its own small function. If something is missing in the installed game version, only that query fails (with a note in the log), not the whole detection.
+- Menus: every game menu is a `UISubController<GameplayUI>` and is checked via `IsActive()` (e.g. `GameplayUI.ShopView`, `MerchantView`, `PolicyView`, `EndUI`). Exception: `GameplayUI.IsPlacingViewVisibleFromShop()`.
+- Tile highlights: all `KingdomArea` without `Unlocked` while `GameplayUI.HoverCardView.IsDragging` is true and the left mouse button is held (red), or in expansion mode `GameplayUI.ConstructionView.IsActive()` (blue).
+- Eye view: `m_IsTerrainViewActive` of `ShopView`, `MerchantView`, `PolicyView` and `DiplomatView`.
+- Percent: tile damage from `KingdomArea.TotalDamage` (text `m_DamageTxt`, intercepted with a Harmony postfix on `UpdateTotalDamageText` and refreshed four times per second), unit values from `TerrainPopup` (`m_HealthVal` etc.), maximum values via `KingdomArea.TryGetPopupData` of all occupied tiles. Only the displayed text is replaced, not the value.
+- Otherwise display only: apart from that one postfix there is no Harmony patch, and nothing in the game changes. If reading fails permanently after a game update, the display turns itself off and writes a message to the BepInEx log.
+
+## Building
+
+See [Building](../../README.md#building) in the main README. Source: `DE/` (German) and `EN/` (English).
