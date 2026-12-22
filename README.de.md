@@ -47,9 +47,10 @@ Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings
 
 ### Fehlalarm von Windows Defender
 
-Beim Herunterladen, Starten oder Installieren von Launcher und Mods kann Windows warnen oder eine Datei in Quarantäne verschieben. Wir halten das für einen Fehlalarm. Es gibt zwei verschiedene Meldungen:
+Beim Herunterladen, Starten oder Installieren von Launcher und Mods kann Windows warnen oder eine Datei in Quarantäne verschieben. Wir halten das für einen Fehlalarm. Es gibt drei verschiedene Meldungen:
 
 - **„Der Computer wurde durch Windows geschützt“ (SmartScreen):** Der Launcher hat kein kostenpflichtiges Signaturzertifikat, Windows kennt den Herausgeber deshalb nicht. Bei unsignierten Programmen [fängt jede neue Version wieder ohne Reputation an](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation), auch wenn die vorige unauffällig war. Die Meldung besagt, dass die Datei unbekannt ist, nicht dass ein Virus gefunden wurde. Mit **Weitere Informationen** → **Trotzdem ausführen** startet der Launcher.
+- **Cloud-Sicherheitsprüfung:** Windows Defender kann melden, dass er erst eine Cloud-Sicherheitsüberprüfung durchführen muss, manchmal so formuliert, als verlange das deine Organisation. [Das macht er bei unbekannten Programmen aus dem Internet](https://support.microsoft.com/de-de/security/what-is-a-cloud-security-scan): Die Datei wird angehalten, während Microsofts Clouddienst sie prüft. Ein Virenfund ist das nicht. Normalerweise dauert die Prüfung nicht lange. Warte sie ab und starte den Launcher danach noch einmal, falls er sich nicht von selbst öffnet.
 - **„Bedrohung gefunden“ (Virenscanner):** Die Mods brauchen den Mod-Lader BepInEx. Der Launcher kopiert dessen Dateien in den Spielordner, darunter eine `version.dll`, die das Spiel beim Start lädt. So bringt BepInEx seinen Code und die Mods in das laufende Spiel. Dieselbe Technik nutzt auch manche Schadsoftware, deshalb können Virenscanner allein wegen dieses Verhaltens anschlagen.
 
 Wenn eine Datei blockiert wurde:
