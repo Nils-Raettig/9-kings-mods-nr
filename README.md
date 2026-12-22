@@ -58,9 +58,10 @@ The ready-made packages are under [**Releases**](../../releases/latest): `9-King
 
 ### False alarm from Windows Defender
 
-Windows may warn you when you download, start or install the launcher and the mods, or move a file to quarantine. We consider this a false alarm. There are two different messages:
+Windows may warn you when you download, start or install the launcher and the mods, or move a file to quarantine. We consider this a false alarm. There are three different messages:
 
 - **"Windows protected your PC" (SmartScreen):** the launcher has no paid code-signing certificate, so Windows doesn't know its publisher. For unsigned programs, [every new version starts without any reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation), even if the previous one was fine. The message says that the file is unknown, not that a virus was found. **More info** → **Run anyway** starts the launcher.
+- **Cloud security scan:** Windows Defender may say that it has to run a cloud security scan first, sometimes worded as if your organization required it. [It does this with unfamiliar programs from the internet](https://support.microsoft.com/en-us/security/what-is-a-cloud-security-scan): the file is held while Microsoft's cloud service checks it. This doesn't mean that a virus was found. The check usually doesn't take long. Wait for it to finish, then start the launcher again if it doesn't open by itself.
 - **"Threat found" (virus scanner):** the mods need the mod loader BepInEx. The launcher copies its files into the game folder, including a `version.dll` that the game loads when it starts. This is how BepInEx gets its code and the mods into the running game. Some malware uses the same technique, so virus scanners can flag it based on behaviour alone.
 
 If a file was blocked:
