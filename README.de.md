@@ -4,6 +4,9 @@
 
 Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
 
+> [!IMPORTANT]
+> **Für den Einzelspielermodus gemacht.** Bitte schalte die Mods aus, bevor du im Mehrspielermodus spielst. Vor allem die Speed-Mod hat dort nichts zu suchen.
+
 > Erstellt mit Hilfe von KI (Claude).
 
 ## Die Mods
