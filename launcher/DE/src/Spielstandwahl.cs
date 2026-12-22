@@ -92,7 +92,7 @@ namespace NineKingsLauncher
             try { Setzen(spiel, name == "-" ? null : name); return 0; }
             catch (Exception ex)
             {
-                MessageBox.Show("Die Einstellung ließ sich nicht speichern:\n\n" + ex.Message, "GameStar-Mod-Launcher",
+                MessageBox.Show("Die Einstellung ließ sich nicht speichern:\n\n" + ex.Message, "9 Kings Mod-Launcher",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 1;
             }

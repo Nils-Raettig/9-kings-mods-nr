@@ -56,7 +56,7 @@ namespace NineKingsSicherung
         }
 
         // Spielstand-Ordner, den das Spiel gerade nutzt. Standard ist SadSocket\9Kings (gemeinsam für alle
-        // Versionen). Hat der GameStar-Mod-Launcher für diese Version einen eigenen Spielstand eingerichtet,
+        // Versionen). Hat der 9 Kings Mod-Launcher für diese Version einen eigenen Spielstand eingerichtet,
         // steht dessen Ordnername in BepInEx\config\nils.ninekings.spielstandordner.txt (dieselbe Datei
         // liest die Mod NineKingsSpielstandOrdner).
         private static string SpielstandOrdner()

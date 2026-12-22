@@ -1,4 +1,4 @@
-﻿# GameStar-Mod-Launcher (9 Kings)
+﻿# 9 Kings Mod-Launcher
 
 Rechts neben den Reitern steht das Info-Feld „Erstellt mit Hilfe von KI (Claude)“.
 
@@ -10,7 +10,6 @@ Startet 9 Kings und schaltet die BepInEx-Mods per Haken ein und aus.
   Fährst du mit der Maus über eine Mod, erscheint ein Hinweisfenster mit der Erklärung. Der Schalter „Kurze Erklärungen beim Überfahren mit der Maus zeigen“ oben rechts schaltet das ein und aus und wird gespeichert.
 - **Tab „Ausführliche Erklärungen“**: Alle Mods mit ausführlicher Erklärung, Tasten und Einstellungsdatei untereinander.
 - **Tab „Spielstände“**: Listet die Sicherungen der Mod „Spielstand-Sicherung“ (`AppData\LocalLow\SadSocket\9Kings\Sicherungen`) mit Zeitpunkt, König, Jahr, Leben, Schwierigkeit und Gegnern, oben steht der aktuelle Spielstand. Auswählen und **Wiederherstellen** (oder Doppelklick) kopiert den Spielstand zurück. Vorher wird der aktuelle Stand in `Sicherungen_vor_Wiederherstellung` gesichert (die 10 neuesten bleiben). Zurückgeschrieben wird nur der laufende Durchgang (`GameSnapshot*.json`), nicht Einstellungen und Freischaltungen. Läuft das Spiel, verweigert der Launcher das Wiederherstellen.
-- Oben rechts sitzt das GameStar-Logo (Vektorgrafik aus `src\GS_logo_white.svg` von gamestar.de, in der Spiel-Optik weiß, in der schlichten dunkel). Ein Klick darauf öffnet gamestar.de.
 - **Über GOG Galaxy starten** (Standard, Haken unten links): Der Launcher startet das Spiel über GOG Galaxy (`GalaxyClient.exe /command=runGame`), damit Erfolge und GOG-Cloud-Speicherstände funktionieren. Die Mods werden trotzdem geladen. Haken weg = das Spiel startet direkt ohne Galaxy. Findet der Launcher GOG Galaxy nicht, bietet er den direkten Start an. Die Wahl steht als `Start=Plattform|Direkt` in `launcher.ini`.
 - **GOG oder Steam**: Der Launcher erkennt selbst, wo 9 Kings installiert ist (GOG über den Eintrag von GOG Galaxy, Steam über die Steam-Bibliotheken und `appmanifest_2784470.acf`, die Steam-Demo über `appmanifest_3122250.acf`). Ist das Spiel mehrfach installiert, fragt er beim Start, welche Version er laden soll. Mit „Auswahl merken“ fragt er nicht mehr. Oben steht immer der Knopf **Version: GOG …** (bzw. Steam/Steam-Demo): Er zeigt die geladene Version und öffnet die Auswahl, dort auch „Anderen Ordner wählen …“. Die Wahl steht als `Version=GOG|Steam|Steam-Demo|Fragen` in `launcher.ini`.
 - Die Startoption unten links passt sich an: **Über GOG Galaxy starten** bzw. **Über Steam starten** (`steam://rungameid/2784470`), der Startknopf zeigt „Spiel starten (GOG)“ oder „(Steam)“.
@@ -41,7 +40,7 @@ Die Spielschrift wird nicht mitgeliefert. Der Launcher liest sie beim ersten Sta
 
 Die Grundgröße richtet sich nach der Bildschirmauflösung (bei Full-HD etwa 30 % größer als die Windows-Standardschrift, bei höheren Auflösungen entsprechend mehr). **Schrift -** und **Schrift +** oben rechts verkleinern bzw. vergrößern sie in 10-%-Schritten, das Fenster wächst mit. Die Stufe steht als `SchriftStufe` in `launcher.ini`.
 
-Alle Knöpfe, Reiter und Häkchen wachsen mit der Schrift mit (Größe aus dem gemessenen Text plus Innenabstand). Wird es eng, brechen die Knopfleisten in mehrere Reihen um, die Kopfknöpfe rücken unter Titel und Logo, lange Hinweise brechen um, statt abgeschnitten zu werden oder sich zu überlappen.
+Alle Knöpfe, Reiter und Häkchen wachsen mit der Schrift mit (Größe aus dem gemessenen Text plus Innenabstand). Wird es eng, brechen die Knopfleisten in mehrere Reihen um, die Kopfknöpfe rücken unter den Titel, lange Hinweise brechen um, statt abgeschnitten zu werden oder sich zu überlappen.
 
 Das Fenster ist beim Start so breit, dass der Hinweis zu den aktiven Mods und die Knöpfe unten nebeneinander passen (soweit der Bildschirm reicht). Ist das Fenster schmaler, rücken die Knöpfe nach oben und der Hinweis mit den Häkchen darunter, nichts wird überdeckt (z. B. 4K mit 150 % Windows-Skalierung).
 
@@ -64,7 +63,7 @@ Der Ordner kann irgendwo liegen. Der Launcher sucht das Spiel selbst (eigener Or
 Braucht nur das .NET Framework 4, das in Windows steckt:
 
 ```
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /codepage:65001 /target:winexe /optimize+ /out:"GameStar-Mod-Launcher.exe" /win32icon:src\spiel.ico /win32manifest:src\app.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll src\Launcher.cs src\Beschreibungen.cs src\Optik.cs src\Spielstaende.cs src\GameStarLogo.cs src\Plattform.cs src\Installieren.cs src\Spielstandwahl.cs src\Spielstandknoepfe.cs src\ErsterStart.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /codepage:65001 /target:winexe /optimize+ /out:"9-Kings-Mod-Launcher.exe" /win32icon:src\spiel.ico /win32manifest:src\app.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll src\Launcher.cs src\Beschreibungen.cs src\Optik.cs src\Spielstaende.cs src\Plattform.cs src\Installieren.cs src\Spielstandwahl.cs src\Spielstandknoepfe.cs src\ErsterStart.cs
 ```
 
 Die kleine Mod `NineKingsSpielstandOrdner.dll` (Quelle in `src\SpielstandOrdner-Mod`, gebaut mit Roslyn gegen `dotnet\` und BepInEx, siehe `build.rsp`) liegt im Mod-Paket.

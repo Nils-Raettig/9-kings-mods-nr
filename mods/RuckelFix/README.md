@@ -23,7 +23,7 @@ During battle the game keeps trying to unlock achievement no. 9 ("BeefedUp"), pr
 
 ## Installation
 
-Copy `NineKingsRuckelFix.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the GameStar Mod Launcher). The log then shows `9 Kings StutterFix 1.0.0 loaded. Achievement brake: on, ...`.
+Copy `NineKingsRuckelFix.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). The log then shows `9 Kings StutterFix 1.0.0 loaded. Achievement brake: on, ...`.
 
 ## Checking the effect
 

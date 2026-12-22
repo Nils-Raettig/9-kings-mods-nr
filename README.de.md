@@ -1,12 +1,10 @@
-# 9 Kings Mods und GameStar-Mod-Launcher
+# 9 Kings Mods und Mod-Launcher
 
 🇬🇧 [English version](README.md)
 
 Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
 
 > Erstellt mit Hilfe von KI (Claude).
-
-![GameStar-Mod-Launcher](docs/images/launcher.png)
 
 ## Die Mods
 
@@ -24,7 +22,7 @@ Dazu kommt `NineKingsSpielstandOrdner.dll` (1.0.0), eine kleine Hilfs-Mod des La
 
 Ausführliche Anleitungen (`ANLEITUNG.de.md`) und Beispiel-Einstellungen liegen in den Ordnern unter [`mods/`](mods).
 
-## GameStar-Mod-Launcher
+## 9 Kings Mod-Launcher
 
 Ein Windows-Programm, das 9 Kings startet und die Mods verwaltet:
 
@@ -40,7 +38,7 @@ Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`lau
 
 ### Mit dem Launcher
 
-Die fertigen Pakete stehen unter [**Releases**](https://github.com/GameStar-Tech-NR/9-kings-mods-gamestar/releases/latest): `GameStar-Mod-Launcher_1.21_DE.zip` (deutsch) bzw. `GameStar-Mod-Launcher_1.21_EN.zip` (englisch). Ordner entpacken und `GameStar-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
+Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.22_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.22_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
 
 ### Von Hand
 
@@ -87,7 +85,6 @@ mods/
     *.cfg.example-de  Beispiel-Einstellungen
   SpielstandOrdner/   Hilfs-Mod des Launchers
 tools/translation/    PowerShell-Skripte für die englische Fassung
-docs/images/          Bildschirmfotos
 ```
 
 ## Englische Fassung

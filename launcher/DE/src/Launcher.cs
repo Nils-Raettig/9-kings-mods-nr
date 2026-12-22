@@ -8,10 +8,10 @@ using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 
-[assembly: System.Reflection.AssemblyTitle("GameStar-Mod-Launcher")]
-[assembly: System.Reflection.AssemblyProduct("GameStar-Mod-Launcher")]
+[assembly: System.Reflection.AssemblyTitle("9 Kings Mod-Launcher")]
+[assembly: System.Reflection.AssemblyProduct("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.21.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.22.0.0")]
 
 namespace NineKingsLauncher
 {
@@ -344,7 +344,7 @@ namespace NineKingsLauncher
             try { ModInstallation.SchnellstartEinstellen(spiel); } catch { }
             if (fehler.Length > 0)
             {
-                MessageBox.Show("Nicht alle Mods ließen sich umschalten:\n\n" + fehler, "GameStar-Mod-Launcher",
+                MessageBox.Show("Nicht alle Mods ließen sich umschalten:\n\n" + fehler, "9 Kings Mod-Launcher",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 1;
             }
@@ -399,7 +399,7 @@ namespace NineKingsLauncher
             if (Einstellungen.OptikVorgabe.HasValue) _einst.SpielOptik = Einstellungen.OptikVorgabe.Value;
             if (Einstellungen.StufeVorgabe.HasValue) _einst.SchriftStufe = Einstellungen.StufeVorgabe.Value;
 
-            Text = "GameStar-Mod-Launcher";
+            Text = "9 Kings Mod-Launcher";
             ClientSize = new Size(860, 600);
             MinimumSize = new Size(640, 460);
             StartPosition = FormStartPosition.CenterScreen;
@@ -453,7 +453,7 @@ namespace NineKingsLauncher
             }
             catch { }
 
-            _titel.Text = "GameStar-Mod-Launcher";
+            _titel.Text = "9 Kings Mod-Launcher";
             _titel.AutoSize = true;
             _titel.Location = new Point(12, 6);
             _ordnerLabel.AutoSize = true;
@@ -494,7 +494,6 @@ namespace NineKingsLauncher
             _versionKnopf.Click += delegate { VersionWechseln(); };
             _alleKnoepfe.Add(_versionKnopf);
             kopf.Controls.Add(_versionKnopf);
-            kopf.Controls.Add(_gsLogo);
             kopf.Controls.Add(_schriftPlus);
             kopf.Resize += delegate { Anordnen(); };
             Controls.Add(kopf);

@@ -208,7 +208,7 @@ namespace NineKingsLauncher
             try { if (neu) NeuInstallieren(quelle, ziel); else Kopieren(quelle, ziel); return 0; }
             catch (Exception ex)
             {
-                MessageBox.Show("Die Mods ließen sich nicht installieren:\n\n" + ex.Message, "GameStar-Mod-Launcher",
+                MessageBox.Show("Die Mods ließen sich nicht installieren:\n\n" + ex.Message, "9 Kings Mod-Launcher",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 1;
             }

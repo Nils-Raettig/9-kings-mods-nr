@@ -1,4 +1,4 @@
-# 9 Kings Mods and GameStar Mod Launcher
+# 9 Kings Mods and Mod Launcher
 
 🇩🇪 [Deutsche Version](README.de.md)
 
@@ -9,11 +9,10 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 
 > Made with the help of AI (Claude).
 
-![GameStar Mod Launcher](docs/images/launcher.png)
-<img width="1922" height="1112" alt="9 Kings GS Mod - 2 Infos im Spiel" src="https://github.com/user-attachments/assets/2ec02814-d3b6-41f4-abe7-12f48e8cc553" />
-<img width="1922" height="1112" alt="9 Kings GS Mod - 2 Statistik" src="https://github.com/user-attachments/assets/e914d651-2e93-4694-8190-5c92266b4112" />
-<img width="1922" height="1112" alt="9 Kings GS Mod - 3 Neue Grafikoptionen" src="https://github.com/user-attachments/assets/4d9adf03-7c1a-4e0d-9c01-effa39012bd5" />
-<img width="1922" height="1112" alt="9 Kings GS Mod - 4 Ablagestapel" src="https://github.com/user-attachments/assets/598a8312-22d5-4bcc-89fc-ac08ea46bc35" />
+<img width="1922" height="1112" alt="9 Kings Mod - 2 Infos im Spiel" src="https://github.com/user-attachments/assets/2ec02814-d3b6-41f4-abe7-12f48e8cc553" />
+<img width="1922" height="1112" alt="9 Kings Mod - 2 Statistik" src="https://github.com/user-attachments/assets/e914d651-2e93-4694-8190-5c92266b4112" />
+<img width="1922" height="1112" alt="9 Kings Mod - 3 Neue Grafikoptionen" src="https://github.com/user-attachments/assets/4d9adf03-7c1a-4e0d-9c01-effa39012bd5" />
+<img width="1922" height="1112" alt="9 Kings Mod - 4 Ablagestapel" src="https://github.com/user-attachments/assets/598a8312-22d5-4bcc-89fc-ac08ea46bc35" />
 
 
 
@@ -33,7 +32,7 @@ There is also [`NineKingsSpielstandOrdner.dll`](mods/SpielstandOrdner) (1.0.0), 
 
 Each mod folder has a guide (`README.md`) and an example config.
 
-## GameStar Mod Launcher
+## 9 Kings Mod Launcher
 
 A Windows program that starts 9 Kings and manages the mods:
 
@@ -49,7 +48,7 @@ Details: [`launcher/EN/README.md`](launcher/EN/README.md).
 
 ### With the launcher
 
-The ready-made packages are under [**Releases**](https://github.com/GameStar-Tech-NR/9-kings-mods-gamestar/releases/latest): `GameStar-Mod-Launcher_1.21_EN.zip` (English) or `GameStar-Mod-Launcher_1.21_DE.zip` (German). Unzip the folder anywhere and start `GameStar-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.22_EN.zip` (English) or `9-Kings-Mod-Launcher_1.22_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
 
 ### By hand
 
@@ -97,7 +96,6 @@ mods/
     *.cfg.example-de  example settings (German version)
   SpielstandOrdner/   launcher helper mod
 tools/translation/    PowerShell scripts for the English version
-docs/images/          screenshots
 ```
 
 ## How the English version is made

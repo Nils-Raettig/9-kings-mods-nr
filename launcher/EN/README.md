@@ -1,6 +1,6 @@
-﻿# GameStar-Mod-Launcher (9 Kings) – English version
+﻿# 9 Kings Mod Launcher – English version
 
-Unzip the folder anywhere and start `GameStar-Mod-Launcher.exe`.
+Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`.
 
 - The launcher finds the GOG version, the Steam version and the Steam demo of 9 Kings on its own. If there is more than one, it asks which one to load. You can switch any time with the **Version** button at the top.
 - If BepInEx and the mods are missing in the chosen version, **Start game** offers to install them from the `Mod-Package` folder next to the launcher (folder name `Mod-Paket`). All mods are enabled afterwards.

@@ -5,7 +5,7 @@ Adds two shelves, **Not** and **Maybe**, to the **perk selection before a run**.
 - **Separate shelves per view**: king-specific, universal and rainbow perks each have their own shelves. When you switch the category with the arrows, the shelves switch too.
 - **Saved per king**: every king has his own shelf, just like the perks themselves. The shelves survive a restart of the game.
 - Shelving changes nothing about your perks or levels. It only affects the display.
-- The Steam demo has no perks, so the mod does nothing there (the GameStar Mod Launcher doesn't install it in the demo).
+- The Steam demo has no perks, so the mod does nothing there (the 9 Kings Mod Launcher doesn't install it in the demo).
 
 ## Controls
 
@@ -30,7 +30,7 @@ The mod works together with the Speed Mod (F6 to F9) and Tile Info (F10, F11). A
 
 ## Installation
 
-1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the GameStar Mod Launcher.
+1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsAblage.dll` to `...\9 Kings\BepInEx\plugins\`.
 3. Start the game. `BepInEx\LogOutput.log` should contain `9 Kings Perk Shelf 1.12.1 loaded.`
 4. Choose a king and open the perk selection. By default the two shelves appear at the right edge of the screen, and the log says `Perk Shelf active.`

@@ -1,7 +1,7 @@
 ﻿// 9 Kings – Eigener Spielstand-Ordner
 // Alle Versionen von 9 Kings (GOG, Steam, Steam-Demo) speichern standardmäßig im selben Ordner
 // %USERPROFILE%\AppData\LocalLow\SadSocket\9Kings. Wünscht der Spieler für eine Version eigene
-// Spielstände, legt der GameStar-Mod-Launcher in BepInEx\config die Datei
+// Spielstände, legt der 9 Kings Mod-Launcher in BepInEx\config die Datei
 // nils.ninekings.spielstandordner.txt mit dem Ordnernamen an (z. B. "9Kings Demo").
 // Diese Mod biegt dann Application.persistentDataPath auf SadSocket\<Ordnername> um.
 // Fehlt die Datei oder ist sie leer, ändert die Mod nichts.

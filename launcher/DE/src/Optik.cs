@@ -262,7 +262,6 @@ namespace NineKingsLauncher
         internal static int BreiteVorgabe; // nur für Testläufe: Fensterbreite in Pixeln
         private Optik _o;
         private bool _groesseGesetzt;
-        private readonly GameStarLogo _gsLogo = new GameStarLogo();
         private readonly ImageList _zeilenHoehe = new ImageList();
 
         // Grundgröße nach Bildschirmauflösung (Bezug 1080 Zeilen), etwas größer als bisher, dazu die Stufe von Schrift - / +.
@@ -370,8 +369,6 @@ namespace NineKingsLauncher
             int titelH = _titel.PreferredHeight, ordnerH = _ordnerLabel.PreferredHeight;
             int knopfH = 0;
             foreach (Button b in KopfKnoepfe) knopfH = Math.Max(knopfH, b.Height);
-            int logoH = S(30);
-            int logoW = GameStarLogo.BreiteZuHoehe(logoH);
             int kopfW = _kopf.ClientSize.Width;
             int titelX = TitelLinks;
             int titelB = _titel.PreferredWidth;
@@ -382,13 +379,13 @@ namespace NineKingsLauncher
             var reihen = new List<List<Button>>();
             if (eineReihe)
             {
-                kopfH = Math.Max(Math.Max(S(72), textH + S(16)), logoH + knopfH + S(30));
+                kopfH = Math.Max(Math.Max(S(72), textH + S(16)), knopfH + S(20));
                 obenH = kopfH;
                 reihen.Add(new List<Button>(KopfKnoepfe));
             }
             else
             {
-                obenH = Math.Max(Math.Max(S(64), textH + S(14)), logoH + S(20));
+                obenH = Math.Max(S(64), textH + S(14));
                 int frei = Math.Max(S(60), kopfW - 2 * pad);
                 var reihe = new List<Button>();
                 int belegt = 0;
@@ -411,10 +408,8 @@ namespace NineKingsLauncher
             int textRechts;
             if (eineReihe)
             {
-                // GameStar-Logo oben rechts, die Knöpfe darunter
-                int obenY = (kopfH - logoH - S(10) - knopfH) / 2;
-                _gsLogo.Bounds = new Rectangle(kopfW - pad - logoW, obenY, logoW + 1, logoH + 1);
-                int knopfY = obenY + logoH + S(10);
+                // Knöpfe rechts, mittig neben Titel und Ordnerzeile
+                int knopfY = (kopfH - knopfH) / 2;
                 int x = kopfW - pad;
                 foreach (Button b in KopfKnoepfe)
                 {
@@ -426,8 +421,7 @@ namespace NineKingsLauncher
             }
             else
             {
-                _gsLogo.Bounds = new Rectangle(kopfW - pad - logoW, (obenH - logoH) / 2, logoW + 1, logoH + 1);
-                textRechts = _gsLogo.Left - S(10);
+                textRechts = kopfW - pad;
                 int y = obenH;
                 foreach (var reihe in reihen)
                 {
@@ -444,7 +438,7 @@ namespace NineKingsLauncher
                     y += knopfH + S(8);
                 }
             }
-            // Langer Ordnerpfad darf nicht unter die Knöpfe bzw. das Logo laufen: kürzen mit "…"
+            // Langer Ordnerpfad darf nicht unter die Knöpfe laufen: kürzen mit "…"
             int platz = textRechts - _ordnerLabel.Left - S(6);
             _ordnerLabel.AutoSize = false;
             _ordnerLabel.AutoEllipsis = true;
@@ -626,10 +620,10 @@ namespace NineKingsLauncher
             return _kopf.Height + _tabLeiste.Height + Math.Max(tab0, Math.Max(tab1, tab2)) + _fuss.Height;
         }
 
-        // Mindestbreite: Reiter, Titel mit Logo und der breiteste Knopf müssen passen
+        // Mindestbreite: Reiter, Titel und der breiteste Knopf müssen passen
         private int InhaltMindestBreite()
         {
-            int b = Math.Max(_reiterMinBreite, TitelLinks + _titel.PreferredWidth + S(16) + GameStarLogo.BreiteZuHoehe(S(30)) + S(14));
+            int b = Math.Max(_reiterMinBreite, TitelLinks + _titel.PreferredWidth + S(14));
             foreach (Button k in _alleKnoepfe) b = Math.Max(b, k.Width + 2 * S(14));
             b = Math.Max(b, _start.Width + 2 * S(14));
             return b;
@@ -762,9 +756,6 @@ namespace NineKingsLauncher
             _alle.Padding = new Padding(0);
 
             SpielstaendeOptik();
-            _gsLogo.BackColor = _o.Hintergrund;
-            _gsLogo.ForeColor = spiel ? Color.White : Color.FromArgb(28, 28, 30);
-            _gsLogo.Invalidate();
             _tip.OwnerDraw = spiel;
             _tip.BackColor = spiel ? _o.Flaeche : SystemColors.Info;
             _tip.ForeColor = spiel ? _o.Text : SystemColors.InfoText;

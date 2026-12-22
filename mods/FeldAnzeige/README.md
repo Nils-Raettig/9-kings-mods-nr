@@ -43,7 +43,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
 3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.25.0 geladen.` (the log lines of this mod are German in both versions).
 
-With the GameStar Mod Launcher, this happens automatically.
+With the 9 Kings Mod Launcher, this happens automatically.
 
 ## Settings
 
