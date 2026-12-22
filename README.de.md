@@ -17,7 +17,7 @@ Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, d
 | Statistik | `NineKingsStatistik.dll` | 1.22.0 | Knopf „Statistik“ im Hauptmenü, im Pause-Menü und in der Auswahl am Ende eines Durchgangs (oder F4): Stufe, höchster Sieg, Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit für jeden der neun Könige. Weitere Seiten zeigen eine Rangliste der Könige mit Gegnern, Schaden, Gold und meistgespielter Karte sowie den Joker. |
 | Fähigkeiten-Ablage | `NineKingsAblage.dll` | 1.13.0 | Zwei Ablagefelder „Not“ und „Maybe“ in der Fähigkeitenauswahl vor dem Durchgang, damit die lange Reihe übersichtlich bleibt. |
 | Low-PC-Modus | `NineKingsNotebook.dll` | 1.7.0 | Weniger Grafiklast für schwache Rechner und Notebooks: Auflösungsskala, Partikel, Bildraten-Grenze und mehr im Menü „Leistung“. F3 schaltet live um. |
-| Speed-Mod | `NineKingsSpeedMod.dll` | 1.5.1 | Zwei eigene Tempo-Reihen: FELDER (alles außerhalb des Kampfes) und KAMPF, je 1x bis 50x. |
+| Speed-Mod | `NineKingsSpeedMod.dll` | 1.6.0 | Zwei eigene Tempo-Reihen: FELDER (während vor dem Kampf Effekte angewendet werden) und KAMPF, je 1x bis 50x. |
 | RuckelFix | `NineKingsRuckelFix.dll` | 1.0.0 | Behebt Ruckler in großen Lategame-Kämpfen, in denen das Spiel tausendfach einen Erfolg freizuschalten versucht und teure Log-Zeilen schreibt. |
 | Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.2.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung. Der Launcher kann die Sicherungen wiederherstellen. |
 

@@ -7,13 +7,13 @@ FELDER  1x 2x 3x 5x 10x 15x 20x 30x 50x
  KAMPF  1x 2x 3x 5x 10x 15x 20x 30x 50x
 ```
 
-Ein Klick auf eine Zahl stellt die Stufe ein. Die aktive Stufe leuchtet weiß, die anderen sind gedimmt, genau wie die Tempo-Pfeile des Spiels. Die Beschriftung der Reihe, die gerade wirkt, leuchtet ebenfalls (außerhalb des Kampfes FELDER, im Kampf KAMPF). Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
+Ein Klick auf eine Zahl stellt die Stufe ein. Die aktive Stufe leuchtet weiß, die anderen sind gedimmt, genau wie die Tempo-Pfeile des Spiels. Die Beschriftung der Reihe, die gerade wirkt, leuchtet ebenfalls (FELDER, während vor dem Kampfstart Effekte auf die Felder angewendet werden, KAMPF im Kampf). In der übrigen Zeit läuft das Spiel in seinem normalen Tempo, und keine der beiden leuchtet. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
 
 Tastatur geht weiterhin:
 
 | Taste | Wirkung |
 |---|---|
-| **F6** | Felder-Tempo (Effekte und Verbesserungen, alles außerhalb des Kampfes) eine Stufe hoch |
+| **F6** | Felder-Tempo (Effekte vor dem Kampfstart) eine Stufe hoch |
 | **F7** | Kampftempo eine Stufe hoch |
 | **Shift + F6 / F7** | eine Stufe runter |
 | **F8** | beide zurück auf die erste Stufe |
@@ -65,10 +65,11 @@ Hinweis: Damit 30x und 50x wirklich greifen, erlaubt die Mod Unity bei hohen Stu
 ## Wie es funktioniert (technisch)
 
 - Jedes Bild liest die Mod das vom Spiel gewünschte Tempo (`Core.Game.GetGameSpeed()`) und setzt `Time.timeScale` = Spieltempo × aktive Stufe.
-- Kampf wird über `Core.Wave.Data.CombatOn` erkannt. Ist das wahr, gilt die Kampfstufe, sonst die Effektstufe.
+- Kampf wird über `Core.Wave.Data.CombatOn` erkannt. Ist das wahr, gilt die Kampfstufe.
+- Die Effekte vor dem Kampf erkennt die Mod am Ablauf des Spiels (`WaveEffectProcessor.ProcessStartEffects()`, per Harmony mitgelesen). Die Felder-Stufe gilt nur, solange dort wirklich ein Effekt läuft. Fehlt dieser Ablauf in einer anderen Spielversion, gilt sie in der ganzen Zeit außerhalb des Kampfes, und das Log weist darauf hin.
 - Ist `Time.timeScale` 0 (Pause), greift die Mod nicht ein. Stehen beide Schalter auf 1x, fragt die Mod nichts beim Spiel ab. Der Kampfzustand wird höchstens alle 0,2 Sekunden abgefragt.
 - Die Knöpfe sind normale uGUI-Objekte (TextMeshPro-Text + Button), als Kind an `Core.GameplayUI_ChangeSpeedView` gehängt und unter dessen Knöpfen (`m_AutoShootControl` bis `m_SuperFastControl`) positioniert. Schrift und Schrift-Material werden von einem vorhandenen Text im HUD übernommen (bevorzugt die umrandete Variante).
-- Kein Harmony-Patch, keine Änderung an Spieldateien.
+- Keine Änderung an Spieldateien.
 
 ## Selbst bauen
 

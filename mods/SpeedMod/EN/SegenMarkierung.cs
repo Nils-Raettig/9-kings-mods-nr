@@ -90,7 +90,7 @@ internal static class SegenMarkierung
             if (Aktiv == null || !Aktiv.Value) return true;
             var ctrl = SpeedController.Instance;
             if (ctrl == null || ctrl.InCombat) return true;
-            float faktor = ctrl.EffectFactor;
+            float faktor = ctrl.ActiveEffectFactor;
             if (faktor <= 1.01f) return true;
 
             var p = __instance.Pointer;

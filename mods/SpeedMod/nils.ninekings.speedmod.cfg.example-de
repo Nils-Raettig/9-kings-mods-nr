@@ -4,7 +4,7 @@
 
 [1 - Felder (Effekte und Verbesserungen)]
 
-## Schaltet das Tempo außerhalb des Kampfes eine Stufe hoch (Effekte, Verbesserungen, Jahreswechsel auf den Feldern). Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+## Schaltet das Felder-Tempo eine Stufe hoch. Es wirkt nur, während vor dem Kampfstart Effekte auf die Felder angewendet werden. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
 Taste = F6
 
 ## Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.

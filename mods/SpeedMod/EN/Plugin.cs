@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.5.1";
+    public const string Version = "1.6.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -31,6 +31,7 @@ public class Plugin : BasePlugin
         SpeedController.Instance = AddComponent<SpeedController>();
         SegenMarkierung.Binden(Config);
         SegenMarkierung.Patchen(Guid);
+        EffektPhase.Patchen(Guid);
         Log.LogInfo($"{Name} {Version} loaded. Tiles: {Settings.EffectKey.Value}, battle: {Settings.CombatKey.Value}");
     }
 }
@@ -64,7 +65,7 @@ internal class SpeedSettings
         _config = config;
 
         EffectKey = config.Bind("1 - Tiles (effects and upgrades)", "Taste", KeyCode.F6,
-            "Raises the speed outside battle by one step (effects, upgrades, year change on the tiles). With Shift held, one step down.");
+            "Raises the tiles speed by one step. It only applies while effects are being applied to the tiles before the battle starts. With Shift held, one step down.");
         EffectLevelsRaw = config.Bind("1 - Tiles (effects and upgrades)", "Stufen", DefaultLevels,
             "Speed steps, separated by commas. The first step is the starting value (1 = normal speed). Decimals with a dot, e.g. 1.5. Allowed: 0.1 to 100.");
         EffectLabel = config.Bind("1 - Tiles (effects and upgrades)", "Beschriftung", "TILES",
@@ -132,7 +133,8 @@ internal class SpeedSettings
 
 /// <summary>
 /// Läuft jedes Frame. Liest das vom Spiel gewünschte Tempo (Normal/Schnell/Superschnell)
-/// und multipliziert es mit der aktiven Stufe: im Kampf mit der Kampfstufe, sonst mit der Felder-Stufe.
+/// und multipliziert es mit der aktiven Stufe: im Kampf mit der Kampfstufe, beim Anwenden der Effekte
+/// vor dem Kampf mit der Felder-Stufe. In der übrigen Zeit gilt das normale Spieltempo.
 /// Baut außerdem die Knopfreihen unter die Tempo-Anzeige des Spiels.
 /// </summary>
 public class SpeedController : MonoBehaviour
@@ -159,6 +161,8 @@ public class SpeedController : MonoBehaviour
     internal int EffectIndex => _effectIndex;
     internal int CombatIndex => _combatIndex;
     internal bool InCombat => _inCombat;
+    /// <summary>Felder-Stufe, falls sie gerade wirkt, sonst 1.</summary>
+    internal float ActiveEffectFactor => EffektPhase.Aktiv ? EffectFactor : 1f;
 
     internal void SetEffectIndex(int i) { _effectIndex = Mathf.Clamp(i, 0, S.EffectLevels.Count - 1); Announce(); }
     internal void SetCombatIndex(int i) { _combatIndex = Mathf.Clamp(i, 0, S.CombatLevels.Count - 1); Announce(); }
@@ -202,9 +206,10 @@ public class SpeedController : MonoBehaviour
     private void LateUpdate()
     {
         _inCombat = IsInCombat();
+        EffektPhase.Tick(_inCombat);
         // Nach den Farbübergängen der Knöpfe und nach dem Spiel: die Markierung hat immer das letzte Wort.
         _panel.Mark(this);
-        float factor = _inCombat ? CombatFactor : EffectFactor;
+        float factor = _inCombat ? CombatFactor : ActiveEffectFactor;
 
         // Spiel ist pausiert (Pausemenü, Pause-Knopf): nie anfassen.
         if (Time.timeScale <= 0.0001f)
@@ -484,7 +489,7 @@ internal class SpeedPanel
         {
             MarkRow(_effectButtons, ctrl.EffectIndex);
             MarkRow(_combatButtons, ctrl.CombatIndex);
-            SetColor(_effectLabel, ctrl.InCombat ? LabelInactiveColor : LabelActiveColor);
+            SetColor(_effectLabel, EffektPhase.Aktiv ? LabelActiveColor : LabelInactiveColor);
             SetColor(_combatLabel, ctrl.InCombat ? LabelActiveColor : LabelInactiveColor);
         }
         catch (Exception e)

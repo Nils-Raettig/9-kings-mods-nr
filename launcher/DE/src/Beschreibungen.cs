@@ -118,12 +118,12 @@ namespace NineKingsLauncher
             {
                 "NineKingsSpeedMod", new ModBeschreibung(
                     "Speed-Mod",
-                    "Zwei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts: FELDER (alles außerhalb des Kampfes) und KAMPF, je 1x bis 50x.\n\n" +
+                    "Zwei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts: FELDER (während vor dem Kampf Effekte angewendet werden) und KAMPF, je 1x bis 50x.\n\n" +
                     "Das Tempo multipliziert die Einstellung des Spiels. Tasten: F6 Felder schneller, F7 Kampf schneller, Shift = langsamer, F8 zurück auf 1x, F9 Konfig neu einlesen.",
                     "Zwei unabhängige Tempo-Reihen direkt im Spiel unter den Tempo-Knöpfen oben rechts:\n" +
                     "FELDER 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
                     "KAMPF  1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
-                    "• FELDER gilt für alles außerhalb des Kampfes (Effekte, Verbesserungen), KAMPF für die Kämpfe. Die Reihe, die gerade wirkt, leuchtet.\n" +
+                    "• FELDER gilt nur, während vor dem Kampfstart Effekte auf die Felder angewendet werden, KAMPF für die Kämpfe. Die Reihe, die gerade wirkt, leuchtet.\n" +
                     "• Die Mod multipliziert das Tempo des Spiels: Steht das Spiel auf \"Schnell\" und die Mod auf 5x, läuft es 5x so schnell wie \"Schnell\". Pause bleibt Pause.\n" +
                     "• Tasten: F6 Felder-Tempo eine Stufe hoch, F7 Kampftempo eine Stufe hoch, mit Shift jeweils runter, F8 beide auf die erste Stufe, F9 Konfig neu einlesen.\n" +
                     "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
