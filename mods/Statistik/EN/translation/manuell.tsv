@@ -13,3 +13,5 @@ Plugin.cs	$"Höchster Sieg: <color=#FFCC52>{k.BestDifficultyName} ({k.BestDiffic
 Plugin.cs	$" ({k.BestDifficultyYears} Jahre*)"	$" ({k.BestDifficultyYears} years*)"
 Plugin.cs	$"<b>Totenkopf, Platz {rank} von 3</b>\n"	$"<b>Skull, rank {rank} of 3</b>\n"
 Plugin.cs	$"<b>Sanduhr, Platz {rank} von 3</b>\n"	$"<b>Hourglass, rank {rank} of 3</b>\n"
+Plugin.cs	$"<b>Totenkopf, Gleichstand auf Platz {rank}</b> ({tie} Könige schneiden identisch ab)\n"	$"<b>Skull, tie for rank {rank}</b> ({tie} kings did exactly the same)\n"
+Plugin.cs	$"<b>Sanduhr, Gleichstand auf Platz {rank}</b> ({tie} Könige schneiden identisch ab)\n"	$"<b>Hourglass, tie for rank {rank}</b> ({tie} kings did exactly the same)\n"

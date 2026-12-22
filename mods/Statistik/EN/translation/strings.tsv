@@ -184,3 +184,58 @@
 184	Plugin.cs	Platz 2
 185	Plugin.cs	Platz 3
 186	Plugin.cs	Gleichstand (identisch abgeschnitten)
+187	Koenigswerte.cs	Königswerte nicht lesbar: 
+188	Koenigswerte.cs	# 9 Kings Statistik: Werte je König für die Rangliste (von der Mod mitgezählt)\n
+189	Koenigswerte.cs	# K;König;Gegner;Gold;Schaden\n
+190	Koenigswerte.cs	# C;König;Karte;Anzahl\n
+191	Koenigswerte.cs	# R;König;Startwert;Gegner;Gold (letzter Stand der jüngsten Durchgänge)\n
+192	Koenigswerte.cs	Königswerte nicht speicherbar: 
+193	KoenigswerteSammler.cs	Gespielte Karten werden nicht mitgezählt: 
+194	KoenigswerteSammler.cs	Gespielte Karte: 
+195	KoenigswerteSammler.cs	Königswerte: 
+196	Rangliste.cs	KÖNIG
+197	Rangliste.cs	1. HÖCHSTER SIEG
+198	Rangliste.cs	2. STUFE
+199	Rangliste.cs	3. SPIELZEIT
+200	Rangliste.cs	HÖCHSTES JAHR *
+201	Rangliste.cs	FÄHIGKEITEN
+202	Rangliste.cs	GEGNER *
+203	Rangliste.cs	SCHADEN *
+204	Rangliste.cs	GOLD *
+205	Rangliste.cs	MEISTGESPIELTE KARTE *
+206	Rangliste.cs	Rangliste mit Joker 
+207	Rangliste.cs	, Jahr 
+208	Rangliste.cs	), Gegner 
+209	Rangliste.cs	, Schaden 
+210	Rangliste.cs	, Gold 
+211	Rangliste.cs	, Karte 
+212	Rangliste.cs	Mio.
+213	Rangliste.cs	Mrd.
+214	Rangliste.cs	Bio.
+215	Rangliste.cs	Brd.
+216	Rangliste.cs	<b>Höchstes Jahr</b>\nDer Schwierigkeitsgrad dieses Durchgangs ist nicht bekannt.
+217	Rangliste.cs	<b>Meistgespielte Karten</b>
+218	Rangliste.cs	Übersicht
+219	Rangliste.cs	Rangliste
+220	Rangliste.cs	<b>Seite wechseln</b>\nKlick oder Taste 
+221	Rangliste.cs	Fehlt in der Demo
+222	Plugin.cs	Wechselt auf der offenen Statistik-Seite zwischen Übersicht, Rangliste und Joker.
+223	Plugin.cs	Schließen: 
+224	Plugin.cs	, Zurück oder Klick daneben
+225	Plugin.cs	* Zählt die Mod selbst: das Jahr ab ihrer ersten Installation, die übrigen Werte ab Version 1.19
+226	Plugin.cs	* Zählt die Mod selbst, beim Joker ab Version 1.20     Balken: im Vergleich zum besten König
+227	Plugin.cs	Ohne Stufe
+228	Plugin.cs	Fähigkeiten
+229	Rangliste.cs	alle (
+230	Rangliste.cs	<b>Stufe</b>\nDer Joker hat im Spiel keine Stufe. In der Rangliste zählt er deshalb als Stufe 0.
+231	Rangliste.cs	<b>Fähigkeiten</b>\nDer Joker schaltet nichts frei. Er kann von Anfang an die Fähigkeiten aller Könige nutzen, dazu die universellen und die Regenbogen-Fähigkeiten.
+232	JokerSeite.cs	Fähigkeiten des Jokers: 
+233	JokerSeite.cs	GETÖTETE GEGNER *
+234	JokerSeite.cs	AUSGETEILTER SCHADEN *
+235	JokerSeite.cs	VERDIENTES GOLD *
+236	Plugin.cs	Statistik-Knopf am Rundenende nicht möglich: 
+237	Plugin.cs	true = der Knopf 'Statistik' erscheint auch in der Auswahl am Ende eines Durchgangs. Beim Verlassen der Statistik öffnet sich dann das Hauptmenü.
+238	EndMenuButton.cs	Statistik-Knopf in der Auswahl am Rundenende eingefügt.
+239	EndMenuButton.cs	Statistik-Knopf am Rundenende: 
+240	EndMenuButton.cs	Statistik am Rundenende geschlossen, weiter ins Hauptmenü.
+241	EndMenuButton.cs	Wechsel ins Hauptmenü: 

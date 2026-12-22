@@ -115,3 +115,58 @@
 184	Rank 2
 185	Rank 3
 186	Tie (exactly the same result)
+187	King values not readable: 
+188	# 9 Kings Statistics: values per king for the ranking (counted by the mod)\n
+189	# K;king;enemies;gold;damage\n
+190	# C;king;card;count\n
+191	# R;king;seed;enemies;gold (last state of the most recent runs)\n
+192	King values could not be saved: 
+193	Played cards are not counted: 
+194	Played card: 
+195	King values: 
+196	KING
+197	1. HIGHEST WIN
+198	2. LEVEL
+199	3. PLAY TIME
+200	HIGHEST YEAR *
+201	PERKS
+202	ENEMIES *
+203	DAMAGE *
+204	GOLD *
+205	MOST PLAYED CARD *
+206	Ranking with Joker 
+207	, year 
+208	), enemies 
+209	, damage 
+210	, gold 
+211	, card 
+212	M
+213	B
+214	T
+215	Q
+216	<b>Highest year</b>\nThe difficulty of this run is not known.
+217	<b>Most played cards</b>
+218	Overview
+219	Ranking
+220	<b>Switch page</b>\nClick or key 
+221	Missing in the demo
+222	Switches between overview, ranking and Joker on the open statistics page.
+223	Close: 
+224	, Back or click outside
+225	* Counted by the mod itself: the year since its first installation, the other values since version 1.19
+226	* Counted by the mod itself, for the Joker since version 1.20     Bars: compared to the best king
+227	No level
+228	Perks
+229	all (
+230	<b>Level</b>\nThe Joker has no level in the game. The ranking therefore counts him as level 0.
+231	<b>Perks</b>\nThe Joker unlocks nothing. He can use the perks of all kings from the start, plus the universal and rainbow perks.
+232	Perks of the Joker: 
+233	ENEMIES KILLED *
+234	DAMAGE DEALT *
+235	GOLD EARNED *
+236	Statistics button at the end of a run not possible: 
+237	true = the 'Statistics' button also appears in the menu at the end of a run. Leaving the statistics then opens the main menu.
+238	Statistics button added to the menu at the end of the run.
+239	Statistics button at the end of a run: 
+240	Statistics closed at the end of a run, going to the main menu.
+241	Going to the main menu: 

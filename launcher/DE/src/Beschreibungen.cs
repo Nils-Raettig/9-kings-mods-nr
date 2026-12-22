@@ -133,21 +133,23 @@ namespace NineKingsLauncher
             {
                 "NineKingsStatistik", new ModBeschreibung(
                     "Statistik",
-                    "Knopf \"Statistik\" im Hauptmenü und im Pause-Menü (oder F4). Zeigt für jeden der neun Könige Stufe, höchsten Sieg, " +
-                    "Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit.\n\n" +
+                    "Knopf \"Statistik\" im Hauptmenü, im Pause-Menü und am Ende eines Durchgangs (oder F4). Zeigt für jeden der neun Könige Stufe, höchsten Sieg, " +
+                    "Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit. Dazu eine Rangliste der Könige und eine Seite für den Joker (Tab).\n\n" +
                     "Totenkopf (T) markiert die drei schwächsten Könige, Sanduhr (Z) die drei mit der wenigsten Spielzeit. F wechselt die Sieg-Farben.",
-                    "Fügt dem Hauptmenü (über \"Beenden\") und während eines Durchgangs dem Pause-Menü einen Knopf Statistik hinzu. " +
+                    "Fügt dem Hauptmenü (über \"Beenden\"), während eines Durchgangs dem Pause-Menü und der Auswahl am Ende eines Durchgangs einen Knopf Statistik hinzu. " +
                     "Er öffnet eine Seite mit einer Karte für jeden der neun Könige:\n\n" +
                     "• Stufe des Königs mit Balken im Vergleich zum stärksten König und den XP bis zur nächsten Stufe.\n" +
                     "• Höchster Sieg mit Schwierigkeitsgrad und den meisten Jahren auf genau diesem Grad, dazu 25 nummerierte Vierecke für alle Grade.\n" +
                     "• Durchgänge, meiste Jahre in einem Durchgang, eigene freigeschaltete Fähigkeiten und Spielzeit.\n" +
                     "• Oben eine Gesamtzeile mit Durchgängen, Spielzeit, Königen mit Sieg und universellen Fähigkeiten.\n" +
+                    "• Rangliste (Taste Tab): Könige nach höchstem Schwierigkeitsgrad, Stufe und Spielzeit, dazu höchstes Jahr, Gegner, Schaden, Gold und meistgespielte Karte.\n" +
+                    "• Joker (noch einmal Tab): eigene Karte und die Rangliste mit ihm als zehntem Teilnehmer.\n" +
                     "• Markierungen: Totenkopf (Taste T) für die drei schwächsten Könige, Sanduhr (Taste Z) für die drei mit der wenigsten Spielzeit. " +
                     "Größe und Farbe zeigen den Platz (rot, gelb, grün).\n" +
                     "• Sieg-Farben (Taste F): Gruppen, Einfarbig oder Verlauf.\n" +
                     "• Öffnen und Schließen mit F4, Schließen auch mit Esc, Zurück oder Klick daneben.\n" +
                     "• Schrift: passend zur Bildschirmauflösung und gestochen scharf. Rechts unten machen A– und A+ sie kleiner oder größer.\n\n" +
-                    "Die meisten Jahre je König zählt die Mod erst ab ihrer Installation selbst mit, alle anderen Werte kommen aus deinem Spielstand. " +
+                    "Jahre, Gegner, Schaden, Gold und Karten zählt die Mod erst ab ihrer Installation selbst mit, alle anderen Werte kommen aus deinem Spielstand. " +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.statistik.cfg.")
             },
         };

@@ -133,21 +133,23 @@ namespace NineKingsLauncher
             {
                 "NineKingsStatistik", new ModBeschreibung(
                     "Statistics",
-                    "\"Statistics\" button in the main menu and the pause menu (or F4). Shows level, highest win, " +
-                    "runs, most years, unlocked perks and play time for each of the nine kings.\n\n" +
+                    "\"Statistics\" button in the main menu, the pause menu and at the end of a run (or F4). Shows level, highest win, " +
+                    "runs, most years, unlocked perks and play time for each of the nine kings. Plus a ranking of the kings and a page for the Joker (Tab).\n\n" +
                     "A skull (T) marks the three weakest kings, an hourglass (Z) the three with the least play time. F switches the win colours.",
-                    "Adds a Statistics button to the main menu (above \"Quit\") and, during a run, to the pause menu. " +
+                    "Adds a Statistics button to the main menu (above \"Quit\"), to the pause menu during a run and to the menu at the end of a run. " +
                     "It opens a page with a card for each of the nine kings:\n\n" +
                     "• The king's level with a bar compared to the strongest king, and the XP to the next level.\n" +
                     "• Highest win with difficulty and the most years on exactly that difficulty, plus 25 numbered squares for all difficulties.\n" +
                     "• Runs, most years in one run, own unlocked perks and play time.\n" +
                     "• At the top a summary row with runs, play time, kings with a win and universal perks.\n" +
+                    "• Ranking (key Tab): kings by highest difficulty, level and play time, plus highest year, enemies, damage, gold and most played card.\n" +
+                    "• Joker (Tab again): his own card and the ranking with him as the tenth entry.\n" +
                     "• Markers: skull (key T) for the three weakest kings, hourglass (key Z) for the three with the least play time. " +
                     "Size and colour show the rank (red, yellow, green).\n" +
                     "• Win colours (key F): groups, single colour or gradient.\n" +
                     "• Open and close with F4, close also with Esc, Back or a click outside.\n" +
                     "• Text: matched to the screen resolution and crisp. A– and A+ at the bottom right make it smaller or larger.\n\n" +
-                    "The mod counts the most years per king only from its installation on, all other values come from your save. " +
+                    "The mod counts years, enemies, damage, gold and cards only from its installation on, all other values come from your save. " +
                     "Settings: BepInEx\\config\\nils.ninekings.statistik.cfg.")
             },
         };

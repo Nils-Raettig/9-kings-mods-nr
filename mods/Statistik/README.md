@@ -1,6 +1,6 @@
-# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.18.0)
+# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.21.0)
 
-Adds a **Statistics** button to the **main menu** (above "Quit") and, during a run, to the **pause menu** (Esc). It opens a page with a card for each of the nine kings:
+Adds a **Statistics** button to the **main menu** (above "Quit") and, during a run, to the **pause menu** (Esc) and the **menu at the end of the run**. It opens a page with a card for each of the nine kings:
 
 - **Level** of the king. The large bar shows the level compared to the king with the highest level. Below it, a thin golden bar shows the progress to the next level (XP still needed).
 - **Highest win**: the highest difficulty you have won with this king, with its number in brackets and the most years you reached on exactly this difficulty \*. Years from runs on other difficulties don't count there. Below it, a numbered square for each of the 25 difficulties (filled up to your highest win), in three groups: difficulties 1–9, 10–17 and 18–25.
@@ -29,12 +29,25 @@ The choice is saved.
 
 \* The game stores the best years value only for all kings together (shown in the total row). The mod therefore counts it per king itself, starting from its first installation; until then the card shows "–". Saved in `BepInEx\config\nils.ninekings.statistik.txt`. All other values come directly from your save.
 
+**Ranking:** the tabs below the title (or the **Tab** key) switch to the second page. It sorts the kings by 1. highest difficulty won, 2. level and 3. play time. Kings with exactly the same result share a rank. For each king it also shows:
+- **Highest year** \* with the difficulty of that run in brackets, "(?)" = difficulty not known
+- **Perks**: unlocked king-specific perks out of all
+- **Enemies, damage, gold** \*: totals over all runs
+- **Most played card** \*: every card placed from the hand onto a plot counts, cards thrown into the pit don't. Hover to see the top five
+
+The game does not store enemies, damage, gold and cards per king. The mod counts them itself from version 1.19.0 on, saved in `BepInEx\config\nils.ninekings.statistik.koenige.txt`. A run in progress during the update counts with its enemies and gold so far. If you load an older save, repeated battles are counted again.
+
+**Joker:** the third page shows the Joker's card as on the overview, next to it enemies, damage, gold and most played card. Below is the ranking again with the Joker as the tenth entry.
+- The Joker has no level in the game and counts as level 0 in the ranking. With the same difficulty he therefore comes after the kings
+- He unlocks no perks but can use those of all kings right away. The page shows "all" followed by their number
+- Runs, play time and highest win come from the save. Years, enemies, damage, gold and cards are counted by the mod for the Joker from version 1.20.0 on
+
 ## Controls
 
 | What | How |
 |---|---|
-| Open statistics | **Statistics** button in the main menu or pause menu (Esc), or **F4** (also with the pause menu open) |
-| Close | **Back** at the top left, **F4**, **Esc**, or click anywhere outside the page. In the pause menu, Esc only closes the statistics; the pause menu stays open |
+| Open statistics | **Statistics** button in the main menu, pause menu (Esc) or the menu at the end of a run, or **F4** (also with the pause menu open) |
+| Close | **Back** at the top left, **F4**, **Esc**, or click anywhere outside the page. In the pause menu, Esc only closes the statistics; the pause menu stays open. At the end of a run, closing the page leads to the main menu |
 | Text size | **Text [A–] 100 % [A+]** at the bottom right of the page (60 % to 250 %) |
 | Scroll | mouse wheel |
 
@@ -45,7 +58,7 @@ Works together with Speed Mod (F6–F9), Tile Info (F10, F11) and Perk Shelf (F5
 ## Installation
 
 1. Copy `NineKingsStatistik.dll` to `...\9 Kings\BepInEx\plugins\` (or use the 9 Kings Mod Launcher).
-2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.18.0 geladen.`) and shortly after it the note that the button was added to the main menu.
+2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.21.0 geladen.`) and shortly after it the note that the button was added to the main menu.
 
 ## Settings
 
@@ -54,6 +67,7 @@ After the first start you will find `BepInEx\config\nils.ninekings.statistik.cfg
 - `Taste`: key to open (default `F4`)
 - `KnopfImHauptmenue = false` if you don't want an extra button (then only by key)
 - `KnopfImPausemenue = false` if the button should not appear in the pause menu
+- `KnopfAmRundenende = false` if the button should not appear in the menu at the end of a run
 - `KnopfText`: label of the button
 - `AuchImDurchgang = true`: the key also works during a run
 - `Groesse`: size factor of the page
@@ -63,6 +77,7 @@ After the first start you will find `BepInEx\config\nils.ninekings.statistik.cfg
 - `SiegFarbe`: `Gruppen` (groups), `Einfarbig` (single colour) or `Verlauf` (gradient); `FarbenTaste`: key to switch (default `F`)
 - `TotenkopfMarkierungAn`, `SanduhrMarkierungAn`: the skull and hourglass switches on or off (also on the page)
 - `TotenkopfTaste`, `SanduhrTaste`: keys for the two switches on the open page (default `T` and `Z`)
+- `SeitenTaste`: key to switch between overview, ranking and Joker (default `Tab`)
 - `SpielSchrift = false`: Unity's default font instead of the game font (TauSans)
 
 ## If something doesn't work
@@ -71,7 +86,7 @@ Quit the game and attach `BepInEx\LogOutput.log` to an issue. When the statistic
 
 ## Uninstall
 
-Delete `NineKingsStatistik.dll` from `BepInEx\plugins`. You can also delete `nils.ninekings.statistik.cfg` and `nils.ninekings.statistik.txt` in `BepInEx\config`.
+Delete `NineKingsStatistik.dll` from `BepInEx\plugins`. You can also delete `nils.ninekings.statistik.cfg`, `nils.ninekings.statistik.txt` and `nils.ninekings.statistik.koenige.txt` in `BepInEx\config`.
 
 ## How it works
 

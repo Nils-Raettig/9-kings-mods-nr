@@ -1,6 +1,6 @@
 # 9 Kings Statistik
 
-Fügt dem **Hauptmenü** einen Knopf **Statistik** hinzu (über „Beenden“), und während eines Durchgangs auch dem **Pause-Menü** (Esc). Er öffnet eine Seite mit einer Karte für jeden der neun Könige:
+Fügt dem **Hauptmenü** einen Knopf **Statistik** hinzu (über „Beenden“), und während eines Durchgangs auch dem **Pause-Menü** (Esc) und der **Auswahl am Ende des Durchgangs**. Er öffnet eine Seite mit einer Karte für jeden der neun Könige:
 
 - **Stufe** des Königs. Der große Balken zeigt die Stufe im Vergleich zum König mit der höchsten Stufe. Darunter ein schmaler goldener Balken mit „noch … XP bis Stufe …“ für den Fortschritt zur nächsten Stufe
 - **Höchster Sieg**: der höchste Schwierigkeitsgrad, auf dem du mit dem König gewonnen hast, mit seiner Nummer in Klammern und den meisten Jahren, die du auf genau diesem Grad geschafft hast \*, z.B. „Graf (6) (42 Jahre\*)“. Jahre aus Runs auf anderen Schwierigkeitsgraden zählen dort nicht mit. Darunter ein nummeriertes Viereck für jeden der 25 Schwierigkeitsgrade (gefüllt bis zu deinem höchsten Sieg). Die Vierecke sind in drei Gruppen: Bauer bis König, König II bis IX, König IX II bis IX IX
@@ -26,12 +26,25 @@ Oben steht eine Gesamtzeile: Durchgänge gesamt, meiste Jahre in einem Durchgang
 
 \* Das Spiel speichert den Bestwert Jahre nur für alle Könige zusammen (oben in der Gesamtzeile). Je König zählt ihn die Mod deshalb selbst mit, erst nach ihrer ersten Installation (auf der Seite: „Zählt er nach der ersten Installation der Mod mit“), am Anfang steht dort „–“. Gespeichert in `BepInEx\config\nils.ninekings.statistik.txt`. Alle anderen Werte kommen direkt aus deinem Spielstand.
 
+**Rangliste:** Über die Umschalter unter dem Titel (oder die Taste **Tab**) wechselst du zur zweiten Seite. Sie sortiert die Könige nach 1. höchstem gewonnenem Schwierigkeitsgrad, 2. Stufe und 3. Spielzeit. Bei völligem Gleichstand teilen sich Könige den Platz. Zu jedem König zeigt sie außerdem:
+- **Höchstes Jahr** \* mit dem Schwierigkeitsgrad dieses Durchgangs in Klammern, "(?)" = Grad nicht bekannt
+- **Fähigkeiten**: freigeschaltete eigene Fähigkeiten von allen
+- **Gegner, Schaden, Gold** \*: Summen über alle Durchgänge
+- **Meistgespielte Karte** \*: jede aus der Hand auf ein Feld gelegte Karte zählt, in die Grube geworfene nicht. Beim Drüberfahren erscheinen die fünf häufigsten
+
+Gegner, Schaden, Gold und Karten speichert das Spiel nicht je König. Die Mod zählt sie ab Version 1.19.0 selbst, gespeichert in `BepInEx\config\nils.ninekings.statistik.koenige.txt`. Ein beim Update laufender Durchgang zählt mit seinen bisherigen Gegnern und seinem Gold mit. Wer einen älteren Spielstand lädt, bekommt wiederholte Kämpfe erneut angerechnet.
+
+**Joker:** Die dritte Seite zeigt oben die Karte des Jokers wie auf der Übersicht, daneben Gegner, Schaden, Gold und meistgespielte Karte. Darunter steht die Rangliste noch einmal mit dem Joker als zehntem Teilnehmer.
+- Der Joker hat im Spiel keine Stufe und zählt in der Rangliste als Stufe 0. Bei gleichem Schwierigkeitsgrad steht er deshalb hinter den Königen
+- Er schaltet keine Fähigkeiten frei, sondern kann die aller Könige sofort nutzen. Die Seite zeigt "alle" und dahinter die Anzahl
+- Durchgänge, Spielzeit und höchster Sieg kommen aus dem Spielstand. Jahre, Gegner, Schaden, Gold und Karten zählt die Mod beim Joker ab Version 1.20.0
+
 ## Bedienung
 
 | Was | Wie |
 |---|---|
-| Statistik öffnen | Knopf **Statistik** im Hauptmenü oder im Pause-Menü (Esc), oder **F4** (auch bei offenem Pause-Menü) |
-| Schließen | **Zurück** oben links, **F4**, **Esc**, oder irgendwo neben die Seite klicken. Im Pause-Menü schließt Esc nur die Statistik, das Pause-Menü bleibt offen |
+| Statistik öffnen | Knopf **Statistik** im Hauptmenü, im Pause-Menü (Esc) oder in der Auswahl am Ende eines Durchgangs, oder **F4** (auch bei offenem Pause-Menü) |
+| Schließen | **Zurück** oben links, **F4**, **Esc**, oder irgendwo neben die Seite klicken. Im Pause-Menü schließt Esc nur die Statistik, das Pause-Menü bleibt offen. Am Ende eines Durchgangs geht es nach dem Schließen ins Hauptmenü |
 
 Verträgt sich mit Speed-Mod (F6–F9), Feldanzeige (F10, F11) und Ablage (F5).
 
@@ -47,6 +60,7 @@ Nach dem ersten Start gibt es `BepInEx\config\nils.ninekings.statistik.cfg` (Vor
 - `Taste`: Taste zum Öffnen (Standard `F4`)
 - `KnopfImHauptmenue = false`, wenn du keinen zusätzlichen Knopf willst (dann nur per Taste)
 - `KnopfImPausemenue = false`, wenn der Knopf nicht im Pause-Menü erscheinen soll
+- `KnopfAmRundenende = false`, wenn der Knopf nicht in der Auswahl am Ende eines Durchgangs erscheinen soll
 - `KnopfText`: Beschriftung des Knopfes
 - `AuchImDurchgang = true`: Taste funktioniert auch während eines Durchgangs
 - `Groesse`: Größenfaktor der Seite
@@ -54,6 +68,7 @@ Nach dem ersten Start gibt es `BepInEx\config\nils.ninekings.statistik.cfg` (Vor
 - `HerausforderungenMitzaehlen`: ob Challenge-Durchgänge beim Bestwert je König mitzählen
 - `SiegFarbe`: Gruppen, Einfarbig oder Verlauf; `FarbenTaste`: Taste zum Wechseln (Standard `F`)
 - `TotenkopfTaste`: Taste für den Totenkopf-Schalter auf der offenen Seite (Standard `T`)
+- `SeitenTaste`: Taste zum Wechseln zwischen Übersicht, Rangliste und Joker (Standard `Tab`)
 - `TotenkopfMarkierung`, `SanduhrMarkierung`: die beiden Schalter an oder aus (geht auch auf der Seite)
 - `SanduhrTaste`: Taste für den Sanduhr-Schalter (Standard `Z`)
 - `SpielSchrift = false`: Unitys Standardschrift statt der Spielschrift (TauSans)

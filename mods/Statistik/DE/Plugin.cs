@@ -26,7 +26,7 @@ public partial class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.statistik";
     public const string Name = "9 Kings Statistik";
-    public const string Version = "1.18.0";
+    public const string Version = "1.21.0";
 
     internal static ManualLogSource Logger;
     internal static StatSettings Settings;
@@ -35,6 +35,7 @@ public partial class Plugin : BasePlugin
     {
         Logger = Log;
         Settings = new StatSettings(Config);
+        KoenigswerteSammler.Starten();
         AddComponent<StatistikMenu>();
         try
         {
@@ -45,6 +46,8 @@ public partial class Plugin : BasePlugin
         catch (Exception e) { Log.LogWarning("Stufen-Abgleich nicht möglich: " + e.Message); }
         try { PauseEscGuard.Install(new HarmonyLib.Harmony(Guid + ".pause"), m => Log.LogWarning(m)); }
         catch (Exception e) { Log.LogWarning("Esc-Schutz für das Pause-Menü nicht möglich: " + e.Message); }
+        try { EndMenuButton.Install(new HarmonyLib.Harmony(Guid + ".ende")); }
+        catch (Exception e) { Log.LogWarning("Statistik-Knopf am Rundenende nicht möglich: " + e.Message); }
         Log.LogInfo($"{Name} {Version} geladen. Taste: {Settings.ToggleKey.Value}");
     }
 }
@@ -81,6 +84,7 @@ internal class StatSettings
     public ConfigEntry<string> ButtonText;
     public ConfigEntry<bool> AlsoInGame;
     public ConfigEntry<bool> PauseButton;
+    public ConfigEntry<bool> EndButton;
     public ConfigEntry<float> Scale;
     public ConfigEntry<bool> GameFont;
     public ConfigEntry<int> YearOffset;
@@ -91,6 +95,7 @@ internal class StatSettings
     public ConfigEntry<PipFarben> PipColors;
     public ConfigEntry<KeyCode> PipKey;
     public ConfigEntry<bool> CountChallenges;
+    public ConfigEntry<KeyCode> PageKey;
 
     public StatSettings(ConfigFile config)
     {
@@ -102,6 +107,8 @@ internal class StatSettings
             "Beschriftung des Knopfes im Hauptmenü.");
         PauseButton = config.Bind("1 - Bedienung", "KnopfImPausemenue", true,
             "true = der Knopf 'Statistik' erscheint auch im Pause-Menü, das während eines Durchgangs mit Esc geöffnet wird.");
+        EndButton = config.Bind("1 - Bedienung", "KnopfAmRundenende", true,
+            "true = der Knopf 'Statistik' erscheint auch in der Auswahl am Ende eines Durchgangs. Beim Verlassen der Statistik öffnet sich dann das Hauptmenü.");
         AlsoInGame = config.Bind("1 - Bedienung", "AuchImDurchgang", false,
             "true = die Taste öffnet die Statistik auch während eines laufenden Durchgangs.");
         Scale = config.Bind("2 - Anzeige", "Groesse", 1.0f,
@@ -113,6 +120,8 @@ internal class StatSettings
             "Schaltet auf der offenen Statistik-Seite die Totenkopf-Markierung um.");
         PipKey = config.Bind("1 - Bedienung", "FarbenTaste", KeyCode.F,
             "Wechselt auf der offenen Statistik-Seite die Farbgebung der Schwierigkeits-Vierecke.");
+        PageKey = config.Bind("1 - Bedienung", "SeitenTaste", KeyCode.Tab,
+            "Wechselt auf der offenen Statistik-Seite zwischen Übersicht, Rangliste und Joker.");
         // Neuer Schlüssel "SiegFarbe" (statt "SiegFarben"), damit der neue Standard "Gruppen" auch bei bestehender cfg greift
         PipColors = config.Bind("2 - Anzeige", "SiegFarbe", PipFarben.Gruppen,
             "Farben der Vierecke beim höchsten Sieg: Gruppen (Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils immer knalliger), Einfarbig (gold), Verlauf (violett, je höher desto heller und knalliger).");
@@ -192,7 +201,13 @@ internal class KingRow
     public int PerksTotal;
     public int Seconds;
     public Texture2D Face;
+    public string BestYearsDifficulty = ""; // Schwierigkeitsgrad des Durchgangs mit den meisten Jahren, leer = unbekannt
+    public long Gegner;
+    public double Schaden;
+    public long Gold;
+    public readonly List<(string name, int anzahl)> Karten = new();
     public bool FehltInDemo; // König gibt es in der Demo nicht
+    public bool IstJoker => Owner == CardOwnership.Joker; // ohne Stufe, nutzt die Fähigkeiten aller Könige
 }
 
 internal static class Kings
@@ -204,7 +219,13 @@ internal static class Kings
         CardOwnership.KingOfNomads, CardOwnership.KingOfNature, CardOwnership.KingOfTime,
     };
 
+    /// <summary>Die neun Könige und der Joker, der eine eigene Seite hat.</summary>
+    public static readonly CardOwnership[] MitJoker = new List<CardOwnership>(All) { CardOwnership.Joker }.ToArray();
+
     public static bool IsKing(CardOwnership o) => Array.IndexOf(All, o) >= 0;
+
+    /// <summary>Wird mitgezählt: Könige und Joker.</summary>
+    public static bool Zaehlt(CardOwnership o) => Array.IndexOf(MitJoker, o) >= 0;
 
     public static string FallbackName(CardOwnership o) => o switch
     {
@@ -217,6 +238,7 @@ internal static class Kings
         CardOwnership.KingOfNomads => "König der Nomaden",
         CardOwnership.KingOfNature => "König der Natur",
         CardOwnership.KingOfTime => "König der Zeit",
+        CardOwnership.Joker => "Joker",
         _ => o.ToString(),
     };
 }
@@ -242,13 +264,16 @@ internal class BestYears
     public int Get(CardOwnership k, string diff) =>
         !string.IsNullOrEmpty(diff) && _bestDiff.TryGetValue(k + "|" + diff, out var v) ? v : 0;
 
+    /// <summary>true, wenn der Bestwert des Königs auf diesem Schwierigkeitsgrad erreicht wurde.</summary>
+    public bool IsBestOn(CardOwnership k, string diff) => Get(k) > 0 && Get(k, diff) == Get(k);
+
     /// <summary>
     /// Wave ist der Jahreszähler des Spiels; Jahr = Wave + JahrVersatz.
     /// diff = Schwierigkeitsgrad des laufenden Runs; nur dann wird der Wert auch diesem Grad zugeordnet.
     /// </summary>
     public void Observe(CardOwnership king, int wave, string source, string diff = null)
     {
-        if (!Kings.IsKing(king) || wave <= 0) return;
+        if (!Kings.Zaehlt(king) || wave <= 0) return;
         int year = wave + Plugin.Settings.YearOffset.Value;
         string log = $"{source}: {king} Wave {wave} → Jahr {year}, Schwierigkeit '{diff}'";
         if (log != _lastLog) { _lastLog = log; Plugin.Logger.LogInfo("Jahre " + log); }
@@ -405,7 +430,7 @@ internal class BestYears
         try
         {
             var lines = new List<string> { "# 9 Kings Statistik: meiste Jahre in einem Durchgang je König (von der Mod mitgezählt)", "# König;Jahre" };
-            foreach (var k in Kings.All) if (_best.ContainsKey(k)) lines.Add($"{k};{_best[k]}");
+            foreach (var k in Kings.MitJoker) if (_best.ContainsKey(k)) lines.Add($"{k};{_best[k]}");
             lines.Add("# Je Schwierigkeitsgrad: S;König;Schwierigkeit;Jahre");
             foreach (var kv in _bestDiff)
             {
@@ -422,11 +447,12 @@ internal class BestYears
 // Logik: Hauptmenü-Knopf, Daten sammeln, Zeichnen
 // =====================================================================================
 
-internal class StatLogic
+internal partial class StatLogic
 {
     private StatSettings S => Plugin.Settings;
 
-        private readonly List<KingRow> _rows = new();
+    private readonly List<KingRow> _rows = new();
+    private KingRow _joker;
     private readonly Dictionary<CardOwnership, Texture2D> _faces = new();
     private readonly BestYears _bestPerKing = new();
     private float _nextRunTick;
@@ -440,6 +466,7 @@ internal class StatLogic
     private bool _hadRaycasts = true;
     private bool _buttonFailedLogged;
     private bool _wantOpenPause, _inPause;
+    private bool _wantOpenEnd, _atEnd;
     private int _escClosedFrame = -1;
     private readonly PauseMenuButton _pause;
 
@@ -447,6 +474,7 @@ internal class StatLogic
     {
         _pause = new PauseMenuButton("NineKingsStatistikPauseBtn", () => S.ButtonText.Value, () => _wantOpenPause = true,
             (m, err) => { if (err) Plugin.Logger.LogError(m); else Plugin.Logger.LogInfo(m); });
+        EndMenuButton.Verbinden(() => _wantOpenEnd = true);
         PauseEscGuard.Swallow = () => _open || _escClosedFrame == Time.frameCount;
         PauseEscGuard.CloseOverlay = () => { if (_open) { Close(); _escClosedFrame = Time.frameCount; } };
     }
@@ -466,6 +494,8 @@ internal class StatLogic
             try { _bestPerKing.TickInRun(InMainMenu()); }
             catch (Exception e) { Plugin.Logger.LogWarning("Jahre im Durchgang: " + e.Message); }
         }
+
+        KoenigswerteSammler.Update(InMainMenu());
 
         if (now >= _nextFind)
         {
@@ -488,6 +518,7 @@ internal class StatLogic
         {
             if (_open) Close();
             else if (_pause.IsOpen) _wantOpenPause = true;
+            else if (S.EndButton.Value && EndMenuButton.IsOpen) _wantOpenEnd = true;
             else if (InMainMenu() || S.AlsoInGame.Value) _wantOpen = true;
         }
 
@@ -497,16 +528,22 @@ internal class StatLogic
             if (wheel != 0f) _scroll = Mathf.Clamp(_scroll - wheel * 80f, 0f, _maxScroll);
         }
         if (_open && _rectsValid && UnityEngine.Input.GetMouseButtonDown(0)) HandleClick();
-        if (_open && UnityEngine.Input.GetKeyDown(S.SkullKey.Value)) ToggleSkull();
-        if (_open && UnityEngine.Input.GetKeyDown(S.TimeKey.Value)) ToggleTime();
-        if (_open && UnityEngine.Input.GetKeyDown(S.PipKey.Value)) CyclePipColors();
+        if (_open && UnityEngine.Input.GetKeyDown(S.PageKey.Value)) SeiteWechseln((Seite)(((int)_seite + 1) % SeitenNamen.Length));
+        if (_open && _seite != Seite.Rangliste && UnityEngine.Input.GetKeyDown(S.PipKey.Value)) CyclePipColors();
+        if (_open && _seite == Seite.Uebersicht)
+        {
+            if (UnityEngine.Input.GetKeyDown(S.SkullKey.Value)) ToggleSkull();
+            if (UnityEngine.Input.GetKeyDown(S.TimeKey.Value)) ToggleTime();
+        }
 
         if (_wantOpen) { _wantOpen = false; Open(false); }
         if (_wantOpenPause) { _wantOpenPause = false; if (_pause.IsOpen) Open(true); }
+        if (_wantOpenEnd) { _wantOpenEnd = false; if (EndMenuButton.IsOpen) Open(false, true); }
         if (_open && UnityEngine.Input.GetKeyDown(KeyCode.Escape)) { Close(); _escClosedFrame = Time.frameCount; }
 
         if (_open && _inPause && !_pause.IsOpen) Close();
-        if (_open && !_inPause && _menu == null && !S.AlsoInGame.Value) Close();
+        if (_open && _atEnd && !EndMenuButton.IsOpen) Close();
+        if (_open && !_inPause && !_atEnd && _menu == null && !S.AlsoInGame.Value) Close();
     }
 
     // ------------------------------------------------------------------ Hauptmenü
@@ -595,7 +632,7 @@ internal class StatLogic
 
     // ------------------------------------------------------------------ Öffnen/Schließen
 
-    private void Open(bool inPause)
+    private void Open(bool inPause, bool atEnd = false)
     {
         if (_open) return;
         TryLoadFonts();
@@ -604,7 +641,9 @@ internal class StatLogic
         Refresh();
         _open = true;
         _inPause = inPause;
+        _atEnd = atEnd;
         if (inPause) _pause.BlockClicks(true);
+        else if (atEnd) EndMenuButton.BlockClicks(true);
         else if (_menu != null)
         {
             try
@@ -623,11 +662,13 @@ internal class StatLogic
         _open = false;
         _rectsValid = false;
         if (_inPause) _pause.BlockClicks(false);
+        else if (_atEnd) EndMenuButton.ZumHauptmenue(); // Auswahl bleibt gesperrt, bis das Hauptmenü geladen ist
         else if (_menu != null)
         {
             try { var cg = _menu._canvasGroup; if (cg != null) cg.blocksRaycasts = _hadRaycasts; } catch { }
         }
         _inPause = false;
+        _atEnd = false;
     }
 
     // ------------------------------------------------------------------ Daten
@@ -677,7 +718,7 @@ internal class StatLogic
         var universalAll = new HashSet<string>();
         var universalUnlocked = new HashSet<string>();
 
-        foreach (var owner in Kings.All)
+        foreach (var owner in Kings.MitJoker)
         {
             var row = new KingRow { Owner = owner, Name = Kings.FallbackName(owner), DifficultyCount = diffs.Count };
             KingSo so = null;
@@ -695,7 +736,7 @@ internal class StatLogic
 
             // Alle Fähigkeiten des Königs: königsspezifisch oder universell
             var specificAll = new HashSet<string>();
-            if (so != null)
+            if (so != null && !row.IstJoker)
             {
                 try
                 {
@@ -711,7 +752,7 @@ internal class StatLogic
                 }
                 catch (Exception e) { Plugin.Logger.LogWarning($"Fähigkeiten {owner}: {e.Message}"); }
             }
-            row.PerksTotal = specificAll.Count;
+            row.PerksTotal = row.IstJoker ? JokerFaehigkeiten() : specificAll.Count;
 
             int unlockedAll = 0;
             if (ks != null)
@@ -721,10 +762,21 @@ internal class StatLogic
                 try { row.Runs = ks.TimesPlayed; } catch { }
                 try { row.Seconds = ks.SecondsInGame; } catch { }
                 row.BestYears = _bestPerKing.Get(owner);
-                try { row.TotalXP = ks.TotalXP; } catch { }
-                ComputeLevel(row, ks);
+                foreach (var d in diffs) // aufsteigend: bei gleicher Jahreszahl gilt der höchste Grad
+                {
+                    string internalName = d.level.Name;
+                    if (!_bestPerKing.IsBestOn(owner, internalName)) continue;
+                    string shown = null;
+                    try { shown = StripTags(d.level.GetLocalizedName()); } catch { }
+                    row.BestYearsDifficulty = string.IsNullOrWhiteSpace(shown) ? internalName : shown;
+                }
+                if (!row.IstJoker)
+                {
+                    try { row.TotalXP = ks.TotalXP; } catch { }
+                    ComputeLevel(row, ks);
+                }
 
-                try
+                if (!row.IstJoker) try
                 {
                     var un = ks.GetUnlockedPerks();
                     if (un != null)
@@ -758,12 +810,13 @@ internal class StatLogic
                 }
             }
 
-            _rows.Add(row);
+            if (row.IstJoker) _joker = row; else _rows.Add(row);
             Plugin.Logger.LogInfo($"Statistik {owner}: XP {row.TotalXP}, Stufe {row.Level} ({row.LevelProgress:0.00}), bester Sieg {row.BestDifficultyIndex + 1}/{row.DifficultyCount} '{row.BestDifficultyName}', " +
                                   $"Durchgänge {row.Runs}, eigene Fähigkeiten {row.PerksUnlocked}/{row.PerksTotal} (alle freigeschaltet: {unlockedAll}), {row.Seconds} s");
         }
 
         MarkWorstKings();
+        RanglisteBerechnen();
         bool noData = true;
         foreach (var r in _rows) if (HasAnyValue(r)) { noData = false; break; }
         if (noData && !_noData) { _skullNoData = false; _timeNoData = false; }
@@ -1064,7 +1117,7 @@ internal class StatLogic
         _fontsTried = true;
         try
         {
-            var fontBtn = _button ?? _pause.Button;
+            var fontBtn = _button ?? _pause.Button ?? EndMenuButton.Button;
             if (fontBtn != null)
             {
                 var t = fontBtn.GetComponentInChildren<TMP_Text>(true);
@@ -1108,7 +1161,7 @@ internal class StatLogic
         return st;
     }
 
-    private GUIStyle _caption, _value, _name, _pipNum;
+    private GUIStyle _caption, _value, _zelle, _name, _pipNum;
 
     private void Styles(float scale)
     {
@@ -1124,6 +1177,7 @@ internal class StatLogic
         _big = Make(38, TextAnchor.MiddleCenter, true, true);
         _caption = Make(17, TextAnchor.MiddleCenter, false);
         _value = Make(20, TextAnchor.MiddleCenter, true, true);
+        _zelle = Make(21, TextAnchor.MiddleCenter, true, true); // Werte der Rangliste, so groß wie die auf den Karten
         _btn = Make(26, TextAnchor.MiddleLeft, true, true);
         _fontBtn = Make(18, TextAnchor.MiddleCenter, true, true);
         _pipNum = Make(12, TextAnchor.MiddleCenter, true, true);
@@ -1154,7 +1208,8 @@ internal class StatLogic
         bool stackSwitches = narrow && pw < 804f;
         int sumPerRow = pw < 1100f ? 2 : narrow ? 3 : 5;
         int sumRows = (5 + sumPerRow - 1) / sumPerRow;
-        float headH = !narrow ? 96f : stackSwitches ? 284f : 236f;
+        float tabsH = narrow ? 38f : 0f; // schmale Seite: Umschalter in eigener Zeile unter dem Titel
+        float headH = !narrow ? 96f : _seite != Seite.Uebersicht ? 190f : (stackSwitches ? 284f : 236f) + tabsH;
         float sumH = sumRows * 84f + (sumRows - 1) * 14f;
         float footH = (narrow ? 70f : 42f) + LegendH;
         float gap = 18f;
@@ -1162,7 +1217,13 @@ internal class StatLogic
         float cardsY = headH + sumH + 16f;
         // Kartenhöhe: mindestens wie bisher, bei höherem Fenster (z. B. 16:10) wachsen die Karten mit
         float ch = Mathf.Clamp((vh - 40f - cardsY - footH - (cardRows - 1) * gap) / cardRows, (1010f - 196f - 42f - LegendH - 2 * gap) / 3f, 330f);
-        float ph = cardsY + cardRows * (ch + gap) - gap + footH;
+        float rankFootH = narrow ? 76f : 50f;
+        bool jokerSeite = _seite == Seite.Joker;
+        var liste = jokerSeite ? _ranglisteMitJoker : _rangliste;
+        float jokerH = jokerSeite ? JokerHoehe(narrow) + JokerAbstand : 0f; // Karte des Jokers über der Rangliste
+        float rankRowH = RangZeilenHoehe(narrow, vh - 40f - headH - jokerH - rankFootH, Mathf.Max(1, liste.Count), jokerSeite ? 48f : 78f);
+        float rankH = jokerH + RanglisteHoehe(narrow, rankRowH, liste.Count);
+        float ph = _seite != Seite.Uebersicht ? headH + rankH + rankFootH : cardsY + cardRows * (ch + gap) - gap + footH;
         float py;
         if (ph <= vh - 40f) { _maxScroll = 0f; _scroll = 0f; py = (vh - ph) / 2f; }
         else
@@ -1185,59 +1246,78 @@ internal class StatLogic
         _rBack = back;
 
         // Schmale Seite: Titel in eigener Zeile, Farben-Knopf und Schalter darunter
-        ShadowLabel(narrow ? new Rect(panel.x, panel.y + 80, pw, 60) : new Rect(panel.x, panel.y + 18, pw, 64),
+        ShadowLabel(narrow ? new Rect(panel.x, panel.y + 80, pw, 60) : new Rect(panel.x, panel.y + 4, pw, 56),
             "Statistik der Könige", _title, Color.white);
 
-        // Zwei unabhängige An-Aus-Schalter oben rechts
         _tip = null;
+        DrawTabs(new Rect(panel.x + (narrow ? pw / 2f - 210f : Mathf.Max(610f, pw / 2f - 210f)), panel.y + (narrow ? 142f : 60f), 420f, 30f));
 
-        // Farbgebung der Vierecke (Klick oder Taste wechselt)
-        var pipBtn = narrow ? new Rect(panel.x + 34, panel.y + 150, 330, 36) : new Rect(panel.x + 270, panel.y + 32, 330, 36);
-        bool hoverPip = pipBtn.Contains(Event.current.mousePosition);
-        DrawBox(pipBtn, 18f, new Color(1f, 1f, 1f, hoverPip ? 0.14f : 0.08f));
-        DrawRing(pipBtn, 18f, new Color(Gold.r, Gold.g, Gold.b, 0.5f), 1.5f);
-        for (int i = 0; i < 5; i++)
+        if (_seite != Seite.Uebersicht)
         {
-            int idx = S.PipColors.Value == PipFarben.Gruppen ? new[] { 2, 8, 12, 16, 24 }[i] : i * 6;
-            DrawBox(new Rect(pipBtn.x + 14 + i * 15, pipBtn.y + 11, 12, 14), 2.5f, PipColor(idx, 25));
+            _rPipBtn = _rSwitch = _rSwitch2 = default;
+            if (jokerSeite && !narrow) DrawPipBtn();
+            var inhalt = new Rect(panel.x + 36, panel.y + headH, pw - 72, rankH);
+            if (jokerSeite && _joker != null) DrawJoker(new Rect(inhalt.x, inhalt.y, inhalt.width, jokerH - JokerAbstand), narrow);
+            DrawRangliste(new Rect(inhalt.x, inhalt.y + jokerH, inhalt.width, rankH - jokerH), liste, narrow, rankRowH);
         }
-        var pipStyle = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft };
-        ShadowLabel(new Rect(pipBtn.x + 100, pipBtn.y, pipBtn.width - 110, pipBtn.height),
-            $"Sieg-Farben: {PipName(S.PipColors.Value)} ({S.PipKey.Value})", pipStyle, hoverPip ? Color.white : TextMain);
-        _rPipBtn = pipBtn;
-        if (hoverPip) _tip = "<b>Sieg-Farben</b>\nKlick oder Taste wechselt die Farben der Vierecke beim höchsten Sieg:\n" +
-            "<b>Gruppen</b> (Standard): Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils zum Ende der Gruppe immer knalliger\n" +
-            "<b>Einfarbig</b>: alle gold\n<b>Verlauf</b>: violett, je höher die Stufe, desto heller und knalliger";
+        else DrawUebersicht();
 
-        float swX = stackSwitches ? panel.x + 34 : panel.xMax - 420, swY = !narrow ? panel.y + 16 : stackSwitches ? panel.y + 198 : panel.y + 146;
-        _rSwitch = DrawSwitch(new Rect(swX, swY, 384, 34), SkullOn, _skull,
-            $"3 mit niedrigstem Sieg ({S.SkullKey.Value})");
-        _rSwitch2 = DrawSwitch(new Rect(swX, swY + 38, 384, 34), TimeOn, _hourglass,
-            $"3 mit wenigster Spielzeit ({S.TimeKey.Value})");
-
-        // Gesamtzeile
-        DrawSummary(new Rect(panel.x + 36, panel.y + headH, pw - 72, sumH), sumPerRow);
-
-        // Karten (3, 2 oder 1 Spalte, je nach Platz)
-        float gx = panel.x + 36, gy = panel.y + cardsY;
-        float cw = (pw - 72 - (cols - 1) * gap) / cols;
-
-        int maxRuns = 1, maxSeconds = 1;
-        float maxLevel = 1f;
-        int maxBestYears = 1;
-        foreach (var r in _rows)
+        void DrawPipBtn()
         {
-            maxRuns = Math.Max(maxRuns, r.Runs);
-            maxSeconds = Math.Max(maxSeconds, r.Seconds);
-            maxLevel = Mathf.Max(maxLevel, r.Level + r.LevelProgress);
-            maxBestYears = Math.Max(maxBestYears, r.BestYears);
+            // Farbgebung der Vierecke (Klick oder Taste wechselt)
+            var pipBtn = narrow ? new Rect(panel.x + 34, panel.y + 150 + tabsH, 330, 36) : new Rect(panel.x + 270, panel.y + 32, 330, 36);
+            bool hoverPip = pipBtn.Contains(Event.current.mousePosition);
+            DrawBox(pipBtn, 18f, new Color(1f, 1f, 1f, hoverPip ? 0.14f : 0.08f));
+            DrawRing(pipBtn, 18f, new Color(Gold.r, Gold.g, Gold.b, 0.5f), 1.5f);
+            for (int i = 0; i < 5; i++)
+            {
+                int idx = S.PipColors.Value == PipFarben.Gruppen ? new[] { 2, 8, 12, 16, 24 }[i] : i * 6;
+                DrawBox(new Rect(pipBtn.x + 14 + i * 15, pipBtn.y + 11, 12, 14), 2.5f, PipColor(idx, 25));
+            }
+            var pipStyle = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft };
+            ShadowLabel(new Rect(pipBtn.x + 100, pipBtn.y, pipBtn.width - 110, pipBtn.height),
+                $"Sieg-Farben: {PipName(S.PipColors.Value)} ({S.PipKey.Value})", pipStyle, hoverPip ? Color.white : TextMain);
+            _rPipBtn = pipBtn;
+            if (hoverPip) _tip = "<b>Sieg-Farben</b>\nKlick oder Taste wechselt die Farben der Vierecke beim höchsten Sieg:\n" +
+                "<b>Gruppen</b> (Standard): Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils zum Ende der Gruppe immer knalliger\n" +
+                "<b>Einfarbig</b>: alle gold\n<b>Verlauf</b>: violett, je höher die Stufe, desto heller und knalliger";
         }
 
-        for (int i = 0; i < _rows.Count; i++)
+        void DrawUebersicht()
         {
-            int col = i % cols, row = i / cols;
-            var rect = new Rect(gx + col * (cw + gap), gy + row * (ch + gap), cw, ch);
-            DrawCard(rect, _rows[i], maxRuns, maxSeconds, maxLevel, maxBestYears);
+            DrawPipBtn();
+
+            float swX = stackSwitches ? panel.x + 34 : panel.xMax - 420, swY = !narrow ? panel.y + 16 : stackSwitches ? panel.y + 198 + tabsH : panel.y + 146 + tabsH;
+            _rSwitch = DrawSwitch(new Rect(swX, swY, 384, 34), SkullOn, _skull,
+                $"3 mit niedrigstem Sieg ({S.SkullKey.Value})");
+            _rSwitch2 = DrawSwitch(new Rect(swX, swY + 38, 384, 34), TimeOn, _hourglass,
+                $"3 mit wenigster Spielzeit ({S.TimeKey.Value})");
+
+            // Gesamtzeile
+            DrawSummary(new Rect(panel.x + 36, panel.y + headH, pw - 72, sumH), sumPerRow);
+
+            // Karten (3, 2 oder 1 Spalte, je nach Platz)
+            float gx = panel.x + 36, gy = panel.y + cardsY;
+            float cw = (pw - 72 - (cols - 1) * gap) / cols;
+
+            int maxRuns = 1, maxSeconds = 1;
+            float maxLevel = 1f;
+            int maxBestYears = 1;
+            foreach (var r in _rows)
+            {
+                maxRuns = Math.Max(maxRuns, r.Runs);
+                maxSeconds = Math.Max(maxSeconds, r.Seconds);
+                maxLevel = Mathf.Max(maxLevel, r.Level + r.LevelProgress);
+                maxBestYears = Math.Max(maxBestYears, r.BestYears);
+            }
+
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                int col = i % cols, row = i / cols;
+                var rect = new Rect(gx + col * (cw + gap), gy + row * (ch + gap), cw, ch);
+                DrawCard(rect, _rows[i], maxRuns, maxSeconds, maxLevel, maxBestYears);
+            }
+            DrawLegend(new Rect(panel.x + 40, panel.yMax - footH + 4, pw - 80, LegendH - 4));
         }
 
         // Schriftgröße: Schrift [A−] 100 % [A+] rechts unten
@@ -1262,7 +1342,20 @@ internal class StatLogic
                 _tip = "<b>Schriftgröße</b>\nA– und A+ vergrößern oder verkleinern diese Seite samt Schrift in 10-%-Schritten. Grundlage ist immer die Größe des Spielfensters. Passt die Seite nicht mehr, rücken die Karten in weniger Spalten und die Seite lässt sich mit dem Mausrad scrollen. Wird gespeichert.";
         }
 
-        if (narrow)
+        if (_seite != Seite.Uebersicht)
+        {
+            string zu = "Schließen: " + S.ToggleKey.Value + ", Zurück oder Klick daneben";
+            string stern = jokerSeite
+                ? "* Zählt die Mod selbst, beim Joker ab Version 1.20     Balken: im Vergleich zum besten König"
+                : "* Zählt die Mod selbst: das Jahr ab ihrer ersten Installation, die übrigen Werte ab Version 1.19";
+            if (narrow)
+            {
+                ShadowLabel(new Rect(panel.x + 40, panel.yMax - 68, pw - 80, 30), stern, _small, TextDim);
+                ShadowLabel(new Rect(panel.x + 40, panel.yMax - 38, pw - 80, 30), zu + (_maxScroll > 0f ? "     Mausrad: scrollen" : ""), _small, TextDim);
+            }
+            else ShadowLabel(new Rect(panel.x + 40, panel.yMax - 40, pw - 80 - 300, 32), stern + "     " + zu, _small, TextDim);
+        }
+        else if (narrow)
         {
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 66, pw - 80, 30),
                 "* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König", _small, TextDim);
@@ -1273,8 +1366,6 @@ internal class StatLogic
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 40, pw - 80 - 300, 32),
                 $"* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König     Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben",
                 _small, TextDim);
-
-        DrawLegend(new Rect(panel.x + 40, panel.yMax - footH + 4, pw - 80, LegendH - 4));
 
         // Klick außerhalb schließt
         if (_rSwitch.Contains(Event.current.mousePosition)) _tip = SkullTip(0, 0);
@@ -1332,6 +1423,8 @@ internal class StatLogic
             if (Schrift.Aendern(_rFontPlus.Contains(p) ? 1 : -1)) Plugin.Logger.LogInfo("Schriftgröße Statistik: " + Schrift.Prozent);
             return;
         }
+        for (int i = 0; i < _rTabs.Length; i++)
+            if (_rTabs[i].Contains(p)) { SeiteWechseln((Seite)i); return; }
         if (_rSwitch.Contains(p)) { ToggleSkull(); return; }
         if (_rSwitch2.Contains(p)) { ToggleTime(); return; }
         if (_rPipBtn.Contains(p)) { CyclePipColors(); return; }
@@ -1518,7 +1611,7 @@ internal class StatLogic
                 $"noch <color=#FFCC52>{k.XpToNext.ToString("N0", De)} XP</color> bis Stufe {k.Level + 1}", _small, TextDim);
         }
         var lvlStyle = new GUIStyle(_value) { alignment = TextAnchor.MiddleCenter };
-        ShadowLabel(lb, k.FehltInDemo ? "Nicht in der Demo" : k.Unlocked ? $"Stufe {k.Level}" : "Nicht freigeschaltet", lvlStyle, Color.white);
+        ShadowLabel(lb, k.FehltInDemo ? "Nicht in der Demo" : !k.Unlocked ? "Nicht freigeschaltet" : k.IstJoker ? "Ohne Stufe" : $"Stufe {k.Level}", lvlStyle, Color.white);
 
         // Höchster Sieg und Vierecke
         float dy = r.y + 102;
@@ -1556,8 +1649,13 @@ internal class StatLogic
         float lx = r.x + 18, lw = r.width - 36;
         Stat(new Rect(lx, y, lw, lineH), "Durchgänge", k.Runs.ToString("N0", De), (float)k.Runs / maxRuns, accent); y += lineH;
         Stat(new Rect(lx, y, lw, lineH), "Meiste Jahre *", k.BestYears > 0 ? k.BestYears.ToString("N0", De) : "–", (float)k.BestYears / maxBestYears, accent); y += lineH;
-        string perks = k.PerksTotal > 0 ? $"{k.PerksUnlocked} / {k.PerksTotal}" : k.PerksUnlocked.ToString();
-        Stat(new Rect(lx, y, lw, lineH), "Eigene Fähigkeiten", perks, k.PerksTotal > 0 ? (float)k.PerksUnlocked / k.PerksTotal : -1f, accent); y += lineH;
+        string perks = FaehigkeitenText(k);
+        if (k.IstJoker)
+        {
+            TippFuer(lb, StufenTipp(k));
+            TippFuer(new Rect(lx, y, lw, lineH), FaehigkeitenTipp(k));
+        }
+        Stat(new Rect(lx, y, lw, lineH), k.IstJoker ? "Fähigkeiten" : "Eigene Fähigkeiten", perks, k.PerksTotal > 0 && !k.IstJoker ? (float)k.PerksUnlocked / k.PerksTotal : -1f, accent); y += lineH;
         Stat(new Rect(lx, y, lw, lineH), "Spielzeit", FormatTime(k.Seconds), (float)k.Seconds / maxSeconds, accent);
 
         // In der Demo fehlende Könige: ganze Karte ausgrauen und Hinweis zeigen
