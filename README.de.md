@@ -13,7 +13,7 @@ Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, d
 
 | Mod | Datei | Version | Was sie macht |
 |---|---|---|---|
-| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.27.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), farbige Feldmarkierungen beim Ziehen einer Karte, türkise Hervorhebung für alles, was ein ausstehender Segen betrifft. |
+| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.28.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), farbige Feldmarkierungen beim Ziehen einer Karte, türkise Hervorhebung für alles, was ein ausstehender Segen betrifft. |
 | Statistik | `NineKingsStatistik.dll` | 1.22.0 | Knopf „Statistik“ im Hauptmenü, im Pause-Menü und in der Auswahl am Ende eines Durchgangs (oder F4): Stufe, höchster Sieg, Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit für jeden der neun Könige. Weitere Seiten zeigen eine Rangliste der Könige mit Gegnern, Schaden, Gold und meistgespielter Karte sowie den Joker. |
 | Fähigkeiten-Ablage | `NineKingsAblage.dll` | 1.13.0 | Zwei Ablagefelder „Not“ und „Maybe“ in der Fähigkeitenauswahl vor dem Durchgang, damit die lange Reihe übersichtlich bleibt. |
 | Low-PC-Modus | `NineKingsNotebook.dll` | 1.7.0 | Weniger Grafiklast für schwache Rechner und Notebooks: Auflösungsskala, Partikel, Bildraten-Grenze und mehr im Menü „Leistung“. F3 schaltet live um. |
@@ -41,7 +41,7 @@ Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`lau
 
 ### Mit dem Launcher
 
-Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.22.4_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.22.4_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
+Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.22.5_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.22.5_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
 
 **Sprache im Spiel:** Die Texte der Mods folgen der Sprache, die im Menü des Spiels eingestellt ist, auch beim Umstellen im laufenden Spiel. Auf Deutsch sind sie deutsch, in jeder anderen Sprache englisch. Ob die deutsche oder die englische Fassung installiert ist, spielt dafür keine Rolle. Die Fassung bestimmt nur die Sprache des Launchers, der Konfigurationsdateien und des Logs.
 

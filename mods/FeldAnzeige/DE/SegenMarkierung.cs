@@ -17,7 +17,8 @@ namespace NineKingsFeldAnzeige;
 /// zusätzlich das Jahr geprüft und mitgeschrieben, wann das Spiel den Segen auslöst (Cataclysm.TriggerEffect).
 ///
 /// Ziele: normalerweise Felder (Cataclysm._areas, vom Spiel schon bei der Wahl ausgelost). Ohne Felder sind
-/// Inflation (Gold), Reclamation (Brunnen) und Cornucopia (Handkarten).
+/// Inflation und Prosperity (Gold), Reclamation (Brunnen) und Cornucopia (Handkarten). Die Segen-Klassen des
+/// Spiels liegen in zwei Namensräumen: Cataclysms und Core.
 /// </summary>
 internal class BlessingMarks
 {
@@ -134,7 +135,7 @@ internal class BlessingMarks
         s.Logged = text;
     }
 
-    private string Targets() => $"markiert: {Fields.Count} Felder{(Gold ? ", Gold" : "")}{(Pit ? ", Brunnen" : "")}{(Hand ? ", Handkarten" : "")}";
+    private string Targets() => !Any ? "kein Ziel gefunden" : $"markiert: {Fields.Count} Felder{(Gold ? ", Gold" : "")}{(Pit ? ", Brunnen" : "")}{(Hand ? ", Handkarten" : "")}";
 
     /// <summary>Wellennummer des Segens: der nächste Eintrag "Disaster" im Kalender, sonst der Standardwert des Spiels.</summary>
     private static int BlessingWave(Core.GameplayData data, int wave)
@@ -156,7 +157,7 @@ internal class BlessingMarks
 
     private void AddTargets(Cataclysm blessing)
     {
-        if (blessing.TryCast<Inflation>() != null) { Gold = true; return; }
+        if (blessing.TryCast<Inflation>() != null || blessing.TryCast<Core.Prosperity>() != null) { Gold = true; return; }
         if (blessing.TryCast<Reclamation>() != null) { Pit = true; return; }
         if (blessing.TryCast<Cornucopia>() != null) { Hand = true; return; }
         var areas = blessing._areas;
@@ -203,7 +204,9 @@ internal class BlessingMarks
         var text = view.m_CoinText;
         if (text == null || !text.gameObject.activeInHierarchy) return;
         // Der Text hängt unter dem Münzbild: beide zusammen einrahmen.
+        // Der Textrahmen kann schmaler sein als die Zahl, deshalb zählt die Fläche der Ziffern mit.
         var rect = UiRect(text.rectTransform, cam);
+        if (TextRect(text, cam, out var digits)) rect = Union(rect, digits);
         var coin = text.transform.parent == null ? null : text.transform.parent.TryCast<RectTransform>();
         if (coin != null) rect = Union(rect, UiRect(coin, cam));
         Add(rect, 0.12f);
@@ -250,11 +253,34 @@ internal class BlessingMarks
     private Rect UiRect(RectTransform t, Camera cam)
     {
         _corners ??= new Il2CppStructArray<Vector3>(4);
+        t.GetWorldCorners(_corners);
+        return ProjectCorners(t, cam);
+    }
+
+    /// <summary>Fläche der tatsächlich gezeichneten Zeichen eines Textes.</summary>
+    private bool TextRect(TMPro.TMP_Text text, Camera cam, out Rect rect)
+    {
+        rect = default;
+        var b = text.textBounds;
+        Vector3 mn = b.min, mx = b.max;
+        if (!(mx.x - mn.x > 0f) || !(mx.y - mn.y > 0f) || mx.x - mn.x > 5000f) return false; // noch kein Text gezeichnet
+        _corners ??= new Il2CppStructArray<Vector3>(4);
+        var t = text.rectTransform;
+        _corners[0] = t.TransformPoint(new Vector3(mn.x, mn.y, 0f));
+        _corners[1] = t.TransformPoint(new Vector3(mn.x, mx.y, 0f));
+        _corners[2] = t.TransformPoint(new Vector3(mx.x, mx.y, 0f));
+        _corners[3] = t.TransformPoint(new Vector3(mx.x, mn.y, 0f));
+        rect = ProjectCorners(t, cam);
+        return true;
+    }
+
+    /// <summary>Rechnet die Weltpunkte in _corners in ein Bildschirm-Rechteck um.</summary>
+    private Rect ProjectCorners(RectTransform t, Camera cam)
+    {
         var canvas = t.GetComponentInParent<Canvas>();
         if (canvas != null) canvas = canvas.rootCanvas;
         bool overlay = canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay;
         var c = canvas != null && canvas.worldCamera != null ? canvas.worldCamera : cam;
-        t.GetWorldCorners(_corners);
         float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
         for (int k = 0; k < 4; k++)
         {
