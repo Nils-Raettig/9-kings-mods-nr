@@ -22,8 +22,6 @@ internal static class SchadenZaehler
     private static IntPtr _durchlauf;
     private static bool _fehlerGemeldet;
 
-    public static bool An => Plugin.Settings.CountBeyondLimit.Value;
-
     public static void Patchen(string harmonyId)
     {
         try
@@ -38,8 +36,7 @@ internal static class SchadenZaehler
         }
     }
 
-    // Läuft bei jedem Treffer: unterhalb der Grenze nur ein Vergleich. Gezählt wird auch bei ausgeschalteter
-    // Anzeige, damit der Wert beim Einschalten mitten im Kampf stimmt.
+    // Läuft bei jedem Treffer: unterhalb der Grenze nur ein Vergleich.
     private static void VorSchaden(KingdomArea __instance, double damage)
     {
         try
@@ -62,7 +59,7 @@ internal static class SchadenZaehler
     public static double Schaden(KingdomArea area)
     {
         double v = area.TotalDamage;
-        return An && v >= Grenze && _summe.TryGetValue(area.Pointer, out double eigener) && eigener > v ? eigener : v;
+        return v >= Grenze && _summe.TryGetValue(area.Pointer, out double eigener) && eigener > v ? eigener : v;
     }
 
     /// <summary>Einmal pro Bild: In einem anderen Durchlauf gelten die alten Summen nicht mehr.</summary>
@@ -77,12 +74,5 @@ internal static class SchadenZaehler
             _summe.Clear();
         }
         catch { } // Spiel noch nicht bereit
-    }
-
-    public static void Umschalten()
-    {
-        Plugin.Settings.CountBeyondLimit.Value = !An; // wird gespeichert
-        PercentMode.NeuSchreiben();
-        Plugin.Logger.LogInfo("Schaden über 2,15 Mrd anzeigen: " + (An ? "an" : "aus"));
     }
 }

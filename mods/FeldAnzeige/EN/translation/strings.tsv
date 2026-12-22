@@ -343,5 +343,3 @@
 343	Plugin.cs	true = nach der Wahl eines Segens ist alles, was er betrifft, türkis hervorgehoben, bis er eintrifft: Felder, die Goldanzeige, der Brunnen oder die Handkarten. Unabhängig vom Knopf \"Felder\".
 344	Plugin.cs	Segen
 345	Plugin.cs	Farbe der Hervorhebung für alles, was ein ausstehender Segen betrifft.
-346	Plugin.cs	SchadenUeberGrenze
-347	Plugin.cs	true = Feldschaden über 2,15 Milliarden wird angezeigt. Der Zähler des Spiels bleibt dort stehen, die Mod zählt selbst weiter, auch für die Prozentanzeige. false = Anzeige wie im Spiel, höchstens 2,15 Mrd. Im Spiel umschaltbar mit dem Knopf \"Über 2,15 Mrd\".

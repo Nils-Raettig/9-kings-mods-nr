@@ -188,7 +188,3 @@ ProzentAn = false
 # Default value: true
 ZahlenLesbar = true
 
-## true = Feldschaden über 2,15 Milliarden wird angezeigt. Der Zähler des Spiels bleibt dort stehen, die Mod zählt selbst weiter, auch für die Prozentanzeige. false = Anzeige wie im Spiel, höchstens 2,15 Mrd. Im Spiel umschaltbar mit dem Knopf "Über 2,15 Mrd".
-# Setting type: Boolean
-# Default value: true
-SchadenUeberGrenze = true

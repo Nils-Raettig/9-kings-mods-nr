@@ -17,7 +17,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
 - **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
-- **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Der Schalter **„Über 2,15 Mrd: an / aus“** unter „Werte“ wechselt zwischen diesem Wert und dem des Spiels. Der Zustand wird gespeichert (`SchadenUeberGrenze`). Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
+- **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
 - **Nur auf der normalen Karte**: Sobald vor dem Kampf die Effekte angewendet werden, blenden sich die Anzeigen von selbst aus. Nach dem Kampf und der Kartenauswahl sind sie wieder da. Hast du sie von Hand ausgeschaltet, bleiben sie aus.
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
@@ -30,7 +30,6 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **F10** | Anzeigen ein/aus |
 | **F2** / **Schaltfläche „Werte: Zahl/%“** | Feldschaden und Einheitenwerte in Prozent vom besten Feld ein/aus |
 | **Shift + F2** | Höchstwerte und Werte aller Felder ins Log schreiben (Fehlersuche Prozentanzeige) |
-| **Schaltfläche „Über 2,15 Mrd: an/aus“** | Feldschaden über der Grenze des Spiels anzeigen ein/aus |
 | **Schaltfläche „Stufen: an/aus“** | Anzeigen ein/aus per Mausklick (links unter den runden Knöpfen) |
 | **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (75 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
 | **Schaltfläche „Roteffekt: an/aus“** | Rote Färbung im Endlosmodus ein/aus (dieselbe Einstellung wie „Endlos-Rot deaktivieren“ in den Optionen des Spiels) |
@@ -49,7 +48,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.31.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.32.0 geladen.`
 
 ## Einstellungen
 
@@ -85,7 +84,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.31.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.32.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

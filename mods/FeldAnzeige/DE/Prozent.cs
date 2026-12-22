@@ -73,26 +73,18 @@ internal static class PercentMode
     {
         On = !On;
         S.PercentOnStart.Value = On; // merken
-        NeuSchreiben();
-        Plugin.Logger.LogInfo((On ? "Prozentanzeige eingeschaltet" : "Prozentanzeige ausgeschaltet") + source);
-    }
-
-    /// <summary>Stellt die Texte des Spiels wieder her, danach schreibt LateUpdate sie sofort im neuen Format.</summary>
-    public static void NeuSchreiben()
-    {
         _statMaxAt = -10f;
         _damageMaxFrame = -1;
         _nextFieldRefresh = 0f;
-        RestoreAll();
+        RestoreAll(); // danach schreibt LateUpdate sofort im neuen Format
+        Plugin.Logger.LogInfo((On ? "Prozentanzeige eingeschaltet" : "Prozentanzeige ausgeschaltet") + source);
     }
 
     // ---------- Harmony ----------
 
-    private static bool Active => On || S.FormatNumbers.Value || SchadenZaehler.An;
-
     public static void DamageTextPostfix(KingdomArea __instance)
     {
-        if (!Active || _broken) return;
+        if (_broken) return;
         try { ApplyDamage(__instance); }
         catch (Exception e) { Fail("Schadenszahl", e); }
     }
@@ -101,7 +93,7 @@ internal static class PercentMode
 
     public static void LateUpdate()
     {
-        if (!Active || _broken) return;
+        if (_broken) return;
         try
         {
             if (Time.realtimeSinceStartup >= _nextFieldRefresh)

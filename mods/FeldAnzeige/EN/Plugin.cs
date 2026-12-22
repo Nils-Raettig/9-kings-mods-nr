@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.31.0";
+    public const string Version = "3.32.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -73,7 +73,6 @@ internal class FieldSettings
     public ConfigEntry<KeyCode> PercentKey;
     public ConfigEntry<bool> PercentOnStart;
     public ConfigEntry<bool> FormatNumbers;
-    public ConfigEntry<bool> CountBeyondLimit;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -126,8 +125,6 @@ internal class FieldSettings
             "true = values are shown as a percentage of the best tile. Saved automatically when toggled in the game.");
         FormatNumbers = config.Bind("5 - Percent", "ZahlenLesbar", true,
             "true = the damage number on the tiles and the values in the hover window (from 1,000) are written readably: 1,450,000 instead of 1450000, 89,187.1 instead of 89187.1, 40.1 M instead of 4.01E+7, 2.15 B instead of 2.15E+9 (applies while the percentage view is off).");
-        CountBeyondLimit = config.Bind("5 - Prozent", "SchadenUeberGrenze", true,
-            "true = tile damage above 2.15 billion is shown. The game's own counter stops there, the mod keeps counting, also for the percentage view. false = display as in the game, at most 2.15 B. Can be switched in the game with the \"Above 2.15 B\" button.");
 
         VisibleOnStart = config.Bind("2 - Display", "BeimStartSichtbar", true,
             "true = the displays are visible right after the game starts.");
@@ -1408,7 +1405,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent, _btnLimit, _btnRed;
+    private Rect _btnPercent, _btnRed;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1469,7 +1466,6 @@ internal class BadgeLogic
         if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         var p = MouseGui();
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (button)");
-        else if (_btnLimit.Contains(p)) SchadenZaehler.Umschalten();
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
         else if (_btnToggle.Contains(p))
         {
@@ -1737,13 +1733,9 @@ internal class BadgeLogic
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
             float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
-            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Über 2,15 Mrd: aus" : "Above 2.15 B: off"))).x + 2f * pad));
             bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off"))).x + 2f * pad));
-            // Gehört zu "Werte": Feldschaden über die Grenze des Spiels hinaus anzeigen
-            _btnLimit = new Rect(x, _btnPercent.yMax + Mathf.Round(6f * ui), bw, h);
-            GUI.Box(_btnLimit, SchadenZaehler.An ? (Spielsprache.Deutsch ? "Über 2,15 Mrd: an" : "Above 2.15 B: on") : (Spielsprache.Deutsch ? "Über 2,15 Mrd: aus" : "Above 2.15 B: off"), Hover(_btnLimit) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
-            DrawDivider(x, _btnLimit.yMax + sp, colW, ui);
-            float by = _btnLimit.yMax + 2f * sp;
+            DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
+            float by = _btnPercent.yMax + 2f * sp;
             _btnColors = new Rect(x, by, bw, h);
             GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colours by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colours by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);

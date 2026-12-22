@@ -91,4 +91,3 @@
 341	Can be changed in the game with the A- and A+ switches.
 343	true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.
 345	Colour of the highlight for everything a pending blessing affects.
-347	true = tile damage above 2.15 billion is shown. The game's own counter stops there, the mod keeps counting, also for the percentage view. false = display as in the game, at most 2.15 B. Can be switched in the game with the \"Above 2.15 B\" button.
