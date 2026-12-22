@@ -25,7 +25,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.ablage";
     public const string Name = "9 Kings Faehigkeiten-Ablage";
-    public const string Version = "1.12.2";
+    public const string Version = "1.13.0";
 
     internal static ManualLogSource Logger;
     internal static AblageSettings Settings;
@@ -374,6 +374,7 @@ internal class AblageLogic
     private readonly Dictionary<string, Perk> _perkCache = new();
     private readonly Dictionary<string, IconInfo> _iconCache = new();
     private readonly Dictionary<string, DescInfo> _descCache = new();
+    private string _spracheStand;
     private class DescInfo { public string Desc, Title; public Color TitleColor = Color.white, DescColor = Color.white; }
     // Bildlauf in Pixeln (stufenlos): Ziel (per Mausrad) und aktuelle, weich nachgeführte Position
     private readonly Dictionary<Bin, float> _scrollTarget = new() { [Bin.Not] = 0f, [Bin.Maybe] = 0f };
@@ -424,6 +425,7 @@ internal class AblageLogic
         float now = Time.realtimeSinceStartup;
         if (now < _nextTick) return;
         _nextTick = now + TickSeconds;
+        if (Spielsprache.Gewechselt(ref _spracheStand)) _descCache.Clear(); // Beschreibungen in der neuen Sprache lesen
 
         try
         {
@@ -1291,7 +1293,7 @@ internal class AblageLogic
         if (items.Count == 0)
         {
             var body = new Rect(panel.x + 6f * sc, head.yMax, panel.width - 12f * sc, panel.height - head.height);
-            ShadowLabel(body, "Fähigkeit hierher ziehen\noder Maus darüber + " + (bin == Bin.Not ? S.NotKey.Value : S.MaybeKey.Value), _hintStyle, new Color(1f, 1f, 1f, 0.55f), sc);
+            ShadowLabel(body, (Spielsprache.Deutsch ? "Fähigkeit hierher ziehen\noder Maus darüber + " : "Drag a perk here\nor hover + ") + (bin == Bin.Not ? S.NotKey.Value : S.MaybeKey.Value), _hintStyle, new Color(1f, 1f, 1f, 0.55f), sc);
             return;
         }
 

@@ -40,6 +40,19 @@ internal static class EndMenuButton
         }
     }
 
+    /// <summary>Beschriftung an die Spielsprache anpassen (läuft auch regelmäßig, solange die Auswahl offen ist).</summary>
+    public static void Beschriften()
+    {
+        try
+        {
+            if (Button == null || Button.WasCollected) return;
+            string text = Plugin.Settings.Knopftext;
+            foreach (var t in Button.GetComponentsInChildren<TMP_Text>(true))
+                if (t != null && t.text != text) t.text = text;
+        }
+        catch { Button = null; }
+    }
+
     public static void NachOnEnableUI(NextUpButtonsUI_Main __instance)
     {
         try
@@ -51,7 +64,7 @@ internal static class EndMenuButton
             if (src == null) return;
             var parent = src.transform.parent;
             var da = parent.Find(GoName);
-            if (da != null) { Button = da.gameObject; return; }
+            if (da != null) { Button = da.gameObject; Beschriften(); return; }
 
             var go = UnityEngine.Object.Instantiate(src.gameObject, parent);
             go.name = GoName;
@@ -60,9 +73,8 @@ internal static class EndMenuButton
             btn.onClick = new Button.ButtonClickedEvent();
             btn.onClick.AddListener((UnityAction)new Action(() => _click?.Invoke()));
             try { var nav = btn.navigation; nav.mode = Navigation.Mode.Automatic; btn.navigation = nav; } catch { }
-            foreach (var t in go.GetComponentsInChildren<TMP_Text>(true))
-                if (t != null) t.text = Plugin.Settings.ButtonText.Value;
             Button = go;
+            Beschriften();
             Plugin.Logger.LogInfo("Statistik-Knopf in der Auswahl am Rundenende eingefügt.");
         }
         catch (Exception e) { Plugin.Logger.LogError("Statistik-Knopf am Rundenende: " + e); }

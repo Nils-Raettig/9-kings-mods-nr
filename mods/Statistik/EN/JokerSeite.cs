@@ -53,7 +53,7 @@ internal partial class StatLogic
         var felder = schmal
             ? new Rect(r.x, karte.yMax + JokerAbstand, r.width, r.yMax - karte.yMax - JokerAbstand)
             : new Rect(karte.xMax + JokerAbstand, r.y, r.xMax - karte.xMax - JokerAbstand, r.height);
-        string[] titel = { "ENEMIES KILLED *", "DAMAGE DEALT *", "GOLD EARNED *", "MOST PLAYED CARD *" };
+        string[] titel = { (Spielsprache.Deutsch ? "GETÖTETE GEGNER *" : "ENEMIES KILLED *"), (Spielsprache.Deutsch ? "AUSGETEILTER SCHADEN *" : "DAMAGE DEALT *"), (Spielsprache.Deutsch ? "VERDIENTES GOLD *" : "GOLD EARNED *"), (Spielsprache.Deutsch ? "MEISTGESPIELTE KARTE *" : "MOST PLAYED CARD *") };
         string[] werte = { ZahlText(k.Gegner), ZahlText(k.Schaden), ZahlText(k.Gold), KarteText(k) };
         float w = (felder.width - JokerAbstand) / 2f, h = (felder.height - JokerAbstand) / 2f;
         for (int i = 0; i < titel.Length; i++)

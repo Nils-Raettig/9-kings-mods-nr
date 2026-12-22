@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.4.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.5.0)
 
 Two independent speed rows, right in the game below the speed buttons at the top right:
 
@@ -27,7 +27,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.4.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.5.0 loaded.`
 
 ## Changing the steps
 
@@ -48,7 +48,7 @@ Under `[4 - Display]` you can adjust the look:
 - `KnoepfeAnzeigen = false` hides the buttons (keys still work)
 - `SchriftSchalterAnzeigen = true` adds a TEXT row with A- and A+ below the speed rows to change the text size of the buttons (saved as `Schriftgroesse`)
 - `SegenMarkierungVerlaengern` turns the longer blessing highlight on or off, `SegenMarkierungMaxSekunden` limits how long it stays (default 4)
-- `Beschriftung` in sections `[1 - Tiles (effects and upgrades)]` and `[2 - Battle]` changes the texts TILES and BATTLE
+- `Beschriftung` in sections `[1 - Tiles (effects and upgrades)]` and `[2 - Battle]` changes the texts TILES and BATTLE (the default texts follow the game language, a text of your own is always used)
 
 The keys can be changed there too (names like `F6`, `K`, `Alpha1`, `Keypad5`). The German version's example file `nils.ninekings.speedmod.cfg.example-de` shows the content in advance.
 

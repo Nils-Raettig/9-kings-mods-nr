@@ -18,7 +18,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.4.0";
+    public const string Version = "1.5.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -67,14 +67,14 @@ internal class SpeedSettings
         EffectLevelsRaw = config.Bind("1 - Tiles (effects and upgrades)", "Stufen", DefaultLevels,
             "Speed steps, separated by commas. The first step is the starting value (1 = normal speed). Decimals with a dot, e.g. 1.5. Allowed: 0.1 to 100.");
         EffectLabel = config.Bind("1 - Tiles (effects and upgrades)", "Beschriftung", "TILES",
-            "Text in front of the button row in the game.");
+            "Text in front of the button row in the game. The default text follows the game language automatically, a text of your own is always used.");
 
         CombatKey = config.Bind("2 - Battle", "Taste", KeyCode.F7,
             "Raises the battle speed by one step. With Shift held, one step down.");
         CombatLevelsRaw = config.Bind("2 - Battle", "Stufen", DefaultLevels,
             "Speed steps for battle, separated by commas. The first step is the starting value.");
         CombatLabel = config.Bind("2 - Battle", "Beschriftung", "BATTLE",
-            "Text in front of the button row in the game.");
+            "Text in front of the button row in the game. The default text follows the game language automatically, a text of your own is always used.");
 
         ResetKey = config.Bind("3 - General", "ZuruecksetzenTaste", KeyCode.F8,
             "Resets both rows to their first step.");
@@ -243,6 +243,8 @@ public class SpeedController : MonoBehaviour
             Time.maximumDeltaTime = _originalMaxDeltaTime;
     }
 
+    private string _spracheStand;
+
     private void UpdatePanel()
     {
         if (!S.ShowButtons.Value)
@@ -251,6 +253,7 @@ public class SpeedController : MonoBehaviour
             return;
         }
 
+        if (Spielsprache.Gewechselt(ref _spracheStand)) SpeedPanel.RebuildRequested = true; // Beschriftungen in der neuen Sprache
         if (SpeedPanel.RebuildRequested)
         {
             SpeedPanel.RebuildRequested = false;
@@ -450,9 +453,9 @@ internal class SpeedPanel
         _view = view;
         _builtButtonHeight = buttonHeight;
 
-        _effectLabel = BuildRow(root, Plugin.Settings.EffectLabel.Value, Plugin.Settings.EffectLevels, _effectButtons,
+        _effectLabel = BuildRow(root, Spielsprache.Beschriftung(Plugin.Settings.EffectLabel.Value, "FELDER", "TILES"), Plugin.Settings.EffectLevels, _effectButtons,
             i => ctrl.SetEffectIndex(i), reference, fontSize);
-        _combatLabel = BuildRow(root, Plugin.Settings.CombatLabel.Value, Plugin.Settings.CombatLevels, _combatButtons,
+        _combatLabel = BuildRow(root, Spielsprache.Beschriftung(Plugin.Settings.CombatLabel.Value, "KAMPF", "BATTLE"), Plugin.Settings.CombatLevels, _combatButtons,
             i => ctrl.SetCombatIndex(i), reference, fontSize);
         if (Plugin.Settings.FontButtons.Value) BuildFontRow(root, reference, fontSize);
 
@@ -579,7 +582,7 @@ internal class SpeedPanel
         hlg.childForceExpandWidth = false;
         hlg.childForceExpandHeight = false;
 
-        var label = CreateText(row, "Label", "TEXT", reference, fontSize * 0.8f, raycast: false);
+        var label = CreateText(row, "Label", (Spielsprache.Deutsch ? "SCHRIFT" : "TEXT"), reference, fontSize * 0.8f, raycast: false);
         label.color = LabelInactiveColor;
         label.margin = new Vector4(0f, 0f, fontSize * 0.3f, 0f);
         foreach (var (txt, dir) in new[] { ("A-", -1), (Schrift.Prozent, 0), ("A+", 1) })

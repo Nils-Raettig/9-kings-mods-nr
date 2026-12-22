@@ -61,7 +61,7 @@ Nach dem ersten Start gibt es `BepInEx\config\nils.ninekings.statistik.cfg` (Vor
 - `KnopfImHauptmenue = false`, wenn du keinen zusätzlichen Knopf willst (dann nur per Taste)
 - `KnopfImPausemenue = false`, wenn der Knopf nicht im Pause-Menü erscheinen soll
 - `KnopfAmRundenende = false`, wenn der Knopf nicht in der Auswahl am Ende eines Durchgangs erscheinen soll
-- `KnopfText`: Beschriftung des Knopfes
+- `KnopfText`: Beschriftung des Knopfes. `Statistik` und `Statistics` folgen automatisch der Spielsprache, ein eigener Text gilt immer
 - `AuchImDurchgang = true`: Taste funktioniert auch während eines Durchgangs
 - `Groesse`: Größenfaktor der Seite
 - `JahrVersatz`: nur ändern, falls die Jahre je König immer um eins danebenliegen

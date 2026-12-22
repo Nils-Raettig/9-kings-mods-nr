@@ -26,7 +26,7 @@ public partial class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.statistik";
     public const string Name = "9 Kings Statistics";
-    public const string Version = "1.21.0";
+    public const string Version = "1.22.0";
 
     internal static ManualLogSource Logger;
     internal static StatSettings Settings;
@@ -82,6 +82,8 @@ internal class StatSettings
     public ConfigEntry<KeyCode> ToggleKey;
     public ConfigEntry<bool> MenuButton;
     public ConfigEntry<string> ButtonText;
+    /// <summary>Knopf-Beschriftung passend zur aktuellen Spielsprache.</summary>
+    public string Knopftext => Spielsprache.Beschriftung(ButtonText.Value, "Statistik", "Statistics");
     public ConfigEntry<bool> AlsoInGame;
     public ConfigEntry<bool> PauseButton;
     public ConfigEntry<bool> EndButton;
@@ -104,7 +106,7 @@ internal class StatSettings
         MenuButton = config.Bind("1 - Controls", "KnopfImHauptmenue", true,
             "true = an extra 'Statistics' button appears in the main menu above 'Quit'.");
         ButtonText = config.Bind("1 - Controls", "KnopfText", "Statistics",
-            "Label of the button in the main menu.");
+            "Label of the button in the menus. 'Statistics' and 'Statistik' follow the game language automatically (German or English), any other text is always used as is.");
         PauseButton = config.Bind("1 - Controls", "KnopfImPausemenue", true,
             "true = the 'Statistics' button also appears in the pause menu, which opens with Esc during a run.");
         EndButton = config.Bind("1 - Controls", "KnopfAmRundenende", true,
@@ -229,15 +231,15 @@ internal static class Kings
 
     public static string FallbackName(CardOwnership o) => o switch
     {
-        CardOwnership.KingOfNothing => "King of Nothing",
-        CardOwnership.KingOfSpells => "King of Spells",
-        CardOwnership.KingOfBlood => "King of Blood",
-        CardOwnership.KingOfGreed => "King of Greed",
-        CardOwnership.KingOfProgress => "King of Progress",
-        CardOwnership.KingOfStone => "King of Stone",
-        CardOwnership.KingOfNomads => "King of Nomads",
-        CardOwnership.KingOfNature => "King of Nature",
-        CardOwnership.KingOfTime => "King of Time",
+        CardOwnership.KingOfNothing => (Spielsprache.Deutsch ? "König des Nichts" : "King of Nothing"),
+        CardOwnership.KingOfSpells => (Spielsprache.Deutsch ? "König der Zauber" : "King of Spells"),
+        CardOwnership.KingOfBlood => (Spielsprache.Deutsch ? "König des Blutes" : "King of Blood"),
+        CardOwnership.KingOfGreed => (Spielsprache.Deutsch ? "König der Gier" : "King of Greed"),
+        CardOwnership.KingOfProgress => (Spielsprache.Deutsch ? "König des Fortschritts" : "King of Progress"),
+        CardOwnership.KingOfStone => (Spielsprache.Deutsch ? "König des Steins" : "King of Stone"),
+        CardOwnership.KingOfNomads => (Spielsprache.Deutsch ? "König der Nomaden" : "King of Nomads"),
+        CardOwnership.KingOfNature => (Spielsprache.Deutsch ? "König der Natur" : "King of Nature"),
+        CardOwnership.KingOfTime => (Spielsprache.Deutsch ? "König der Zeit" : "King of Time"),
         CardOwnership.Joker => "Joker",
         _ => o.ToString(),
     };
@@ -468,11 +470,12 @@ internal partial class StatLogic
     private bool _wantOpenPause, _inPause;
     private bool _wantOpenEnd, _atEnd;
     private int _escClosedFrame = -1;
+    private float _nextEndLabel;
     private readonly PauseMenuButton _pause;
 
     public StatLogic()
     {
-        _pause = new PauseMenuButton("NineKingsStatistikPauseBtn", () => S.ButtonText.Value, () => _wantOpenPause = true,
+        _pause = new PauseMenuButton("NineKingsStatistikPauseBtn", () => S.Knopftext, () => _wantOpenPause = true,
             (m, err) => { if (err) Plugin.Logger.LogError(m); else Plugin.Logger.LogInfo(m); });
         EndMenuButton.Verbinden(() => _wantOpenEnd = true);
         PauseEscGuard.Swallow = () => _open || _escClosedFrame == Time.frameCount;
@@ -509,10 +512,11 @@ internal partial class StatLogic
             // Unser Knopf folgt dem Optionen-Knopf (ein- und ausblenden)
             bool active = _sourceButton.gameObject.activeSelf;
             if (_button.activeSelf != active) _button.SetActive(active);
-            if (now >= _nextLabel) { _nextLabel = now + 1f; SetLabel(_button, S.ButtonText.Value); }
+            if (now >= _nextLabel) { _nextLabel = now + 1f; SetLabel(_button, S.Knopftext); }
         }
 
         _pause.Update(S.PauseButton.Value);
+        if (now >= _nextEndLabel) { _nextEndLabel = now + 1f; if (EndMenuButton.IsOpen) EndMenuButton.Beschriften(); }
 
         if (UnityEngine.Input.GetKeyDown(S.ToggleKey.Value))
         {
@@ -608,7 +612,7 @@ internal partial class StatLogic
             else
                 go.transform.SetSiblingIndex(src.transform.GetSiblingIndex() + 1);
 
-            SetLabel(go, S.ButtonText.Value);
+            SetLabel(go, S.Knopftext);
             _button = go;
             _sourceButton = src;
             Plugin.Logger.LogInfo("Button 'Statistics' added to the main menu (copy of " + src.gameObject.name + ").");
@@ -1242,12 +1246,12 @@ internal partial class StatLogic
         var back = new Rect(panel.x + 34, panel.y + 26, 220, 48);
         bool hoverBack = back.Contains(Event.current.mousePosition);
         DrawTriangleLeft(new Rect(back.x, back.y + 14, 14, 20), hoverBack ? Color.white : TextDim);
-        ShadowLabel(new Rect(back.x + 26, back.y, back.width - 26, back.height), "BACK", _btn, hoverBack ? Color.white : TextDim);
+        ShadowLabel(new Rect(back.x + 26, back.y, back.width - 26, back.height), (Spielsprache.Deutsch ? "ZURÜCK" : "BACK"), _btn, hoverBack ? Color.white : TextDim);
         _rBack = back;
 
         // Schmale Seite: Titel in eigener Zeile, Farben-Knopf und Schalter darunter
         ShadowLabel(narrow ? new Rect(panel.x, panel.y + 80, pw, 60) : new Rect(panel.x, panel.y + 4, pw, 56),
-            "Statistics of the Kings", _title, Color.white);
+            (Spielsprache.Deutsch ? "Statistik der Könige" : "Statistics of the Kings"), _title, Color.white);
 
         _tip = null;
         DrawTabs(new Rect(panel.x + (narrow ? pw / 2f - 210f : Mathf.Max(610f, pw / 2f - 210f)), panel.y + (narrow ? 142f : 60f), 420f, 30f));
@@ -1276,11 +1280,11 @@ internal partial class StatLogic
             }
             var pipStyle = new GUIStyle(_label) { alignment = TextAnchor.MiddleLeft };
             ShadowLabel(new Rect(pipBtn.x + 100, pipBtn.y, pipBtn.width - 110, pipBtn.height),
-                $"Win colours: {PipName(S.PipColors.Value)} ({S.PipKey.Value})", pipStyle, hoverPip ? Color.white : TextMain);
+                (Spielsprache.Deutsch ? $"Sieg-Farben: {PipName(S.PipColors.Value)} ({S.PipKey.Value})" : $"Win colours: {PipName(S.PipColors.Value)} ({S.PipKey.Value})"), pipStyle, hoverPip ? Color.white : TextMain);
             _rPipBtn = pipBtn;
-            if (hoverPip) _tip = "<b>Win colours</b>\nClick or key switches the colours of the squares for the highest win:\n" +
-                "<b>Groups</b> (default): difficulty 1-9 red, 10-17 yellow, 18-25 green, each getting more vivid towards the end of the group\n" +
-                "<b>Single colour</b>: all gold\n<b>Gradient</b>: violet, the higher the level, the brighter and more vivid";
+            if (hoverPip) _tip = (Spielsprache.Deutsch ? "<b>Sieg-Farben</b>\nKlick oder Taste wechselt die Farben der Vierecke beim höchsten Sieg:\n" : "<b>Win colours</b>\nClick or key switches the colours of the squares for the highest win:\n") +
+                (Spielsprache.Deutsch ? "<b>Gruppen</b> (Standard): Bauer bis König rot, König II bis IX gelb, König IX II bis IX IX grün, jeweils zum Ende der Gruppe immer knalliger\n" : "<b>Groups</b> (default): difficulty 1-9 red, 10-17 yellow, 18-25 green, each getting more vivid towards the end of the group\n") +
+                (Spielsprache.Deutsch ? "<b>Einfarbig</b>: alle gold\n<b>Verlauf</b>: violett, je höher die Stufe, desto heller und knalliger" : "<b>Single colour</b>: all gold\n<b>Gradient</b>: violet, the higher the level, the brighter and more vivid");
         }
 
         void DrawUebersicht()
@@ -1289,9 +1293,9 @@ internal partial class StatLogic
 
             float swX = stackSwitches ? panel.x + 34 : panel.xMax - 420, swY = !narrow ? panel.y + 16 : stackSwitches ? panel.y + 198 + tabsH : panel.y + 146 + tabsH;
             _rSwitch = DrawSwitch(new Rect(swX, swY, 384, 34), SkullOn, _skull,
-                $"3 with lowest win ({S.SkullKey.Value})");
+                (Spielsprache.Deutsch ? $"3 mit niedrigstem Sieg ({S.SkullKey.Value})" : $"3 with lowest win ({S.SkullKey.Value})"));
             _rSwitch2 = DrawSwitch(new Rect(swX, swY + 38, 384, 34), TimeOn, _hourglass,
-                $"3 with least play time ({S.TimeKey.Value})");
+                (Spielsprache.Deutsch ? $"3 mit wenigster Spielzeit ({S.TimeKey.Value})" : $"3 with least play time ({S.TimeKey.Value})"));
 
             // Gesamtzeile
             DrawSummary(new Rect(panel.x + 36, panel.y + headH, pw - 72, sumH), sumPerRow);
@@ -1337,34 +1341,34 @@ internal partial class StatLogic
                 ShadowLabel(fr, t, _fontBtn, hov ? Color.white : TextMain);
             }
             ShadowLabel(pctR, Schrift.Prozent, _fontBtn, TextMain);
-            ShadowLabel(capR, "Text", _labelRight, TextDim);
+            ShadowLabel(capR, (Spielsprache.Deutsch ? "Schrift" : "Text"), _labelRight, TextDim);
             if (_rFontMinus.Contains(mpos) || _rFontPlus.Contains(mpos))
-                _tip = "<b>Text size</b>\nA– and A+ enlarge or shrink this page including its text in 10 % steps. It is always based on the size of the game window. If the page no longer fits, the cards move into fewer columns and the page can be scrolled with the mouse wheel. Saved.";
+                _tip = (Spielsprache.Deutsch ? "<b>Schriftgröße</b>\nA– und A+ vergrößern oder verkleinern diese Seite samt Schrift in 10-%-Schritten. Grundlage ist immer die Größe des Spielfensters. Passt die Seite nicht mehr, rücken die Karten in weniger Spalten und die Seite lässt sich mit dem Mausrad scrollen. Wird gespeichert." : "<b>Text size</b>\nA– and A+ enlarge or shrink this page including its text in 10 % steps. It is always based on the size of the game window. If the page no longer fits, the cards move into fewer columns and the page can be scrolled with the mouse wheel. Saved.");
         }
 
         if (_seite != Seite.Uebersicht)
         {
-            string zu = "Close: " + S.ToggleKey.Value + ", Back or click outside";
+            string zu = (Spielsprache.Deutsch ? "Schließen: " : "Close: ") + S.ToggleKey.Value + (Spielsprache.Deutsch ? ", Zurück oder Klick daneben" : ", Back or click outside");
             string stern = jokerSeite
-                ? "* Counted by the mod itself, for the Joker since version 1.20     Bars: compared to the best king"
-                : "* Counted by the mod itself: the year since its first installation, the other values since version 1.19";
+                ? (Spielsprache.Deutsch ? "* Zählt die Mod selbst, beim Joker ab Version 1.20     Balken: im Vergleich zum besten König" : "* Counted by the mod itself, for the Joker since version 1.20     Bars: compared to the best king")
+                : (Spielsprache.Deutsch ? "* Zählt die Mod selbst: das Jahr ab ihrer ersten Installation, die übrigen Werte ab Version 1.19" : "* Counted by the mod itself: the year since its first installation, the other values since version 1.19");
             if (narrow)
             {
                 ShadowLabel(new Rect(panel.x + 40, panel.yMax - 68, pw - 80, 30), stern, _small, TextDim);
-                ShadowLabel(new Rect(panel.x + 40, panel.yMax - 38, pw - 80, 30), zu + (_maxScroll > 0f ? "     Mouse wheel: scroll" : ""), _small, TextDim);
+                ShadowLabel(new Rect(panel.x + 40, panel.yMax - 38, pw - 80, 30), zu + (_maxScroll > 0f ? (Spielsprache.Deutsch ? "     Mausrad: scrollen" : "     Mouse wheel: scroll") : ""), _small, TextDim);
             }
             else ShadowLabel(new Rect(panel.x + 40, panel.yMax - 40, pw - 80 - 300, 32), stern + "     " + zu, _small, TextDim);
         }
         else if (narrow)
         {
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 66, pw - 80, 30),
-                "* Counted from the first installation of the mod on     Bars: compared to the best king", _small, TextDim);
+                (Spielsprache.Deutsch ? "* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König" : "* Counted from the first installation of the mod on     Bars: compared to the best king"), _small, TextDim);
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 36, pw - 80, 30),
-                $"Close: {S.ToggleKey.Value}, Back or click outside" + (_maxScroll > 0f ? "     Mouse wheel: scroll" : ""), _small, TextDim);
+                (Spielsprache.Deutsch ? $"Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben" : $"Close: {S.ToggleKey.Value}, Back or click outside") + (_maxScroll > 0f ? (Spielsprache.Deutsch ? "     Mausrad: scrollen" : "     Mouse wheel: scroll") : ""), _small, TextDim);
         }
         else
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 40, pw - 80 - 300, 32),
-                $"* Counted from the first installation of the mod on     Bars: compared to the best king     Close: {S.ToggleKey.Value}, Back or click outside",
+                (Spielsprache.Deutsch ? $"* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König     Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben" : $"* Counted from the first installation of the mod on     Bars: compared to the best king     Close: {S.ToggleKey.Value}, Back or click outside"),
                 _small, TextDim);
 
         // Klick außerhalb schließt
@@ -1442,9 +1446,9 @@ internal partial class StatLogic
 
     private static string PipName(PipFarben f) => f switch
     {
-        PipFarben.Verlauf => "Gradient",
-        PipFarben.Gruppen => "Groups",
-        _ => "Single colour",
+        PipFarben.Verlauf => (Spielsprache.Deutsch ? "Verlauf" : "Gradient"),
+        PipFarben.Gruppen => (Spielsprache.Deutsch ? "Gruppen" : "Groups"),
+        _ => (Spielsprache.Deutsch ? "Einfarbig" : "Single colour"),
     };
 
     /// <summary>Farbe eines gewonnenen Vierecks (i = 0..24) je nach gewählter Farbgebung.</summary>
@@ -1511,13 +1515,13 @@ internal partial class StatLogic
         }
         string[] vals =
         {
-            runs.ToString("N0", De),
-            _bestYears > 0 ? _bestYears.ToString("N0", De) : "–",
+            runs.ToString("N0", Zahlen),
+            _bestYears > 0 ? _bestYears.ToString("N0", Zahlen) : "–",
             FormatTime(secs),
             $"{wonKings} / {_rows.Count}",
             _universalTotal > 0 ? $"{_universalUnlocked} / {_universalTotal}" : _universalUnlocked.ToString(),
         };
-        string[] caps = { "TOTAL RUNS", "MOST YEARS IN ONE RUN", "TOTAL PLAY TIME", "KINGS WITH A WIN", "UNIVERSAL PERKS" };
+        string[] caps = { (Spielsprache.Deutsch ? "DURCHGÄNGE GESAMT" : "TOTAL RUNS"), (Spielsprache.Deutsch ? "MEISTE JAHRE IN EINEM DURCHGANG" : "MOST YEARS IN ONE RUN"), (Spielsprache.Deutsch ? "SPIELZEIT GESAMT" : "TOTAL PLAY TIME"), (Spielsprache.Deutsch ? "KÖNIGE MIT SIEG" : "KINGS WITH A WIN"), (Spielsprache.Deutsch ? "UNIVERSELLE FÄHIGKEITEN" : "UNIVERSAL PERKS") };
         float gap = 14f;
         perRow = Mathf.Clamp(perRow, 1, vals.Length);
         float w = (r.width - gap * (perRow - 1)) / perRow;
@@ -1608,18 +1612,18 @@ internal partial class StatLogic
             DrawBox(nb, 3f, new Color(1f, 1f, 1f, 0.12f));
             if (k.LevelProgress > 0f) DrawBox(new Rect(nb.x, nb.y, Mathf.Max(nb.height, nb.width * k.LevelProgress), nb.height), 3f, Gold);
             ShadowLabel(new Rect(nb.xMax + 10, lb.yMax + 1, tw - nbW - 10, 20),
-                $"<color=#FFCC52>{k.XpToNext.ToString("N0", De)} XP</color> to level {k.Level + 1}", _small, TextDim);
+                (Spielsprache.Deutsch ? $"noch <color=#FFCC52>{k.XpToNext.ToString("N0", Zahlen)} XP</color> bis Stufe {k.Level + 1}" : $"<color=#FFCC52>{k.XpToNext.ToString("N0", Zahlen)} XP</color> to level {k.Level + 1}"), _small, TextDim);
         }
         var lvlStyle = new GUIStyle(_value) { alignment = TextAnchor.MiddleCenter };
-        ShadowLabel(lb, k.FehltInDemo ? "Not in the demo" : !k.Unlocked ? "Not unlocked" : k.IstJoker ? "No level" : $"Level {k.Level}", lvlStyle, Color.white);
+        ShadowLabel(lb, k.FehltInDemo ? (Spielsprache.Deutsch ? "Nicht in der Demo" : "Not in the demo") : !k.Unlocked ? (Spielsprache.Deutsch ? "Nicht freigeschaltet" : "Not unlocked") : k.IstJoker ? (Spielsprache.Deutsch ? "Ohne Stufe" : "No level") : (Spielsprache.Deutsch ? $"Stufe {k.Level}" : $"Level {k.Level}"), lvlStyle, Color.white);
 
         // Höchster Sieg und Vierecke
         float dy = r.y + 102;
         ShadowLabel(new Rect(tx, dy, tw, 24),
             k.BestDifficultyIndex >= 0
-                ? $"Highest win: <color=#FFCC52>{k.BestDifficultyName} ({k.BestDifficultyIndex + 1})</color>" +
-                  (k.BestDifficultyYears > 0 ? $" ({k.BestDifficultyYears} years*)" : " (– years*)")
-                : "Highest win: none yet",
+                ? (Spielsprache.Deutsch ? $"Höchster Sieg: <color=#FFCC52>{k.BestDifficultyName} ({k.BestDifficultyIndex + 1})</color>" : $"Highest win: <color=#FFCC52>{k.BestDifficultyName} ({k.BestDifficultyIndex + 1})</color>") +
+                  (k.BestDifficultyYears > 0 ? (Spielsprache.Deutsch ? $" ({k.BestDifficultyYears} Jahre*)" : $" ({k.BestDifficultyYears} years*)") : (Spielsprache.Deutsch ? " (– Jahre*)" : " (– years*)"))
+                : (Spielsprache.Deutsch ? "Höchster Sieg: noch keiner" : "Highest win: none yet"),
             _label, TextMain);
         if (k.DifficultyCount > 0)
         {
@@ -1647,16 +1651,16 @@ internal partial class StatLogic
         float y = r.y + 150;
         float lineH = Mathf.Max(18f, (r.height - 150 - 4) / 4f);
         float lx = r.x + 18, lw = r.width - 36;
-        Stat(new Rect(lx, y, lw, lineH), "Runs", k.Runs.ToString("N0", De), (float)k.Runs / maxRuns, accent); y += lineH;
-        Stat(new Rect(lx, y, lw, lineH), "Most years *", k.BestYears > 0 ? k.BestYears.ToString("N0", De) : "–", (float)k.BestYears / maxBestYears, accent); y += lineH;
+        Stat(new Rect(lx, y, lw, lineH), (Spielsprache.Deutsch ? "Durchgänge" : "Runs"), k.Runs.ToString("N0", Zahlen), (float)k.Runs / maxRuns, accent); y += lineH;
+        Stat(new Rect(lx, y, lw, lineH), (Spielsprache.Deutsch ? "Meiste Jahre *" : "Most years *"), k.BestYears > 0 ? k.BestYears.ToString("N0", Zahlen) : "–", (float)k.BestYears / maxBestYears, accent); y += lineH;
         string perks = FaehigkeitenText(k);
         if (k.IstJoker)
         {
             TippFuer(lb, StufenTipp(k));
             TippFuer(new Rect(lx, y, lw, lineH), FaehigkeitenTipp(k));
         }
-        Stat(new Rect(lx, y, lw, lineH), k.IstJoker ? "Perks" : "Own perks", perks, k.PerksTotal > 0 && !k.IstJoker ? (float)k.PerksUnlocked / k.PerksTotal : -1f, accent); y += lineH;
-        Stat(new Rect(lx, y, lw, lineH), "Play time", FormatTime(k.Seconds), (float)k.Seconds / maxSeconds, accent);
+        Stat(new Rect(lx, y, lw, lineH), k.IstJoker ? (Spielsprache.Deutsch ? "Fähigkeiten" : "Perks") : (Spielsprache.Deutsch ? "Eigene Fähigkeiten" : "Own perks"), perks, k.PerksTotal > 0 && !k.IstJoker ? (float)k.PerksUnlocked / k.PerksTotal : -1f, accent); y += lineH;
+        Stat(new Rect(lx, y, lw, lineH), (Spielsprache.Deutsch ? "Spielzeit" : "Play time"), FormatTime(k.Seconds), (float)k.Seconds / maxSeconds, accent);
 
         // In der Demo fehlende Könige: ganze Karte ausgrauen und Hinweis zeigen
         if (k.FehltInDemo)
@@ -1668,8 +1672,8 @@ internal partial class StatLogic
             var box = new Rect(r.x + 24, hy - 6, r.width - 48, 80);
             DrawBox(box, 10f, new Color(0f, 0f, 0f, 0.55f));
             DrawRing(box, 10f, new Color(1f, 1f, 1f, 0.25f), 1.5f);
-            ShadowLabel(new Rect(box.x + 8, box.y + 6, box.width - 16, 32), "MISSING IN THE DEMO", big, Color.white);
-            ShadowLabel(new Rect(box.x + 8, box.y + 38, box.width - 16, 34), "This king is only available in the full version.", sm, TextDim);
+            ShadowLabel(new Rect(box.x + 8, box.y + 6, box.width - 16, 32), (Spielsprache.Deutsch ? "FEHLT IN DER DEMO" : "MISSING IN THE DEMO"), big, Color.white);
+            ShadowLabel(new Rect(box.x + 8, box.y + 38, box.width - 16, 34), (Spielsprache.Deutsch ? "Diesen König gibt es nur in der Vollversion." : "This king is only available in the full version."), sm, TextDim);
         }
     }
 
@@ -1749,16 +1753,16 @@ internal partial class StatLogic
         "<color=#FFD138>yellow and medium</color> = rank 2, <color=#59D959>green and small</color> = rank 3, <color=#A8A8AD>grey and medium</color> = tie: two or more kings did exactly the same.";
 
     private static string SkullTip(int rank, int tie) =>
-        (tie > 1 ? $"<b>Skull, tie for rank {rank}</b> ({tie} kings did exactly the same)\n" : rank > 0 ? $"<b>Skull, rank {rank} of 3</b>\n" : "<b>Skull</b>\n") +
-        "Marks the three weakest kings. Order:\n" +
-        "1. lowest highest win (no win = lowest)\n" +
-        "2. with the same win: fewer years on exactly this difficulty*\n" +
-        "3. without a years value: weaker than kings with a years value, among them less play time counts\n" +
-        "The number in brackets is the number of the highest win (0 = none yet).\n" + ColorInfo;
+        (tie > 1 ? (Spielsprache.Deutsch ? $"<b>Totenkopf, Gleichstand auf Platz {rank}</b> ({tie} Könige schneiden identisch ab)\n" : $"<b>Skull, tie for rank {rank}</b> ({tie} kings did exactly the same)\n") : rank > 0 ? (Spielsprache.Deutsch ? $"<b>Totenkopf, Platz {rank} von 3</b>\n" : $"<b>Skull, rank {rank} of 3</b>\n") : (Spielsprache.Deutsch ? "<b>Totenkopf</b>\n" : "<b>Skull</b>\n")) +
+        (Spielsprache.Deutsch ? "Markiert die drei schwächsten Könige. Reihenfolge:\n" : "Marks the three weakest kings. Order:\n") +
+        (Spielsprache.Deutsch ? "1. niedrigster höchster Sieg (kein Sieg = am niedrigsten)\n" : "1. lowest highest win (no win = lowest)\n") +
+        (Spielsprache.Deutsch ? "2. bei gleichem Sieg: weniger Jahre auf genau diesem Schwierigkeitsgrad*\n" : "2. with the same win: fewer years on exactly this difficulty*\n") +
+        (Spielsprache.Deutsch ? "3. ohne Jahreswert: schwächer als Könige mit Jahreswert, untereinander zählt dann weniger Spielzeit\n" : "3. without a years value: weaker than kings with a years value, among them less play time counts\n") +
+        (Spielsprache.Deutsch ? "Die Zahl in Klammern ist die Nummer des höchsten Siegs (0 = noch keiner).\n" : "The number in brackets is the number of the highest win (0 = none yet).\n") + ColorInfo;
 
     private static string TimeTip(int rank, int tie) =>
-        (tie > 1 ? $"<b>Hourglass, tie for rank {rank}</b> ({tie} kings did exactly the same)\n" : rank > 0 ? $"<b>Hourglass, rank {rank} of 3</b>\n" : "<b>Hourglass</b>\n") +
-        "Marks the three kings with the least play time. With equal play time, the one with the lower highest win comes first.\n" +
+        (tie > 1 ? (Spielsprache.Deutsch ? $"<b>Sanduhr, Gleichstand auf Platz {rank}</b> ({tie} Könige schneiden identisch ab)\n" : $"<b>Hourglass, tie for rank {rank}</b> ({tie} kings did exactly the same)\n") : rank > 0 ? (Spielsprache.Deutsch ? $"<b>Sanduhr, Platz {rank} von 3</b>\n" : $"<b>Hourglass, rank {rank} of 3</b>\n") : (Spielsprache.Deutsch ? "<b>Sanduhr</b>\n" : "<b>Hourglass</b>\n")) +
+        (Spielsprache.Deutsch ? "Markiert die drei Könige mit der wenigsten Spielzeit. Bei gleicher Spielzeit kommt zuerst der mit dem niedrigeren höchsten Sieg.\n" : "Marks the three kings with the least play time. With equal play time, the one with the lower highest win comes first.\n") +
         ColorInfo;
 
     private void DrawTooltip(string text, Vector2 mouse, Rect panel)
@@ -1784,16 +1788,16 @@ internal partial class StatLogic
     {
         var st = new GUIStyle(_small) { alignment = TextAnchor.MiddleLeft };
         float x = r.x, cy = r.center.y;
-        string head = "Skull / hourglass:";
+        string head = (Spielsprache.Deutsch ? "Totenkopf / Sanduhr:" : "Skull / hourglass:");
         float hw = TextW(st, head);
         ShadowLabel(new Rect(x, r.y, hw + 4, r.height), head, st, TextDim);
         x += hw + 14;
         var items = new (float size, Color col, string txt)[]
         {
-            (IconSize(1), RankColor(1), "Rank 1"),
-            (IconSize(2), RankColor(2), "Rank 2"),
-            (IconSize(3), RankColor(3), "Rank 3"),
-            (IconSize(0, 2), TieGrey, "Tie (exactly the same result)"),
+            (IconSize(1), RankColor(1), (Spielsprache.Deutsch ? "Platz 1" : "Rank 1")),
+            (IconSize(2), RankColor(2), (Spielsprache.Deutsch ? "Platz 2" : "Rank 2")),
+            (IconSize(3), RankColor(3), (Spielsprache.Deutsch ? "Platz 3" : "Rank 3")),
+            (IconSize(0, 2), TieGrey, (Spielsprache.Deutsch ? "Gleichstand (identisch abgeschnitten)" : "Tie (exactly the same result)")),
         };
         foreach (var it in items)
         {
@@ -1894,10 +1898,15 @@ internal partial class StatLogic
 
     private static Color Lighten(Color c) => Color.Lerp(c, Color.white, 0.35f);
 
-    private static readonly NumberFormatInfo De = new NumberFormatInfo
+    private static readonly NumberFormatInfo DeDe = new NumberFormatInfo
+    {
+        NumberDecimalSeparator = ",", NumberGroupSeparator = ".", NumberDecimalDigits = 0,
+    };
+    private static readonly NumberFormatInfo DeEn = new NumberFormatInfo
     {
         NumberDecimalSeparator = ".", NumberGroupSeparator = ",", NumberDecimalDigits = 0,
     };
+    private static NumberFormatInfo Zahlen => Spielsprache.Deutsch ? DeDe : DeEn;
 
     private static string FormatTime(int seconds)
     {

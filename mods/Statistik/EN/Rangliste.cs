@@ -11,18 +11,26 @@ internal partial class StatLogic
 {
     private enum Seite { Uebersicht, Rangliste, Joker }
 
-    private static readonly string[] SeitenNamen = { "Overview", "Ranking", "Joker" };
+    private static readonly string[] SeitenNamenDe = { "Übersicht", "Rangliste", "Joker" };
+    private static readonly string[] SeitenNamenEn = { "Overview", "Ranking", "Joker" };
+    private static string[] SeitenNamen => Spielsprache.Deutsch ? SeitenNamenDe : SeitenNamenEn;
 
     private Seite _seite;
     private readonly List<(KingRow k, int rang)> _rangliste = new(), _ranglisteMitJoker = new();
-    private readonly Rect[] _rTabs = new Rect[SeitenNamen.Length];
+    private readonly Rect[] _rTabs = new Rect[SeitenNamenDe.Length];
 
     // Spalten der breiten Ansicht: Überschrift und Breitenanteil
-    private static readonly (string titel, float anteil)[] Spalten =
+    private static readonly (string titel, float anteil)[] SpaltenDe =
+    {
+        ("KÖNIG", 310f), ("1. HÖCHSTER SIEG", 175f), ("2. STUFE", 90f), ("3. SPIELZEIT", 140f), ("HÖCHSTES JAHR *", 185f),
+        ("FÄHIGKEITEN", 120f), ("GEGNER *", 125f), ("SCHADEN *", 140f), ("GOLD *", 110f), ("MEISTGESPIELTE KARTE *", 215f),
+    };
+    private static readonly (string titel, float anteil)[] SpaltenEn =
     {
         ("KING", 310f), ("1. HIGHEST WIN", 175f), ("2. LEVEL", 90f), ("3. PLAY TIME", 140f), ("HIGHEST YEAR *", 185f),
         ("PERKS", 120f), ("ENEMIES *", 125f), ("DAMAGE *", 140f), ("GOLD *", 110f), ("MOST PLAYED CARD *", 215f),
     };
+    private static (string titel, float anteil)[] Spalten => Spielsprache.Deutsch ? SpaltenDe : SpaltenEn;
 
     private static readonly Color Silber = new Color(0.80f, 0.84f, 0.88f);
     private static readonly Color Bronze = new Color(0.85f, 0.55f, 0.30f);
@@ -111,43 +119,45 @@ internal partial class StatLogic
     private static string SiegText(KingRow k) => k.BestDifficultyIndex >= 0 ? k.BestDifficultyName + " (" + (k.BestDifficultyIndex + 1) + ")" : "–";
     private static string StufeText(KingRow k) => k.Unlocked && !k.IstJoker ? k.Level.ToString() : "–";
     private static string JahrText(KingRow k) => k.BestYears <= 0 ? "–" :
-        k.BestYears.ToString("N0", De) + (k.BestYearsDifficulty.Length > 0 ? " (" + k.BestYearsDifficulty + ")" : " (?)");
-    private static string FaehigkeitenText(KingRow k) => k.IstJoker ? "all (" + k.PerksTotal + ")" : k.PerksTotal > 0 ? k.PerksUnlocked + " / " + k.PerksTotal : k.PerksUnlocked.ToString();
+        k.BestYears.ToString("N0", Zahlen) + (k.BestYearsDifficulty.Length > 0 ? " (" + k.BestYearsDifficulty + ")" : " (?)");
+    private static string FaehigkeitenText(KingRow k) => k.IstJoker ? (Spielsprache.Deutsch ? "alle (" : "all (") + k.PerksTotal + ")" : k.PerksTotal > 0 ? k.PerksUnlocked + " / " + k.PerksTotal : k.PerksUnlocked.ToString();
     private static string ZahlText(double v) => v > 0 ? GrosseZahl(v) : "–";
-    private static string KarteText(KingRow k) => k.Karten.Count > 0 ? k.Karten[0].name + " (" + k.Karten[0].anzahl.ToString("N0", De) + "×)" : "–";
+    private static string KarteText(KingRow k) => k.Karten.Count > 0 ? k.Karten[0].name + " (" + k.Karten[0].anzahl.ToString("N0", Zahlen) + "×)" : "–";
 
-    private static readonly string[] Einheiten = { "M", "B", "T", "Q" };
+    private static readonly string[] EinheitenDe = { "Mio.", "Mrd.", "Bio.", "Brd." };
+    private static readonly string[] EinheitenEn = { "M", "B", "T", "Q" };
+    private static string[] Einheiten => Spielsprache.Deutsch ? EinheitenDe : EinheitenEn;
 
     /// <summary>Bis 999.999 ausgeschrieben, darüber gekürzt (19,3 Mio.).</summary>
     private static string GrosseZahl(double v)
     {
-        if (v < 999999.5) return Math.Round(v).ToString("N0", De);
+        if (v < 999999.5) return Math.Round(v).ToString("N0", Zahlen);
         v /= 1e6;
         int i = 0;
         while (v >= 999.95 && i < Einheiten.Length - 1) { v /= 1000; i++; }
-        if (v >= 999999.5) return (v * Math.Pow(1000, i + 2)).ToString("0.0E+0", De);
-        return v.ToString("N1", De) + " " + Einheiten[i];
+        if (v >= 999999.5) return (v * Math.Pow(1000, i + 2)).ToString("0.0E+0", Zahlen);
+        return v.ToString("N1", Zahlen) + " " + Einheiten[i];
     }
 
     private static string JahrTipp(KingRow k)
     {
         if (k.BestYears > 0 && k.BestYearsDifficulty.Length == 0)
-            return "<b>Highest year</b>\nThe difficulty of this run is not known.";
+            return (Spielsprache.Deutsch ? "<b>Höchstes Jahr</b>\nDer Schwierigkeitsgrad dieses Durchgangs ist nicht bekannt." : "<b>Highest year</b>\nThe difficulty of this run is not known.");
         return null;
     }
 
     private static string StufenTipp(KingRow k) => !k.IstJoker ? null :
-        "<b>Level</b>\nThe Joker has no level in the game. The ranking therefore counts him as level 0.";
+        (Spielsprache.Deutsch ? "<b>Stufe</b>\nDer Joker hat im Spiel keine Stufe. In der Rangliste zählt er deshalb als Stufe 0." : "<b>Level</b>\nThe Joker has no level in the game. The ranking therefore counts him as level 0.");
 
     private static string FaehigkeitenTipp(KingRow k) => !k.IstJoker ? null :
-        "<b>Perks</b>\nThe Joker unlocks nothing. He can use the perks of all kings from the start, plus the universal and rainbow perks.";
+        (Spielsprache.Deutsch ? "<b>Fähigkeiten</b>\nDer Joker schaltet nichts frei. Er kann von Anfang an die Fähigkeiten aller Könige nutzen, dazu die universellen und die Regenbogen-Fähigkeiten." : "<b>Perks</b>\nThe Joker unlocks nothing. He can use the perks of all kings from the start, plus the universal and rainbow perks.");
 
     private static string KartenTipp(KingRow k)
     {
         if (k.Karten.Count == 0) return null;
-        string t = "<b>Most played cards</b>";
+        string t = (Spielsprache.Deutsch ? "<b>Meistgespielte Karten</b>" : "<b>Most played cards</b>");
         for (int i = 0; i < k.Karten.Count; i++)
-            t += "\n" + (i + 1) + ". " + k.Karten[i].name + ": " + k.Karten[i].anzahl.ToString("N0", De) + "×";
+            t += "\n" + (i + 1) + ". " + k.Karten[i].name + ": " + k.Karten[i].anzahl.ToString("N0", Zahlen) + "×";
         return t;
     }
 
@@ -163,7 +173,7 @@ internal partial class StatLogic
             _rTabs[i] = new Rect(r.x + i * (w + 8f), r.y, w, r.height);
             DrawTab(_rTabs[i], SeitenNamen[i], aktiv);
             if (!aktiv && _rTabs[i].Contains(Event.current.mousePosition))
-                _tip = "<b>Switch page</b>\nClick or key " + S.PageKey.Value;
+                _tip = (Spielsprache.Deutsch ? "<b>Seite wechseln</b>\nKlick oder Taste " : "<b>Switch page</b>\nClick or key ") + S.PageKey.Value;
         }
     }
 
@@ -248,7 +258,7 @@ internal partial class StatLogic
             if (i == 0) DrawRangName(new Rect(feld.x, feld.y + (z.height - 36f) / 2f, feld.width, 36f), k);
             else if (k.FehltInDemo)
             {
-                ShadowLabel(new Rect(x + 4, z.y, z.xMax - x - 16, z.height), "Missing in the demo", _value, TextDim);
+                ShadowLabel(new Rect(x + 4, z.y, z.xMax - x - 16, z.height), (Spielsprache.Deutsch ? "Fehlt in der Demo" : "Missing in the demo"), _value, TextDim);
                 return;
             }
             else ShadowLabel(feld, werte[i], _zelle, i == 1 && k.BestDifficultyIndex >= 0 ? Gold : werte[i] == "–" ? TextDim : Color.white);
@@ -268,7 +278,7 @@ internal partial class StatLogic
         DrawRangName(new Rect(z.x + 142, z.y + 23, Mathf.Min(420f, z.width - 156), 36f), k);
         if (k.FehltInDemo)
         {
-            ShadowLabel(new Rect(z.x + 16, z.y + kopf, z.width - 32, 60), "Missing in the demo", _value, TextDim);
+            ShadowLabel(new Rect(z.x + 16, z.y + kopf, z.width - 32, 60), (Spielsprache.Deutsch ? "Fehlt in der Demo" : "Missing in the demo"), _value, TextDim);
             return;
         }
         string[] werte = Werte(k);

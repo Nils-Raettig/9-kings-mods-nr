@@ -52,7 +52,7 @@ Unter `[4 - Darstellung]` lässt sich die Optik anpassen:
 - `Groesse`: 1 = passend zu den Tempo-Knöpfen des Spiels, z.B. 1.3 für größer
 - `VerschiebungX` / `VerschiebungY`: Position feinjustieren (in Spiel-Pixeln, Y positiv = nach oben)
 - `KnoepfeAnzeigen = false` blendet die Knöpfe aus (Tasten gehen weiter)
-- `Beschriftung` in Abschnitt 1 und 2 ändert die Texte FELDER und KAMPF
+- `Beschriftung` in Abschnitt 1 und 2 ändert die Texte FELDER und KAMPF (die Standardtexte folgen der Spielsprache, ein eigener Text gilt immer)
 
 Auch die Tasten lassen sich dort ändern (Namen wie `F6`, `K`, `Alpha1`, `Keypad5`). Die Datei `nils.ninekings.speedmod.cfg.beispiel` zeigt den Inhalt vorab.
 

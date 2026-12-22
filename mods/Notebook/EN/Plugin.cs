@@ -26,7 +26,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.notebook";
     public const string Name = "9 Kings Low-PC Mode";
-    public const string Version = "1.6.0";
+    public const string Version = "1.7.0";
 
     internal static ManualLogSource Logger;
     internal static NotebookSettings Settings;
@@ -61,6 +61,8 @@ internal class NotebookSettings
     public ConfigEntry<bool> ShowFps;
     public ConfigEntry<bool> MenuButton;
     public ConfigEntry<string> ButtonText;
+    /// <summary>Knopf-Beschriftung passend zur aktuellen Spielsprache.</summary>
+    public string Knopftext => Spielsprache.Beschriftung(ButtonText.Value, "Leistung", "Performance");
     public ConfigEntry<bool> PauseButton;
 
     public ConfigEntry<float> RenderScale;
@@ -90,7 +92,7 @@ internal class NotebookSettings
         MenuButton = c.Bind("1 - General", "KnopfImHauptmenue", true,
             "true = a button above 'Quit' in the main menu opens the page with all settings of this mod.");
         ButtonText = c.Bind("1 - General", "KnopfText", "Performance",
-            "Label of the button in the main menu.");
+            "Label of the button in the menus. 'Performance' and 'Leistung' follow the game language automatically (German or English), any other text is always used as is.");
         PauseButton = c.Bind("1 - General", "KnopfImPausemenue", true,
             "true = the button also appears in the pause menu, which opens with Esc during a run.");
         Schrift.Binden(c, "1 - General");
@@ -246,8 +248,8 @@ public class NotebookController : MonoBehaviour
     internal void AnnounceLowPc()
     {
         var s = Plugin.Settings;
-        string rest = s.AnyActive ? $" (scale {s.EffectiveScale * 100f:0} %, particles {s.ParticleFactor * 100f:0} %{(s.FpsCap > 0 ? $", max. {s.FpsCap} FPS" : "")})" : " (all original)";
-        ShowBanner((s.LowPc ? "Low-PC Mode ON" : "Low-PC Mode OFF") + rest);
+        string rest = s.AnyActive ? (Spielsprache.Deutsch ? $" (Skala {s.EffectiveScale * 100f:0} %, Partikel {s.ParticleFactor * 100f:0} %{(s.FpsCap > 0 ? $", max. {s.FpsCap} FPS" : "")})" : $" (scale {s.EffectiveScale * 100f:0} %, particles {s.ParticleFactor * 100f:0} %{(s.FpsCap > 0 ? $", max. {s.FpsCap} FPS" : "")})") : (Spielsprache.Deutsch ? " (alles original)" : " (all original)");
+        ShowBanner((s.LowPc ? (Spielsprache.Deutsch ? "Low-PC-Modus AN" : "Low-PC Mode ON") : (Spielsprache.Deutsch ? "Low-PC-Modus AUS" : "Low-PC Mode OFF")) + rest);
         Plugin.Logger.LogInfo((s.LowPc ? "Low-PC Mode turned on in the menu" : "Low-PC Mode turned off in the menu") + rest);
     }
 
@@ -261,19 +263,19 @@ public class NotebookController : MonoBehaviour
             var a = (GraphicsSettings.currentRenderPipeline ?? QualitySettings.renderPipeline)?.TryCast<UniversalRenderPipelineAsset>();
             if (a != null)
             {
-                parts.Add($"Resolution {a.renderScale * 100f:0} %" + (_urp != null && Mathf.Abs(_origScale - a.renderScale) > 0.001f ? $" (game {_origScale * 100f:0} %)" : ""));
-                if (a.renderScale < 0.999f) parts.Add("Upscaling " + a.upscalingFilter);
+                parts.Add((Spielsprache.Deutsch ? $"Auflösung {a.renderScale * 100f:0} %" : $"Resolution {a.renderScale * 100f:0} %") + (_urp != null && Mathf.Abs(_origScale - a.renderScale) > 0.001f ? (Spielsprache.Deutsch ? $" (Spiel {_origScale * 100f:0} %)" : $" (game {_origScale * 100f:0} %)") : ""));
+                if (a.renderScale < 0.999f) parts.Add((Spielsprache.Deutsch ? "Hochskalierung " : "Upscaling ") + a.upscalingFilter);
                 parts.Add($"MSAA {a.msaaSampleCount}x");
-                parts.Add("HDR " + (a.supportsHDR ? "on" : "off"));
+                parts.Add("HDR " + (a.supportsHDR ? (Spielsprache.Deutsch ? "an" : "on") : (Spielsprache.Deutsch ? "aus" : "off")));
             }
         }
         catch { }
         int hidden = 0;
         foreach (var p in _particles.Values) if (p.Hidden) hidden++;
-        parts.Add(s.ParticleFactor < 0.999f ? $"Particles {s.ParticleFactor * 100f:0} % ({hidden} hidden)" : "Particles all");
+        parts.Add(s.ParticleFactor < 0.999f ? (Spielsprache.Deutsch ? $"Partikel {s.ParticleFactor * 100f:0} % ({hidden} ausgeblendet)" : $"Particles {s.ParticleFactor * 100f:0} % ({hidden} hidden)") : (Spielsprache.Deutsch ? "Partikel alle" : "Particles all"));
         int tf = Application.targetFrameRate, vs = QualitySettings.vSyncCount;
-        parts.Add(vs > 0 ? $"VSync on{(s.FpsCap > 0 ? " (limit has no effect)" : "")}" : (tf > 0 ? $"max. {tf} FPS" : "Frame rate unlimited"));
-        if (s.BgFps > 0) parts.Add($"Background {s.BgFps} FPS");
+        parts.Add(vs > 0 ? (Spielsprache.Deutsch ? $"VSync an{(s.FpsCap > 0 ? " (Obergrenze greift nicht)" : "")}" : $"VSync on{(s.FpsCap > 0 ? " (limit has no effect)" : "")}") : (tf > 0 ? $"max. {tf} FPS" : (Spielsprache.Deutsch ? "Bildrate frei" : "Frame rate unlimited")));
+        if (s.BgFps > 0) parts.Add((Spielsprache.Deutsch ? $"Hintergrund {s.BgFps} FPS" : $"Background {s.BgFps} FPS"));
         return string.Join(" · ", parts);
     }
 
@@ -299,8 +301,8 @@ public class NotebookController : MonoBehaviour
                     RestoreAll();      // sauber neu anfangen, danach gelten die neuen Werte
                     _nextScan = 0f;
                     _logApplied = true;
-                    string rest = s.AnyActive ? $" (scale {s.Scale * 100f:0} %, particles {s.ParticleFactor * 100f:0} %)" : " (all original)";
-                    ShowBanner((s.LowPc ? "Low-PC Mode ON" : "Low-PC Mode OFF") + rest);
+                    string rest = s.AnyActive ? (Spielsprache.Deutsch ? $" (Skala {s.Scale * 100f:0} %, Partikel {s.ParticleFactor * 100f:0} %)" : $" (scale {s.Scale * 100f:0} %, particles {s.ParticleFactor * 100f:0} %)") : (Spielsprache.Deutsch ? " (alles original)" : " (all original)");
+                    ShowBanner((s.LowPc ? (Spielsprache.Deutsch ? "Low-PC-Modus AN" : "Low-PC Mode ON") : (Spielsprache.Deutsch ? "Low-PC-Modus AUS" : "Low-PC Mode OFF")) + rest);
                     Plugin.Logger.LogInfo((s.LowPc ? "Low-PC Mode turned on" : "Low-PC Mode turned off") + rest);
                 }
             }
@@ -543,7 +545,7 @@ public class NotebookController : MonoBehaviour
             {
                 var names = new List<string>();
                 foreach (var comp in prof.components)
-                    if (comp != null) names.Add(comp.GetIl2CppType().Name + (comp.active ? "" : " (off)"));
+                    if (comp != null) names.Add(comp.GetIl2CppType().Name + (comp.active ? "" : (Spielsprache.Deutsch ? " (aus)" : " (off)")));
                 Plugin.Logger.LogInfo($"Effekt-Profil '{prof.name}' (Volume '{v.name}'): {(names.Count > 0 ? string.Join(", ", names) : "leer")}");
             }
             if (!wantOff) continue;
@@ -755,7 +757,7 @@ public class NotebookController : MonoBehaviour
             float y = Mathf.Round(8f * Schrift.Aufloesung);
             if (_showFps)
             {
-                string t = $"{_fpsAvg:0} FPS   1 % low: {_fpsLow:0}" + (Plugin.Settings.LowPc ? "   Low-PC on" : (Plugin.Settings.AnyActive ? "   individual options" : "   original"));
+                string t = (Spielsprache.Deutsch ? $"{_fpsAvg:0} FPS   1 % tief: {_fpsLow:0}" : $"{_fpsAvg:0} FPS   1 % low: {_fpsLow:0}") + (Plugin.Settings.LowPc ? (Spielsprache.Deutsch ? "   Low-PC an" : "   Low-PC on") : (Plugin.Settings.AnyActive ? (Spielsprache.Deutsch ? "   Einzeloptionen" : "   individual options") : "   original"));
                 Shadowed(new Rect(Screen.width - w - 10f, y, w, lh), t, _fpsLow < 30f ? new Color(1f, 0.55f, 0.4f) : Color.white);
                 y += lh;
             }

@@ -1,4 +1,4 @@
-# 9 Kings Low-PC Mode (`NineKingsNotebook.dll`, 1.6.0)
+# 9 Kings Low-PC Mode (`NineKingsNotebook.dll`, 1.7.0)
 
 Less graphics load, so 9 Kings runs more smoothly on weak laptops (integrated graphics, little cooling).
 
@@ -50,7 +50,7 @@ Everything is changed in memory only. When you turn something off, the original 
 
 ## Installation
 
-Copy `NineKingsNotebook.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). `BepInEx\LogOutput.log` then contains `9 Kings Low-PC Mode 1.6.0 geladen. Low-PC-Modus: aus ...` (the start line is German in both versions). In the main menu the line `Button 'Performance' added to the main menu.` follows.
+Copy `NineKingsNotebook.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). `BepInEx\LogOutput.log` then contains `9 Kings Low-PC Mode 1.7.0 geladen. Low-PC-Modus: aus ...` (the start line is German in both versions). In the main menu the line `Button 'Performance' added to the main menu.` follows.
 
 Works best together with **StutterFix**, which removes the stutters caused by achievement calls.
 

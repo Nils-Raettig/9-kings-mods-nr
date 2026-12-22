@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.26.0";
+    public const string Version = "3.27.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -402,6 +402,13 @@ internal class BadgeLogic
         }
 
         if (_broken) return;
+        if (Spielsprache.Gewechselt(ref _spracheStand))
+        {
+            // Kartennamen und Arten in der neuen Spielsprache neu ermitteln
+            _labelCache.Clear();
+            _langCandidates = null;
+            _nextRefresh = 0f;
+        }
         HandleButtonClicks();
         if (!_visible)
         {
@@ -612,6 +619,7 @@ internal class BadgeLogic
     private readonly Dictionary<string, string> _labelCache = new();
     private bool _labelCacheName, _labelCacheType;
     private bool _nameBroken, _typeBroken;
+    private string _spracheStand;
     private int _labelLogCount;
 
     private string CardLabel(Core.Itens.CardSo card)
@@ -802,7 +810,9 @@ internal class BadgeLogic
         try { var st = I2.Loc.LocalizationManager.settings; setting = st == null ? null : st.Language; } catch { }
         try { current = I2.Loc.LocalizationManager.CurrentLanguage; } catch { }
         try { code = I2.Loc.LocalizationManager.CurrentLanguageCode; } catch { }
-        if (!string.IsNullOrEmpty(setting))
+        // Zuerst die laufende Sprache: Die Einstellung wird nur beim Laden des Spielstands gelesen und ist nach dem Umstellen veraltet.
+        if (!string.IsNullOrEmpty(current)) _langCandidates.Add(current);
+        if (!string.IsNullOrEmpty(setting) && string.IsNullOrEmpty(current))
         {
             _langCandidates.Add(setting);
             var name = LanguageName(setting);
@@ -903,10 +913,10 @@ internal class BadgeLogic
         }
         try
         {
-            if (card.IsCastle) return "Castle";
-            if (card.IsTroop) return "Truppe";
-            if (card.IsBuilding) return "Building";
-            if (card.IsSpell) return "Zauber";
+            if (card.IsCastle) return (Spielsprache.Deutsch ? "Burg" : "Castle");
+            if (card.IsTroop) return (Spielsprache.Deutsch ? "Truppe" : "Troop");
+            if (card.IsBuilding) return (Spielsprache.Deutsch ? "Gebäude" : "Building");
+            if (card.IsSpell) return (Spielsprache.Deutsch ? "Zauber" : "Spell");
         }
         catch { }
         return null;
@@ -1400,7 +1410,7 @@ internal class BadgeLogic
         var oldAlign = _textStyle.alignment;
         _textStyle.fontSize = Mathf.Max(8, _buttonStyle.fontSize - 1);
         _textStyle.alignment = TextAnchor.MiddleLeft;
-        float cw = Mathf.Round(_textStyle.CalcSize(new GUIContent("Text")).x + gap);
+        float cw = Mathf.Round(_textStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Schrift" : "Text"))).x + gap);
         var cr = new Rect(x, y, cw, h);
         SharpLabel(new Rect(cr.x + 1f, cr.y + 1f, cr.width, cr.height), caption, ShadowStyle());
         SharpLabel(cr, caption, _textStyle);
@@ -1550,10 +1560,10 @@ internal class BadgeLogic
         var oldAlign = _textStyle.alignment;
         _textStyle.fontSize = Mathf.Max(8, _buttonStyle.fontSize - 1);
         _textStyle.alignment = TextAnchor.MiddleLeft;
-        float cw = Mathf.Round(_textStyle.CalcSize(new GUIContent("Text")).x + gap);
+        float cw = Mathf.Round(_textStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Schrift" : "Text"))).x + gap);
         var cr = new Rect(x, y, cw, h);
-        SharpLabel(new Rect(cr.x + 1f, cr.y + 1f, cr.width, cr.height), "Position", ShadowStyle());
-        SharpLabel(cr, "Position", _textStyle);
+        SharpLabel(new Rect(cr.x + 1f, cr.y + 1f, cr.width, cr.height), (Spielsprache.Deutsch ? "Lage" : "Position"), ShadowStyle());
+        SharpLabel(cr, (Spielsprache.Deutsch ? "Lage" : "Position"), _textStyle);
         _textStyle.fontSize = old;
         _textStyle.alignment = oldAlign;
 
@@ -1577,7 +1587,7 @@ internal class BadgeLogic
             // Klassische Pfeile (gefüllte Dreiecke) statt ^ < v >
             DrawArrow(_btnUp, 0); DrawArrow(_btnLeft, 1); DrawArrow(_btnDown, 2); DrawArrow(_btnRight, 3);
         }
-        _btnCenter = Btn(x0, y + 2f * step, 2f * step + h, "Default");
+        _btnCenter = Btn(x0, y + 2f * step, 2f * step + h, (Spielsprache.Deutsch ? "Standard" : "Default"));
 
     }
 
@@ -1660,8 +1670,8 @@ internal class BadgeLogic
         float icon = Mathf.Round(18f * ui);
         _buttonStyle.padding = new RectOffset((int)(pad * 2f + icon), (int)pad, 0, 0);
 
-        string text = _visible ? "Levels: on" : "Levels: off";
-        float w = Mathf.Round(_buttonStyle.CalcSize(new GUIContent("Levels: off")).x + 2f);
+        string text = _visible ? (Spielsprache.Deutsch ? "Stufen: an" : "Levels: on") : (Spielsprache.Deutsch ? "Stufen: aus" : "Levels: off");
+        float w = Mathf.Round(_buttonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Stufen: aus" : "Levels: off"))).x + 2f);
         float h = Mathf.Round(34f * ui);
         float x = Mathf.Round(Mathf.Clamp01(S.ButtonX.Value) * Screen.width);
         float y = Mathf.Round(Mathf.Clamp01(S.ButtonY.Value) * Screen.height);
@@ -1686,20 +1696,20 @@ internal class BadgeLogic
         float gap = Mathf.Round(4f * ui);
         float rowH = Mathf.Round(h * 0.8f);
         float sy = r.yMax + Mathf.Round(8f * ui);
-        DrawStepper(x, sy, rowH, "Stars", S.Scale.Value, ref _btnStarMinus, ref _btnStarPlus, gap);
+        DrawStepper(x, sy, rowH, (Spielsprache.Deutsch ? "Sterne" : "Stars"), S.Scale.Value, ref _btnStarMinus, ref _btnStarPlus, gap);
         sy += rowH + Mathf.Round(gap * 0.5f);
-        DrawStepper(x, sy, rowH, "Text", S.TextScale.Value, ref _btnTextMinus, ref _btnTextPlus, gap);
+        DrawStepper(x, sy, rowH, (Spielsprache.Deutsch ? "Schrift" : "Text"), S.TextScale.Value, ref _btnTextMinus, ref _btnTextPlus, gap);
         sy += rowH + gap;
         DrawMoveRow(x, sy, rowH, gap);
         sy = _btnCenter.yMax;
 
         // Darunter: Werte als Zahl oder in Prozent vom besten Feld
-        string ptext = PercentMode.On ? "Values: %" : "Values: number";
-        float pw = Mathf.Round(_buttonStyle.CalcSize(new GUIContent("Values: number")).x + 2f);
+        string ptext = PercentMode.On ? (Spielsprache.Deutsch ? "Werte: %" : "Values: %") : (Spielsprache.Deutsch ? "Werte: Zahl" : "Values: number");
+        float pw = Mathf.Round(_buttonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Werte: Zahl" : "Values: number"))).x + 2f);
         // Trennbalken zwischen den Gruppen: Statusanzeige | Werte | Felder
         float sp = Mathf.Round(9f * ui);
         float colW = Mathf.Max(w, Mathf.Max(_btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax) - x);
-        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent("Tiles: normal")).x + 2f * pad));
+        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
         DrawDivider(x, sy + sp, colW, ui);
         _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 2f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
         GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
@@ -1717,15 +1727,15 @@ internal class BadgeLogic
 
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
-            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent("Tiles: normal")).x + 2f * pad));
+            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
             DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
             float by = _btnPercent.yMax + 2f * sp;
-            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent("Colours by type: off")).x + 2f * pad));
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off"))).x + 2f * pad));
             _btnColors = new Rect(x, by, bw, h);
-            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => "Colours by type: on", TypeColorMode.Alternativ => "Colours by type: alt.", _ => "Colours by type: off" }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colours by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colours by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);
             _btnMarks = new Rect(x, by, bw, h);
-            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => "Tiles: always", MarkingMode.Aus => "Tiles: off", _ => "Tiles: normal" }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Tiles: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Tiles: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
         }
         if (Event.current.type == EventType.Repaint)
@@ -2034,7 +2044,7 @@ internal class BadgeLogic
         bool usePips = max > 0 && max <= Mathf.Max(1, S.MaxPips.Value);
         bool single = max <= 0; // ohne Stufengrenze: ein Stern + Zahl
 
-        string text = S.ShowText.Value ? (max > 0 ? $"{level}/{max}" : $"Lv. {level}") : null;
+        string text = S.ShowText.Value ? (max > 0 ? $"{level}/{max}" : (Spielsprache.Deutsch ? $"St. {level}" : $"Lv. {level}")) : null;
         if (b.Troops >= 0)
             text = (text == null ? "" : text + "  ") + "×" + b.Troops;
 

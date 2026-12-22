@@ -1,4 +1,4 @@
-# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.21.0)
+# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.22.0)
 
 Adds a **Statistics** button to the **main menu** (above "Quit") and, during a run, to the **pause menu** (Esc) and the **menu at the end of the run**. It opens a page with a card for each of the nine kings:
 
@@ -58,7 +58,7 @@ Works together with Speed Mod (F6–F9), Tile Info (F10, F11) and Perk Shelf (F5
 ## Installation
 
 1. Copy `NineKingsStatistik.dll` to `...\9 Kings\BepInEx\plugins\` (or use the 9 Kings Mod Launcher).
-2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.21.0 geladen.`) and shortly after it the note that the button was added to the main menu.
+2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.22.0 geladen.`) and shortly after it the note that the button was added to the main menu.
 
 ## Settings
 
@@ -68,7 +68,7 @@ After the first start you will find `BepInEx\config\nils.ninekings.statistik.cfg
 - `KnopfImHauptmenue = false` if you don't want an extra button (then only by key)
 - `KnopfImPausemenue = false` if the button should not appear in the pause menu
 - `KnopfAmRundenende = false` if the button should not appear in the menu at the end of a run
-- `KnopfText`: label of the button
+- `KnopfText`: label of the button. `Statistics` and `Statistik` follow the game language automatically, a text of your own is always used
 - `AuchImDurchgang = true`: the key also works during a run
 - `Groesse`: size factor of the page
 - `Schriftgroesse`: text size of the page (1 = default, 1.2 = 20 % larger), also set with A– / A+

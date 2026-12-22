@@ -30,7 +30,7 @@ internal class LeistungMenu
 
     public LeistungMenu()
     {
-        _pause = new PauseMenuButton("NineKingsLeistungPauseBtn", () => S.ButtonText.Value, () => _wantOpenPause = true,
+        _pause = new PauseMenuButton("NineKingsLeistungPauseBtn", () => S.Knopftext, () => _wantOpenPause = true,
             (m, err) => { if (err) Plugin.Logger.LogError(m); else Plugin.Logger.LogInfo(m); });
         PauseEscGuard.Swallow = () => _open || _escClosedFrame == Time.frameCount;
         PauseEscGuard.CloseOverlay = () => { if (_open) { Close(); _escClosedFrame = Time.frameCount; } };
@@ -66,7 +66,7 @@ internal class LeistungMenu
         {
             bool active = _sourceButton.gameObject.activeSelf;
             if (_button.activeSelf != active) _button.SetActive(active);
-            if (now >= _nextLabel) { _nextLabel = now + 1f; SetLabel(_button, S.ButtonText.Value); }
+            if (now >= _nextLabel) { _nextLabel = now + 1f; SetLabel(_button, S.Knopftext); }
         }
 
         _pause.Update(S.PauseButton.Value);
@@ -132,10 +132,10 @@ internal class LeistungMenu
             else
                 go.transform.SetSiblingIndex(src.transform.GetSiblingIndex() + 1);
 
-            SetLabel(go, S.ButtonText.Value);
+            SetLabel(go, S.Knopftext);
             _button = go;
             _sourceButton = src;
-            Plugin.Logger.LogInfo("Knopf '" + S.ButtonText.Value + "' im Hauptmenü eingefügt.");
+            Plugin.Logger.LogInfo("Knopf '" + S.Knopftext + "' im Hauptmenü eingefügt.");
         }
         catch (Exception e)
         {
@@ -308,10 +308,10 @@ internal class LeistungMenu
         var back = new Rect(panel.x + 34, panel.y + 26, 220, 48);
         bool hoverBack = back.Contains(mp);
         DrawTriangle(new Rect(back.x, back.y + 14, 14, 20), hoverBack ? Color.white : TextDim, true);
-        ShadowLabel(new Rect(back.x + 26, back.y, back.width - 26, back.height), "ZURÜCK", _btn, hoverBack ? Color.white : TextDim);
+        ShadowLabel(new Rect(back.x + 26, back.y, back.width - 26, back.height), (Spielsprache.Deutsch ? "ZURÜCK" : "BACK"), _btn, hoverBack ? Color.white : TextDim);
         _hits.Add(new Hit { R = back, Click = Close });
 
-        ShadowLabel(new Rect(panel.x, panel.y + 20, pw, 60), "Leistung & Bild", _title, Color.white);
+        ShadowLabel(new Rect(panel.x, panel.y + 20, pw, 60), (Spielsprache.Deutsch ? "Leistung & Bild" : "Performance & Graphics"), _title, Color.white);
         // Schriftgröße: Schrift [A–] 100 % [A+] oben rechts
         {
             float bh = 40f, bw = 56f, fy = panel.y + 30f;
@@ -330,7 +330,7 @@ internal class LeistungMenu
             }
             ShadowLabel(pct, Schrift.Prozent, _value, TextMain);
             var capStyle = new GUIStyle(_desc) { alignment = TextAnchor.MiddleRight, wordWrap = false };
-            ShadowLabel(capR, "Schrift", capStyle, TextDim);
+            ShadowLabel(capR, (Spielsprache.Deutsch ? "Schrift" : "Text"), capStyle, TextDim);
         }
 
         float x0 = panel.x + 36, w = (pw - 72 - colGap) / 2f, y0 = panel.y + 108;
@@ -342,54 +342,54 @@ internal class LeistungMenu
             return new Rect(x0 + col * (w + colGap), y0 + row * (rowH + rowGap), w, rowH);
         }
 
-        ToggleRow(R(), mp, "Low-PC-Modus",
-            $"Alles auf einmal: Skala {NotebookSettings.PresetScale * 100f:0} %, Kantenglättung und HDR aus, {NotebookSettings.PresetParticles:0} % Partikel, max. {NotebookSettings.PresetCap} FPS",
+        ToggleRow(R(), mp, (Spielsprache.Deutsch ? "Low-PC-Modus" : "Low-PC Mode"),
+            (Spielsprache.Deutsch ? $"Alles auf einmal: Skala {NotebookSettings.PresetScale * 100f:0} %, Kantenglättung und HDR aus, {NotebookSettings.PresetParticles:0} % Partikel, max. {NotebookSettings.PresetCap} FPS" : $"Everything at once: scale {NotebookSettings.PresetScale * 100f:0} %, anti-aliasing and HDR off, {NotebookSettings.PresetParticles:0} % particles, max. {NotebookSettings.PresetCap} FPS"),
             S.LowPc, v => { S.LowPc = v; S.LowPcMode.Value = v; NotebookController.Instance?.AnnounceLowPc(); }, highlight: true);
 
-        SliderRow(R(), mp, "Auflösungsskala",
-            S.LowPc ? $"Im Low-PC-Modus höchstens {NotebookSettings.PresetScale * 100f:0} %. Beim Ausschalten gilt wieder dein Wert ({S.RenderScale.Value * 100f:0} %)." : "Unter 100 % spart Leistung, über 100 % = Supersampling (schärfer, teuer).",
-            S.Scale, 0.3f, 2f, 0.05f, v => S.RenderScale.Value = v, v => Mathf.Abs(v - 1f) < 0.001f ? "aus" : $"{v * 100f:0} %");
-        SliderRow(R(), mp, "Bildschärfe",
-            S.Scale > 1.001f ? "Wirkt nicht beim Supersampling (Skala über 100 %)." : "Nachschärfen mit AMD FSR. Rechnet dafür mit höchstens 94 % Auflösung.",
-            S.Sharpness.Value, 0f, 1f, 0.05f, v => S.Sharpness.Value = v, v => v <= 0.001f ? "aus" : $"{v * 100f:0} %");
+        SliderRow(R(), mp, (Spielsprache.Deutsch ? "Auflösungsskala" : "Resolution scale"),
+            S.LowPc ? (Spielsprache.Deutsch ? $"Im Low-PC-Modus höchstens {NotebookSettings.PresetScale * 100f:0} %. Beim Ausschalten gilt wieder dein Wert ({S.RenderScale.Value * 100f:0} %)." : $"At most {NotebookSettings.PresetScale * 100f:0} % in Low-PC Mode. When turned off, your value applies again ({S.RenderScale.Value * 100f:0} %).") : (Spielsprache.Deutsch ? "Unter 100 % spart Leistung, über 100 % = Supersampling (schärfer, teuer)." : "Below 100 % saves performance, above 100 % = supersampling (sharper, expensive)."),
+            S.Scale, 0.3f, 2f, 0.05f, v => S.RenderScale.Value = v, v => Mathf.Abs(v - 1f) < 0.001f ? (Spielsprache.Deutsch ? "aus" : "off") : $"{v * 100f:0} %");
+        SliderRow(R(), mp, (Spielsprache.Deutsch ? "Bildschärfe" : "Image sharpening"),
+            S.Scale > 1.001f ? (Spielsprache.Deutsch ? "Wirkt nicht beim Supersampling (Skala über 100 %)." : "Has no effect with supersampling (scale above 100 %).") : (Spielsprache.Deutsch ? "Nachschärfen mit AMD FSR. Rechnet dafür mit höchstens 94 % Auflösung." : "Sharpening with AMD FSR. Renders at 94 % resolution at most for this."),
+            S.Sharpness.Value, 0f, 1f, 0.05f, v => S.Sharpness.Value = v, v => v <= 0.001f ? (Spielsprache.Deutsch ? "aus" : "off") : $"{v * 100f:0} %");
         var filters = new[] { UpscalingFilterSelection.FSR, UpscalingFilterSelection.Linear, UpscalingFilterSelection.Point, UpscalingFilterSelection.Auto };
-        CycleRow(R(), mp, "Hochskalierung",
-            S.Sharpen > 0.001f ? "Beim Schärfen wird immer FSR benutzt." : "FSR = schärfer, Linear = weich und am billigsten.",
+        CycleRow(R(), mp, (Spielsprache.Deutsch ? "Hochskalierung" : "Upscaling"),
+            S.Sharpen > 0.001f ? (Spielsprache.Deutsch ? "Beim Schärfen wird immer FSR benutzt." : "Sharpening always uses FSR.") : (Spielsprache.Deutsch ? "FSR = schärfer, Linear = weich und am billigsten." : "FSR = sharper, Linear = soft and cheapest."),
             new[] { "FSR", "Linear", "Point", "Auto" }, Array.IndexOf(filters, S.Upscaler.Value), i => S.Upscaler.Value = filters[i]);
-        ToggleRow(R(), mp, "Unschärfe-Effekte aus", "Tiefen- und Bewegungsunschärfe, Farbsäume, Filmkorn, Linsenverzerrung.",
+        ToggleRow(R(), mp, (Spielsprache.Deutsch ? "Unschärfe-Effekte aus" : "Blur effects off"), (Spielsprache.Deutsch ? "Tiefen- und Bewegungsunschärfe, Farbsäume, Filmkorn, Linsenverzerrung." : "Depth of field and motion blur, colour fringes, film grain, lens distortion."),
             S.NoBlurEffects.Value, v => S.NoBlurEffects.Value = v);
-        CycleRow(R(), mp, "Texturschärfe", "Schärfere Texturstufen und anisotrope Filterung. Kostet kaum Leistung.",
-            new[] { "aus", "leicht", "stark" }, S.TexSharp, i => S.TextureSharpness.Value = i);
+        CycleRow(R(), mp, (Spielsprache.Deutsch ? "Texturschärfe" : "Texture sharpness"), (Spielsprache.Deutsch ? "Schärfere Texturstufen und anisotrope Filterung. Kostet kaum Leistung." : "Sharper texture levels and anisotropic filtering. Costs hardly any performance."),
+            new[] { (Spielsprache.Deutsch ? "aus" : "off"), (Spielsprache.Deutsch ? "leicht" : "light"), (Spielsprache.Deutsch ? "stark" : "strong") }, S.TexSharp, i => S.TextureSharpness.Value = i);
         var ctl = NotebookController.Instance;
         bool gameMsaa = ctl == null || ctl.GameHasMsaa, gameHdr = ctl == null || ctl.GameHasHdr;
-        ToggleRow(R(), mp, "Kantenglättung aus", !gameMsaa ? "Das Spiel nutzt hier kein MSAA, der Schalter ändert daher kaum etwas." : S.LowPc ? "Im Low-PC-Modus immer aus." : "MSAA und Kamera-Kantenglättung abschalten.",
+        ToggleRow(R(), mp, (Spielsprache.Deutsch ? "Kantenglättung aus" : "Anti-aliasing off"), !gameMsaa ? (Spielsprache.Deutsch ? "Das Spiel nutzt hier kein MSAA, der Schalter ändert daher kaum etwas." : "The game uses no MSAA here, so this switch changes little.") : S.LowPc ? (Spielsprache.Deutsch ? "Im Low-PC-Modus immer aus." : "Always off in Low-PC Mode.") : (Spielsprache.Deutsch ? "MSAA und Kamera-Kantenglättung abschalten." : "Turn off MSAA and camera anti-aliasing."),
             S.NoAntiAliasing.Value || S.LowPc, v => S.NoAntiAliasing.Value = v, locked: S.LowPc);
-        ToggleRow(R(), mp, "HDR aus", !gameHdr ? "Das Spiel rechnet hier schon ohne HDR, der Schalter ändert nichts." : S.LowPc ? "Im Low-PC-Modus immer aus." : "Spart Speicherbandbreite, Leuchten wirkt etwas flacher.",
+        ToggleRow(R(), mp, (Spielsprache.Deutsch ? "HDR aus" : "HDR off"), !gameHdr ? (Spielsprache.Deutsch ? "Das Spiel rechnet hier schon ohne HDR, der Schalter ändert nichts." : "The game already renders without HDR here, the switch changes nothing.") : S.LowPc ? (Spielsprache.Deutsch ? "Im Low-PC-Modus immer aus." : "Always off in Low-PC Mode.") : (Spielsprache.Deutsch ? "Spart Speicherbandbreite, Leuchten wirkt etwas flacher." : "Saves memory bandwidth, glow looks a bit flatter."),
             S.NoHdr.Value || S.LowPc, v => S.NoHdr.Value = v, locked: S.LowPc);
-        ToggleRow(R(), mp, "Nachbearbeitung aus", "Bloom und Farbkorrektur abschalten. Spart viel, ändert aber den Look.",
+        ToggleRow(R(), mp, (Spielsprache.Deutsch ? "Nachbearbeitung aus" : "Post-processing off"), (Spielsprache.Deutsch ? "Bloom und Farbkorrektur abschalten. Spart viel, ändert aber den Look." : "Turn off bloom and colour grading. Saves a lot, but changes the look."),
             S.NoPostProcessing.Value, v => S.NoPostProcessing.Value = v);
-        CycleRow(R(), mp, "Texturen", "Weniger Grafikspeicher für Onboard-Grafik.",
-            new[] { "voll", "halb", "viertel" }, S.TexLimit, i => S.TextureReduction.Value = i);
+        CycleRow(R(), mp, (Spielsprache.Deutsch ? "Texturen" : "Textures"), (Spielsprache.Deutsch ? "Weniger Grafikspeicher für Onboard-Grafik." : "Less graphics memory for integrated graphics."),
+            new[] { (Spielsprache.Deutsch ? "voll" : "full"), (Spielsprache.Deutsch ? "halb" : "half"), (Spielsprache.Deutsch ? "viertel" : "quarter") }, S.TexLimit, i => S.TextureReduction.Value = i);
 
-        SliderRow(R(), mp, "Partikeleffekte",
-            S.LowPc ? $"Blut, Explosionen, Funken. Im Low-PC-Modus höchstens {NotebookSettings.PresetParticles:0} %." : "Blut, Explosionen, Funken. 100 % = alle.",
+        SliderRow(R(), mp, (Spielsprache.Deutsch ? "Partikeleffekte" : "Particle effects"),
+            S.LowPc ? (Spielsprache.Deutsch ? $"Blut, Explosionen, Funken. Im Low-PC-Modus höchstens {NotebookSettings.PresetParticles:0} %." : $"Blood, explosions, sparks. At most {NotebookSettings.PresetParticles:0} % in Low-PC Mode.") : (Spielsprache.Deutsch ? "Blut, Explosionen, Funken. 100 % = alle." : "Blood, explosions, sparks. 100 % = all."),
             S.ParticleFactor * 100f, 10f, 100f, 10f, v => S.ParticlePercent.Value = v, v => $"{v:0} %");
         int[] bg = { 0, 10, 15, 20, 30 };
-        CycleRow(R(), mp, "Bildrate im Hintergrund",
-            S.LowPc && S.BackgroundFps.Value == 0 ? $"Im Low-PC-Modus {NotebookSettings.PresetBgFps} FPS." : "Wenn das Spielfenster nicht vorne ist.",
-            Array.ConvertAll(bg, v => v == 0 ? "aus" : $"{v} FPS"), Nearest(bg, S.BackgroundFps.Value), i => S.BackgroundFps.Value = bg[i]);
+        CycleRow(R(), mp, (Spielsprache.Deutsch ? "Bildrate im Hintergrund" : "Background frame rate"),
+            S.LowPc && S.BackgroundFps.Value == 0 ? (Spielsprache.Deutsch ? $"Im Low-PC-Modus {NotebookSettings.PresetBgFps} FPS." : $"{NotebookSettings.PresetBgFps} FPS in Low-PC Mode.") : (Spielsprache.Deutsch ? "Wenn das Spielfenster nicht vorne ist." : "When the game window is not in front."),
+            Array.ConvertAll(bg, v => v == 0 ? (Spielsprache.Deutsch ? "aus" : "off") : $"{v} FPS"), Nearest(bg, S.BackgroundFps.Value), i => S.BackgroundFps.Value = bg[i]);
         int[] cap = { 0, 30, 45, 60, 90, 120 };
-        CycleRow(R(), mp, "Bildraten-Obergrenze",
-            S.LowPc && S.MaxFps.Value == 0 ? $"Im Low-PC-Modus {NotebookSettings.PresetCap} FPS." : "Weniger Hitze, weniger Takt-Drosselung.",
-            Array.ConvertAll(cap, v => v == 0 ? "aus" : $"{v} FPS"), Nearest(cap, S.MaxFps.Value), i => S.MaxFps.Value = cap[i]);
-        ToggleRow(R(), mp, "FPS-Anzeige", "Oben rechts, mit „1 % tief“ für Ruckler (auch Shift+" + S.ToggleKey.Value + ").",
+        CycleRow(R(), mp, (Spielsprache.Deutsch ? "Bildraten-Obergrenze" : "Frame rate limit"),
+            S.LowPc && S.MaxFps.Value == 0 ? (Spielsprache.Deutsch ? $"Im Low-PC-Modus {NotebookSettings.PresetCap} FPS." : $"{NotebookSettings.PresetCap} FPS in Low-PC Mode.") : (Spielsprache.Deutsch ? "Weniger Hitze, weniger Takt-Drosselung." : "Less heat, less throttling."),
+            Array.ConvertAll(cap, v => v == 0 ? (Spielsprache.Deutsch ? "aus" : "off") : $"{v} FPS"), Nearest(cap, S.MaxFps.Value), i => S.MaxFps.Value = cap[i]);
+        ToggleRow(R(), mp, (Spielsprache.Deutsch ? "FPS-Anzeige" : "FPS display"), (Spielsprache.Deutsch ? "Oben rechts, mit „1 % tief“ für Ruckler (auch Shift+" : "Top right, with “1 % low” for stutters (also Shift+") + S.ToggleKey.Value + ").",
             NotebookController.Instance != null && NotebookController.Instance.FpsVisible,
             v => { if (NotebookController.Instance != null) NotebookController.Instance.FpsVisible = v; S.ShowFps.Value = v; }, reapply: false);
 
-        if (Time.realtimeSinceStartup >= _nextStatus) { _nextStatus = Time.realtimeSinceStartup + 0.5f; _status = ctl != null ? "Jetzt aktiv: " + ctl.LiveStatus() : ""; }
+        if (Time.realtimeSinceStartup >= _nextStatus) { _nextStatus = Time.realtimeSinceStartup + 0.5f; _status = ctl != null ? (Spielsprache.Deutsch ? "Jetzt aktiv: " : "Active now: ") + ctl.LiveStatus() : ""; }
         ShadowLabel(new Rect(panel.x + 20, panel.yMax - 92, pw - 40, 34), _status, _small, Mint);
         ShadowLabel(new Rect(panel.x, panel.yMax - 54, pw, 38),
-            $"Änderungen wirken sofort und werden gespeichert.   {S.ToggleKey.Value}: Low-PC-Modus im Spiel umschalten   ·   Esc: schließen",
+            (Spielsprache.Deutsch ? $"Änderungen wirken sofort und werden gespeichert.   {S.ToggleKey.Value}: Low-PC-Modus im Spiel umschalten   ·   Esc: schließen" : $"Changes take effect immediately and are saved.   {S.ToggleKey.Value}: toggle Low-PC Mode in the game   ·   Esc: close"),
             _small, TextDim);
 
         GUI.matrix = oldMatrix;
@@ -428,7 +428,7 @@ internal class LeistungMenu
         var knob = new Rect(on ? pill.xMax - pill.height + 4 : pill.x + 4, pill.y + 4, pill.height - 8, pill.height - 8);
         DrawBox(knob, knob.height / 2f, locked ? new Color(1f, 1f, 1f, 0.5f) : Color.white);
         var txt = on ? new Rect(pill.x + 8, pill.y, pill.width - pill.height - 8, pill.height) : new Rect(pill.x + pill.height, pill.y, pill.width - pill.height - 8, pill.height);
-        ShadowLabel(txt, on ? "AN" : "AUS", _value, on ? new Color(0.05f, 0.12f, 0.1f) : TextDim, shadow: false);
+        ShadowLabel(txt, on ? (Spielsprache.Deutsch ? "AN" : "ON") : (Spielsprache.Deutsch ? "AUS" : "OFF"), _value, on ? new Color(0.05f, 0.12f, 0.1f) : TextDim, shadow: false);
         if (!locked) _hits.Add(new Hit { R = pill, Click = () => { set(!on); if (reapply) Changed(); } });
     }
 
