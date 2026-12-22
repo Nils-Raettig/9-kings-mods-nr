@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.30.0";
+    public const string Version = "3.31.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -1408,7 +1408,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent, _btnLimit;
+    private Rect _btnPercent, _btnLimit, _btnRed;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1470,6 +1470,7 @@ internal class BadgeLogic
         var p = MouseGui();
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
         else if (_btnLimit.Contains(p)) SchadenZaehler.Umschalten();
+        else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
         else if (_btnToggle.Contains(p))
         {
             _visible = !_visible;
@@ -1749,6 +1750,14 @@ internal class BadgeLogic
             _btnMarks = new Rect(x, by, bw, h);
             GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Tiles: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Tiles: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
+            // Eigene Gruppe: rote Färbung im Endlosmodus, dieselbe Einstellung wie in den Optionen des Spiels
+            _btnRed = default;
+            if (Roteffekt.An is bool red)
+            {
+                _btnRed = new Rect(x, _btnMarks.yMax + 2f * sp, bw, h);
+                GUI.Box(_btnRed, red ? (Spielsprache.Deutsch ? "Roteffekt: an" : "Red effect: on") : (Spielsprache.Deutsch ? "Roteffekt: aus" : "Red effect: off"), Hover(_btnRed) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+                DrawDivider(x, _btnRed.yMax + sp, colW, ui);
+            }
         }
         if (Event.current.type == EventType.Repaint)
         {

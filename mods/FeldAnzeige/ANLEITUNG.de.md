@@ -33,6 +33,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **Schaltfläche „Über 2,15 Mrd: an/aus“** | Feldschaden über der Grenze des Spiels anzeigen ein/aus |
 | **Schaltfläche „Stufen: an/aus“** | Anzeigen ein/aus per Mausklick (links unter den runden Knöpfen) |
 | **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (75 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
+| **Schaltfläche „Roteffekt: an/aus“** | Rote Färbung im Endlosmodus ein/aus (dieselbe Einstellung wie „Endlos-Rot deaktivieren“ in den Optionen des Spiels) |
 | **Shift + F10** | Zustand aller Spielmenüs und die Stufenwerte aller Felder ins Log schreiben (für die Fehlersuche) |
 | **F11** | Konfigdatei neu einlesen, ohne Neustart |
 
@@ -48,7 +49,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.30.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.31.0 geladen.`
 
 ## Einstellungen
 
@@ -84,7 +85,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.30.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.31.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
@@ -107,6 +108,7 @@ Die Mod schreibt in `BepInEx\LogOutput.log` jedes Mal, welches Menü die Anzeige
 - Augenansicht: `m_IsTerrainViewActive` von `ShopView`, `MerchantView`, `PolicyView` und `DiplomatView`.
 - Prozent: Feldschaden aus `KingdomArea.TotalDamage` (Text `m_DamageTxt`, abgefangen per Harmony-Postfix auf `UpdateTotalDamageText` und viermal pro Sekunde nachgeführt), Einheitenwerte aus `TerrainPopup` (`m_HealthVal` usw.), Höchstwerte über `KingdomArea.TryGetPopupData` aller belegten Felder (nur Werte, die das Spiel für das Feld auch anzeigt). Es wird nur der angezeigte Text ersetzt, nicht der Wert.
 - Schaden über 2,15 Mrd: `KingdomArea.AddDamage` begrenzt `TotalDamage` fest auf 2.147.483.646. Ein Harmony-Prefix darauf addiert den übergebenen Schaden ab der Grenze in einer eigenen Summe pro Feld. Der Wert des Spiels bleibt unverändert.
+- Roteffekt: Die Schaltfläche ruft `GameplayManager.DisableEndlessRed` auf, dieselbe Funktion wie das Optionsmenü des Spiels. Das Spiel wendet die Einstellung an und speichert sie selbst, die Mod zieht nur den Haken im Optionsmenü nach (`OptionsUI.DisableEndlessRedToggle`). Die Färbung beginnt in Jahr 44 und wird bis Jahr 133 stufenweise stärker.
 - Sonst reine Anzeige: außer für den Text und den Schadenszähler wird nur für den Kampfzeitraum mitgelesen, die Mod ändert nichts am Spiel. Klappt das Auslesen nach einem Spielupdate dauerhaft nicht, schaltet sich die Anzeige ab und schreibt eine Meldung ins BepInEx-Log.
 
 ## Selbst bauen

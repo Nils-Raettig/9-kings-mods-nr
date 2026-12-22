@@ -24,7 +24,7 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 
 | Mod | File | Version | What it does |
 |---|---|---|---|
-| [Tile Info](mods/FeldAnzeige) | `NineKingsFeldAnzeige.dll` | 3.30.0 | Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. Readable damage numbers, percentage view compared to the best tile (F2), coloured tile highlights while dragging a card, turquoise highlight for everything a pending blessing affects. |
+| [Tile Info](mods/FeldAnzeige) | `NineKingsFeldAnzeige.dll` | 3.31.0 | Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. Readable damage numbers, percentage view compared to the best tile (F2), coloured tile highlights while dragging a card, turquoise highlight for everything a pending blessing affects. |
 | [Statistics](mods/Statistik) | `NineKingsStatistik.dll` | 1.22.0 | "Statistics" button in the main menu, the pause menu and the menu at the end of a run (or F4): level, highest win, runs, most years, unlocked perks and play time for each of the nine kings. Further pages show a ranking of the kings with enemies, damage, gold and most played card, and the Joker. |
 | [Perk Shelf](mods/Ablage) | `NineKingsAblage.dll` | 1.13.0 | Two shelves "Not" and "Maybe" in the perk selection before a run, so the long row stays easy to scan. |
 | [Low-PC Mode](mods/Notebook) | `NineKingsNotebook.dll` | 1.7.0 | Less graphics load for weak PCs and laptops: resolution scale, particles, frame rate limit and more on the "Performance" page. F3 toggles it live. |

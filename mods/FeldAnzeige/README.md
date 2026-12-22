@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.30.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.31.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -35,6 +35,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 | **Position** arrows | move the displays on the tiles; **Default** resets |
 | button **"Colours by type"** | off / on / alt. (see `FarbenNachTyp`) |
 | button **"Tiles"** | tile highlights normal / always / off (see `Feldmarkierungen`) |
+| button **"Red effect: on/off"** | red tint of the endless mode on/off (same setting as "Disable Endless Red" in the game's options) |
 | **Shift + F10** | write the state of all game menus and the level values of all tiles to the log (for troubleshooting) |
 | **F11** | reload the config file without restarting |
 
@@ -44,7 +45,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.30.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.31.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -83,7 +84,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.30.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.31.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
@@ -106,6 +107,7 @@ Delete `NineKingsFeldAnzeige.dll` from `BepInEx\plugins`.
 - Eye view: `m_IsTerrainViewActive` of `ShopView`, `MerchantView`, `PolicyView` and `DiplomatView`.
 - Percent: tile damage from `KingdomArea.TotalDamage` (text `m_DamageTxt`, intercepted with a Harmony postfix on `UpdateTotalDamageText` and refreshed four times per second), unit values from `TerrainPopup` (`m_HealthVal` etc.), maximum values via `KingdomArea.TryGetPopupData` of all occupied tiles. Only the displayed text is replaced, not the value.
 - Damage above 2.15 B: `KingdomArea.AddDamage` clamps `TotalDamage` to 2,147,483,646. A Harmony prefix on it adds up the passed damage in a separate sum per tile once the limit is reached. The game's value stays unchanged.
+- Red effect: the button calls `GameplayManager.DisableEndlessRed`, the same function as the game's options menu. The game applies and saves the setting itself; the mod only updates the tick in the options menu (`OptionsUI.DisableEndlessRedToggle`). The tint starts in year 44 and grows in steps up to year 133.
 - Otherwise display only: the Harmony patches only rewrite the text, count damage and detect the battle phase; nothing about how the game plays changes. If reading fails permanently after a game update, the display turns itself off and writes a message to the BepInEx log.
 
 ## Building
