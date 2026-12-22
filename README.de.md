@@ -45,6 +45,21 @@ Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings
 
 **Sprache im Spiel:** Die Texte der Mods folgen der Sprache, die im Menü des Spiels eingestellt ist, auch beim Umstellen im laufenden Spiel. Auf Deutsch sind sie deutsch, in jeder anderen Sprache englisch. Ob die deutsche oder die englische Fassung installiert ist, spielt dafür keine Rolle. Die Fassung bestimmt nur die Sprache des Launchers, der Konfigurationsdateien und des Logs.
 
+### Fehlalarm von Windows Defender
+
+Beim Herunterladen, Starten oder Installieren von Launcher und Mods kann Windows warnen oder eine Datei in Quarantäne verschieben. Wir halten das für einen Fehlalarm. Es gibt zwei verschiedene Meldungen:
+
+- **„Der Computer wurde durch Windows geschützt“ (SmartScreen):** Der Launcher hat kein kostenpflichtiges Signaturzertifikat, Windows kennt den Herausgeber deshalb nicht. Bei unsignierten Programmen [fängt jede neue Version wieder ohne Reputation an](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation), auch wenn die vorige unauffällig war. Die Meldung besagt, dass die Datei unbekannt ist, nicht dass ein Virus gefunden wurde. Mit **Weitere Informationen** → **Trotzdem ausführen** startet der Launcher.
+- **„Bedrohung gefunden“ (Virenscanner):** Die Mods brauchen den Mod-Lader BepInEx. Der Launcher kopiert dessen Dateien in den Spielordner, darunter eine `version.dll`, die das Spiel beim Start lädt. So bringt BepInEx seinen Code und die Mods in das laufende Spiel. Dieselbe Technik nutzt auch manche Schadsoftware, deshalb können Virenscanner allein wegen dieses Verhaltens anschlagen.
+
+Wenn eine Datei blockiert wurde:
+
+1. Nur Downloads aus den [Releases](../../releases) dieses Repositorys verwenden. GitHub zeigt dort neben jeder Datei eine SHA-256-Prüfsumme. Mit der eigenen ZIP vergleichen lässt sie sich in PowerShell: `Get-FileHash <Datei>.zip`
+2. **Windows-Sicherheit** → **Schutzverlauf** öffnen und nachsehen, welche Datei betroffen ist. Gehört sie zum Launcher oder zu den Mods und vertraust du ihr, kannst du sie [wiederherstellen und **Auf dem Gerät zulassen** wählen](https://support.microsoft.com/de-de/windows/protection-history-f1e5fd95-09b4-46d1-b8c7-1059a1e09708).
+3. Danach die ZIP noch einmal entpacken und im Launcher **Mods neu installieren …** wählen, damit weder beim Launcher noch im Spielordner eine Datei fehlt.
+
+Bitte Windows Defender nicht abschalten. Im Zweifel die Datei blockiert lassen und mit dem Namen der Meldung und der Datei ein [Issue](../../issues) anlegen. Der Quellcode von Launcher und Mods liegt in diesem Repository, du kannst ihn prüfen oder [selbst bauen](#selbst-bauen).
+
 ### Von Hand
 
 1. **BepInEx 6** für Unity IL2CPP (Windows x64) herunterladen. Das Mod-Paket des Launchers nutzt Build `6.0.0-be.788`: <https://builds.bepinex.dev/projects/bepinex_be>

@@ -56,6 +56,21 @@ The ready-made packages are under [**Releases**](../../releases/latest): `9-King
 
 **Language in the game:** the mods' texts follow the language set in the game's menu, also when it is changed while the game is running. They are German when the game is in German and English in every other language. It doesn't matter whether the English or the German version is installed. The version only decides the language of the launcher, the config files and the log.
 
+### False alarm from Windows Defender
+
+Windows may warn you when you download, start or install the launcher and the mods, or move a file to quarantine. We consider this a false alarm. There are two different messages:
+
+- **"Windows protected your PC" (SmartScreen):** the launcher has no paid code-signing certificate, so Windows doesn't know its publisher. For unsigned programs, [every new version starts without any reputation](https://learn.microsoft.com/windows/apps/package-and-deploy/smartscreen-reputation), even if the previous one was fine. The message says that the file is unknown, not that a virus was found. **More info** → **Run anyway** starts the launcher.
+- **"Threat found" (virus scanner):** the mods need the mod loader BepInEx. The launcher copies its files into the game folder, including a `version.dll` that the game loads when it starts. This is how BepInEx gets its code and the mods into the running game. Some malware uses the same technique, so virus scanners can flag it based on behaviour alone.
+
+If a file was blocked:
+
+1. Only use downloads from the [Releases](../../releases) of this repository. GitHub shows a SHA-256 checksum next to each file there. You can compare it with your ZIP in PowerShell: `Get-FileHash <file>.zip`
+2. Open **Windows Security** → **Protection history** and check which file is affected. If it belongs to the launcher or the mods and you trust it, [restore it and choose **Allow on device**](https://support.microsoft.com/windows/protection-history-f1e5fd95-09b4-46d1-b8c7-1059a1e09708).
+3. Then unzip the download again and choose **Reinstall mods …** in the launcher, so that no file is missing from the launcher or the game folder.
+
+Please don't turn Windows Defender off. If you are unsure, leave the file blocked and [open an issue](../../issues) with the name of the detection and the file. The source code of the launcher and the mods is in this repository, so you can check it or [build it yourself](#building).
+
 ### By hand
 
 1. Download **BepInEx 6** for Unity IL2CPP (Windows x64). The launcher's mod package uses build `6.0.0-be.788`: <https://builds.bepinex.dev/projects/bepinex_be>
