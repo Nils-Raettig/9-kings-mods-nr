@@ -59,6 +59,7 @@ namespace NineKingsLauncher
                     "• Prozentanzeige (F2 oder Schaltfläche \"Werte: Zahl / %\"): Schaden und Einheitenwerte in Prozent vom stärksten Feld. Gut fürs Lategame.\n" +
                     "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
+                    "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
                     "• Die Anzeigen sind im Kampf und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
                     "• Schaltflächen links unten: Stufen an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +

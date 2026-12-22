@@ -1,4 +1,4 @@
-# 9 Kings Perk Shelf (`NineKingsAblage.dll`, 1.12.1)
+# 9 Kings Perk Shelf (`NineKingsAblage.dll`, 1.12.2)
 
 Adds two shelves, **Not** and **Maybe**, to the **perk selection before a run**. Perks you put there disappear from the long row at the bottom. The row stays easy to scan, and you can see separately what you never take and what might be worth it.
 
@@ -32,7 +32,7 @@ The mod works together with the Speed Mod (F6 to F9) and Tile Info (F10, F11). A
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsAblage.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. `BepInEx\LogOutput.log` should contain `9 Kings Perk Shelf 1.12.1 loaded.`
+3. Start the game. `BepInEx\LogOutput.log` should contain `9 Kings Perk Shelf 1.12.2 loaded.`
 4. Choose a king and open the perk selection. By default the two shelves appear at the right edge of the screen, and the log says `Perk Shelf active.`
 
 ## Settings

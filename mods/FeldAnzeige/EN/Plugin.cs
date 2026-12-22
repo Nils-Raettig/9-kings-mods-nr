@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.25.0";
+    public const string Version = "3.26.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -82,6 +82,8 @@ internal class FieldSettings
     public ConfigEntry<TypeColorMode> TypeColorModeCfg;
     public ConfigEntry<string> AltTroop, AltTower, AltBuilding, AltBase, AltSpell;
     public ConfigEntry<string> ColorSame;
+    public ConfigEntry<bool> MarkBlessing;
+    public ConfigEntry<string> ColorBlessing;
     public ConfigEntry<MarkingMode> Marking;
     public ConfigEntry<string> ColorFree, ColorTroop, ColorTower, ColorBuilding, ColorBase, ColorSpell;
     public ConfigEntry<bool> ShowText;
@@ -191,6 +193,10 @@ internal class FieldSettings
             "true = while a card is dragged, tiles that already hold an identical card are highlighted green.");
         ColorSame = config.Bind("3 - Colours", "GleicheKarte", "#3FD467",
             "Colour of the green highlight for tiles with an identical card when dragging.");
+        MarkBlessing = config.Bind("2 - Display", "SegenMarkieren", true,
+            "true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.");
+        ColorBlessing = config.Bind("3 - Colours", "Segen", "#19E6D2",
+            "Colour of the highlight for everything a pending blessing affects.");
         MarkFree = config.Bind("2 - Display", "FreieFelderMarkieren", true,
             "true = while a card is dragged, unlocked empty tiles are highlighted blue.");
         TypeColors = config.Bind("2 - Display", "TypFarben", true,
@@ -302,6 +308,7 @@ internal class BadgeLogic
     private string _dragName;                            // interner Name der gezogenen Karte, sonst null
     private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
     private readonly List<FieldBadge> _blocked = new(); // Felder, auf die die gerade gespielte Karte nicht passt
+    private readonly BlessingMarks _blessing = new();   // Ziele eines gewählten, noch nicht eingetroffenen Segens (türkis)
     private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau)
     private float _nextPlacingCheck;
     private string _placingSource = "-";
@@ -344,6 +351,7 @@ internal class BadgeLogic
         _aBuilding = FieldSettings.ParseColor(S.AltBuilding.Value, new Color(1f, 0.88f, 0.3f));
         _aBase = FieldSettings.ParseColor(S.AltBase.Value, new Color(0.91f, 0.91f, 0.94f));
         _aSpell = FieldSettings.ParseColor(S.AltSpell.Value, new Color(0.78f, 0.55f, 1f));
+        _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
         _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0.25f, 0.83f, 0.4f));
         _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
         _cTroop = FieldSettings.ParseColor(S.ColorTroop.Value, new Color(1f, 0.62f, 0.5f));
@@ -353,7 +361,7 @@ internal class BadgeLogic
         _cSpell = FieldSettings.ParseColor(S.ColorSpell.Value, new Color(0.92f, 0.5f, 0.99f));
     }
     private Color _aTroop, _aTower, _aBuilding, _aBase, _aSpell;
-    private Color _cSame, _cFree, _cTroop, _cTower, _cBuilding, _cBase, _cSpell;
+    private Color _cBlessing, _cSame, _cFree, _cTroop, _cTower, _cBuilding, _cBase, _cSpell;
 
     public void Update()
     {
@@ -464,6 +472,7 @@ internal class BadgeLogic
     private void Collect()
     {
         _badges.Clear();
+        _blessing.Refresh();
         UpdateProgressBonus();
 
         var areas = KingdomAreaManager.areas;
@@ -1035,7 +1044,7 @@ internal class BadgeLogic
     }
 
     /// <summary>Weltposition des Feldes: Umriss der Feld-Grafik, ersatzweise Min/Max-Koordinaten bzw. Mitte.</summary>
-    private static void FillWorldBounds(KingdomArea area, FieldBadge b)
+    internal static void FillWorldBounds(KingdomArea area, FieldBadge b)
     {
         try
         {
@@ -1314,7 +1323,7 @@ internal class BadgeLogic
 
         if (S.ShowButton.Value) DrawToggleButton();
 
-        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0)) return;
+        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && !_blessing.Any)) return;
         if (Event.current.type != EventType.Repaint) return;
 
         var cam = _cam;
@@ -1324,20 +1333,26 @@ internal class BadgeLogic
 
         try
         {
+            foreach (var b in _blessing.Fields)
+            {
+                if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                DrawBlocked(plot, _cBlessing, 1f, 0.6f);
+            }
+            foreach (var r in _blessing.OtherRects(cam)) DrawFrame(r, _cBlessing);
             foreach (var b in _blocked)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawBlocked(plot, _markColor);
+                DrawBlocked(plot, _markColor, MarkSize(b));
             }
             foreach (var b in _free)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawBlocked(plot, _cFree);
+                DrawBlocked(plot, _cFree, MarkSize(b));
             }
             foreach (var b in _same)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawBlocked(plot, _cSame);
+                DrawBlocked(plot, _cSame, MarkSize(b));
             }
             var hovered = HoveredArea();
             if (!(hovered != null && S.HideOnHover.Value == HoverMode.Alle))
@@ -1829,7 +1844,7 @@ internal class BadgeLogic
         return true;
     }
 
-    private static bool ProjectBounds(Camera cam, Bounds b, out Rect rect)
+    internal static bool ProjectBounds(Camera cam, Bounds b, out Rect rect)
     {
         rect = default;
         Vector3 mn = b.min, mx = b.max;
@@ -1848,16 +1863,35 @@ internal class BadgeLogic
     }
 
     /// <summary>Rote Markierung: halbdurchsichtige Raute, die genau auf dem isometrischen Feld liegt.</summary>
-    private void DrawBlocked(Rect plot, Color c)
+    private void DrawBlocked(Rect plot, Color c, float size = 1f, float alpha = 0.45f)
     {
         if (_diamond == null) _diamond = DiamondTexture.Create(128, 64);
         if (_diamond == null) return;
         // Das Bildschirm-Rechteck des Feldes umschließt die Raute genau; leicht einrücken,
         // damit benachbarte Markierungen sich nicht berühren.
-        float w = plot.width * 0.94f, h = plot.height * 0.94f;
+        float w = plot.width * 0.94f * size, h = plot.height * 0.94f * size;
         var r = new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h);
-        GUI.color = new Color(c.r, c.g, c.b, 0.45f);
+        GUI.color = new Color(c.r, c.g, c.b, alpha);
         GUI.DrawTexture(r, _diamond);
+        GUI.color = Color.white;
+    }
+
+    /// <summary>Auf Feldern mit ausstehendem Segen kleiner zeichnen, damit der türkise Rand sichtbar bleibt.</summary>
+    private float MarkSize(FieldBadge b) => _blessing.Contains(b.Area) ? 0.55f : 1f;
+
+    /// <summary>Rahmen mit leichter Füllung für Segen-Ziele, die keine Felder sind.</summary>
+    private void DrawFrame(Rect r, Color c)
+    {
+        r = Snap(r);
+        float t = Mathf.Max(2f, Mathf.Round(Screen.height / 360f));
+        var tex = Texture2D.whiteTexture;
+        GUI.color = new Color(c.r, c.g, c.b, 0.2f);
+        GUI.DrawTexture(r, tex);
+        GUI.color = new Color(c.r, c.g, c.b, 0.95f);
+        GUI.DrawTexture(new Rect(r.x, r.y, r.width, t), tex);
+        GUI.DrawTexture(new Rect(r.x, r.yMax - t, r.width, t), tex);
+        GUI.DrawTexture(new Rect(r.x, r.y + t, t, r.height - 2f * t), tex);
+        GUI.DrawTexture(new Rect(r.xMax - t, r.y + t, t, r.height - 2f * t), tex);
         GUI.color = Color.white;
     }
 

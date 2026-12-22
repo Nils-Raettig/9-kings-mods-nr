@@ -13,6 +13,7 @@ using Il2CppInterop.Runtime;
 using PerksUserInterface;
 using PerkSystem;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
 using TMPro;
@@ -24,7 +25,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.ablage";
     public const string Name = "9 Kings Faehigkeiten-Ablage";
-    public const string Version = "1.12.1";
+    public const string Version = "1.12.2";
 
     internal static ManualLogSource Logger;
     internal static AblageSettings Settings;
@@ -435,7 +436,7 @@ internal class AblageLogic
             bool open = _enabled && _ui != null && _ui.gameObject.activeInHierarchy;
             if (open) Tick();
             else { _notItems.Clear(); _maybeItems.Clear(); _rowButtons.Clear(); }
-            try { if (open) FitDescription(); else RestoreDescription(); }
+            try { if (open) { FitDescription(); RefillDescription(); } else RestoreDescription(); }
             catch (Exception de)
             {
                 if (!_descErrorLogged) { _descErrorLogged = true; Plugin.Logger.LogWarning("Erklärtext des Spiels nicht anpassbar: " + de.Message); }
@@ -472,15 +473,18 @@ internal class AblageLogic
 
     /// <summary>
     /// Der Erklärtext des Spiels zur gewählten Fähigkeit wird etwas kleiner gesetzt und bekommt Zeilenumbrüche,
-    /// damit er nicht unter den Ablagefeldern verschwindet: Er darf höchstens so breit werden wie der freie Platz
-    /// zwischen den Feldern (gemessen um seine eigene Mitte).
+    /// damit er nicht unter den Ablagefeldern verschwindet. Die Textfläche ist immer so breit wie der freie Platz
+    /// zwischen den Feldern. Sie hängt bewusst nicht vom gerade angezeigten Text ab: Bei leerem Text (freier Platz
+    /// im Raster, Kategoriewechsel) würde sie sonst auf fast null schrumpfen, und das Spiel würde die nächste
+    /// Beschreibung in diese schmale Spalte setzen. Gemessen wird am umgebenden Rahmen, der seine Größe behält.
     /// </summary>
     private void FitDescription()
     {
         var texts = _ui.GetComponent<PerksUITexts>();
         if (texts == null) return;
         TMP_Text t = texts.perkDescription;
-        if (t == null) return;
+        var frame = texts.perkInformationHolder;
+        if (t == null || frame == null) return;
         if (_descText == null || _descText.Pointer != t.Pointer) { RestoreDescription(); _descText = t; _descOrigSize = t.fontSize; }
 
         float want = Mathf.Max(8f, _descOrigSize * Mathf.Clamp(S.DescScale.Value, 0.4f, 1.5f));
@@ -488,15 +492,14 @@ internal class AblageLogic
         if (t.enableAutoSizing) t.enableAutoSizing = false;
         if (t.textWrappingMode != TextWrappingModes.Normal) t.textWrappingMode = TextWrappingModes.Normal;
 
-        // Breite der Textfläche auf dem Bildschirm messen (Pixel pro Canvas-Einheit, Mitte)
-        var rt = t.rectTransform;
-        var rect = rt.rect;
+        // Rahmen auf dem Bildschirm messen (Pixel pro Canvas-Einheit, Mitte); der Text steht darin mittig
+        var rect = frame.rect;
         if (rect.width <= 1f) return;
         Camera cam = null;
         var canvas = t.canvas != null ? t.canvas.rootCanvas : null;
         if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) cam = canvas.worldCamera;
-        var p0 = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(rect.xMin, rect.center.y, 0f)));
-        var p1 = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(new Vector3(rect.xMax, rect.center.y, 0f)));
+        var p0 = RectTransformUtility.WorldToScreenPoint(cam, frame.TransformPoint(new Vector3(rect.xMin, rect.center.y, 0f)));
+        var p1 = RectTransformUtility.WorldToScreenPoint(cam, frame.TransformPoint(new Vector3(rect.xMax, rect.center.y, 0f)));
         float pxPerUnit = Mathf.Abs(p1.x - p0.x) / rect.width;
         if (pxPerUnit <= 0.0001f) return;
         float cx = (p0.x + p1.x) / 2f; // Bildschirm-x, gleich wie GUI-x
@@ -511,18 +514,55 @@ internal class AblageLogic
         }
         float margin = 16f * UiScale;
         float half = Mathf.Min(cx - left, right - cx) - margin;
-        float maxW = Mathf.Max(220f * UiScale, 2f * half) / pxPerUnit;
-
-        // Bevorzugte Breite: so breit wie der Text ohne Umbruch, aber nie breiter als der freie Platz
-        var oneLine = t.GetPreferredValues(t.text, float.PositiveInfinity, float.PositiveInfinity);
-        float w = Mathf.Min(oneLine.x + 2f, maxW);
+        float w = Mathf.Min(Mathf.Max(220f * UiScale, 2f * half) / pxPerUnit, rect.width);
 
         var fitter = t.GetComponent<ContentSizeFitter>();
         if (fitter != null && fitter.horizontalFit != ContentSizeFitter.FitMode.Unconstrained) fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        var le = t.GetComponent<LayoutElement>();
-        if (le == null) le = t.gameObject.AddComponent<LayoutElement>();
-        if (Mathf.Abs(le.preferredWidth - w) > 0.5f) le.preferredWidth = w;
-        if (Mathf.Abs(rect.width - w) > 0.5f) rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, w);
+        var rt = t.rectTransform;
+        if (Mathf.Abs(rt.rect.width - w) > 0.5f) rt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, w);
+    }
+
+    private Vector2 _mouse = new(-1f, -1f); // letzte Mausposition (GUI-Koordinaten)
+    private string _lastRefill;
+    private float _nextRefill;
+
+    /// <summary>
+    /// Sicherheitsnetz: Das Spiel setzt die Beschreibung nur in dem Moment, in dem eine Fähigkeit neu ausgewählt wird.
+    /// Ist eine Fähigkeit ausgewählt (oder, ohne Auswahl, unter der Maus) und die Beschreibung trotzdem leer,
+    /// wird sie über die eigene Funktion des Spiels nachgetragen.
+    /// </summary>
+    private void RefillDescription()
+    {
+        float now = Time.realtimeSinceStartup;
+        if (now < _nextRefill || _dragging) return;
+        var texts = _ui.GetComponent<PerksUITexts>();
+        if (texts == null || texts.perkDescription == null || !string.IsNullOrWhiteSpace(texts.perkDescription.text)) return;
+        if (_ui.hoverPerk != null && _ui.hoverPerk.IsVisible) return; // Fähigkeit hängt gerade an der Maus
+
+        Perk p = null;
+        bool decided = false;
+        var es = EventSystem.current;
+        var sel = es != null ? es.currentSelectedGameObject : null;
+        if (sel != null)
+        {
+            var hp = sel.GetComponent<HandPerk>();
+            var slot = hp == null ? sel.GetComponent<PerkSlot>() : null;
+            if (hp != null) { p = hp.perk; decided = true; }
+            else if (slot != null) { p = slot.perk; decided = true; } // leerer Platz: Beschreibung ist zu Recht leer
+        }
+        if (!decided && PanelAt(_mouse) == Bin.None)
+        {
+            var hp = RowButtonAt(_mouse);
+            if (hp != null) p = hp.perk;
+            else { var slot = SlotAt(_mouse); if (slot != null) p = slot.perk; }
+        }
+        if (p == null || string.IsNullOrWhiteSpace(p.localizedDescription)) return;
+
+        _nextRefill = now + 0.5f;
+        texts.SetPerkInformation(p);
+        var id = PerkId(p);
+        if (_lastRefill != id) Plugin.Logger.LogInfo($"Leere Beschreibung nachgetragen: {id} (ausgewählt: {decided})");
+        _lastRefill = id;
     }
 
     private void RestoreDescription()
@@ -531,8 +571,6 @@ internal class AblageLogic
         try
         {
             if (_descOrigSize > 0f) _descText.fontSize = _descOrigSize;
-            var le = _descText.GetComponent<LayoutElement>();
-            if (le != null) le.preferredWidth = -1f;
             var fitter = _descText.GetComponent<ContentSizeFitter>();
             if (fitter != null) fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
@@ -788,46 +826,25 @@ internal class AblageLogic
     }
 
     /// <summary>
-    /// Holt die Beschreibung genau so, wie das Spiel sie im Infokasten zeigt (in der eingestellten
-    /// Sprache, mit eingesetzten Werten): Infokasten kurz mit der Fähigkeit füllen, Text lesen,
-    /// alten Zustand sofort wiederherstellen (passiert innerhalb eines Bildes, ist also nicht sichtbar).
+    /// Holt Titel, Beschreibung und Farben so, wie das Spiel sie im Infokasten zeigt (in der eingestellten Sprache,
+    /// mit eingesetzten Werten). Gelesen wird direkt aus der Fähigkeit, der Infokasten selbst bleibt unberührt.
     /// </summary>
     private string GameDesc(Perk p, DescInfo info)
     {
-        PerksUITexts texts = null;
-        try { texts = _ui?.GetComponent<PerksUITexts>(); } catch { }
-        if (texts == null) return null;
-        TMP_Text title = null, desc = null;
-        string oldTitle = null, oldDesc = null;
-        Color oldTitleCol = Color.white, oldDescCol = Color.white;
-        bool holderActive = true;
-        GameObject holder = null;
         try
         {
-            title = texts.perkTitle; desc = texts.perkDescription;
-            if (desc == null) return null;
-            oldDesc = desc.text; oldDescCol = desc.color;
-            if (title != null) { oldTitle = title.text; oldTitleCol = title.color; }
-            if (texts.perkInformationHolder != null) { holder = texts.perkInformationHolder.gameObject; holderActive = holder.activeSelf; }
-            texts.SetPerkInformation(p);
-            info.DescColor = desc.color;
-            if (title != null) { info.Title = title.text; info.TitleColor = title.color; }
-            return desc.text;
+            var name = p.GetTranslatedName();
+            if (!string.IsNullOrEmpty(name)) info.Title = name.ToUpper();
+            bool rainbow = ((int)p.Owner & (int)MultipleCardOwnership.JackOfRainbow) != 0;
+            info.TitleColor = rainbow ? Color.white : p.Theme;
+            var label = _ui?.GetComponent<PerksUITexts>()?.perkDescription;
+            if (label != null) info.DescColor = label.color;
+            return p.localizedDescription;
         }
         catch (Exception e)
         {
             Plugin.Logger.LogWarning("Beschreibung aus dem Spiel nicht lesbar: " + e.Message);
             return null;
-        }
-        finally
-        {
-            try
-            {
-                if (desc != null) { desc.text = oldDesc; desc.color = oldDescCol; }
-                if (title != null) { title.text = oldTitle; title.color = oldTitleCol; }
-                if (holder != null && holder.activeSelf != holderActive) holder.SetActive(holderActive);
-            }
-            catch { }
         }
     }
 
@@ -1123,6 +1140,7 @@ internal class AblageLogic
         }
 
         if (!_screenOpen || _broken) return;
+        _mouse = e.mousePosition;
         EnsureStyles();
 
         float sc = UiScale;

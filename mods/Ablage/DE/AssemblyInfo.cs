@@ -1,3 +1,3 @@
-﻿[assembly: System.Reflection.AssemblyVersion("1.12.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.12.1.0")]
-[assembly: System.Reflection.AssemblyInformationalVersion("1.12.1")]
+﻿[assembly: System.Reflection.AssemblyVersion("1.12.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.12.2.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.12.2")]

@@ -339,3 +339,7 @@
 339	Schrift.cs	Schriftgroesse
 340	Schrift.cs	Eigene SchriftgrÃ¶ÃŸe dieser Mod (1 = Standard, 1.2 = 20 % grÃ¶ÃŸer). Grundlage ist immer die aktuelle BildschirmauflÃ¶sung. 
 341	Schrift.cs	LÃ¤sst sich im Spiel mit den Schaltern Aâˆ’ und A+ Ã¤ndern.
+342	Plugin.cs	SegenMarkieren
+343	Plugin.cs	true = nach der Wahl eines Segens ist alles, was er betrifft, türkis hervorgehoben, bis er eintrifft: Felder, die Goldanzeige, der Brunnen oder die Handkarten. Unabhängig vom Knopf \"Felder\".
+344	Plugin.cs	Segen
+345	Plugin.cs	Farbe der Hervorhebung für alles, was ein ausstehender Segen betrifft.

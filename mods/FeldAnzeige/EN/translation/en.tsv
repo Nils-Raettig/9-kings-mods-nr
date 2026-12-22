@@ -89,3 +89,5 @@
 333	no values
 340	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
 341	Can be changed in the game with the A- and A+ switches.
+343	true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.
+345	Colour of the highlight for everything a pending blessing affects.

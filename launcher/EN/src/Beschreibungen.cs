@@ -59,6 +59,7 @@ namespace NineKingsLauncher
                     "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
                     "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
+                    "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
                     "• The displays are hidden during battle and behind game menus and follow the camera and zoom.\n" +
                     "• Buttons at the bottom left: levels on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +

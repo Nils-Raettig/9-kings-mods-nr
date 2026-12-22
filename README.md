@@ -21,9 +21,9 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 
 | Mod | File | Version | What it does |
 |---|---|---|---|
-| [Tile Info](mods/FeldAnzeige) | `NineKingsFeldAnzeige.dll` | 3.25.0 | Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. Readable damage numbers, percentage view compared to the best tile (F2), coloured tile highlights while dragging a card. |
+| [Tile Info](mods/FeldAnzeige) | `NineKingsFeldAnzeige.dll` | 3.26.0 | Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. Readable damage numbers, percentage view compared to the best tile (F2), coloured tile highlights while dragging a card, turquoise highlight for everything a pending blessing affects. |
 | [Statistics](mods/Statistik) | `NineKingsStatistik.dll` | 1.18.0 | "Statistics" button in the main and pause menu (or F4): level, highest win, runs, most years, unlocked perks and play time for each of the nine kings. |
-| [Perk Shelf](mods/Ablage) | `NineKingsAblage.dll` | 1.12.1 | Two shelves "Not" and "Maybe" in the perk selection before a run, so the long row stays easy to scan. |
+| [Perk Shelf](mods/Ablage) | `NineKingsAblage.dll` | 1.12.2 | Two shelves "Not" and "Maybe" in the perk selection before a run, so the long row stays easy to scan. |
 | [Low-PC Mode](mods/Notebook) | `NineKingsNotebook.dll` | 1.6.0 | Less graphics load for weak PCs and laptops: resolution scale, particles, frame rate limit and more on the "Performance" page. F3 toggles it live. |
 | [Speed Mod](mods/SpeedMod) | `NineKingsSpeedMod.dll` | 1.4.0 | Two extra speed rows: TILES (everything outside battle) and BATTLE, each 1x to 50x. |
 | [StutterFix](mods/RuckelFix) | `NineKingsRuckelFix.dll` | 1.0.0 | Fixes stutters in big late-game battles, where the game tries thousands of times to unlock an achievement and writes expensive log lines. |
@@ -49,7 +49,7 @@ Details: [`launcher/EN/README.md`](launcher/EN/README.md).
 
 ### With the launcher
 
-The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.22_EN.zip` (English) or `9-Kings-Mod-Launcher_1.22_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.22.1_EN.zip` (English) or `9-Kings-Mod-Launcher_1.22.1_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
 
 ### By hand
 

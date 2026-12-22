@@ -104,3 +104,7 @@ Passen nicht alle Fähigkeiten in ein Feld, ist die nächste Reihe schon angesch
 ## Tooltip ohne Doppelung (neu in 1.12.1)
 
 Die Beschreibung im Tooltip wird ohne Schatten gezeichnet. Farbig hervorgehobene Werte wie +10 % bringen ihre eigene Farbe mit, der Schatten erschien dort als farbige Verdoppelung und machte sie schwer lesbar.
+
+## Beschreibung im Infokasten des Spiels (neu in 1.12.2)
+
+Die Textfläche für die Beschreibung unten in der Mitte ist jetzt immer so breit wie der freie Platz zwischen den Feldern. Vorher schrumpfte sie zusammen, sobald keine Beschreibung zu sehen war. Bleibt die Beschreibung einer ausgewählten Fähigkeit trotzdem leer, trägt die Mod sie nach und schreibt das ins Log (`Leere Beschreibung nachgetragen: …`).
