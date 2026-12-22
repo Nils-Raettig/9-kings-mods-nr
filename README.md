@@ -1,3 +1,4 @@
+<img width="1267" height="924" alt="launcher" src="https://github.com/user-attachments/assets/f6671e4d-7d01-478e-872c-13668e03405a" />
 # 9 Kings Mods and Mod Launcher
 
 🇩🇪 [Deutsche Version](README.de.md)
