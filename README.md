@@ -1,4 +1,3 @@
-<img width="1267" height="924" alt="launcher" src="https://github.com/user-attachments/assets/f6671e4d-7d01-478e-872c-13668e03405a" />
 # 9 Kings Mods and Mod Launcher
 
 🇩🇪 [Deutsche Version](README.de.md)
@@ -10,6 +9,7 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 
 > Made with the help of AI (Claude).
 
+<img width="1267" height="924" alt="launcher" src="https://github.com/user-attachments/assets/f6671e4d-7d01-478e-872c-13668e03405a" />
 <img width="1922" height="1112" alt="9 Kings Mod - 2 Infos im Spiel" src="https://github.com/user-attachments/assets/2ec02814-d3b6-41f4-abe7-12f48e8cc553" />
 <img width="1922" height="1112" alt="9 Kings Mod - 2 Statistik" src="https://github.com/user-attachments/assets/e914d651-2e93-4694-8190-5c92266b4112" />
 <img width="1922" height="1112" alt="9 Kings Mod - 3 Neue Grafikoptionen" src="https://github.com/user-attachments/assets/4d9adf03-7c1a-4e0d-9c01-effa39012bd5" />
