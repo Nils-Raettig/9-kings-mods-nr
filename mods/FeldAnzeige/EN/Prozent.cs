@@ -73,16 +73,22 @@ internal static class PercentMode
     {
         On = !On;
         S.PercentOnStart.Value = On; // merken
+        NeuSchreiben();
+        Plugin.Logger.LogInfo((On ? "Prozentanzeige eingeschaltet" : "Prozentanzeige ausgeschaltet") + source);
+    }
+
+    /// <summary>Stellt die Texte des Spiels wieder her, danach schreibt LateUpdate sie sofort im neuen Format.</summary>
+    public static void NeuSchreiben()
+    {
         _statMaxAt = -10f;
         _damageMaxFrame = -1;
         _nextFieldRefresh = 0f;
-        RestoreAll(); // danach schreibt LateUpdate sofort im neuen Format
-        Plugin.Logger.LogInfo((On ? "Prozentanzeige eingeschaltet" : "Prozentanzeige ausgeschaltet") + source);
+        RestoreAll();
     }
 
     // ---------- Harmony ----------
 
-    private static bool Active => On || S.FormatNumbers.Value;
+    private static bool Active => On || S.FormatNumbers.Value || SchadenZaehler.An;
 
     public static void DamageTextPostfix(KingdomArea __instance)
     {
@@ -111,7 +117,7 @@ internal static class PercentMode
                     }
                 Prune();
             }
-            ApplyPopup();
+            if (On || S.FormatNumbers.Value) ApplyPopup();
         }
         catch (Exception e) { Fail("Aktualisierung", e); }
     }
@@ -134,10 +140,12 @@ internal static class PercentMode
     {
         var txt = area.m_DamageTxt;
         if (txt == null || !txt.gameObject.activeInHierarchy) return;
-        double v = area.TotalDamage;
+        double v = SchadenZaehler.Schaden(area);
         if (double.IsNaN(v)) return;
         if (!On)
         {
+            // Ohne lesbare Zahlen nur eingreifen, wo der Zähler des Spiels am Anschlag steht
+            if (!S.FormatNumbers.Value && v <= SchadenZaehler.Grenze) return;
             Rewrite(txt, FormatNumber(v));
             return;
         }
@@ -157,7 +165,7 @@ internal static class PercentMode
             {
                 var a = areas[i];
                 if (a == null || !a.Unlocked || !a.HasPlaced) continue;
-                double d = a.TotalDamage;
+                double d = SchadenZaehler.Schaden(a);
                 if (d > max && !double.IsInfinity(d)) max = d;
             }
         _damageMax = max;
@@ -432,7 +440,7 @@ internal static class PercentMode
                 if (ReadStats(a, out var args, out var vis))
                     stats = $"Gesundheit {(vis.ShowHealth ? args.health.ToString("G4", CultureInfo.InvariantCulture) : "-")}, Schaden {(vis.ShowAttack ? args.attackStrength.ToString("G4", CultureInfo.InvariantCulture) : "-")}, " +
                             $"Angriffe/Sek. {(vis.ShowAttackSpeed ? ShownAttackSpeed(args.attackSpeed).ToString("G4", CultureInfo.InvariantCulture) : "-")}, Tempo {(vis.ShowMoveSpeed ? args.moveSpeed.ToString("G4", CultureInfo.InvariantCulture) : "-")}";
-                Plugin.Logger.LogInfo($"  Feld {name}: Schaden gesamt {a.TotalDamage.ToString("G4", CultureInfo.InvariantCulture)}, Feldtext '{dmgText}', {stats}");
+                Plugin.Logger.LogInfo($"  Feld {name}: Schaden gesamt {a.TotalDamage.ToString("G4", CultureInfo.InvariantCulture)} (mitgezählt {SchadenZaehler.Schaden(a).ToString("G4", CultureInfo.InvariantCulture)}), Feldtext '{dmgText}', {stats}");
             }
             var p = TerrainPopup.Instance;
             if (p != null)

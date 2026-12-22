@@ -57,6 +57,7 @@ namespace NineKingsLauncher
                     "• Above that the card's name and type in the game's language, optionally coloured by card type. Troops show the unit count after it (×12).\n" +
                     "• Readable numbers: damage numbers with thousands separators, large values as M, B, T instead of 4.01E+7. This also applies in the hover window.\n" +
                     "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
+                    "• Damage above 2.15 B: the game's counter stops there, the mod keeps counting. Switch it with \"Above 2.15 B\".\n" +
                     "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +

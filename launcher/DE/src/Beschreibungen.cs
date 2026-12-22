@@ -57,6 +57,7 @@ namespace NineKingsLauncher
                     "• Darüber Name und Art der Karte in der Sprache des Spiels, auf Wunsch nach Kartenart eingefärbt. Bei Truppen steht die Einheitenzahl dahinter (×12).\n" +
                     "• Lesbare Zahlen: Schadenszahlen mit Tausenderpunkten, große Werte als Mio, Mrd, Bio statt 4,01E+7. Das gilt auch im Maus-Over-Fenster.\n" +
                     "• Prozentanzeige (F2 oder Schaltfläche \"Werte: Zahl / %\"): Schaden und Einheitenwerte in Prozent vom stärksten Feld. Gut fürs Lategame.\n" +
+                    "• Schaden über 2,15 Mrd: Der Zähler des Spiels bleibt dort stehen, die Mod zählt weiter. Ein- und ausschalten mit \"Über 2,15 Mrd\".\n" +
                     "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +

@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.29.0";
+    public const string Version = "3.30.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -26,6 +26,7 @@ public class Plugin : BasePlugin
         Logger = Log;
         Settings = new FieldSettings(Config);
         PercentMode.Init(Guid);
+        SchadenZaehler.Patchen(Guid);
         KampfPhase.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
@@ -72,6 +73,7 @@ internal class FieldSettings
     public ConfigEntry<KeyCode> PercentKey;
     public ConfigEntry<bool> PercentOnStart;
     public ConfigEntry<bool> FormatNumbers;
+    public ConfigEntry<bool> CountBeyondLimit;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -124,6 +126,8 @@ internal class FieldSettings
             "true = Werte werden in Prozent vom besten Feld angezeigt. Wird beim Umschalten im Spiel automatisch gespeichert.");
         FormatNumbers = config.Bind("5 - Prozent", "ZahlenLesbar", true,
             "true = die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster (ab 1.000) werden lesbar geschrieben: 1.450.000 statt 1450000, 89.187,1 statt 89187,1, 40,1 Mio statt 4,01E+7, 2,15 Mrd statt 2,15E+9 (gilt, solange die Prozentanzeige aus ist).");
+        CountBeyondLimit = config.Bind("5 - Prozent", "SchadenUeberGrenze", true,
+            "true = Feldschaden über 2,15 Milliarden wird angezeigt. Der Zähler des Spiels bleibt dort stehen, die Mod zählt selbst weiter, auch für die Prozentanzeige. false = Anzeige wie im Spiel, höchstens 2,15 Mrd. Im Spiel umschaltbar mit dem Knopf \"Über 2,15 Mrd\".");
 
         VisibleOnStart = config.Bind("2 - Anzeige", "BeimStartSichtbar", true,
             "true = die Anzeigen sind nach dem Spielstart sofort sichtbar.");
@@ -367,6 +371,7 @@ internal class BadgeLogic
     public void Update()
     {
         KampfPhase.Tick();
+        SchadenZaehler.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -1403,7 +1408,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent;
+    private Rect _btnPercent, _btnLimit;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1464,6 +1469,7 @@ internal class BadgeLogic
         if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         var p = MouseGui();
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
+        else if (_btnLimit.Contains(p)) SchadenZaehler.Umschalten();
         else if (_btnToggle.Contains(p))
         {
             _visible = !_visible;
@@ -1713,7 +1719,7 @@ internal class BadgeLogic
         float colW = Mathf.Max(w, Mathf.Max(_btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax) - x);
         colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
         DrawDivider(x, sy + sp, colW, ui);
-        _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 2f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
+        _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 3f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
         GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
         {
             // "%" als Symbol links, wo bei "Stufen" der Stern sitzt (gelb = an)
@@ -1730,9 +1736,13 @@ internal class BadgeLogic
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
             float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
-            DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
-            float by = _btnPercent.yMax + 2f * sp;
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Über 2,15 Mrd: aus" : "Above 2.15 B: off"))).x + 2f * pad));
             bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off"))).x + 2f * pad));
+            // Gehört zu "Werte": Feldschaden über die Grenze des Spiels hinaus anzeigen
+            _btnLimit = new Rect(x, _btnPercent.yMax + Mathf.Round(6f * ui), bw, h);
+            GUI.Box(_btnLimit, SchadenZaehler.An ? (Spielsprache.Deutsch ? "Über 2,15 Mrd: an" : "Above 2.15 B: on") : (Spielsprache.Deutsch ? "Über 2,15 Mrd: aus" : "Above 2.15 B: off"), Hover(_btnLimit) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            DrawDivider(x, _btnLimit.yMax + sp, colW, ui);
+            float by = _btnLimit.yMax + 2f * sp;
             _btnColors = new Rect(x, by, bw, h);
             GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colours by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colours by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);

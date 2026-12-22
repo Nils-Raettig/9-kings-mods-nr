@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.29.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.30.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -17,6 +17,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - The displays follow the camera when it moves or zooms. A display is at most twice as wide as the tile (`MaxBreite`).
 - **Readable damage numbers**: the damage number the game shows on the tiles is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1 M`, `2.15 B`, `1.23 T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the tiles and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100 % = the tile with the highest value in that category**, so `Damage: 42 %` means 42 % of the damage of your strongest tile. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
+- **Damage above 2.15 billion**: the game counts damage per tile only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4 B` or `1.23 T`, also for the percentage view. The **"Above 2.15 B: on / off"** button below "Values" switches between this value and the game's own. The state is saved (`SchadenUeberGrenze`). After loading a save, the last battle shows at most the game's own value again.
 - **Only on the normal map**: as soon as effects are applied before a battle, the displays hide by themselves. They come back after the battle and the card selection. If you switched them off by hand, they stay off.
 - **Menus**: while a game menu covers the map (reward selection after a battle, merchant, decrees, diplomat, prophet, year summary, cataclysms, pause menu, end of game), the displays are hidden. They come back when you place a card you just picked.
 - **Eye view**: when you look at your tiles via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
@@ -28,6 +29,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 | **F10** | displays on/off |
 | **F2** / button **"Values: number/%"** | tile damage and unit values as percent of the best tile, on/off |
 | **Shift + F2** | write the maximum values and the values of all tiles to the log (for troubleshooting the percentage view) |
+| button **"Above 2.15 B: on/off"** | show tile damage beyond the game's limit, on/off |
 | button **"Levels: on/off"** | displays on/off with the mouse (bottom left, below the round buttons) |
 | **Stars − / +** and **Text − / +** next to the button | make the stars or the text smaller or larger in steps (25 % to 300 %), applied immediately and saved in the config |
 | **Position** arrows | move the displays on the tiles; **Default** resets |
@@ -42,7 +44,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.29.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.30.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -81,7 +83,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.29.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.30.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
@@ -103,7 +105,8 @@ Delete `NineKingsFeldAnzeige.dll` from `BepInEx\plugins`.
 - Tile highlights: all `KingdomArea` without `Unlocked` while `GameplayUI.HoverCardView.IsDragging` is true and the left mouse button is held (red), or in expansion mode `GameplayUI.ConstructionView.IsActive()` (blue).
 - Eye view: `m_IsTerrainViewActive` of `ShopView`, `MerchantView`, `PolicyView` and `DiplomatView`.
 - Percent: tile damage from `KingdomArea.TotalDamage` (text `m_DamageTxt`, intercepted with a Harmony postfix on `UpdateTotalDamageText` and refreshed four times per second), unit values from `TerrainPopup` (`m_HealthVal` etc.), maximum values via `KingdomArea.TryGetPopupData` of all occupied tiles. Only the displayed text is replaced, not the value.
-- Otherwise display only: apart from that one postfix there is no Harmony patch, and nothing in the game changes. If reading fails permanently after a game update, the display turns itself off and writes a message to the BepInEx log.
+- Damage above 2.15 B: `KingdomArea.AddDamage` clamps `TotalDamage` to 2,147,483,646. A Harmony prefix on it adds up the passed damage in a separate sum per tile once the limit is reached. The game's value stays unchanged.
+- Otherwise display only: the Harmony patches only rewrite the text, count damage and detect the battle phase; nothing about how the game plays changes. If reading fails permanently after a game update, the display turns itself off and writes a message to the BepInEx log.
 
 ## Building
 
