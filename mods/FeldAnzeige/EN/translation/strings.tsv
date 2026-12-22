@@ -16,7 +16,7 @@
 16	Plugin.cs	BeimStartSichtbar
 17	Plugin.cs	true = die Anzeigen sind nach dem Spielstart sofort sichtbar.
 18	Plugin.cs	ImKampfSichtbar
-19	Plugin.cs	true = die Anzeigen bleiben auch während eines Kampfes sichtbar. Standard: nur auf der normalen Karte.
+19	Plugin.cs	true = die Anzeigen bleiben rund um den Kampf sichtbar. false = sie sind vom Anwenden der Effekte vor dem Kampf bis zur Kartenauswahl (oder zum Sieges- bzw. Niederlagenbildschirm) ausgeblendet und danach wieder da.
 20	Plugin.cs	BeiAugenansichtSichtbar
 21	Plugin.cs	true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
 22	Plugin.cs	NichtBelegbarMarkieren

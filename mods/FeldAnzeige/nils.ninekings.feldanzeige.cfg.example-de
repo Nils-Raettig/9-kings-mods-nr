@@ -25,7 +25,7 @@ ProzentTaste = F2
 # Default value: true
 BeimStartSichtbar = true
 
-## true = die Anzeigen bleiben auch während eines Kampfes sichtbar. Standard: nur auf der normalen Karte.
+## true = die Anzeigen bleiben rund um den Kampf sichtbar. false = sie sind vom Anwenden der Effekte vor dem Kampf bis zur Kartenauswahl (oder zum Sieges- bzw. Niederlagenbildschirm) ausgeblendet und danach wieder da.
 # Setting type: Boolean
 # Default value: false
 ImKampfSichtbar = false

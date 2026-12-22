@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.6.0";
+    public const string Version = "1.7.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -31,8 +31,8 @@ public class Plugin : BasePlugin
         SpeedController.Instance = AddComponent<SpeedController>();
         SegenMarkierung.Binden(Config);
         SegenMarkierung.Patchen(Guid);
-        EffektPhase.Patchen(Guid);
-        Log.LogInfo($"{Name} {Version} geladen. Felder: {Settings.EffectKey.Value}, Kampf: {Settings.CombatKey.Value}");
+        KampfPhase.Patchen(Guid);
+        Log.LogInfo($"{Name} {Version} geladen. Effekttempo: {Settings.EffectKey.Value}, Kampftempo: {Settings.CombatKey.Value}, Spieltempo: {Settings.GameKey.Value}");
     }
 }
 
@@ -49,6 +49,9 @@ internal class SpeedSettings
     public ConfigEntry<KeyCode> CombatKey;
     public ConfigEntry<string> CombatLevelsRaw;
     public ConfigEntry<string> CombatLabel;
+    public ConfigEntry<KeyCode> GameKey;
+    public ConfigEntry<string> GameLevelsRaw;
+    public ConfigEntry<string> GameLabel;
     public ConfigEntry<KeyCode> ResetKey;
     public ConfigEntry<KeyCode> ReloadKey;
     public ConfigEntry<bool> ShowButtons;
@@ -56,30 +59,39 @@ internal class SpeedSettings
     public ConfigEntry<float> OffsetX;
     public ConfigEntry<float> OffsetY;
     public ConfigEntry<bool> FontButtons;
+    public ConfigEntry<bool> Tooltips;
 
     public List<float> EffectLevels = new();
     public List<float> CombatLevels = new();
+    public List<float> GameLevels = new();
 
     public SpeedSettings(ConfigFile config)
     {
         _config = config;
 
         EffectKey = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Taste", KeyCode.F6,
-            "Schaltet das Felder-Tempo eine Stufe hoch. Es wirkt nur, während vor dem Kampfstart Effekte auf die Felder angewendet werden. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
+            "Schaltet das Effekttempo eine Stufe hoch. Es wirkt ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
         EffectLevelsRaw = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Stufen", DefaultLevels,
             "Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.");
-        EffectLabel = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Beschriftung", "FELDER",
+        EffectLabel = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Beschriftung", "Effekttempo",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
 
         CombatKey = config.Bind("2 - Kampf", "Taste", KeyCode.F7,
-            "Schaltet das Kampftempo eine Stufe hoch. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
+            "Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
         CombatLevelsRaw = config.Bind("2 - Kampf", "Stufen", DefaultLevels,
             "Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe ist der Startwert.");
-        CombatLabel = config.Bind("2 - Kampf", "Beschriftung", "KAMPF",
+        CombatLabel = config.Bind("2 - Kampf", "Beschriftung", "Kampftempo",
+            "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
+
+        GameKey = config.Bind("5 - Spieltempo", "Taste", KeyCode.F1,
+            "Schaltet das Spieltempo eine Stufe hoch. Es beschleunigt alles im Spiel und überschreibt Effekttempo und Kampftempo. Bei 1x ist es aus. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
+        GameLevelsRaw = config.Bind("5 - Spieltempo", "Stufen", DefaultLevels,
+            "Beschleunigungsstufen für das ganze Spiel, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = aus).");
+        GameLabel = config.Bind("5 - Spieltempo", "Beschriftung", "Spieltempo",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
 
         ResetKey = config.Bind("3 - Allgemein", "ZuruecksetzenTaste", KeyCode.F8,
-            "Setzt beide Reihen auf ihre erste Stufe zurück.");
+            "Setzt alle drei Reihen auf ihre erste Stufe zurück.");
         ReloadKey = config.Bind("3 - Allgemein", "KonfigNeuLadenTaste", KeyCode.F9,
             "Liest diese Datei neu ein, ohne das Spiel neu zu starten (z.B. nach dem Ändern der Stufen).");
 
@@ -94,6 +106,8 @@ internal class SpeedSettings
 
         FontButtons = config.Bind("4 - Darstellung", "SchriftSchalterAnzeigen", true,
             "true = unter den Knopfreihen steht eine Zeile SCHRIFT mit A- und A+, mit der sich die Schriftgröße der Knöpfe im Spiel ändern lässt.");
+        Tooltips = config.Bind("4 - Darstellung", "ErklaerungenAnzeigen", true,
+            "true = steht der Mauszeiger auf dem Titel einer Reihe (z.B. Effekttempo), erscheint darunter eine kurze Erklärung.");
         Schrift.Binden(config, "4 - Darstellung");
 
         ParseLevels();
@@ -107,8 +121,9 @@ internal class SpeedSettings
 
     private void ParseLevels()
     {
-        EffectLevels = Parse(EffectLevelsRaw.Value, "FELDER");
-        CombatLevels = Parse(CombatLevelsRaw.Value, "KAMPF");
+        EffectLevels = Parse(EffectLevelsRaw.Value, "Effekttempo");
+        CombatLevels = Parse(CombatLevelsRaw.Value, "Kampftempo");
+        GameLevels = Parse(GameLevelsRaw.Value, "Spieltempo");
     }
 
     private static List<float> Parse(string raw, string what)
@@ -133,8 +148,11 @@ internal class SpeedSettings
 
 /// <summary>
 /// Läuft jedes Frame. Liest das vom Spiel gewünschte Tempo (Normal/Schnell/Superschnell)
-/// und multipliziert es mit der aktiven Stufe: im Kampf mit der Kampfstufe, beim Anwenden der Effekte
-/// vor dem Kampf mit der Felder-Stufe. In der übrigen Zeit gilt das normale Spieltempo.
+/// und multipliziert es mit der Stufe der Reihe, die gerade gilt:
+///   Effekttempo  vom Anwenden der Effekte vor dem Kampf, bis die Truppen aufgestellt sind,
+///   Kampftempo   während des Kampfs,
+///   Spieltempo   immer, sobald es nicht auf 1x steht. Es überschreibt die beiden anderen.
+/// In der übrigen Zeit gilt das normale Tempo des Spiels.
 /// Baut außerdem die Knopfreihen unter die Tempo-Anzeige des Spiels.
 /// </summary>
 public class SpeedController : MonoBehaviour
@@ -145,6 +163,7 @@ public class SpeedController : MonoBehaviour
 
     private int _effectIndex;
     private int _combatIndex;
+    private int _gameIndex;
     private bool _weChangedTimeScale;
     private float _originalMaxDeltaTime = -1f;
     private bool _gameSpeedBroken;
@@ -158,14 +177,35 @@ public class SpeedController : MonoBehaviour
 
     internal float EffectFactor => S.EffectLevels[Mathf.Clamp(_effectIndex, 0, S.EffectLevels.Count - 1)];
     internal float CombatFactor => S.CombatLevels[Mathf.Clamp(_combatIndex, 0, S.CombatLevels.Count - 1)];
+    internal float GameFactor => S.GameLevels[Mathf.Clamp(_gameIndex, 0, S.GameLevels.Count - 1)];
     internal int EffectIndex => _effectIndex;
     internal int CombatIndex => _combatIndex;
+    internal int GameIndex => _gameIndex;
     internal bool InCombat => _inCombat;
-    /// <summary>Felder-Stufe, falls sie gerade wirkt, sonst 1.</summary>
-    internal float ActiveEffectFactor => EffektPhase.Aktiv ? EffectFactor : 1f;
+
+    /// <summary>Die Reihe, die gerade gilt. None = normales Tempo des Spiels.</summary>
+    internal SpeedRow ActiveRow
+    {
+        get
+        {
+            if (KampfPhase.ImDurchlauf && !Mathf.Approximately(GameFactor, 1f)) return SpeedRow.Game;
+            if (KampfPhase.ImKampf) return SpeedRow.Combat;
+            return KampfPhase.Aktiv ? SpeedRow.Effect : SpeedRow.None;
+        }
+    }
+
+    /// <summary>Stufe der Reihe, die gerade gilt, sonst 1.</summary>
+    internal float ActiveFactor => ActiveRow switch
+    {
+        SpeedRow.Game => GameFactor,
+        SpeedRow.Combat => CombatFactor,
+        SpeedRow.Effect => EffectFactor,
+        _ => 1f,
+    };
 
     internal void SetEffectIndex(int i) { _effectIndex = Mathf.Clamp(i, 0, S.EffectLevels.Count - 1); Announce(); }
     internal void SetCombatIndex(int i) { _combatIndex = Mathf.Clamp(i, 0, S.CombatLevels.Count - 1); Announce(); }
+    internal void SetGameIndex(int i) { _gameIndex = Mathf.Clamp(i, 0, S.GameLevels.Count - 1); Announce(); }
 
     private void Update()
     {
@@ -181,10 +221,16 @@ public class SpeedController : MonoBehaviour
             _combatIndex = Step(_combatIndex, S.CombatLevels.Count, shift);
             Announce();
         }
+        if (Input.GetKeyDown(S.GameKey.Value))
+        {
+            _gameIndex = Step(_gameIndex, S.GameLevels.Count, shift);
+            Announce();
+        }
         if (Input.GetKeyDown(S.ResetKey.Value))
         {
             _effectIndex = 0;
             _combatIndex = 0;
+            _gameIndex = 0;
             Announce();
         }
         if (Input.GetKeyDown(S.ReloadKey.Value))
@@ -192,7 +238,8 @@ public class SpeedController : MonoBehaviour
             S.Reload();
             _effectIndex = Mathf.Clamp(_effectIndex, 0, S.EffectLevels.Count - 1);
             _combatIndex = Mathf.Clamp(_combatIndex, 0, S.CombatLevels.Count - 1);
-            Plugin.Logger.LogInfo($"Konfiguration neu geladen. Felder: {S.EffectLevelsRaw.Value} | Kampf: {S.CombatLevelsRaw.Value}");
+            _gameIndex = Mathf.Clamp(_gameIndex, 0, S.GameLevels.Count - 1);
+            Plugin.Logger.LogInfo($"Konfiguration neu geladen. Effekte: {S.EffectLevelsRaw.Value} | Kampf: {S.CombatLevelsRaw.Value} | Spiel: {S.GameLevelsRaw.Value}");
             _panel.Destroy(); // wird mit neuen Stufen/Beschriftungen neu gebaut
             _nextPanelCheck = 0f;
             Announce();
@@ -206,10 +253,10 @@ public class SpeedController : MonoBehaviour
     private void LateUpdate()
     {
         _inCombat = IsInCombat();
-        EffektPhase.Tick(_inCombat);
+        KampfPhase.Tick();
         // Nach den Farbübergängen der Knöpfe und nach dem Spiel: die Markierung hat immer das letzte Wort.
         _panel.Mark(this);
-        float factor = _inCombat ? CombatFactor : ActiveEffectFactor;
+        float factor = ActiveFactor;
 
         // Spiel ist pausiert (Pausemenü, Pause-Knopf): nie anfassen.
         if (Time.timeScale <= 0.0001f)
@@ -317,7 +364,7 @@ public class SpeedController : MonoBehaviour
         catch (Exception e)
         {
             _combatCheckBroken = true;
-            Plugin.Logger.LogWarning("Kampferkennung (Core.Wave.Data.CombatOn) nicht verfügbar. Es wird nur die Felder-Stufe benutzt. " + e.Message);
+            Plugin.Logger.LogWarning("Kampferkennung (Core.Wave.Data.CombatOn) nicht verfügbar. " + e.Message);
             return false;
         }
     }
@@ -333,14 +380,17 @@ public class SpeedController : MonoBehaviour
 
     private void Announce()
     {
-        Plugin.Logger.LogInfo($"Tempo  Felder: {Fmt(EffectFactor)}  |  Kampf: {Fmt(CombatFactor)}");
+        Plugin.Logger.LogInfo($"Tempo  Effekte: {Fmt(EffectFactor)}  |  Kampf: {Fmt(CombatFactor)}  |  Spiel: {Fmt(GameFactor)}");
     }
 
     internal static string Fmt(float f) => f.ToString("0.##", CultureInfo.InvariantCulture) + "x";
 }
 
+/// <summary>Die drei Tempo-Reihen.</summary>
+internal enum SpeedRow { None, Effect, Combat, Game }
+
 /// <summary>
-/// Zwei Knopfreihen (Felder / Kampf) direkt unter den Tempo-Knöpfen des Spiels.
+/// Drei Knopfreihen (Effekttempo / Kampftempo / Spieltempo) direkt unter den Tempo-Knöpfen des Spiels.
 /// Hängt als Kind am GameplayUI_ChangeSpeedView des Spiels, wird also mit dessen Anzeige
 /// ein- und ausgeblendet und skaliert mit. Schrift und Schrift-Material werden von einem
 /// Text des Spiels übernommen (die umrandete Pixelschrift, passend zur Sprache).
@@ -365,8 +415,13 @@ internal class SpeedPanel
     private Core.GameplayUI_ChangeSpeedView _view;
     private readonly List<SpeedButton> _effectButtons = new();
     private readonly List<SpeedButton> _combatButtons = new();
+    private readonly List<SpeedButton> _gameButtons = new();
     private TMP_Text _effectLabel;
     private TMP_Text _combatLabel;
+    private TMP_Text _gameLabel;
+    private GameObject _tip;
+    private TMP_Text _tipText;
+    private SpeedRow _tipRow;
 
     private float _nextLayout;
     private float _builtButtonHeight;
@@ -410,7 +465,11 @@ internal class SpeedPanel
         _view = null;
         _effectButtons.Clear();
         _combatButtons.Clear();
-        _effectLabel = _combatLabel = null;
+        _gameButtons.Clear();
+        _effectLabel = _combatLabel = _gameLabel = null;
+        _tip = null;
+        _tipText = null;
+        _tipRow = SpeedRow.None;
     }
 
     public void TryBuild(SpeedController ctrl)
@@ -466,11 +525,15 @@ internal class SpeedPanel
         _view = view;
         _builtButtonHeight = buttonHeight;
 
-        _effectLabel = BuildRow(root, Spielsprache.Beschriftung(Plugin.Settings.EffectLabel.Value, "FELDER", "TILES"), Plugin.Settings.EffectLevels, _effectButtons,
+        _effectLabel = BuildRow(root, Title(Plugin.Settings.EffectLabel.Value, "Effekttempo", "Effect speed", "FELDER", "TILES"), Plugin.Settings.EffectLevels, _effectButtons,
             i => ctrl.SetEffectIndex(i), reference, fontSize);
-        _combatLabel = BuildRow(root, Spielsprache.Beschriftung(Plugin.Settings.CombatLabel.Value, "KAMPF", "BATTLE"), Plugin.Settings.CombatLevels, _combatButtons,
+        _combatLabel = BuildRow(root, Title(Plugin.Settings.CombatLabel.Value, "Kampftempo", "Battle speed", "KAMPF", "BATTLE"), Plugin.Settings.CombatLevels, _combatButtons,
             i => ctrl.SetCombatIndex(i), reference, fontSize);
+        _gameLabel = BuildRow(root, Title(Plugin.Settings.GameLabel.Value, "Spieltempo", "Game speed"), Plugin.Settings.GameLevels, _gameButtons,
+            i => ctrl.SetGameIndex(i), reference, fontSize);
         if (Plugin.Settings.FontButtons.Value) BuildFontRow(root, reference, fontSize);
+
+        if (Plugin.Settings.Tooltips.Value) BuildTip(root, reference, fontSize);
 
         _nextLayout = 0f;
         Position(bounds);
@@ -489,8 +552,12 @@ internal class SpeedPanel
         {
             MarkRow(_effectButtons, ctrl.EffectIndex);
             MarkRow(_combatButtons, ctrl.CombatIndex);
-            SetColor(_effectLabel, EffektPhase.Aktiv ? LabelActiveColor : LabelInactiveColor);
-            SetColor(_combatLabel, ctrl.InCombat ? LabelActiveColor : LabelInactiveColor);
+            MarkRow(_gameButtons, ctrl.GameIndex);
+            var row = ctrl.ActiveRow;
+            SetColor(_effectLabel, row == SpeedRow.Effect ? LabelActiveColor : LabelInactiveColor);
+            SetColor(_combatLabel, row == SpeedRow.Combat ? LabelActiveColor : LabelInactiveColor);
+            SetColor(_gameLabel, row == SpeedRow.Game ? LabelActiveColor : LabelInactiveColor);
+            UpdateTip();
         }
         catch (Exception e)
         {
@@ -557,6 +624,116 @@ internal class SpeedPanel
         // sonst später erneut auslösen und die Stufe ungefragt zurückstellen.
         var es = EventSystem.current;
         if (es != null) es.SetSelectedGameObject(null);
+    }
+
+    /// <summary>Titel einer Reihe. Titel früherer Fassungen stehen evtl. noch in der Konfiguration und zählen als Standard.</summary>
+    private static string Title(string configured, string german, string english, params string[] oldDefaults)
+    {
+        if (Array.IndexOf(oldDefaults, configured?.Trim()) >= 0) configured = null;
+        return Spielsprache.Beschriftung(configured, german, english);
+    }
+
+    // ---------- Erklärung beim Darüberfahren ----------
+
+    private static string TipFor(SpeedRow row)
+    {
+        bool de = Spielsprache.Deutsch;
+        return row switch
+        {
+            SpeedRow.Effect => de
+                ? "Wie schnell Effekte angewendet werden. Wirkt vom ersten Effekt an, bis die Truppen aufgestellt sind."
+                : "How fast effects are applied. Works from the first effect until the troops are in position.",
+            SpeedRow.Combat => de
+                ? "Wie schnell der Kampf abläuft. Wirkt nur während des Kampfes."
+                : "How fast the battle runs. Only works during the battle.",
+            SpeedRow.Game => de
+                ? "Beschleunigt alles im Spiel und überschreibt Effekttempo und Kampftempo. Bei 1x ist es aus."
+                : "Speeds up everything in the game and overrides effect speed and battle speed. Off at 1x.",
+            _ => "",
+        };
+    }
+
+    /// <summary>Kleines Textfeld unter den Reihen, zunächst ausgeblendet.</summary>
+    private void BuildTip(GameObject root, TMP_Text reference, float fontSize)
+    {
+        int frame = Mathf.Max(1, Mathf.RoundToInt(fontSize * 0.06f));
+        int pad = Mathf.RoundToInt(fontSize * 0.4f);
+
+        var tip = CreateBox(root, "Erklaerung", new Color(0.44f, 0.76f, 0.65f, 1f), frame);
+        var rt = tip.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 0f);
+        rt.pivot = new Vector2(1f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -fontSize * 0.3f);
+        tip.AddComponent<LayoutElement>().ignoreLayout = true;
+        var fitter = tip.AddComponent<ContentSizeFitter>();
+        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var inner = CreateBox(tip, "Flaeche", new Color(0.055f, 0.075f, 0.086f, 1f), pad);
+        var text = CreateText(inner, "Text", "", reference, fontSize * 0.7f, raycast: false);
+        text.textWrappingMode = TextWrappingModes.Normal;
+        text.alignment = TextAlignmentOptions.TopLeft;
+        text.color = Color.white;
+        text.gameObject.AddComponent<LayoutElement>().preferredWidth = fontSize * 13f;
+
+        // Eigene Zeichenebene, damit nichts vom Spiel über der Erklärung liegt.
+        var parentCanvas = root.GetComponentInParent<Canvas>();
+        var canvas = tip.AddComponent<Canvas>();
+        if (parentCanvas != null)
+        {
+            canvas.overrideSorting = true;
+            canvas.sortingLayerID = parentCanvas.sortingLayerID;
+            canvas.sortingOrder = parentCanvas.sortingOrder + 1;
+            canvas.additionalShaderChannels = parentCanvas.additionalShaderChannels | AdditionalCanvasShaderChannels.TexCoord1
+                | AdditionalCanvasShaderChannels.Normal | AdditionalCanvasShaderChannels.Tangent;
+        }
+
+        tip.SetActive(false);
+        _tip = tip;
+        _tipText = text;
+        _tipRow = SpeedRow.None;
+    }
+
+    private static GameObject CreateBox(GameObject parent, string name, Color color, int padding)
+    {
+        var go = new GameObject(name);
+        go.layer = parent.layer;
+        go.AddComponent<RectTransform>().SetParent(parent.transform, false);
+        var image = go.AddComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        var layout = go.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(padding, padding, padding, padding);
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = false;
+        layout.childForceExpandHeight = false;
+        return go;
+    }
+
+    /// <summary>Zeigt die Erklärung, solange der Mauszeiger auf dem Titel einer Reihe steht.</summary>
+    private void UpdateTip()
+    {
+        if (_tip == null) return;
+        var row = !_root.activeInHierarchy ? SpeedRow.None
+            : Hovered(_effectLabel) ? SpeedRow.Effect
+            : Hovered(_combatLabel) ? SpeedRow.Combat
+            : Hovered(_gameLabel) ? SpeedRow.Game
+            : SpeedRow.None;
+        if (row == _tipRow) return;
+        _tipRow = row;
+        if (row != SpeedRow.None) _tipText.text = TipFor(row);
+        _tip.SetActive(row != SpeedRow.None);
+    }
+
+    private static bool Hovered(TMP_Text label)
+    {
+        var canvas = label.canvas;
+        if (canvas == null) return false;
+        canvas = canvas.rootCanvas;
+        var cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        var mouse = Input.mousePosition;
+        return RectTransformUtility.RectangleContainsScreenPoint(label.rectTransform, new Vector2(mouse.x, mouse.y), cam);
     }
 
     private static TMP_Text BuildRow(GameObject parent, string label, List<float> levels, List<SpeedButton> buttons,

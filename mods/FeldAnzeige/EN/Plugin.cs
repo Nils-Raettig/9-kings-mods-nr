@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.28.0";
+    public const string Version = "3.29.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -26,6 +26,7 @@ public class Plugin : BasePlugin
         Logger = Log;
         Settings = new FieldSettings(Config);
         PercentMode.Init(Guid);
+        KampfPhase.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
     }
@@ -127,7 +128,7 @@ internal class FieldSettings
         VisibleOnStart = config.Bind("2 - Display", "BeimStartSichtbar", true,
             "true = the displays are visible right after the game starts.");
         ShowInCombat = config.Bind("2 - Display", "ImKampfSichtbar", false,
-            "true = the displays stay visible during a battle too. Default: only on the normal map.");
+            "true = the displays stay visible around a battle too. false = they are hidden from the moment effects are applied before the battle until the card selection (or the victory or defeat screen), and come back afterwards.");
         ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
             "true = the displays are visible during card selection when you look at your own tiles via the eye icon.");
         MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
@@ -316,7 +317,7 @@ internal class BadgeLogic
     // Menü-Erkennung
     private bool _menuOpen;
     private float _nextMenuCheck;
-    private bool _inCombat; // zuletzt ermittelter Kampfzustand (nur wenn im Kampf ausgeblendet werden soll)
+    private bool _inCombat; // rund um den Kampf ausgeblendet (nur wenn ImKampfSichtbar aus ist)
     private string _lastMenu;
     private bool _menuCheckBroken;
     private string _ignoredRaw;
@@ -365,6 +366,7 @@ internal class BadgeLogic
 
     public void Update()
     {
+        KampfPhase.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -416,7 +418,7 @@ internal class BadgeLogic
             if (S.ShowButton.Value && Time.realtimeSinceStartup >= _nextMenuCheck)
             {
                 _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
-                _inCombat = !S.ShowInCombat.Value && IsInCombat();
+                _inCombat = !S.ShowInCombat.Value && (KampfPhase.BisAuswahl || IsInCombat());
                 UpdateMenuState(false);
             }
             return;
@@ -427,7 +429,7 @@ internal class BadgeLogic
         {
             _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
             bool terrainView = S.ShowInTerrainView.Value && IsTerrainViewFromShop();
-            _inCombat = !terrainView && !S.ShowInCombat.Value && IsInCombat();
+            _inCombat = !terrainView && !S.ShowInCombat.Value && (KampfPhase.BisAuswahl || IsInCombat());
             UpdateMenuState(false);
         }
 

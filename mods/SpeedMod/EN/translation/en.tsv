@@ -1,12 +1,12 @@
 3	1 - Tiles (effects and upgrades)
-5	Raises the tiles speed by one step. It only applies while effects are being applied to the tiles before the battle starts. With Shift held, one step down.
+5	Raises the effect speed by one step. It applies from the moment effects are applied before a battle until the troops have taken their positions. With Shift held, one step down.
 7	Speed steps, separated by commas. The first step is the starting value (1 = normal speed). Decimals with a dot, e.g. 1.5. Allowed: 0.1 to 100.
-9	TILES
+9	Effect speed
 10	Text in front of the button row in the game.
 11	2 - Battle
-12	Raises the battle speed by one step. With Shift held, one step down.
+12	Raises the battle speed by one step. It only applies while the battle takes place. With Shift held, one step down.
 13	Speed steps for battle, separated by commas. The first step is the starting value.
-14	BATTLE
+14	Battle speed
 15	3 - General
 17	Resets both rows to their first step.
 19	Reloads this file without restarting the game (e.g. after changing the steps).

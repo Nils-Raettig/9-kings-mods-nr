@@ -4,25 +4,25 @@
 
 [1 - Felder (Effekte und Verbesserungen)]
 
-## Schaltet das Felder-Tempo eine Stufe hoch. Es wirkt nur, während vor dem Kampfstart Effekte auf die Felder angewendet werden. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+## Schaltet das Effekttempo eine Stufe hoch. Es wirkt ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
 Taste = F6
 
 ## Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.
 Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 
 ## Text vor der Knopfreihe im Spiel.
-Beschriftung = FELDER
+Beschriftung = Effekttempo
 
 [2 - Kampf]
 
-## Schaltet das Kampftempo eine Stufe hoch. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+## Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
 Taste = F7
 
 ## Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe ist der Startwert.
 Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 
 ## Text vor der Knopfreihe im Spiel.
-Beschriftung = KAMPF
+Beschriftung = Kampftempo
 
 [3 - Allgemein]
 
@@ -45,3 +45,14 @@ VerschiebungX = 0
 
 ## Verschiebt die Knöpfe nach oben (positiv) oder unten (negativ), in Spiel-Pixeln.
 VerschiebungY = 0
+
+[5 - Spieltempo]
+
+## Schaltet das Spieltempo eine Stufe hoch. Es beschleunigt alles im Spiel und überschreibt Effekttempo und Kampftempo. Bei 1x ist es aus. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+Taste = F1
+
+## Beschleunigungsstufen für das ganze Spiel, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = aus).
+Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
+
+## Text vor der Knopfreihe im Spiel.
+Beschriftung = Spieltempo

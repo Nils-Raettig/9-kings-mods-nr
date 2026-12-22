@@ -7,7 +7,7 @@ using UnityEngine;
 namespace NineKingsSpeedMod;
 
 /// <summary>
-/// Hält die Markierung der Felder, die ein Segen betrifft, länger sichtbar, wenn die Felder-Stufe beschleunigt ist.
+/// Hält die Markierung der Felder, die ein Segen betrifft, länger sichtbar, wenn das Spiel gerade beschleunigt läuft.
 ///
 /// Das Spiel zeigt die betroffenen Felder mit Cataclysm.ShowTerrains() und blendet sie nach einer kurzen
 /// Wartezeit in Spielzeit mit HideTerrains() wieder aus. Bei 20x ist diese Wartezeit auch 20x kürzer.
@@ -37,7 +37,7 @@ internal static class SegenMarkierung
     public static void Binden(ConfigFile cfg)
     {
         Aktiv = cfg.Bind("4 - Display", "SegenMarkierungVerlaengern", true,
-            "true = after choosing a blessing, the highlight on the affected tiles stays visible as long as at normal speed when the tiles speed is raised.");
+            "true = after choosing a blessing, the highlight on the affected tiles stays visible as long as at normal speed while the game is sped up.");
         MaxSekunden = cfg.Bind("4 - Display", "SegenMarkierungMaxSekunden", 4f,
             "The blessing highlight stays visible for at most this many real seconds.");
     }
@@ -90,7 +90,7 @@ internal static class SegenMarkierung
             if (Aktiv == null || !Aktiv.Value) return true;
             var ctrl = SpeedController.Instance;
             if (ctrl == null || ctrl.InCombat) return true;
-            float faktor = ctrl.ActiveEffectFactor;
+            float faktor = ctrl.ActiveFactor;
             if (faktor <= 1.01f) return true;
 
             var p = __instance.Pointer;

@@ -8,7 +8,7 @@
 14	true = the damage number on the tiles and the values in the hover window (from 1,000) are written readably: 1,450,000 instead of 1450000, 89,187.1 instead of 89187.1, 40.1 M instead of 4.01E+7, 2.15 B instead of 2.15E+9 (applies while the percentage view is off).
 15	2 - Display
 17	true = the displays are visible right after the game starts.
-19	true = the displays stay visible during a battle too. Default: only on the normal map.
+19	true = the displays stay visible around a battle too. false = they are hidden from the moment effects are applied before the battle until the card selection (or the victory or defeat screen), and come back afterwards.
 21	true = the displays are visible during card selection when you look at your own tiles via the eye icon.
 23	true = while a card is dragged with the left mouse button held, tiles that are not unlocked yet are highlighted red.
 25	true = in expansion mode (unlocking new tiles), tiles that are not unlocked yet are highlighted blue.

@@ -1,22 +1,32 @@
 # 9 Kings Speed Mod
 
-Zwei unabhängige Tempo-Reihen, direkt im Spiel unter den Tempo-Knöpfen oben rechts:
+Drei Tempo-Reihen, direkt im Spiel unter den Tempo-Knöpfen oben rechts:
 
 ```
-FELDER  1x 2x 3x 5x 10x 15x 20x 30x 50x
- KAMPF  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Effekttempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Kampftempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+ Spieltempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
 ```
 
-Ein Klick auf eine Zahl stellt die Stufe ein. Die aktive Stufe leuchtet weiß, die anderen sind gedimmt, genau wie die Tempo-Pfeile des Spiels. Die Beschriftung der Reihe, die gerade wirkt, leuchtet ebenfalls (FELDER, während vor dem Kampfstart Effekte auf die Felder angewendet werden, KAMPF im Kampf). In der übrigen Zeit läuft das Spiel in seinem normalen Tempo, und keine der beiden leuchtet. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
+Ein Klick auf eine Zahl stellt die Stufe ein. Die aktive Stufe leuchtet weiß, die anderen sind gedimmt, genau wie die Tempo-Pfeile des Spiels. Der Titel der Reihe, die gerade wirkt, leuchtet ebenfalls. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
+
+| Reihe | Wann sie wirkt |
+|---|---|
+| **Effekttempo** | ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben |
+| **Kampftempo** | nur während des Kampfs, bis alle Gegner besiegt sind |
+| **Spieltempo** | beschleunigt alles im Spiel und überschreibt die beiden anderen Reihen; bei 1x ist es aus |
+
+In der übrigen Zeit läuft das Spiel in seinem normalen Tempo. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
 
 Tastatur geht weiterhin:
 
 | Taste | Wirkung |
 |---|---|
-| **F6** | Felder-Tempo (Effekte vor dem Kampfstart) eine Stufe hoch |
+| **F6** | Effekttempo eine Stufe hoch |
 | **F7** | Kampftempo eine Stufe hoch |
-| **Shift + F6 / F7** | eine Stufe runter |
-| **F8** | beide zurück auf die erste Stufe |
+| **F1** | Spieltempo eine Stufe hoch |
+| **Shift + F6 / F7 / F1** | eine Stufe runter |
+| **F8** | alle drei zurück auf die erste Stufe |
 | **F9** | Konfigdatei neu einlesen, ohne Neustart |
 
 Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spiel auf „Schnell“ und die Mod auf 5x, läuft es 5x so schnell wie „Schnell“. Pause bleibt Pause.
@@ -52,7 +62,8 @@ Unter `[4 - Darstellung]` lässt sich die Optik anpassen:
 - `Groesse`: 1 = passend zu den Tempo-Knöpfen des Spiels, z.B. 1.3 für größer
 - `VerschiebungX` / `VerschiebungY`: Position feinjustieren (in Spiel-Pixeln, Y positiv = nach oben)
 - `KnoepfeAnzeigen = false` blendet die Knöpfe aus (Tasten gehen weiter)
-- `Beschriftung` in Abschnitt 1 und 2 ändert die Texte FELDER und KAMPF (die Standardtexte folgen der Spielsprache, ein eigener Text gilt immer)
+- `ErklaerungenAnzeigen = false` schaltet die Erklärungen beim Darüberfahren aus
+- `Beschriftung` in Abschnitt 1, 2 und 5 ändert die Titel der Reihen (die Standardtitel folgen der Spielsprache, ein eigener Text gilt immer)
 
 Auch die Tasten lassen sich dort ändern (Namen wie `F6`, `K`, `Alpha1`, `Keypad5`). Die Datei `nils.ninekings.speedmod.cfg.beispiel` zeigt den Inhalt vorab.
 
@@ -65,9 +76,9 @@ Hinweis: Damit 30x und 50x wirklich greifen, erlaubt die Mod Unity bei hohen Stu
 ## Wie es funktioniert (technisch)
 
 - Jedes Bild liest die Mod das vom Spiel gewünschte Tempo (`Core.Game.GetGameSpeed()`) und setzt `Time.timeScale` = Spieltempo × aktive Stufe.
-- Kampf wird über `Core.Wave.Data.CombatOn` erkannt. Ist das wahr, gilt die Kampfstufe.
-- Die Effekte vor dem Kampf erkennt die Mod am Ablauf des Spiels (`WaveEffectProcessor.ProcessStartEffects()`, per Harmony mitgelesen). Die Felder-Stufe gilt nur, solange dort wirklich ein Effekt läuft. Fehlt dieser Ablauf in einer anderen Spielversion, gilt sie in der ganzen Zeit außerhalb des Kampfes, und das Log weist darauf hin.
-- Ist `Time.timeScale` 0 (Pause), greift die Mod nicht ein. Stehen beide Schalter auf 1x, fragt die Mod nichts beim Spiel ab. Der Kampfzustand wird höchstens alle 0,2 Sekunden abgefragt.
+- Das Kampftempo gilt, solange `Core.Wave.Data.CombatOn` gesetzt ist. Es endet schon, wenn alle Gegner besiegt sind (`Wave.m_EndBatleTime`), also vor dem Jubel der Einheiten.
+- Die Effekte vor dem Kampf erkennt die Mod am Ablauf des Spiels (`WaveEffectProcessor.ProcessStartEffects()`, per Harmony mitgelesen). Fehlt dieser Ablauf in einer anderen Spielversion, beginnt das Effekttempo erst mit dem Aufmarsch, und das Log weist darauf hin.
+- Ist `Time.timeScale` 0 (Pause), greift die Mod nicht ein.
 - Die Knöpfe sind normale uGUI-Objekte (TextMeshPro-Text + Button), als Kind an `Core.GameplayUI_ChangeSpeedView` gehängt und unter dessen Knöpfen (`m_AutoShootControl` bis `m_SuperFastControl`) positioniert. Schrift und Schrift-Material werden von einem vorhandenen Text im HUD übernommen (bevorzugt die umrandete Variante).
 - Keine Änderung an Spieldateien.
 

@@ -17,7 +17,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
 - **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
-- **Nur auf der normalen Karte**: Im Kampf sind die Anzeigen standardmäßig aus.
+- **Nur auf der normalen Karte**: Sobald vor dem Kampf die Effekte angewendet werden, blenden sich die Anzeigen von selbst aus. Nach dem Kampf und der Kartenauswahl sind sie wieder da. Hast du sie von Hand ausgeschaltet, bleiben sie aus.
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
 - **Rote Felder beim Ziehen**: Solange du eine Karte mit gedrückter linker Maustaste aus der Hand ziehst, sind alle noch nicht freigeschalteten Felder rot unterlegt, passend zur Rautenform der Felder. Abschalten mit `NichtBelegbarMarkieren = false`, Farbe über `NichtBelegbar`.
@@ -46,7 +46,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.28.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.29.0 geladen.`
 
 ## Einstellungen
 
@@ -71,7 +71,7 @@ Nach dem ersten Start gibt es `...\9 Kings\BepInEx\config\nils.ninekings.feldanz
 - `FarbenNachTyp`: `Aus` = Standardfarben. `An` = jede Anzeige komplett in der Farbe ihrer Kartenart: Rahmen, Hintergrund, Sterne, Zahl sowie Name und Art (Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Farben im Abschnitt [3 - Farben]). `Alternativ` = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben: Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett (Farben `AltTruppe` usw.). Im Spiel umschaltbar mit dem Knopf „Farben nach Typ“ (aus, an, alt.).
 - `BeiMausAusblenden`: Steht die Maus über einem Feld und das Spiel zeigt dort seine eigene Info, werden genau die Anzeigen ausgeblendet, die das Info-Fenster des Spiels überlagern würden (`Ueberdeckt`, Standard; findet die Mod das Fenster nicht, alle). `Nachbarn` blendet das Feld und die acht angrenzenden aus, `Feld` blendet nur dieses Feld aus, `Alle` blendet solange alle Anzeigen aus, `Aus` schaltet das ab.
 - `MenuesIgnorieren`: einzelne Menüs, bei denen die Anzeigen trotzdem sichtbar bleiben (siehe unten)
-- `ImKampfSichtbar = true`, wenn die Anzeigen auch im Kampf zu sehen sein sollen (Standard: nur auf der normalen Karte)
+- `ImKampfSichtbar = true`, wenn die Anzeigen auch rund um den Kampf zu sehen sein sollen (Standard: nur auf der normalen Karte)
 - `MaxSterne`: bis zu welcher Höchststufe Sterne statt Balken gezeigt werden
 - Farben `Erreicht`, `Offen`, `Maximal` als HTML-Farbcode (z.B. `#F2C230`)
 - die Tasten (Namen wie `F10`, `L`, `Keypad5`)
@@ -82,7 +82,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.28.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.29.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

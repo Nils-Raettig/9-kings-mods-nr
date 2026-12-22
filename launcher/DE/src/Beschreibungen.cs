@@ -60,7 +60,7 @@ namespace NineKingsLauncher
                     "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
-                    "• Die Anzeigen sind im Kampf und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
+                    "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
                     "• Schaltflächen links unten: Stufen an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
                     "• Tasten: F10 Anzeigen ein/aus, F2 Prozent ein/aus, F11 Konfig neu einlesen, Shift+F10 bzw. Shift+F2 Daten ins Log.\n\n" +
@@ -118,14 +118,18 @@ namespace NineKingsLauncher
             {
                 "NineKingsSpeedMod", new ModBeschreibung(
                     "Speed-Mod",
-                    "Zwei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts: FELDER (während vor dem Kampf Effekte angewendet werden) und KAMPF, je 1x bis 50x.\n\n" +
-                    "Das Tempo multipliziert die Einstellung des Spiels. Tasten: F6 Felder schneller, F7 Kampf schneller, Shift = langsamer, F8 zurück auf 1x, F9 Konfig neu einlesen.",
-                    "Zwei unabhängige Tempo-Reihen direkt im Spiel unter den Tempo-Knöpfen oben rechts:\n" +
-                    "FELDER 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
-                    "KAMPF  1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
-                    "• FELDER gilt nur, während vor dem Kampfstart Effekte auf die Felder angewendet werden, KAMPF für die Kämpfe. Die Reihe, die gerade wirkt, leuchtet.\n" +
+                    "Drei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts, je 1x bis 50x: Effekttempo (Effekte vor dem Kampf, bis die Truppen aufgestellt sind), Kampftempo (der Kampf selbst) und Spieltempo (alles im Spiel).\n\n" +
+                    "Das Tempo multipliziert die Einstellung des Spiels. Tasten: F6 Effekte, F7 Kampf, F1 alles schneller, Shift = langsamer, F8 zurück auf 1x, F9 Konfig neu einlesen.",
+                    "Drei Tempo-Reihen direkt im Spiel unter den Tempo-Knöpfen oben rechts:\n" +
+                    "Effekttempo 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
+                    "Kampftempo 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
+                    "Spieltempo 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
+                    "• Effekttempo wirkt ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben.\n" +
+                    "• Kampftempo wirkt nur, während der Kampf stattfindet.\n" +
+                    "• Spieltempo beschleunigt alles im Spiel und überschreibt die beiden anderen. Bei 1x ist es aus.\n" +
+                    "• Der Titel der Reihe, die gerade wirkt, leuchtet. Fährst du mit der Maus darauf, erscheint eine kurze Erklärung.\n" +
                     "• Die Mod multipliziert das Tempo des Spiels: Steht das Spiel auf \"Schnell\" und die Mod auf 5x, läuft es 5x so schnell wie \"Schnell\". Pause bleibt Pause.\n" +
-                    "• Tasten: F6 Felder-Tempo eine Stufe hoch, F7 Kampftempo eine Stufe hoch, mit Shift jeweils runter, F8 beide auf die erste Stufe, F9 Konfig neu einlesen.\n" +
+                    "• Tasten: F6 Effekttempo, F7 Kampftempo, F1 Spieltempo eine Stufe hoch, mit Shift jeweils runter, F8 alle auf die erste Stufe, F9 Konfig neu einlesen.\n" +
                     "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
                     "• Darunter die Zeile SCHRIFT mit A- und A+: macht die Schrift der Tempo-Knöpfe kleiner oder größer.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.speedmod.cfg (eigene Stufen, Beschriftung, Größe, Position, Tasten).")

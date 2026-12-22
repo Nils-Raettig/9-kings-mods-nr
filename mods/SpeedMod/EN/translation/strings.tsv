@@ -2,16 +2,16 @@
 2	Plugin.cs	9 Kings Speed Mod
 3	Plugin.cs	1 - Felder (Effekte und Verbesserungen)
 4	Plugin.cs	Taste
-5	Plugin.cs	Schaltet das Felder-Tempo eine Stufe hoch. Es wirkt nur, während vor dem Kampfstart Effekte auf die Felder angewendet werden. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.
+5	Plugin.cs	Schaltet das Effekttempo eine Stufe hoch. Es wirkt ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.
 6	Plugin.cs	Stufen
 7	Plugin.cs	Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.
 8	Plugin.cs	Beschriftung
-9	Plugin.cs	FELDER
+9	Plugin.cs	Effekttempo
 10	Plugin.cs	Text vor der Knopfreihe im Spiel.
 11	Plugin.cs	2 - Kampf
-12	Plugin.cs	Schaltet das Kampftempo eine Stufe hoch. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.
+12	Plugin.cs	Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.
 13	Plugin.cs	Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe ist der Startwert.
-14	Plugin.cs	KAMPF
+14	Plugin.cs	Kampftempo
 15	Plugin.cs	3 - Allgemein
 16	Plugin.cs	ZuruecksetzenTaste
 17	Plugin.cs	Setzt beide Reihen auf ihre erste Stufe zurück.

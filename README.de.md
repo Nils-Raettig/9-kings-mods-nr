@@ -13,11 +13,11 @@ Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, d
 
 | Mod | Datei | Version | Was sie macht |
 |---|---|---|---|
-| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.28.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), farbige Feldmarkierungen beim Ziehen einer Karte, türkise Hervorhebung für alles, was ein ausstehender Segen betrifft. |
+| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.29.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), farbige Feldmarkierungen beim Ziehen einer Karte, türkise Hervorhebung für alles, was ein ausstehender Segen betrifft. |
 | Statistik | `NineKingsStatistik.dll` | 1.22.0 | Knopf „Statistik“ im Hauptmenü, im Pause-Menü und in der Auswahl am Ende eines Durchgangs (oder F4): Stufe, höchster Sieg, Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit für jeden der neun Könige. Weitere Seiten zeigen eine Rangliste der Könige mit Gegnern, Schaden, Gold und meistgespielter Karte sowie den Joker. |
 | Fähigkeiten-Ablage | `NineKingsAblage.dll` | 1.13.0 | Zwei Ablagefelder „Not“ und „Maybe“ in der Fähigkeitenauswahl vor dem Durchgang, damit die lange Reihe übersichtlich bleibt. |
 | Low-PC-Modus | `NineKingsNotebook.dll` | 1.7.0 | Weniger Grafiklast für schwache Rechner und Notebooks: Auflösungsskala, Partikel, Bildraten-Grenze und mehr im Menü „Leistung“. F3 schaltet live um. |
-| Speed-Mod | `NineKingsSpeedMod.dll` | 1.6.0 | Zwei eigene Tempo-Reihen: FELDER (während vor dem Kampf Effekte angewendet werden) und KAMPF, je 1x bis 50x. |
+| Speed-Mod | `NineKingsSpeedMod.dll` | 1.7.0 | Drei eigene Tempo-Reihen, je 1x bis 50x: Effekttempo (Effekte vor dem Kampf, bis die Truppen aufgestellt sind), Kampftempo (der Kampf selbst) und Spieltempo (alles im Spiel). |
 | RuckelFix | `NineKingsRuckelFix.dll` | 1.0.0 | Behebt Ruckler in großen Lategame-Kämpfen, in denen das Spiel tausendfach einen Erfolg freizuschalten versucht und teure Log-Zeilen schreibt. |
 | Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.2.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung. Der Launcher kann die Sicherungen wiederherstellen. |
 

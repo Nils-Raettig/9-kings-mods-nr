@@ -60,7 +60,7 @@ namespace NineKingsLauncher
                     "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
-                    "• The displays are hidden during battle and behind game menus and follow the camera and zoom.\n" +
+                    "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
                     "• Buttons at the bottom left: levels on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
                     "• Keys: F10 displays on/off, F2 percent on/off, F11 reload config, Shift+F10 or Shift+F2 write data to the log.\n\n" +
@@ -118,14 +118,18 @@ namespace NineKingsLauncher
             {
                 "NineKingsSpeedMod", new ModBeschreibung(
                     "Speed Mod",
-                    "Two extra speed rows below the speed buttons at the top right: TILES (while effects are applied before battle) and BATTLE, each 1x to 50x.\n\n" +
-                    "The speed multiplies the game's setting. Keys: F6 tiles faster, F7 battle faster, Shift = slower, F8 back to 1x, F9 reload config.",
-                    "Two independent speed rows right in the game, below the speed buttons at the top right:\n" +
-                    "TILES  1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
-                    "BATTLE 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
-                    "• TILES only applies while effects are being applied to the tiles before the battle starts, BATTLE to the battles. The row currently in effect lights up.\n" +
+                    "Three extra speed rows below the speed buttons at the top right, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Game speed (everything).\n\n" +
+                    "The speed multiplies the game's setting. Keys: F6 effects, F7 battle, F1 everything faster, Shift = slower, F8 back to 1x, F9 reload config.",
+                    "Three speed rows right in the game, below the speed buttons at the top right:\n" +
+                    "Effect speed 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
+                    "Battle speed 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
+                    "Game speed 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
+                    "• Effect speed applies from the moment effects are applied before a battle until the troops have taken their positions.\n" +
+                    "• Battle speed only applies while the battle takes place.\n" +
+                    "• Game speed speeds up everything in the game and overrides the other two. At 1x it is off.\n" +
+                    "• The title of the row currently in effect lights up. Point at it to see a short explanation.\n" +
                     "• The mod multiplies the game's speed: if the game is set to \"Fast\" and the mod to 5x, it runs 5x as fast as \"Fast\". Pause stays pause.\n" +
-                    "• Keys: F6 tile speed one step up, F7 battle speed one step up, with Shift one step down, F8 both to the first step, F9 reload config.\n" +
+                    "• Keys: F6 effect speed, F7 battle speed, F1 game speed one step up, with Shift one step down, F8 all to the first step, F9 reload config.\n" +
                     "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
                     "• Below that the TEXT row with A- and A+: makes the text of the speed buttons smaller or larger.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.speedmod.cfg (own steps, labels, size, position, keys).")
