@@ -115,8 +115,17 @@ namespace NineKingsLauncher
             if (w > 0) using (var b = new SolidBrush(fuell)) g.FillRectangle(b, new Rectangle(2, 2, w, r.Height - 4));
             using (var p = new Pen(rand)) g.DrawRectangle(p, new Rectangle(0, 0, r.Width - 1, r.Height - 1));
             string pz = ((int)anzeige) + " %";
-            TextRenderer.DrawText(g, pz, o.Klein, r, o.Spiel ? (anzeige > 50 ? o.AkzentText : o.Text) : (anzeige > 50 ? SystemColors.HighlightText : SystemColors.ControlText),
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            // Die Zahl steht in der Mitte: auf dem gefüllten und dem leeren Teil jeweils in lesbarer Farbe zeichnen
+            var voll = new Rectangle(r.X, r.Y, 2 + w, r.Height);
+            var leer = Rectangle.FromLTRB(voll.Right, r.Top, r.Right, r.Bottom);
+            var lage = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.PreserveGraphicsClipping;
+            var vorher = g.Clip;
+            g.SetClip(voll, System.Drawing.Drawing2D.CombineMode.Intersect);
+            TextRenderer.DrawText(g, pz, o.Klein, r, o.Spiel ? o.AkzentText : SystemColors.HighlightText, lage);
+            g.Clip = vorher;
+            g.SetClip(leer, System.Drawing.Drawing2D.CombineMode.Intersect);
+            TextRenderer.DrawText(g, pz, o.Klein, r, o.Spiel ? o.Text : SystemColors.ControlText, lage);
+            g.Clip = vorher;
         }
 
         private void Stufe(float ziel, float naechstes, string text)
