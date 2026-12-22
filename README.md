@@ -1,5 +1,7 @@
 # 9 Kings Mods and Mod Launcher
 
+**Made for single player.** Please turn the mods off before you play multiplayer. The Speed Mod in particular has no place there.
+
 🇩🇪 [Deutsche Version](README.de.md)
 
 Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Every mod and the launcher come in an English and a German version.
