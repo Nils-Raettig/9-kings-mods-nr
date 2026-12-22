@@ -11,7 +11,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyProduct("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.22.5.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.22.6.0")]
 
 namespace NineKingsLauncher
 {
@@ -290,9 +290,9 @@ namespace NineKingsLauncher
             if (args.Length >= 3 && args[0] == "--spielstand")
                 return SpielstandAblage.AlsAdmin(args[1], args[2]);
             if (args.Length >= 3 && args[0] == "--installieren")
-                return ModInstallation.AlsAdmin(args[1], args[2]);
+                return ModInstallation.AlsAdmin(args[1], args[2], false, args.Length > 3 ? args[3] : null);
             if (args.Length >= 3 && args[0] == "--neuinstallieren")
-                return ModInstallation.AlsAdmin(args[1], args[2], true);
+                return ModInstallation.AlsAdmin(args[1], args[2], true, args.Length > 3 ? args[3] : null);
 
             string bild = null;
             int bildTab = 0;
@@ -823,7 +823,7 @@ namespace NineKingsLauncher
         // Noch nicht übernommene Haken bleiben erhalten.
         private void ListeAbgleichen()
         {
-            if (string.IsNullOrEmpty(_spiel) || _fuellt || !IsHandleCreated) return;
+            if (string.IsNullOrEmpty(_spiel) || _fuellt || _installiertGerade || !IsHandleCreated) return;
             List<ModEintrag> neu;
             try { neu = Dateien.Einlesen(_spiel); }
             catch { return; }

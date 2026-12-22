@@ -4,7 +4,6 @@
 // Logs) werden nicht kopiert, die erzeugt BepInEx beim ersten Start passend neu.
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -39,18 +38,31 @@ namespace NineKingsLauncher
                 && (File.Exists(Path.Combine(spiel, "version.dll")) || File.Exists(Path.Combine(spiel, "winhttp.dll")));
         }
 
-        public static void Kopieren(string quelle, string ziel)
+        public static void Aufspielen(string quelle, string ziel, bool neu, InstallFortschritt stand)
         {
+            if (neu) NeuInstallieren(quelle, ziel, stand); else Kopieren(quelle, ziel, stand);
+        }
+
+        private static InstallSchritt SchrittFuer(string ordner)
+        {
+            if (ordner == "dotnet") return InstallSchritt.Dotnet;
+            return ordner.StartsWith(@"BepInEx\plugins") ? InstallSchritt.Mods : InstallSchritt.BepInEx;
+        }
+
+        private static void Kopieren(string quelle, string ziel, InstallFortschritt stand)
+        {
+            var liste = new KopierListe();
             foreach (string d in Dateien)
             {
                 string q = Path.Combine(quelle, d);
-                if (File.Exists(q)) File.Copy(q, Path.Combine(ziel, d), true);
+                if (File.Exists(q)) liste.Datei(InstallSchritt.Lader, q, Path.Combine(ziel, d));
             }
             foreach (string o in Ordner)
             {
                 string q = Path.Combine(quelle, o);
-                if (Directory.Exists(q)) OrdnerKopieren(q, Path.Combine(ziel, o), o != @"BepInEx\config");
+                if (Directory.Exists(q)) liste.Ordner(SchrittFuer(o), q, Path.Combine(ziel, o), o != @"BepInEx\config");
             }
+            liste.Ausfuehren(stand);
             if (Installation.QuelleVon(ziel) == "Steam-Demo") DemoBereinigen(ziel);
             SchnellstartEinstellen(ziel);
         }
@@ -59,23 +71,24 @@ namespace NineKingsLauncher
         // Fassungen aus dem Paket überschrieben. Ein- und Ausschalten bleibt erhalten (eine
         // ausgeschaltete Mod wird in plugins_aus ersetzt), persönliche Mod-Einstellungen bleiben.
         // interop und cache bleiben ebenfalls, damit der nächste Start nicht wieder lange dauert.
-        public static void NeuInstallieren(string quelle, string ziel)
+        private static void NeuInstallieren(string quelle, string ziel, InstallFortschritt stand)
         {
+            var liste = new KopierListe();
             foreach (string d in Dateien)
             {
                 string q = Path.Combine(quelle, d);
-                if (File.Exists(q)) File.Copy(q, Path.Combine(ziel, d), true);
+                if (File.Exists(q)) liste.Datei(InstallSchritt.Lader, q, Path.Combine(ziel, d));
             }
             foreach (string o in new[] { "dotnet", @"BepInEx\core", @"BepInEx\unity-libs", @"BepInEx\patchers" })
             {
                 string q = Path.Combine(quelle, o);
-                if (Directory.Exists(q)) OrdnerKopieren(q, Path.Combine(ziel, o), true);
+                if (Directory.Exists(q)) liste.Ordner(SchrittFuer(o), q, Path.Combine(ziel, o), true);
             }
             string cfgQ = Path.Combine(quelle, @"BepInEx\config\BepInEx.cfg");
             if (File.Exists(cfgQ))
             {
                 Directory.CreateDirectory(Path.Combine(ziel, @"BepInEx\config"));
-                File.Copy(cfgQ, Path.Combine(ziel, @"BepInEx\config\BepInEx.cfg"), true);
+                liste.Datei(InstallSchritt.BepInEx, cfgQ, Path.Combine(ziel, @"BepInEx\config\BepInEx.cfg"));
             }
             string an = Path.Combine(ziel, @"BepInEx\plugins"), aus = Path.Combine(ziel, @"BepInEx\plugins_aus");
             Directory.CreateDirectory(an);
@@ -83,9 +96,10 @@ namespace NineKingsLauncher
             {
                 string name = Path.GetFileName(f);
                 string zAus = Path.Combine(aus, name);
-                if (File.Exists(zAus) && !File.Exists(Path.Combine(an, name))) File.Copy(f, zAus, true);
-                else File.Copy(f, Path.Combine(an, name), true);
+                if (File.Exists(zAus) && !File.Exists(Path.Combine(an, name))) liste.Datei(InstallSchritt.Mods, f, zAus);
+                else liste.Datei(InstallSchritt.Mods, f, Path.Combine(an, name));
             }
+            liste.Ausfuehren(stand);
             if (Installation.QuelleVon(ziel) == "Steam-Demo") DemoBereinigen(ziel);
             SchnellstartEinstellen(ziel);
         }
@@ -202,10 +216,19 @@ namespace NineKingsLauncher
             }
         }
 
-        // Hilfsmodus mit Administratorrechten: --installieren "<Quelle>" "<Ziel>"
-        public static int AlsAdmin(string quelle, string ziel, bool neu = false)
+        // Hilfsmodus mit Administratorrechten: --installieren "<Quelle>" "<Ziel>" [Fortschrittskanal]
+        public static int AlsAdmin(string quelle, string ziel, bool neu, string kanalName)
         {
-            try { if (neu) NeuInstallieren(quelle, ziel); else Kopieren(quelle, ziel); return 0; }
+            try
+            {
+                var stand = new InstallFortschritt();
+                using (var kanal = FortschrittKanal.Oeffnen(kanalName))
+                {
+                    if (kanal != null) stand.Geaendert = delegate { kanal.Senden(stand); };
+                    Aufspielen(quelle, ziel, neu, stand);
+                }
+                return 0;
+            }
             catch (Exception ex)
             {
                 MessageBox.Show("Die Mods ließen sich nicht installieren:\n\n" + ex.Message, "9 Kings Mod-Launcher",
@@ -295,24 +318,9 @@ namespace NineKingsLauncher
             if (MessageBox.Show(this, frage, "Mods neu installieren", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
             if (OffeneAenderungen() > 0) Uebernehmen();
 
-            string fehler = null;
-            try { ModInstallation.NeuInstallieren(quelle.Ordner, _spiel); }
-            catch (UnauthorizedAccessException)
-            {
-                try
-                {
-                    var psi = new ProcessStartInfo(Application.ExecutablePath,
-                        "--neuinstallieren \"" + quelle.Ordner + "\" \"" + _spiel + "\"");
-                    psi.Verb = "runas";
-                    psi.UseShellExecute = true;
-                    using (var p = Process.Start(psi)) { p.WaitForExit(); if (p.ExitCode != 0) fehler = ""; }
-                }
-                catch (Win32Exception ex)
-                {
-                    fehler = ex.NativeErrorCode == 1223 ? "Die Administrator-Abfrage wurde abgebrochen. Ohne sie lassen sich die Mods im Ordner \"Programme\" nicht neu installieren." : ex.Message;
-                }
-            }
-            catch (Exception ex) { fehler = ex.Message; }
+            string fehler = MitFortschritt(quelle.Ordner, true, "Mods neu installieren",
+                "BepInEx und alle Mods werden in " + VersionsName() + " neu installiert. Bitte das Spiel solange nicht starten.",
+                "Die Administrator-Abfrage wurde abgebrochen. Ohne sie lassen sich die Mods im Ordner \"Programme\" nicht neu installieren.");
 
             Neuladen();
             if (!string.IsNullOrEmpty(fehler))
@@ -363,32 +371,14 @@ namespace NineKingsLauncher
                 return false;
             }
 
-            string fehler = null;
-            try { ModInstallation.Kopieren(quelle.Ordner, _spiel); }
-            catch (UnauthorizedAccessException)
-            {
-                // Ordner unter "Programme": einmal Administratorrechte anfragen (UAC)
-                try
-                {
-                    var psi = new ProcessStartInfo(Application.ExecutablePath,
-                        "--installieren \"" + quelle.Ordner + "\" \"" + _spiel + "\"");
-                    psi.Verb = "runas";
-                    psi.UseShellExecute = true;
-                    using (var p = Process.Start(psi)) { p.WaitForExit(); }
-                }
-                catch (Win32Exception ex)
-                {
-                    fehler = ex.NativeErrorCode == 1223
-                        ? "Die Administrator-Abfrage wurde abgebrochen. Ohne sie lassen sich die Mods im Ordner \"Programme\" nicht installieren."
-                        : ex.Message;
-                }
-            }
-            catch (Exception ex) { fehler = ex.Message; }
+            string fehler = MitFortschritt(quelle.Ordner, false, "Mods installieren",
+                "BepInEx und alle Mods werden in " + VersionsName() + " installiert. Bitte das Spiel solange nicht starten.",
+                "Die Administrator-Abfrage wurde abgebrochen. Ohne sie lassen sich die Mods im Ordner \"Programme\" nicht installieren.");
 
             Neuladen();
-            if (fehler != null)
+            if (!string.IsNullOrEmpty(fehler))
                 MessageBox.Show(this, fehler, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            else if (ModInstallation.Installiert(_spiel))
+            else if (fehler == null && ModInstallation.Installiert(_spiel))
                 MessageBox.Show(this, "Die Mods sind in " + VersionsName() + " installiert.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             return ModInstallation.Installiert(_spiel);
         }

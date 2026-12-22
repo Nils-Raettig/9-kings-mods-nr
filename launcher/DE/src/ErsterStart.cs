@@ -90,29 +90,32 @@ namespace NineKingsLauncher
 
         private int S(float w) { return (int)Math.Round(w * _o.Faktor); }
 
-        private static int Hoehe(string text, Font f, int breite)
+        internal static int Hoehe(string text, Font f, int breite)
         {
             return TextRenderer.MeasureText(text, f, new Size(breite, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height + 2;
         }
 
-        private static void SetzeDoppelpuffer(Control c)
+        internal static void SetzeDoppelpuffer(Control c)
         {
             typeof(Control).GetProperty("DoubleBuffered", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(c, true, null);
         }
 
         private void BalkenMalen(object sender, PaintEventArgs e)
         {
-            var g = e.Graphics;
-            var r = _balken.ClientRectangle;
-            Color hg = _o.Spiel ? _o.Flaeche : SystemColors.Window;
-            Color fuell = _o.Spiel ? _o.Akzent : SystemColors.Highlight;
-            Color rand = _o.Spiel ? _o.Rand : SystemColors.ControlDark;
+            BalkenZeichnen(e.Graphics, _balken.ClientRectangle, _o, _anzeige);
+        }
+
+        internal static void BalkenZeichnen(Graphics g, Rectangle r, Optik o, float anzeige)
+        {
+            Color hg = o.Spiel ? o.Flaeche : SystemColors.Window;
+            Color fuell = o.Spiel ? o.Akzent : SystemColors.Highlight;
+            Color rand = o.Spiel ? o.Rand : SystemColors.ControlDark;
             using (var b = new SolidBrush(hg)) g.FillRectangle(b, r);
-            int w = (int)Math.Round((r.Width - 4) * Math.Max(0f, Math.Min(100f, _anzeige)) / 100f);
+            int w = (int)Math.Round((r.Width - 4) * Math.Max(0f, Math.Min(100f, anzeige)) / 100f);
             if (w > 0) using (var b = new SolidBrush(fuell)) g.FillRectangle(b, new Rectangle(2, 2, w, r.Height - 4));
             using (var p = new Pen(rand)) g.DrawRectangle(p, new Rectangle(0, 0, r.Width - 1, r.Height - 1));
-            string pz = ((int)_anzeige) + " %";
-            TextRenderer.DrawText(g, pz, _o.Klein, r, _o.Spiel ? (_anzeige > 50 ? _o.AkzentText : _o.Text) : (_anzeige > 50 ? SystemColors.HighlightText : SystemColors.ControlText),
+            string pz = ((int)anzeige) + " %";
+            TextRenderer.DrawText(g, pz, o.Klein, r, o.Spiel ? (anzeige > 50 ? o.AkzentText : o.Text) : (anzeige > 50 ? SystemColors.HighlightText : SystemColors.ControlText),
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         }
 
