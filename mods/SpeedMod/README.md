@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.5.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.5.1)
 
 Two independent speed rows, right in the game below the speed buttons at the top right:
 
@@ -27,7 +27,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.5.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.5.1 loaded.`
 
 ## Changing the steps
 

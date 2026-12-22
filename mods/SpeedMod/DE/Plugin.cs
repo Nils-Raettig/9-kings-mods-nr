@@ -9,6 +9,7 @@ using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace NineKingsSpeedMod;
@@ -18,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.5.0";
+    public const string Version = "1.5.1";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -201,6 +202,8 @@ public class SpeedController : MonoBehaviour
     private void LateUpdate()
     {
         _inCombat = IsInCombat();
+        // Nach den Farbübergängen der Knöpfe und nach dem Spiel: die Markierung hat immer das letzte Wort.
+        _panel.Mark(this);
         float factor = _inCombat ? CombatFactor : EffectFactor;
 
         // Spiel ist pausiert (Pausemenü, Pause-Knopf): nie anfassen.
@@ -345,15 +348,21 @@ internal class SpeedPanel
     private static readonly Color LabelActiveColor = new(1f, 1f, 1f, 0.95f);
     private static readonly Color LabelInactiveColor = new(0.62f, 0.66f, 0.66f, 0.55f);
 
+    private sealed class SpeedButton
+    {
+        public TMP_Text Text;
+        public Button Button;
+        public CanvasRenderer Renderer;
+        public bool Active;
+    }
+
     private GameObject _root;
     private Core.GameplayUI_ChangeSpeedView _view;
-    private readonly List<TMP_Text> _effectButtons = new();
-    private readonly List<TMP_Text> _combatButtons = new();
+    private readonly List<SpeedButton> _effectButtons = new();
+    private readonly List<SpeedButton> _combatButtons = new();
     private TMP_Text _effectLabel;
     private TMP_Text _combatLabel;
 
-    private int _lastEffect = -1, _lastCombat = -1;
-    private int _lastCombatState = -1;
     private float _nextLayout;
     private float _builtButtonHeight;
     private bool _loggedWaiting;
@@ -397,7 +406,6 @@ internal class SpeedPanel
         _effectButtons.Clear();
         _combatButtons.Clear();
         _effectLabel = _combatLabel = null;
-        _lastEffect = _lastCombat = _lastCombatState = -1;
     }
 
     public void TryBuild(SpeedController ctrl)
@@ -465,29 +473,52 @@ internal class SpeedPanel
         Plugin.Logger.LogInfo($"Knöpfe eingebaut (Schrift: {(reference != null && reference.font != null ? reference.font.name : "Standard")}, Größe {fontSize:0.#}).");
     }
 
+    /// <summary>
+    /// Färbt die gewählten Stufen weiß und alle anderen gedimmt. Prüft jedes Bild den wirklichen Zustand
+    /// statt nur Änderungen, damit die Markierung nicht verloren gehen kann.
+    /// </summary>
+    public void Mark(SpeedController ctrl)
+    {
+        if (!IsAlive()) return;
+        try
+        {
+            MarkRow(_effectButtons, ctrl.EffectIndex);
+            MarkRow(_combatButtons, ctrl.CombatIndex);
+            SetColor(_effectLabel, ctrl.InCombat ? LabelInactiveColor : LabelActiveColor);
+            SetColor(_combatLabel, ctrl.InCombat ? LabelActiveColor : LabelInactiveColor);
+        }
+        catch (Exception e)
+        {
+            Plugin.Logger.LogWarning("Markierung konnte nicht gesetzt werden: " + e.Message);
+            Destroy();
+        }
+    }
+
+    private static void MarkRow(List<SpeedButton> buttons, int selected)
+    {
+        // Der gewählte Knopf nimmt nicht am Farbübergang teil. Sonst würde Unity ihn abdunkeln, solange
+        // er gedrückt oder die Oberfläche des Spiels gesperrt ist (Farbe "Disabled": grau, halb durchsichtig).
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            var b = buttons[i];
+            bool active = i == selected;
+            if (b.Active != active)
+            {
+                b.Active = active;
+                b.Button.transition = active ? Selectable.Transition.None : Selectable.Transition.ColorTint;
+            }
+            SetColor(b.Text, active ? ActiveColor : InactiveColor);
+            if (active && b.Renderer.GetColor() != Color.white) b.Renderer.SetColor(Color.white);
+        }
+    }
+
+    private static void SetColor(TMP_Text text, Color color)
+    {
+        if (text.color != color) text.color = color;
+    }
+
     public void Refresh(SpeedController ctrl)
     {
-        if (ctrl.EffectIndex != _lastEffect)
-        {
-            _lastEffect = ctrl.EffectIndex;
-            for (int i = 0; i < _effectButtons.Count; i++)
-                _effectButtons[i].color = i == _lastEffect ? ActiveColor : InactiveColor;
-        }
-        if (ctrl.CombatIndex != _lastCombat)
-        {
-            _lastCombat = ctrl.CombatIndex;
-            for (int i = 0; i < _combatButtons.Count; i++)
-                _combatButtons[i].color = i == _lastCombat ? ActiveColor : InactiveColor;
-        }
-        int combatState = ctrl.InCombat ? 1 : 0;
-        if (combatState != _lastCombatState)
-        {
-            // Die Beschriftung der Reihe, die gerade wirkt, leuchtet.
-            _lastCombatState = combatState;
-            _effectLabel.color = ctrl.InCombat ? LabelInactiveColor : LabelActiveColor;
-            _combatLabel.color = ctrl.InCombat ? LabelActiveColor : LabelInactiveColor;
-        }
-
         // Das Spiel animiert/verschiebt seine Knöpfe gelegentlich: Position ab und zu nachführen.
         if (Time.realtimeSinceStartup >= _nextLayout)
         {
@@ -515,7 +546,15 @@ internal class SpeedPanel
             0f);
     }
 
-    private static TMP_Text BuildRow(GameObject parent, string label, List<float> levels, List<TMP_Text> buttons,
+    private static void Deselect()
+    {
+        // Den Knopf nicht als "ausgewählt" im EventSystem stehen lassen: Leertaste oder Enter würden ihn
+        // sonst später erneut auslösen und die Stufe ungefragt zurückstellen.
+        var es = EventSystem.current;
+        if (es != null) es.SetSelectedGameObject(null);
+    }
+
+    private static TMP_Text BuildRow(GameObject parent, string label, List<float> levels, List<SpeedButton> buttons,
         Action<int> onClick, TMP_Text reference, float fontSize)
     {
         var row = new GameObject("Row_" + label);
@@ -556,9 +595,13 @@ internal class SpeedPanel
             var nav = btn.navigation;
             nav.mode = Navigation.Mode.None; // kein "hängenbleibender" Auswahlzustand
             btn.navigation = nav;
-            btn.onClick.AddListener((UnityAction)new Action(() => onClick(index)));
+            btn.onClick.AddListener((UnityAction)new Action(() =>
+            {
+                onClick(index);
+                Deselect();
+            }));
 
-            buttons.Add(text);
+            buttons.Add(new SpeedButton { Text = text, Button = btn, Renderer = text.canvasRenderer });
         }
 
         return labelText;
