@@ -122,18 +122,18 @@ namespace NineKingsLauncher
             {
                 "NineKingsSpeedMod", new ModBeschreibung(
                     "Speed-Mod",
-                    "Drei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts, je 1x bis 50x: Effekttempo (Effekte vor dem Kampf, bis die Truppen aufgestellt sind), Kampftempo (der Kampf selbst) und Spieltempo (alles im Spiel).\n\n" +
-                    "Das Tempo multipliziert die Einstellung des Spiels. Tasten: F6 Effekte, F7 Kampf, F1 alles schneller, Shift = langsamer, F8 zurück auf 1x, F9 Konfig neu einlesen.",
+                    "Drei eigene Tempo-Reihen unter den Tempo-Knöpfen oben rechts, je 1x bis 50x: Effekttempo (Effekte vor dem Kampf, bis die Truppen aufgestellt sind), Kampftempo (der Kampf selbst) und Sonstiges Spiel (alles außerhalb von Effekten und Kampf).\n\n" +
+                    "Das Tempo multipliziert die Einstellung des Spiels. Tasten: F6 Effekte, F7 Kampf, F1 sonstiges Spiel, Shift = langsamer, F8 zurück auf 1x, F9 Konfig neu einlesen.",
                     "Drei Tempo-Reihen direkt im Spiel unter den Tempo-Knöpfen oben rechts:\n" +
                     "Effekttempo 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
                     "Kampftempo 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
-                    "Spieltempo 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
+                    "Sonstiges Spiel 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
                     "• Effekttempo wirkt ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben.\n" +
                     "• Kampftempo wirkt nur, während der Kampf stattfindet.\n" +
-                    "• Spieltempo beschleunigt alles im Spiel und überschreibt die beiden anderen. Bei 1x ist es aus.\n" +
+                    "• Sonstiges Spiel wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet.\n" +
                     "• Der Titel der Reihe, die gerade wirkt, leuchtet. Fährst du mit der Maus darauf, erscheint eine kurze Erklärung.\n" +
                     "• Die Mod multipliziert das Tempo des Spiels: Steht das Spiel auf \"Schnell\" und die Mod auf 5x, läuft es 5x so schnell wie \"Schnell\". Pause bleibt Pause.\n" +
-                    "• Tasten: F6 Effekttempo, F7 Kampftempo, F1 Spieltempo eine Stufe hoch, mit Shift jeweils runter, F8 alle auf die erste Stufe, F9 Konfig neu einlesen.\n" +
+                    "• Tasten: F6 Effekttempo, F7 Kampftempo, F1 Sonstiges Spiel eine Stufe hoch, mit Shift jeweils runter, F8 alle auf die erste Stufe, F9 Konfig neu einlesen.\n" +
                     "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
                     "• Darunter die Zeile SCHRIFT mit A- und A+: macht die Schrift der Tempo-Knöpfe kleiner oder größer.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.speedmod.cfg (eigene Stufen, Beschriftung, Größe, Position, Tasten).")

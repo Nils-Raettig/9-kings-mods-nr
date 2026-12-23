@@ -3,20 +3,20 @@
 Drei Tempo-Reihen, direkt im Spiel unter den Tempo-Knöpfen oben rechts:
 
 ```
-Effekttempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
-Kampftempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
- Spieltempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+    Effekttempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+     Kampftempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Sonstiges Spiel  1x 2x 3x 5x 10x 15x 20x 30x 50x
 ```
 
-Ein Klick auf eine Zahl stellt die Stufe ein. Die aktive Stufe leuchtet weiß, die anderen sind gedimmt, genau wie die Tempo-Pfeile des Spiels. Der Titel der Reihe, die gerade wirkt, leuchtet ebenfalls. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
+Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunklen Fläche, damit sie sich vom Spielfeld abheben. Die gewählte Stufe ist gelb auf einem eigenen grünen Feld, die anderen sind hellgrau. Der Titel der Reihe, die gerade wirkt, ist ebenfalls gelb. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
 
 | Reihe | Wann sie wirkt |
 |---|---|
 | **Effekttempo** | ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben |
 | **Kampftempo** | nur während des Kampfs, bis alle Gegner besiegt sind |
-| **Spieltempo** | beschleunigt alles im Spiel und überschreibt die beiden anderen Reihen; bei 1x ist es aus |
+| **Sonstiges Spiel** | nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet, z.B. beim Ausspielen der Karten oder beim Jubel nach dem Sieg |
 
-In der übrigen Zeit läuft das Spiel in seinem normalen Tempo. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
+Bei 1x lässt eine Reihe das normale Tempo des Spiels unverändert. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
 
 Tastatur geht weiterhin:
 
@@ -24,7 +24,7 @@ Tastatur geht weiterhin:
 |---|---|
 | **F6** | Effekttempo eine Stufe hoch |
 | **F7** | Kampftempo eine Stufe hoch |
-| **F1** | Spieltempo eine Stufe hoch |
+| **F1** | Sonstiges Spiel eine Stufe hoch |
 | **Shift + F6 / F7 / F1** | eine Stufe runter |
 | **F8** | alle drei zurück auf die erste Stufe |
 | **F9** | Konfigdatei neu einlesen, ohne Neustart |

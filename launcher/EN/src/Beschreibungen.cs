@@ -122,18 +122,18 @@ namespace NineKingsLauncher
             {
                 "NineKingsSpeedMod", new ModBeschreibung(
                     "Speed Mod",
-                    "Three extra speed rows below the speed buttons at the top right, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Game speed (everything).\n\n" +
-                    "The speed multiplies the game's setting. Keys: F6 effects, F7 battle, F1 everything faster, Shift = slower, F8 back to 1x, F9 reload config.",
+                    "Three extra speed rows below the speed buttons at the top right, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Rest of game (everything outside effects and battle).\n\n" +
+                    "The speed multiplies the game's setting. Keys: F6 effects, F7 battle, F1 rest of game, Shift = slower, F8 back to 1x, F9 reload config.",
                     "Three speed rows right in the game, below the speed buttons at the top right:\n" +
                     "Effect speed 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
                     "Battle speed 1x 2x 3x 5x 10x 15x 20x 30x 50x\n" +
-                    "Game speed 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
+                    "Rest of game 1x 2x 3x 5x 10x 15x 20x 30x 50x\n\n" +
                     "• Effect speed applies from the moment effects are applied before a battle until the troops have taken their positions.\n" +
                     "• Battle speed only applies while the battle takes place.\n" +
-                    "• Game speed speeds up everything in the game and overrides the other two. At 1x it is off.\n" +
+                    "• Rest of game only applies while no effects are being applied and no battle is taking place.\n" +
                     "• The title of the row currently in effect lights up. Point at it to see a short explanation.\n" +
                     "• The mod multiplies the game's speed: if the game is set to \"Fast\" and the mod to 5x, it runs 5x as fast as \"Fast\". Pause stays pause.\n" +
-                    "• Keys: F6 effect speed, F7 battle speed, F1 game speed one step up, with Shift one step down, F8 all to the first step, F9 reload config.\n" +
+                    "• Keys: F6 effect speed, F7 battle speed, F1 rest of game one step up, with Shift one step down, F8 all to the first step, F9 reload config.\n" +
                     "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
                     "• Below that the TEXT row with A- and A+: makes the text of the speed buttons smaller or larger.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.speedmod.cfg (own steps, labels, size, position, keys).")

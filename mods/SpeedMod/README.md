@@ -1,14 +1,14 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.7.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.8.0)
 
 Three speed rows, right in the game below the speed buttons at the top right:
 
 ```
 Effect speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
-  Game speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Rest of game  1x 2x 3x 5x 10x 15x 20x 30x 50x
 ```
 
-Click a number to set the step. The active step glows white, the others are dimmed, just like the game's speed arrows. The title of the row that currently applies glows too. The text uses the game's pixel font, and the buttons show and hide together with the game's speed display.
+Click a number to set the step. The rows sit on a dark panel so they stand out from the battlefield. The selected step is yellow on its own green field, the others are light gray. The title of the row that currently applies is yellow too. The text uses the game's pixel font, and the buttons show and hide together with the game's speed display.
 
 The mod multiplies the speed you set in the game. If the game is on "fast" and the mod on 5x, it runs 5 times as fast as "fast". Pause stays pause.
 
@@ -16,9 +16,9 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 |---|---|
 | **Effect speed** | from the moment effects are applied before a battle until the troops have taken their positions |
 | **Battle speed** | only while the battle takes place, until all enemies are defeated |
-| **Game speed** | speeds up everything in the game and overrides the other two rows; off at 1x |
+| **Rest of game** | only while no effects are being applied and no battle is taking place, e.g. while placing cards or when the units cheer after a victory |
 
-The rest of the time the game runs at its normal speed. Point at a row's title to see a short explanation.
+At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
 
 **Blessing highlight:** while the game is sped up, the highlight on tiles affected by a blessing stays visible as long as at normal speed (at most 4 real seconds).
 
@@ -28,7 +28,7 @@ The keyboard works too:
 |---|---|
 | **F6** | effect speed one step up |
 | **F7** | battle speed one step up |
-| **F1** | game speed one step up |
+| **F1** | rest of game one step up |
 | **Shift + F6 / F7 / F1** | one step down |
 | **F8** | all three back to the first step |
 | **F9** | reload the config file without restarting |
@@ -37,7 +37,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.7.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.8.0 loaded.`
 
 ## Changing the steps
 

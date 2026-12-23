@@ -48,11 +48,11 @@ VerschiebungY = 0
 
 [5 - Spieltempo]
 
-## Schaltet das Spieltempo eine Stufe hoch. Es beschleunigt alles im Spiel und überschreibt Effekttempo und Kampftempo. Bei 1x ist es aus. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
+## Schaltet die Reihe Sonstiges Spiel eine Stufe hoch. Sie wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
 Taste = F1
 
-## Beschleunigungsstufen für das ganze Spiel, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = aus).
+## Beschleunigungsstufen für das übrige Spiel, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo).
 Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 
 ## Text vor der Knopfreihe im Spiel.
-Beschriftung = Spieltempo
+Beschriftung = Sonstiges Spiel

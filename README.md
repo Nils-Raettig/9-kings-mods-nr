@@ -28,7 +28,7 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 | [Statistics](mods/Statistik) | `NineKingsStatistik.dll` | 1.22.0 | "Statistics" button in the main menu, the pause menu and the menu at the end of a run (or F4): level, highest win, runs, most years, unlocked perks and play time for each of the nine kings. Further pages show a ranking of the kings with enemies, damage, gold and most played card, and the Joker. |
 | [Perk Shelf](mods/Ablage) | `NineKingsAblage.dll` | 1.13.0 | Two shelves "Not" and "Maybe" in the perk selection before a run, so the long row stays easy to scan. |
 | [Low-PC Mode](mods/Notebook) | `NineKingsNotebook.dll` | 1.7.0 | Less graphics load for weak PCs and laptops: resolution scale, particles, frame rate limit and more on the "Performance" page. F3 toggles it live. |
-| [Speed Mod](mods/SpeedMod) | `NineKingsSpeedMod.dll` | 1.7.0 | Three extra speed rows, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Game speed (everything). |
+| [Speed Mod](mods/SpeedMod) | `NineKingsSpeedMod.dll` | 1.8.0 | Three extra speed rows, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Rest of game (everything outside effects and battle). |
 | [StutterFix](mods/RuckelFix) | `NineKingsRuckelFix.dll` | 1.0.0 | Fixes stutters in big late-game battles, where the game tries thousands of times to unlock an achievement and writes expensive log lines. |
 | [Save Backup](mods/Sicherung) | `NineKingsSicherung.dll` | 1.2.0 | Backs up your save automatically every time the game starts and saves. The launcher can restore the backups. |
 
