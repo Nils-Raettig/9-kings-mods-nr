@@ -14,6 +14,7 @@ namespace NineKingsLauncher
     internal sealed class Spielstand
     {
         public string Ordner;
+        public bool Defekt;         // von der Mod Spielstand-Sicherung markiert: Truppenwerte stehen auf 0
         public DateTime Zeit;
         public string Koenig = "?";
         public int Jahr = -1;
@@ -49,7 +50,7 @@ namespace NineKingsLauncher
 
         public static Spielstand Lesen(string ordner, string datei)
         {
-            var s = new Spielstand { Ordner = ordner };
+            var s = new Spielstand { Ordner = ordner, Defekt = ordner.EndsWith("_DEFEKT", StringComparison.OrdinalIgnoreCase) };
             if (datei == null) return s;
             s.Zeit = File.GetLastWriteTime(datei);
             try
@@ -80,6 +81,7 @@ namespace NineKingsLauncher
         {
             if (!Lesbar) return "unreadable";
             var teile = new List<string> { Koenig };
+            if (Defekt) teile.Add("broken, troops at 0");
             if (Jahr >= 0) teile.Add("Year " + Jahr);
             if (Leben >= 0) teile.Add(Leben == 1 ? "1 life" : Leben + " lives");
             if (Schwierigkeit != "") teile.Add(Schwierigkeit);
@@ -273,7 +275,7 @@ namespace NineKingsLauncher
             foreach (var s in liste.OrderByDescending(x => x.Zeit))
             {
                 var it = new ListViewItem(s.Zeit.ToString("yyyy-MM-dd  HH:mm:ss"));
-                it.SubItems.Add(s.Lesbar ? s.Koenig : "unreadable");
+                it.SubItems.Add(s.Lesbar ? s.Koenig + (s.Defekt ? " (broken)" : "") : "unreadable");
                 it.SubItems.Add(s.Jahr >= 0 ? s.Jahr.ToString() : "");
                 it.SubItems.Add(s.Leben >= 0 ? s.Leben.ToString() : "");
                 it.SubItems.Add(s.Schwierigkeit);

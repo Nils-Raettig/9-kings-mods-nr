@@ -105,6 +105,21 @@ namespace NineKingsLauncher
                     "Einstellungen: BepInEx\\config\\nils.ninekings.ruckelfix.cfg.")
             },
             {
+                "NineKingsSchutz", new ModBeschreibung(
+                    "Spielstand-Schutz",
+                    "Verhindert, dass ein Spielstand mit genullten Truppen deinen guten Spielstand überschreibt.\n\n" +
+                    "Stehen beim Speichern die Werte deiner Truppen auf 0, wird nicht gespeichert und im Spiel erscheint ein Hinweis. " +
+                    "Über das Hauptmenü und Fortsetzen lädst du dann den letzten guten Stand.",
+                    "Schützt deinen Durchgang davor, dass alle Truppenwerte auf 0 fallen und so gespeichert werden.\n\n" +
+                    "• Vor jedem Speichern prüft die Mod die Gesundheit aller Truppen, auch bei \"Speichern und beenden\".\n" +
+                    "• Stehen alle Truppen auf 0 oder ein Feld, das vorher noch Werte hatte, wird nicht gespeichert. Der letzte gute Spielstand bleibt unverändert.\n" +
+                    "• Im Spiel erscheint dann ein Hinweis. Geh ins Hauptmenü und setze den Durchgang fort, um den guten Stand zu laden.\n" +
+                    "• Der verhinderte Stand liegt zur Sicherheit im Unterordner Blockiert neben dem Spielstand, die fünf neuesten bleiben erhalten.\n" +
+                    "• An Werten, Karten und Kämpfen ändert die Mod nichts.\n" +
+                    "• Ergänzt die Spielstand-Sicherung, die ältere Stände aufbewahrt.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.schutz.cfg.")
+            },
+            {
                 "NineKingsSicherung", new ModBeschreibung(
                     "Spielstand-Sicherung",
                     "Sichert deinen Spielstand automatisch bei jedem Spielstart und jeder Speicherung, " +
@@ -116,6 +131,7 @@ namespace NineKingsLauncher
                     "• Ort: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, also direkt neben dem Spielstand des Spiels.\n" +
                     "• Die fünf neuesten Sicherungen bleiben erhalten, ältere werden automatisch entfernt.\n" +
                     "• Speicherungen, die sich nur in der Spielzeit unterscheiden (z.B. reines Neuladen), verdrängen keine ältere Sicherung.\n" +
+                    "• Stände, in denen die Truppenwerte auf 0 stehen, werden als defekt markiert. Sie zählen nicht mit und verdrängen keine gesunde Sicherung.\n" +
                     "\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.sicherung.cfg (z.B. wie viele Sicherungen behalten werden).")
             },

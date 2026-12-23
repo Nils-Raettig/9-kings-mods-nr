@@ -2,6 +2,7 @@
 // Legt bei jeder Speicherung des Spiels automatisch eine Kopie des Spielstands an
 // und behaelt die letzten N (Standard 5). Speicherungen, die sich nur in der
 // Spielzeit unterscheiden (z. B. mehrmaliges Neuladen), ersetzen keine Sicherung.
+// Stände, in denen die Truppenwerte auf 0 stehen, bekommen den Zusatz _DEFEKT und zählen nicht mit.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -13,7 +14,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.2.0")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.3.0")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -35,6 +36,8 @@ namespace NineKingsSicherung
             try
             {
                 Directory.CreateDirectory(ZielOrdner());
+                foreach (string n in Bestand.Markieren(ZielOrdner()))
+                    Log.LogWarning("Backup contains zeroed stats and no longer counts: " + n);
                 // Gleich beim Start sichern, bevor das Spiel den Stand neu schreibt.
                 Sichern("game start");
 
@@ -46,7 +49,7 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Save Backup 1.2.0 loaded. Keeping " + _anzahl.Value +
+                Log.LogInfo("9 Kings Save Backup 1.3.0 loaded. Keeping " + _anzahl.Value +
                             " backups in " + ZielOrdner());
             }
             catch (Exception ex)
@@ -98,7 +101,7 @@ namespace NineKingsSicherung
                     string snap = Path.Combine(_quelle, "GameSnapshot.json");
                     if (!File.Exists(snap)) return;
 
-                    string inhalt = LesenMitWiederholung(snap);
+                    string inhalt = Bestand.LesenMitWiederholung(snap);
                     if (inhalt == null || inhalt.Length < 100 || !inhalt.TrimEnd().EndsWith("}"))
                     {
                         Log.LogWarning("Save read incompletely, backup skipped.");
@@ -107,7 +110,7 @@ namespace NineKingsSicherung
 
                     string ziel = ZielOrdner();
                     Directory.CreateDirectory(ziel);
-                    List<string> ordner = Sicherungen(ziel);
+                    List<string> ordner = Bestand.Alle(ziel);
 
                     string kern = OhneSpielzeit(inhalt);
                     if (ordner.Count > 0)
@@ -120,6 +123,9 @@ namespace NineKingsSicherung
                     string welle = Wert(inhalt, "\"WaveNumber\":");
                     string name = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") +
                                   (welle != null ? "_Welle" + welle : "");
+                    Stand stand = Stand.Lesen(inhalt);
+                    bool defekt = stand != null && stand.AnzahlNull > 0 && stand.Defekt(Bestand.NeuesteGesunde(ziel));
+                    if (defekt) name += Bestand.Zusatz;
                     string neu = Path.Combine(ziel, name);
                     Directory.CreateDirectory(neu);
                     File.WriteAllText(Path.Combine(neu, "GameSnapshot.json"), inhalt, new UTF8Encoding(false));
@@ -128,54 +134,20 @@ namespace NineKingsSicherung
                         string q = Path.Combine(_quelle, f);
                         if (File.Exists(q))
                         {
-                            string t = LesenMitWiederholung(q);
+                            string t = Bestand.LesenMitWiederholung(q);
                             if (t != null) File.WriteAllText(Path.Combine(neu, f), t, new UTF8Encoding(false));
                         }
                     }
-                    Log.LogInfo("Save backed up (" + anlass + "): " + name);
+                    if (defekt) Log.LogWarning("The save contains zeroed stats (troops at 0). Backed up as " + name);
+                    else Log.LogInfo("Save backed up (" + anlass + "): " + name);
 
-                    ordner = Sicherungen(ziel);
-                    int behalten = Math.Max(1, _anzahl.Value);
-                    for (int i = 0; i < ordner.Count - behalten; i++)
-                    {
-                        Directory.Delete(ordner[i], true);
-                    }
+                    Bestand.Aufraeumen(ziel, _anzahl.Value);
                 }
                 catch (Exception ex)
                 {
                     Log.LogError("Backup failed: " + ex.Message);
                 }
             }
-        }
-
-        private static List<string> Sicherungen(string ziel)
-        {
-            List<string> l = new List<string>();
-            foreach (string d in Directory.GetDirectories(ziel))
-            {
-                string n = Path.GetFileName(d);
-                if (n.Length >= 19 && char.IsDigit(n[0]) && n[4] == '-') l.Add(d);
-            }
-            l.Sort(StringComparer.Ordinal);
-            return l;
-        }
-
-        private static string LesenMitWiederholung(string pfad)
-        {
-            for (int i = 0; i < 10; i++)
-            {
-                try
-                {
-                    using (FileStream fs = new FileStream(pfad, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-                    using (StreamReader sr = new StreamReader(fs, Encoding.UTF8))
-                        return sr.ReadToEnd();
-                }
-                catch (IOException)
-                {
-                    Thread.Sleep(200);
-                }
-            }
-            return null;
         }
 
         private static string OhneSpielzeit(string s)

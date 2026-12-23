@@ -1,0 +1,17 @@
+2	9 Kings Save Guard
+3	General
+5	true = a save in which the troops' stats have dropped to 0 does not overwrite the good save.
+7	true = the game shows a notice when a save was blocked. The log always records it.
+9	How many blocked saves are kept in the subfolder 'Blockiert' of the save folder. 0 = none.
+13	Saving cannot be intercepted (different game version?). The guard is off. 
+14	 loaded. Saves with zeroed stats are intercepted.
+15	Some troops have a value of 0, the rest are fine. Saving normally. 
+16	The save on disk already contains zeroed stats, saving normally. 
+17	Save blocked: the troops' stats are 0. Year 
+18	. The good save from year 
+19	 is kept.
+20	. There is no good save of this run yet.
+22	Save could not be checked, saving normally: 
+24	affected: 
+29	Blocked save not kept: 
+30	Notice cannot be shown: 

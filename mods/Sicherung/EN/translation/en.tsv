@@ -1,12 +1,14 @@
-2	9 Kings Save Backup
-3	General
-5	How many backups are kept (the newest).
-7	Target folder of the backups. Empty = subfolder 'Sicherungen' in the save folder in use (default: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, with a separate save the folder of this version)
-12	game start
-13	save
-15	9 Kings Save Backup 1.2.0 loaded. Keeping 
-16	 backups in 
-17	Backup could not start: 
-19	Save read incompletely, backup skipped.
-25	Save backed up (
-26	Backup failed: 
+4	9 Kings Save Backup
+5	General
+7	How many backups are kept (the newest).
+9	Target folder of the backups. Empty = subfolder 'Sicherungen' in the save folder in use (default: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, with a separate save the folder of this version)
+10	Backup contains zeroed stats and no longer counts: 
+11	game start
+12	save
+13	9 Kings Save Backup 1.3.0 loaded. Keeping 
+14	 backups in 
+15	Backup could not start: 
+22	Save read incompletely, backup skipped.
+28	The save contains zeroed stats (troops at 0). Backed up as 
+29	Save backed up (
+30	Backup failed: 

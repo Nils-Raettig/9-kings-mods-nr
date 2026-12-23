@@ -105,6 +105,21 @@ namespace NineKingsLauncher
                     "Settings: BepInEx\\config\\nils.ninekings.ruckelfix.cfg.")
             },
             {
+                "NineKingsSchutz", new ModBeschreibung(
+                    "Save Guard",
+                    "Prevents a save with zeroed troops from overwriting your good save.\n\n" +
+                    "If your troops' stats are 0 when the game saves, nothing is written and a notice appears in the game. " +
+                    "Go to the main menu and continue the run to load the last good save.",
+                    "Protects your run from having all troop stats drop to 0 and being saved that way.\n\n" +
+                    "• Before every save the mod checks the health of all troops, including \"Save and quit\".\n" +
+                    "• If all troops are at 0, or a plot that had values before is, nothing is saved. The last good save stays unchanged.\n" +
+                    "• A notice then appears in the game. Go to the main menu and continue the run to load the good save.\n" +
+                    "• The blocked save is kept in the subfolder Blockiert next to your save, the five newest remain.\n" +
+                    "• The mod changes nothing about stats, cards or battles.\n" +
+                    "• Complements Save Backup, which keeps older saves.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.schutz.cfg.")
+            },
+            {
                 "NineKingsSicherung", new ModBeschreibung(
                     "Save Backup",
                     "Backs up your save automatically every time the game starts and every time it saves, " +
@@ -116,6 +131,7 @@ namespace NineKingsLauncher
                     "• Location: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, right next to the game's save.\n" +
                     "• The five newest backups are kept, older ones are removed automatically.\n" +
                     "• Saves that differ only in play time (e.g. just reloading) don't push out an older backup.\n" +
+                    "• Saves in which the troops' stats are 0 are marked as broken. They don't count and never push out a healthy backup.\n" +
                     "\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.sicherung.cfg (e.g. how many backups are kept).")
             },
