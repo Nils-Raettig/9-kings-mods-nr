@@ -172,16 +172,21 @@ internal class BlessingMarks
         }
     }
 
-    // ---------- Ziele, die keine Felder sind (GUI-Koordinaten, y nach unten) ----------
+    // ---------- Ziele, die keine Felder sind ----------
+
+    private readonly SymbolMarks _symbols = new();
+
+    /// <summary>Münze und Brunnen in ihrer eigenen Form einfärben. Jedes Bild aufrufen, auch wenn nichts zu sehen sein soll.</summary>
+    public void UpdateSymbols(bool visible, Color color) => _symbols.Update(visible && Gold, visible && Pit, color);
+
+    // Handkarten: GUI-Koordinaten, y nach unten
 
     private bool _rectErrorLogged;
 
-    /// <summary>Rechtecke von Goldanzeige, Brunnen und Handkarten im aktuellen Bild.</summary>
-    public List<Rect> OtherRects(Camera cam)
+    /// <summary>Rechtecke der betroffenen Handkarten im aktuellen Bild.</summary>
+    public List<Rect> HandRects(Camera cam)
     {
         _rects.Clear();
-        if (Gold) Try(() => AddGold(cam));
-        if (Pit) Try(() => AddPit(cam));
         if (Hand) Try(() => AddHand(cam));
         return _rects;
     }
@@ -195,30 +200,6 @@ internal class BlessingMarks
             _rectErrorLogged = true;
             Plugin.Logger.LogWarning($"Ziel des Segens nicht markierbar: {e}");
         }
-    }
-
-    private void AddGold(Camera cam)
-    {
-        var view = GameplayUI.PlacingView;
-        if (view == null) return;
-        var text = view.m_CoinText;
-        if (text == null || !text.gameObject.activeInHierarchy) return;
-        // Der Text hängt unter dem Münzbild: beide zusammen einrahmen.
-        // Der Textrahmen kann schmaler sein als die Zahl, deshalb zählt die Fläche der Ziffern mit.
-        var rect = UiRect(text.rectTransform, cam);
-        if (TextRect(text, cam, out var digits)) rect = Union(rect, digits);
-        var coin = text.transform.parent == null ? null : text.transform.parent.TryCast<RectTransform>();
-        if (coin != null) rect = Union(rect, UiRect(coin, cam));
-        Add(rect, 0.12f);
-    }
-
-    private void AddPit(Camera cam)
-    {
-        var pit = Core.ThePit.Instance;
-        if (pit == null || !pit.gameObject.activeInHierarchy) return;
-        var r = pit.m_Renderer;
-        if (r == null || !r.enabled) return;
-        if (BadgeLogic.ProjectBounds(cam, r.bounds, out var rect)) Add(rect, 0.04f);
     }
 
     private void AddHand(Camera cam)
@@ -247,31 +228,11 @@ internal class BlessingMarks
         _rects.Add(r);
     }
 
-    private static Rect Union(Rect a, Rect b)
-        => Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
-
     private Rect UiRect(RectTransform t, Camera cam)
     {
         _corners ??= new Il2CppStructArray<Vector3>(4);
         t.GetWorldCorners(_corners);
         return ProjectCorners(t, cam);
-    }
-
-    /// <summary>Fläche der tatsächlich gezeichneten Zeichen eines Textes.</summary>
-    private bool TextRect(TMPro.TMP_Text text, Camera cam, out Rect rect)
-    {
-        rect = default;
-        var b = text.textBounds;
-        Vector3 mn = b.min, mx = b.max;
-        if (!(mx.x - mn.x > 0f) || !(mx.y - mn.y > 0f) || mx.x - mn.x > 5000f) return false; // noch kein Text gezeichnet
-        _corners ??= new Il2CppStructArray<Vector3>(4);
-        var t = text.rectTransform;
-        _corners[0] = t.TransformPoint(new Vector3(mn.x, mn.y, 0f));
-        _corners[1] = t.TransformPoint(new Vector3(mn.x, mx.y, 0f));
-        _corners[2] = t.TransformPoint(new Vector3(mx.x, mx.y, 0f));
-        _corners[3] = t.TransformPoint(new Vector3(mx.x, mn.y, 0f));
-        rect = ProjectCorners(t, cam);
-        return true;
     }
 
     /// <summary>Rechnet die Weltpunkte in _corners in ein Bildschirm-Rechteck um.</summary>

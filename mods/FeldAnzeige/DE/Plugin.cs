@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.32.0";
+    public const string Version = "3.33.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -272,7 +272,11 @@ public class FieldLevelBadges : MonoBehaviour
     private bool _lateErrorLogged;
     private void LateUpdate()
     {
-        try { PercentMode.LateUpdate(); }
+        try
+        {
+            PercentMode.LateUpdate();
+            _logic?.UpdateSymbols();
+        }
         catch (Exception e)
         {
             if (!_lateErrorLogged) { _lateErrorLogged = true; Plugin.Logger.LogError("Fehler in LateUpdate: " + e); }
@@ -1330,6 +1334,10 @@ internal class BadgeLogic
         }
     }
 
+    /// <summary>Münze und Brunnen bei ausstehendem Segen einfärben, unter denselben Bedingungen wie die übrigen Anzeigen.</summary>
+    public void UpdateSymbols()
+        => _blessing.UpdateSymbols(!_broken && _visible && !_inCombat && !_menuOpen, _cBlessing);
+
     public void OnGUI()
     {
         if (_broken || Event.current == null) return;
@@ -1352,7 +1360,7 @@ internal class BadgeLogic
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
                 DrawBlocked(plot, _cBlessing, 1f, 0.6f);
             }
-            foreach (var r in _blessing.OtherRects(cam)) DrawFrame(r, _cBlessing);
+            foreach (var r in _blessing.HandRects(cam)) DrawFrame(r, _cBlessing);
             foreach (var b in _blocked)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
@@ -1902,7 +1910,7 @@ internal class BadgeLogic
     /// <summary>Auf Feldern mit ausstehendem Segen kleiner zeichnen, damit der türkise Rand sichtbar bleibt.</summary>
     private float MarkSize(FieldBadge b) => _blessing.Contains(b.Area) ? 0.55f : 1f;
 
-    /// <summary>Rahmen mit leichter Füllung für Segen-Ziele, die keine Felder sind.</summary>
+    /// <summary>Rahmen mit leichter Füllung für Handkarten, die ein Segen betrifft.</summary>
     private void DrawFrame(Rect r, Color c)
     {
         r = Snap(r);

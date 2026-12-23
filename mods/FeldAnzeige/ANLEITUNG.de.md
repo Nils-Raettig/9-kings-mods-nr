@@ -22,7 +22,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
 - **Rote Felder beim Ziehen**: Solange du eine Karte mit gedrückter linker Maustaste aus der Hand ziehst, sind alle noch nicht freigeschalteten Felder rot unterlegt, passend zur Rautenform der Felder. Abschalten mit `NichtBelegbarMarkieren = false`, Farbe über `NichtBelegbar`.
-- **Türkise Segen-Markierung**: Hast du einen Segen gewählt, ist alles, was er betrifft, durchgehend türkis hervorgehoben, bis er eintrifft. Meist sind das Felder. Verändert der Segen dein Gold, ist die Goldanzeige eingerahmt, geht es um geopferte Karten, der Brunnen, und verdoppelt er Handkarten, die betroffenen Karten in deiner Hand. Der zusätzliche Segen durch den Erlass „Gnade“ wird genauso markiert. Abschalten mit `SegenMarkieren = false`, Farbe über `Segen`.
+- **Türkise Segen-Markierung**: Hast du einen Segen gewählt, ist alles, was er betrifft, durchgehend türkis hervorgehoben, bis er eintrifft. Meist sind das Felder. Verändert der Segen dein Gold, ist die Münze der Goldanzeige türkis, geht es um geopferte Karten, der Brunnen (beide in ihrer eigenen Form), und verdoppelt er Handkarten, die betroffenen Karten in deiner Hand. Der zusätzliche Segen durch den Erlass „Gnade“ wird genauso markiert. Abschalten mit `SegenMarkieren = false`, Farbe über `Segen`.
 - **Blaue Felder beim Erweitern**: Im Erweiterungsmodus (neue Felder freischalten) sind alle noch nicht freigeschalteten Felder blau unterlegt. Abschalten mit `ErweiterungMarkieren = false`, Farbe über `Erweiterung`.
 
 | Taste | Wirkung |
@@ -48,7 +48,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.32.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.33.0 geladen.`
 
 ## Einstellungen
 
@@ -84,7 +84,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.32.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.33.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
