@@ -59,8 +59,8 @@ namespace NineKingsLauncher
                     "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
                     "• Damage above 2.15 B: the game's counter stops there, the mod keeps counting.\n" +
                     "• Red effect: switch the red tint of the endless mode on and off directly in the game with \"Red effect\".\n" +
-                    "• Extra info on hover: for support buildings, the area below the info window shows what they have done so far, e.g. the gold of the vault, " +
-                    "the units from the farm, or how often, how strongly and on how many tiles the blacksmith raised the damage.\n" +
+                    "• Extra info on hover: for support buildings, the area below the info window always shows which effect they currently apply, how often and on how many tiles, " +
+                    "e.g. \"Damage +20 %, 3 times per year on 4 tiles\". Below that is what they have done so far.\n" +
                     "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. For the green ones, hovering over a tile or a hand card is enough. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +

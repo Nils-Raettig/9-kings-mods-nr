@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.37.0";
+    public const string Version = "3.38.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -215,7 +215,7 @@ internal class FieldSettings
         // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
         if (string.Equals(ColorSame.Value?.Trim(), "#3FD467", StringComparison.OrdinalIgnoreCase)) ColorSame.Value = SameGreen;
         ShowBuildingValues = config.Bind("2 - Anzeige", "GebaeudewerteAnzeigen", true,
-            "true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle). Bei Unterstützungsgebäuden steht dort, was sie bisher bewirkt haben (von der Mod mitgezählt, auch solange die Anzeige aus ist). Im Spiel umschaltbar mit dem Knopf \"Maus-Info\".");
+            "true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle). Bei Unterstützungsgebäuden steht dort immer, welchen Effekt sie zurzeit anwenden, wie oft und auf wie vielen Feldern, und was sie bisher bewirkt haben (von der Mod mitgezählt, auch solange die Anzeige aus ist). Im Spiel umschaltbar mit dem Knopf \"Maus-Info\".");
         MarkBlessing = config.Bind("2 - Anzeige", "SegenMarkieren", true,
             "true = nach der Wahl eines Segens ist alles, was er betrifft, türkis hervorgehoben, bis er eintrifft: Felder, die Goldanzeige, der Brunnen oder die Handkarten. Unabhängig vom Knopf \"Felder\".");
         ColorBlessing = config.Bind("3 - Farben", "Segen", "#19E6D2",

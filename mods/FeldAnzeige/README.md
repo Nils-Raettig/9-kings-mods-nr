@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.37.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.38.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -17,7 +17,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - The displays follow the camera when it moves or zooms. A display is at most twice as wide as the tile (`MaxBreite`).
 - **Readable damage numbers**: the damage number the game shows on the tiles is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1 M`, `2.15 B`, `1.23 T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
 - **Extra info on hover**: with the mouse over certain tiles, a small field below the game's info window shows more. From the game's own records: the fallen allies of the demon's altar, the permanently lost units of the ziggurat and the champion of the great hall. Switch it with the button **"Hover info"** or `GebaeudewerteAnzeigen`.
-- **What support buildings have done**: the game keeps no totals for this, so the mod counts and shows them in the same field: gold earned (vault), units added on how many tiles (farm, cemetery), how often how many tiles were boosted and how much each tile gained in total (blacksmith, forest, beacon, temple, camp, scout tower, quarry, mangler, recycler, wall maker), effects granted and attempts (library), buildings upgraded and gold spent (shrine), cards created (trashmaker), boosts and levels passed on (amplifier). Boosts multiply in the game, therefore the gain is given per tile (`Damage per tile: +60 % to +410 %`) and not as a sum of percentages. Counting starts with version 3.36.0, continues while the display is off, and is stored in the save. It ends when the building is removed.
+- **Effects of support buildings**: with the mouse over any support building, the same field always shows two things. **Now** is the effect it applies at the moment, how often per year and on how many tiles, e.g. `Now: Damage +20 %, 3 times per year on 4 tiles`. **So far** is what the mod has counted, e.g. `So far: 24 times on 5 tiles` and `Damage per tile: +60 % to +410 %`, or `not applied yet`. Buildings that work permanently (cauldron, warehouse) show their effect and the number of tiles. Boosts multiply in the game, therefore the gain is given per tile and not as a sum of percentages. Counting starts with version 3.36.0, continues while the display is off, and is stored in the save. It ends when the building is removed.
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the tiles and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100 % = the tile with the highest value in that category**, so `Damage: 42 %` means 42 % of the damage of your strongest tile. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
 - **Damage above 2.15 billion**: the game counts damage per tile only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4 B` or `1.23 T`, also for the percentage view. After loading a save, the last battle shows at most the game's own value again.
 - **Only on the normal map**: as soon as effects are applied before a battle, the displays hide by themselves. They come back after the battle and the card selection. If you switched them off by hand, they stay off.
@@ -49,7 +49,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.37.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.38.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -90,7 +90,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.37.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.38.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
