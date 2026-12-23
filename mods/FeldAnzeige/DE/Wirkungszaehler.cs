@@ -104,7 +104,7 @@ internal static class Wirkungszaehler
     private sealed class Ziel
     {
         public int Treffer;                                  // wie oft verstärkt
-        public long Truppen;                                 // hinzugefügt (Zerfleischer: gefressen, negativ)
+        public long Truppen;                                 // hinzugefügt (Zerfleischer: gefressen, negativ; Schrein und Verstärker: Stufen)
         public readonly Dictionary<int, double> Summe = new(); // Wert -> Faktor bzw. Summe
     }
 
@@ -123,11 +123,13 @@ internal static class Wirkungszaehler
     {
         public Stand Stand;
         public Art Art;
+        public bool StufeGezaehlt;                           // Schrein: Folgestufen gehören dem Verstärker
     }
 
     private static readonly Dictionary<IntPtr, Stand> _staende = new(); // Feld -> Stand
     private static readonly Dictionary<IntPtr, string> _klassen = new();
     private static readonly Stack<Lauf> _laeufe = new();                 // laufende Auslösungen (das Lager löst andere aus)
+    private static KingdomArea _letzteStufe;                             // zuletzt aufgestiegenes Feld
     private static int _laufBild, _vergleichBild = -1;
 
     private static IntPtr _durchlauf, _felderArray;
@@ -150,6 +152,8 @@ internal static class Wirkungszaehler
                      typeof(Vault), typeof(Library), typeof(Workshop), typeof(Trashmaker)
                  })
             if (Patch(h, t, "WaveBeginOnceEffect_OneShot", nameof(VorAusloesung), nameof(NachAusloesung))) n++;
+        Patch(h, typeof(KingdomArea), "LevelUpInternal", nameof(VorStufe), null);
+        Patch(h, typeof(KingdomArea), "ForceLevelUp", nameof(VorStufe), null);
         bool weitergabe = Patch(h, typeof(KingdomArea), "PreProcessBoost", nameof(VorVerstaerkung), null)
                           & Patch(h, typeof(Building), "CheckAchievement_Taylorism", nameof(BeiWirkung), null);
         Plugin.Logger.LogInfo($"Wirkung der Unterstützungsgebäude wird mitgezählt ({n} Gebäudearten, Verstärker: {(weitergabe ? "ja" : "nein")}).");
@@ -223,10 +227,42 @@ internal static class Wirkungszaehler
             if (lauf.Stand == null) return;
             // Ohne vorherige Verstärkung hat der Verstärker eine Stufe weitergegeben.
             bool verstaerkt = _vergleichBild == Time.frameCount && Verbuchen(lauf);
-            if (!verstaerkt) lauf.Stand.Erfolge++;
+            if (!verstaerkt)
+            {
+                lauf.Stand.Erfolge++;
+                StufeVerbuchen(lauf.Stand);
+            }
             lauf.Stand.Geaendert = true;
         }
         catch (Exception e) { Melden(e); }
+    }
+
+    // Vor jedem Aufstieg. Der Verstärker meldet sich erst danach und nennt sein Ziel nicht, deshalb wird es hier gemerkt.
+    private static void VorStufe(KingdomArea __instance)
+    {
+        try
+        {
+            _letzteStufe = __instance;
+            if (!Laeuft) return;
+            var lauf = _laeufe.Peek();
+            if (lauf.Art != Art.Ausbau || lauf.StufeGezaehlt || lauf.Stand == null) return;
+            lauf.StufeGezaehlt = true;
+            StufeVerbuchen(lauf.Stand);
+        }
+        catch (Exception e) { Melden(e); }
+    }
+
+    private static void StufeVerbuchen(Stand s)
+    {
+        if (_letzteStufe == null) return;
+        FelderHolen();
+        for (int i = 0; i < _felder.Length; i++)
+        {
+            if (_felder[i] == null || _felder[i].Pointer != _letzteStufe.Pointer) continue;
+            ZielFeld(s, i).Truppen++;
+            s.Geaendert = true;
+            return;
+        }
     }
 
     private static bool Laeuft => _laeufe.Count > 0 && _laufBild == Time.frameCount;
@@ -258,8 +294,7 @@ internal static class Wirkungszaehler
         return lauf;
     }
 
-    /// <summary>Jetzigen Zustand aller Felder als Vergleich festhalten.</summary>
-    private static void Merken()
+    private static void FelderHolen()
     {
         var areas = KingdomAreaManager.areas;
         IntPtr p = areas == null ? IntPtr.Zero : areas.Pointer;
@@ -270,6 +305,12 @@ internal static class Wirkungszaehler
             _verstaerkung = new Boost[_felder.Length];
             _einheiten = new int[_felder.Length];
         }
+    }
+
+    /// <summary>Jetzigen Zustand aller Felder als Vergleich festhalten.</summary>
+    private static void Merken()
+    {
+        FelderHolen();
         for (int i = 0; i < _felder.Length; i++)
         {
             var a = _felder[i];
@@ -345,7 +386,7 @@ internal static class Wirkungszaehler
                 };
                 bool addiert = Werte[w].Addiert;
                 if (double.IsNaN(d) || double.IsInfinity(d) || d <= (addiert ? 1e-9 : 1 + 1e-9)) continue; // nur Zuwachs
-                if (lauf.Stand == null || lauf.Art is not (Art.Verstaerkung or Art.Verstaerker)) return true;
+                if (lauf.Stand == null || lauf.Art is not (Art.Verstaerkung or Art.Verstaerker or Art.Effekte)) return true;
                 ziel ??= ZielFeld(lauf.Stand, feld);
                 double bisher = ziel.Summe.TryGetValue(w, out double s) ? s : addiert ? 0 : 1;
                 double summe = addiert ? bisher + d : bisher * d;
@@ -380,6 +421,7 @@ internal static class Wirkungszaehler
                 _laeufe.Clear();
                 _felderArray = IntPtr.Zero;
                 _felder = Array.Empty<KingdomArea>();
+                _letzteStufe = null;
                 return;
             }
             foreach (var s in _staende.Values)
@@ -458,51 +500,84 @@ internal static class Wirkungszaehler
 
     // ---------- Anzeige ----------
 
-    /// <summary>Hängt die Zeilen zum Gebäude auf diesem Feld an. Hat es noch nichts bewirkt, kommt nichts hinzu.</summary>
+    /// <summary>
+    /// Hängt die Zeilen zum Gebäude auf diesem Feld an: "Aktuell" nennt Wirkung, Häufigkeit und Felder nach heutigem Stand,
+    /// "Bisher" das Mitgezählte. Beide stehen bei jedem Unterstützungsgebäude da, auch wenn noch nichts gezählt ist.
+    /// </summary>
     public static void Zeilen(KingdomArea feld, List<string> zeilen)
     {
+        var gebaeude = feld.GetFirstAlive();
+        string klasse = gebaeude == null ? null : Klasse(gebaeude);
         var s = Holen(feld, null, false);
-        if (s == null || !Gebaeude.TryGetValue(s.Klasse, out var art)) return;
-        switch (art)
+        if (s != null && klasse != null && s.Klasse != klasse) s = null;
+
+        string aktuell = null;
+        if (gebaeude != null)
         {
-            case Art.Gold:
-                if (s.Gold > 0) zeilen.Add(T("Erwirtschaftetes Gold: ", "Gold earned: ") + Zahl(s.Gold));
-                break;
-            case Art.Truppen:
-                var mit = s.Ziele.Values.Where(z => z.Truppen > 0).ToList();
-                if (mit.Count > 0)
-                    zeilen.Add(T("Einheiten hinzugefügt: ", "Units added: ") + Zahl(mit.Sum(z => (double)z.Truppen)) + AufFeldern(mit.Count));
-                break;
-            case Art.Effekte:
-                if (s.Ausloesungen > 0)
-                    zeilen.Add(T("Effekte verteilt: ", "Effects granted: ") + Zahl(s.Erfolge)
-                               + T($" bei {Zahl(s.Ausloesungen)} {(s.Ausloesungen == 1 ? "Versuch" : "Versuchen")}", $" in {Zahl(s.Ausloesungen)} {(s.Ausloesungen == 1 ? "attempt" : "attempts")}"));
-                break;
-            case Art.Ausbau:
-                if (s.Erfolge > 0) zeilen.Add(T("Gebäude ausgebaut: ", "Buildings upgraded: ") + Mal(s.Erfolge));
-                if (s.Gold > 0) zeilen.Add(T("Dafür ausgegebenes Gold: ", "Gold spent: ") + Zahl(s.Gold));
-                break;
-            case Art.Karten:
-                if (s.Erfolge > 0) zeilen.Add(T("Erzeugte Karten: ", "Cards created: ") + Zahl(s.Erfolge));
-                break;
-            case Art.Verstaerker:
-                Verstaerkungen(s, T("Verstärkung weitergegeben: ", "Boosts passed on: "), zeilen);
-                if (s.Erfolge > 0) zeilen.Add(T("Stufen weitergegeben: ", "Levels passed on: ") + Zahl(s.Erfolge));
-                break;
-            default:
-                double gefressen = -s.Ziele.Values.Sum(z => (double)Math.Min(0, z.Truppen));
-                if (gefressen > 0) zeilen.Add(T("Gefressene Einheiten: ", "Units eaten: ") + Zahl(gefressen));
-                Verstaerkungen(s, T("Verstärkt: ", "Boosted: "), zeilen);
-                break;
+            try { aktuell = Wirkung.Aktuell(feld, gebaeude, klasse); }
+            catch (Exception e) { Melden(e); }
         }
+        if (aktuell != null) zeilen.Add(T("Aktuell: ", "Now: ") + aktuell);
+        if (!Gebaeude.TryGetValue(klasse ?? s?.Klasse ?? "", out var art)) return;
+        // Türme verstärken nur mit dem passenden Erlass, der Friedhof ebenso: ohne Wirkung und ohne Zählung nichts anzeigen
+        if (s != null || aktuell != null) Bisher(s, art, zeilen);
     }
 
-    // "Verstärkt: 24-mal auf 5 Feldern", dann je Wert "Schaden je Feld: +60 % bis +410 %"
-    private static void Verstaerkungen(Stand s, string anfang, List<string> zeilen)
+    private static void Bisher(Stand s, Art art, List<string> zeilen)
+    {
+        string anfang = T("Bisher: ", "So far: ");
+        int vorher = zeilen.Count;
+        if (s != null)
+            switch (art)
+            {
+                case Art.Gold:
+                    if (s.Gold > 0) zeilen.Add(anfang + Mal(s.Ausloesungen) + ", " + Zahl(s.Gold) + T(" Gold", " gold"));
+                    break;
+                case Art.Truppen:
+                {
+                    double summe = s.Ziele.Values.Sum(z => (double)Math.Max(0, z.Truppen));
+                    if (summe > 0) zeilen.Add(anfang + Mal(s.Erfolge) + AufFeldern(s.Ziele.Values.Count(z => z.Truppen > 0)) + ", " + Einheiten(summe));
+                    break;
+                }
+                case Art.Effekte:
+                    if (s.Ausloesungen == 0) break;
+                    zeilen.Add(anfang + Mal(s.Erfolge) + AufGezaehlten(s.Ziele.Values.Count(z => z.Treffer > 0)) + ", "
+                               + Zahl(s.Ausloesungen) + (s.Ausloesungen == 1 ? T(" Versuch", " attempt") : T(" Versuche", " attempts")));
+                    WerteJeFeld(s, zeilen);
+                    break;
+                case Art.Ausbau:
+                    if (s.Erfolge > 0)
+                        zeilen.Add(anfang + Mal(s.Erfolge) + AufGezaehlten(s.Ziele.Values.Count(z => z.Truppen > 0))
+                                   + (s.Gold > 0 ? T(", ausgegeben: ", ", spent: ") + Zahl(s.Gold) + T(" Gold", " gold") : ""));
+                    break;
+                case Art.Karten:
+                    if (s.Erfolge > 0) zeilen.Add(anfang + Zahl(s.Erfolge) + (s.Erfolge == 1 ? T(" Karte", " card") : T(" Karten", " cards")));
+                    break;
+                case Art.Verstaerker:
+                    Verstaerkungen(s, anfang + T("Verstärkung ", "boosts "), "", zeilen);
+                    if (s.Erfolge > 0)
+                        zeilen.Add(anfang + T("Stufen ", "levels ") + Mal(s.Erfolge) + AufGezaehlten(s.Ziele.Values.Count(z => z.Truppen > 0)));
+                    break;
+                default:
+                    double gefressen = -s.Ziele.Values.Sum(z => (double)Math.Min(0, z.Truppen));
+                    Verstaerkungen(s, anfang, gefressen > 0 ? ", " + Einheiten(gefressen) + T(" gefressen", " eaten") : "", zeilen);
+                    break;
+            }
+        if (zeilen.Count == vorher) zeilen.Add(anfang + T("noch nicht angewendet", "not applied yet"));
+    }
+
+    // "Bisher: 24-mal auf 5 Feldern", dann je Wert "Schaden je Feld: +60 % bis +410 %"
+    private static void Verstaerkungen(Stand s, string anfang, string ende, List<string> zeilen)
     {
         var ziele = s.Ziele.Values.Where(z => z.Treffer > 0).ToList();
         if (ziele.Count == 0) return;
-        zeilen.Add(anfang + Mal(ziele.Sum(z => z.Treffer)) + AufFeldern(ziele.Count));
+        zeilen.Add(anfang + Mal(ziele.Sum(z => z.Treffer)) + AufFeldern(ziele.Count) + ende);
+        WerteJeFeld(s, zeilen);
+    }
+
+    private static void WerteJeFeld(Stand s, List<string> zeilen)
+    {
+        var ziele = s.Ziele.Values.Where(z => z.Treffer > 0).ToList();
         for (int w = 0; w < Werte.Length; w++)
         {
             var summen = ziele.Where(z => z.Summe.ContainsKey(w)).Select(z => z.Summe[w]).ToList();
@@ -526,6 +601,9 @@ internal static class Wirkungszaehler
 
     private static string T(string de, string en) => Spielsprache.Deutsch ? de : en;
     private static string Zahl(double v) => PercentMode.FormatNumber(v);
-    private static string Mal(int n) => Zahl(n) + T("-mal", n == 1 ? " time" : " times");
-    private static string AufFeldern(int n) => T(n == 1 ? " auf 1 Feld" : $" auf {n} Feldern", n == 1 ? " on 1 tile" : $" on {n} tiles");
+    internal static string Mal(long n) => Zahl(n) + T("-mal", n == 1 ? " time" : " times");
+    internal static string AufFeldern(int n) => T(n == 1 ? " auf 1 Feld" : $" auf {n} Feldern", n == 1 ? " on 1 tile" : $" on {n} tiles");
+    // Stände aus 3.36 und 3.37 kennen hier noch keine Felder
+    private static string AufGezaehlten(int n) => n > 0 ? AufFeldern(n) : "";
+    private static string Einheiten(double n) => Zahl(n) + (n == 1 ? T(" Einheit", " unit") : T(" Einheiten", " units"));
 }

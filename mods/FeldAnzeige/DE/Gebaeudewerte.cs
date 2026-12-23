@@ -43,6 +43,7 @@ internal class Gebaeudewerte
                 var a = areas[i];
                 if (a == null || !a.m_IsMouseOver || !a.Unlocked || !a.HasPlaced) continue;
                 Lesen(a);
+                Wirkungszaehler.Zeilen(a, Zeilen);
                 if (Zeilen.Count > 0) Feld = a;
                 return;
             }
@@ -75,8 +76,6 @@ internal class Gebaeudewerte
             string champion = Champion(werte["GreatHallChampionCard"]);
             if (!string.IsNullOrEmpty(champion)) Zeilen.Add("Champion: " + champion);
         }
-
-        Wirkungszaehler.Zeilen(a, Zeilen);
     }
 
     private string Champion(string intern)

@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.37.0";
+    public const string Version = "3.38.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -215,7 +215,7 @@ internal class FieldSettings
         // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
         if (string.Equals(ColorSame.Value?.Trim(), "#3FD467", StringComparison.OrdinalIgnoreCase)) ColorSame.Value = SameGreen;
         ShowBuildingValues = config.Bind("2 - Display", "GebaeudewerteAnzeigen", true,
-            "true = with the mouse over a tile for which the game keeps a running value, it is shown next to the info window: fallen allies (demon's altar), permanently lost units (ziggurat), champion (great hall). For support buildings it shows what they have done so far (counted by the mod, even while this is off). Can be switched in the game with the \"Hover info\" button.");
+            "true = with the mouse over a tile for which the game keeps a running value, it is shown next to the info window: fallen allies (demon's altar), permanently lost units (ziggurat), champion (great hall). For support buildings it always shows which effect they currently apply, how often and on how many tiles, and what they have done so far (counted by the mod, even while this is off). Can be switched in the game with the \"Hover info\" button.");
         MarkBlessing = config.Bind("2 - Display", "SegenMarkieren", true,
             "true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.");
         ColorBlessing = config.Bind("3 - Colours", "Segen", "#19E6D2",
