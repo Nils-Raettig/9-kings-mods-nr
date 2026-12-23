@@ -71,6 +71,21 @@ namespace NineKingsLauncher
                     "Einstellungen: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. Die Mod liest nur aus und ändert nichts am Spielverlauf.")
             },
             {
+                "NineKingsKartenverlauf", new ModBeschreibung(
+                    "Kartenverlauf",
+                    "Schreibt zu jeder gespielten Karte und jedem Erlass Jahr, Zielfeld und die Werte davor und danach mit. " +
+                    "Je Durchgang entsteht eine Tabelle für Excel.\n\n" +
+                    "Die Tabellen liegen in AppData\\LocalLow\\SadSocket\\9Kings\\Kartenverlauf. Am Spielstand ändert die Mod nichts.",
+                    "Schreibt mit, was jede Karte und jeder Erlass gebracht hat. So siehst du später, womit deine Werte am stärksten gestiegen sind.\n\n" +
+                    "• Jeder Durchgang bekommt eine eigene Tabelle, die sich mit Excel öffnen lässt.\n" +
+                    "• Je geändertem Wert eine Zeile: Jahr, Karte oder Erlass, Zielfeld, betroffenes Feld, Wert davor, Wert danach und Faktor.\n" +
+                    "• Verbessert eine Karte oder ein Erlass mehrere Felder, stehen alle betroffenen Felder unter derselben Nummer.\n" +
+                    "• Was sich ohne Karte ändert, z.B. durch Gebäude vor dem Kampf, steht getrennt unter \"Dazwischen\".\n" +
+                    "• Nach dem Laden geht der Verlauf weiter. Lädst du einen älteren Stand, verschwinden die danach gespielten Karten aus der Tabelle.\n" +
+                    "• Ort: der Ordner Kartenverlauf im genutzten Spielstand-Ordner, normalerweise C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Kartenverlauf.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.kartenverlauf.cfg. Die Mod liest nur mit und ändert nichts am Spielstand oder am Spielverlauf.")
+            },
+            {
                 "NineKingsNotebook", new ModBeschreibung(
                     "Low-PC-Modus (Leistung)",
                     "Weniger Grafiklast für schwache Rechner und Notebooks. Standardmäßig ändert die Mod nichts.\n\n" +

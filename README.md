@@ -2,7 +2,7 @@
 
 🇩🇪 [Deutsche Version](README.de.md)
 
-Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Every mod and the launcher come in an English and a German version.
+Eight mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Every mod and the launcher come in an English and a German version.
 
 > [!IMPORTANT]
 > **Made for single player.** Please turn the mods off before you play multiplayer. The Speed Mod in particular has no place there.
@@ -32,6 +32,7 @@ Seven mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 | [Speed Mod](mods/SpeedMod) | `NineKingsSpeedMod.dll` | 1.8.0 | Three extra speed rows, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Rest of game (everything outside effects and battle). |
 | [StutterFix](mods/RuckelFix) | `NineKingsRuckelFix.dll` | 1.0.0 | Fixes stutters in big late-game battles, where the game tries thousands of times to unlock an achievement and writes expensive log lines. |
 | [Save Backup](mods/Sicherung) | `NineKingsSicherung.dll` | 1.2.0 | Backs up your save automatically every time the game starts and saves. The launcher can restore the backups. |
+| [Card History](mods/Kartenverlauf) | `NineKingsKartenverlauf.dll` | 1.0.0 | Records the year, the target tile and the values of all affected tiles before and after for every card played and every decree picked, in one table for Excel per run. |
 
 There is also [`NineKingsSpielstandOrdner.dll`](mods/SpielstandOrdner) (1.0.0), a small helper mod of the launcher for separate saves per game version. It does not appear in the mod list.
 

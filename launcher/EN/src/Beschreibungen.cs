@@ -71,6 +71,21 @@ namespace NineKingsLauncher
                     "Settings: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. The mod only reads and changes nothing about how the game plays.")
             },
             {
+                "NineKingsKartenverlauf", new ModBeschreibung(
+                    "Card History",
+                    "Records the year, the target tile and the values before and after for every card you play and every decree you pick. " +
+                    "Each run gets a table for Excel.\n\n" +
+                    "The tables are in AppData\\LocalLow\\SadSocket\\9Kings\\Kartenverlauf. The mod changes nothing in your save.",
+                    "Records what every card and every decree gave you, so you can see later what raised your values the most.\n\n" +
+                    "• Every run gets its own table that opens in Excel.\n" +
+                    "• One row per changed value: year, card or decree, target tile, affected tile, value before, value after and factor.\n" +
+                    "• If a card or decree improves several tiles, all affected tiles are listed under the same number.\n" +
+                    "• Whatever changes without a card, e.g. through buildings before the battle, is listed separately as \"In between\".\n" +
+                    "• After loading, the history continues. If you load an older state, the cards played after it disappear from the table.\n" +
+                    "• Location: the Kartenverlauf folder in the save folder in use, normally C:\\Users\\<name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Kartenverlauf.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.kartenverlauf.cfg. The mod only reads and changes nothing about your save or how the game plays.")
+            },
+            {
                 "NineKingsNotebook", new ModBeschreibung(
                     "Low-PC Mode (Performance)",
                     "Less graphics load for weak PCs and laptops. By default the mod changes nothing.\n\n" +

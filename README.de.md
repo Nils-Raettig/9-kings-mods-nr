@@ -2,7 +2,7 @@
 
 🇬🇧 [English version](README.md)
 
-Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
+Acht Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
 
 > [!IMPORTANT]
 > **Für den Einzelspielermodus gemacht.** Bitte schalte die Mods aus, bevor du im Mehrspielermodus spielst. Vor allem die Speed-Mod hat dort nichts zu suchen.
@@ -20,6 +20,7 @@ Sieben Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, d
 | Speed-Mod | `NineKingsSpeedMod.dll` | 1.8.0 | Drei eigene Tempo-Reihen, je 1x bis 50x: Effekttempo (Effekte vor dem Kampf, bis die Truppen aufgestellt sind), Kampftempo (der Kampf selbst) und Sonstiges Spiel (alles außerhalb von Effekten und Kampf). |
 | RuckelFix | `NineKingsRuckelFix.dll` | 1.0.0 | Behebt Ruckler in großen Lategame-Kämpfen, in denen das Spiel tausendfach einen Erfolg freizuschalten versucht und teure Log-Zeilen schreibt. |
 | Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.2.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung. Der Launcher kann die Sicherungen wiederherstellen. |
+| Kartenverlauf | `NineKingsKartenverlauf.dll` | 1.0.0 | Schreibt zu jeder gespielten Karte und jedem Erlass Jahr, Zielfeld und die Werte aller betroffenen Felder davor und danach mit, je Durchgang in einer Tabelle für Excel. |
 
 Dazu kommt `NineKingsSpielstandOrdner.dll` (1.0.0), eine kleine Hilfs-Mod des Launchers für getrennte Spielstände je Spielversion. Sie taucht nicht in der Mod-Liste auf.
 

@@ -1,0 +1,12 @@
+2	Card
+3	Decree
+4	Saving
+5	Loading
+6	History: 
+7	Reading values
+21	9 Kings Card History
+22	1 - History
+24	Folder for the history. Empty = subfolder 'Kartenverlauf' in the save folder in use (default: AppData\\LocalLow\\SadSocket\\9Kings\\Kartenverlauf).
+26	true = the table also contains what changed between the cards, e.g. through buildings before the battle. The raw data always contains it.
+28	Table not writable, will be caught up with the next entry: 
+30	The card history could not start: 

@@ -1,0 +1,11 @@
+## Diese Datei legt die Mod beim ersten Start selbst an unter:
+## <Spielordner>\BepInEx\config\nils.ninekings.kartenverlauf.cfg
+## Hier nur als Vorschau. Änderungen dort machen, sie wirken nach einem Neustart des Spiels.
+
+[1 - Verlauf]
+
+## Ordner für den Verlauf. Leer = Unterordner 'Kartenverlauf' im genutzten Spielstand-Ordner (Standard: AppData\LocalLow\SadSocket\9Kings\Kartenverlauf).
+Ordner = 
+
+## true = die Tabelle enthält auch, was sich zwischen den Karten geändert hat, z.B. durch Gebäude vor dem Kampf. In den Rohdaten steht es immer.
+AenderungenDazwischen = true

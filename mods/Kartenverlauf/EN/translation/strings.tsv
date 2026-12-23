@@ -1,0 +1,175 @@
+1	Erfassung.cs	Speichern und beenden
+2	Erfassung.cs	Karte
+3	Erfassung.cs	Erlass
+4	Erfassung.cs	Speichern
+5	Erfassung.cs	Laden
+6	Erfassung.cs	Verlauf: 
+7	Erfassung.cs	Messung
+8	Kartennamen.cs	Building_Farm
+9	Kartennamen.cs	Bauernhof
+10	Kartennamen.cs	(Clone)
+11	Kartennamen.cs	Troop_
+12	Kartennamen.cs	Spell_
+13	Kartennamen.cs	Building_
+14	Kartennamen.cs	desc
+15	Kartennamen.cs	English
+16	Mitschreiber.cs	dazwischen
+17	Mitschreiber.cs	yyyy-MM-dd_HH-mm-ss
+18	Mitschreiber.cs	.jsonl
+19	Mitschreiber.cs	vor
+20	Plugin.cs	nils.ninekings.kartenverlauf
+21	Plugin.cs	9 Kings Kartenverlauf
+22	Plugin.cs	1 - Verlauf
+23	Plugin.cs	Ordner
+24	Plugin.cs	Ordner für den Verlauf. Leer = Unterordner 'Kartenverlauf' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Kartenverlauf).
+25	Plugin.cs	AenderungenDazwischen
+26	Plugin.cs	true = die Tabelle enthält auch, was sich zwischen den Karten geändert hat, z.B. durch Gebäude vor dem Kampf. In den Rohdaten steht es immer.
+27	Plugin.cs	Kartenverlauf
+28	Plugin.cs	Tabelle nicht beschreibbar, wird beim nächsten Eintrag nachgeholt: 
+29	Plugin.cs	Rohdaten
+30	Plugin.cs	Der Kartenverlauf konnte nicht starten: 
+31	Plugin.cs	Spielstand-Ordner
+32	Plugin.cs	nils.ninekings.spielstandordner.txt
+33	Spielfeld.cs	stufe
+34	Spielfeld.cs	einheiten
+35	Spielfeld.cs	leben
+36	Spielfeld.cs	schaden
+37	Spielfeld.cs	angriffstempo
+38	Spielfeld.cs	zweitangriff
+39	Spielfeld.cs	zweitangriffBonus
+40	Spielfeld.cs	lauftempo
+41	Spielfeld.cs	betaeubung
+42	Spielfeld.cs	betaeubungBonus
+43	Spielfeld.cs	kritSchaden
+44	Spielfeld.cs	kritChance
+45	Spielfeld.cs	projektile
+46	Spielfeld.cs	wirkungen
+47	Spielfeld.cs	lebensraub
+48	Spielfeld.cs	frost
+49	Spielfeld.cs	blitz
+50	Spielfeld.cs	smite
+51	Spielfeld.cs	verbrennung
+52	Spielfeld.cs	explosion
+53	Spielfeld.cs	stahlmantel
+54	Spielfeld.cs	gift
+55	Spielfeld.cs	midas
+56	Spielfeld.cs	adrenalin
+57	Spielfeld.cs	reinforce
+58	Spielsprache.cs	German
+59	Spielsprache.cs	Deutsch
+60	Tabelle.cs	Stufe
+61	Tabelle.cs	Level
+62	Tabelle.cs	Einheiten
+63	Tabelle.cs	Units
+64	Tabelle.cs	Gesundheit
+65	Tabelle.cs	Health
+66	Tabelle.cs	Schaden
+67	Tabelle.cs	Damage
+68	Tabelle.cs	Angriffe/Sek.
+69	Tabelle.cs	Attacks/sec
+70	Tabelle.cs	Zweitangriff/Sek.
+71	Tabelle.cs	Secondary attacks/sec
+72	Tabelle.cs	Bonus Zweitangriff
+73	Tabelle.cs	Secondary attack bonus
+74	Tabelle.cs	Bewegungstempo
+75	Tabelle.cs	Move speed
+76	Tabelle.cs	Betäubung (Sek.)
+77	Tabelle.cs	Stun (sec)
+78	Tabelle.cs	Bonus Betäubung
+79	Tabelle.cs	Stun bonus
+80	Tabelle.cs	Kritischer Schaden (Faktor)
+81	Tabelle.cs	Critical damage (factor)
+82	Tabelle.cs	Krit-Chance (1 = 100 %)
+83	Tabelle.cs	Critical chance (1 = 100%)
+84	Tabelle.cs	Projektile
+85	Tabelle.cs	Projectiles
+86	Tabelle.cs	Effektauslösungen
+87	Tabelle.cs	Effect triggers
+88	Tabelle.cs	Lebensraub
+89	Tabelle.cs	Life steal
+90	Tabelle.cs	Frost
+91	Tabelle.cs	Freeze
+92	Tabelle.cs	Aufladung
+93	Tabelle.cs	Static
+94	Tabelle.cs	Smite
+95	Tabelle.cs	Verbrennung
+96	Tabelle.cs	Combustion
+97	Tabelle.cs	Explosion
+98	Tabelle.cs	Stahlmantel
+99	Tabelle.cs	Steel Coat
+100	Tabelle.cs	Gift
+101	Tabelle.cs	Venom
+102	Tabelle.cs	Midas
+103	Tabelle.cs	Midas Touch
+104	Tabelle.cs	Adrenalin
+105	Tabelle.cs	Adrenaline
+106	Tabelle.cs	Verstärken
+107	Tabelle.cs	Reinforce
+108	Tabelle.cs	.csv
+109	Tabelle.cs	Nr.
+110	Tabelle.cs	Jahr
+111	Tabelle.cs	Art
+112	Tabelle.cs	Karte/Erlass
+113	Tabelle.cs	Zielfeld
+114	Tabelle.cs	Feld
+115	Tabelle.cs	Karte auf dem Feld
+116	Tabelle.cs	Wert
+117	Tabelle.cs	Davor
+118	Tabelle.cs	Danach
+119	Tabelle.cs	Faktor
+120	Tabelle.cs	Hinweis
+121	Tabelle.cs	No.
+122	Tabelle.cs	Year
+123	Tabelle.cs	Type
+124	Tabelle.cs	Card/decree
+125	Tabelle.cs	Target tile
+126	Tabelle.cs	Tile
+127	Tabelle.cs	Card on tile
+128	Tabelle.cs	Value
+129	Tabelle.cs	Before
+130	Tabelle.cs	After
+131	Tabelle.cs	Factor
+132	Tabelle.cs	Note
+133	Tabelle.cs	 bis 
+134	Tabelle.cs	 to 
+135	Tabelle.cs	Card
+136	Tabelle.cs	Decree
+137	Tabelle.cs	Dazwischen
+138	Tabelle.cs	In between
+139	Tabelle.cs	Gebäude, Kampf und Sonstiges
+140	Tabelle.cs	Buildings, battle and other
+141	Tabelle.cs	Die Aktion davor wirkte noch nach
+142	Tabelle.cs	The previous action was still taking effect
+143	Tabelle.cs	leer
+144	Tabelle.cs	empty
+145	Tabelle.cs	Gold
+146	Tabelle.cs	Alle Felder
+147	Tabelle.cs	All tiles
+148	Tabelle.cs	keine Änderung
+149	Tabelle.cs	no change
+150	Tabelle.cs	Feld 
+151	Tabelle.cs	Tile 
+152	Tabelle.cs	sList
+153	Tabelle.cs	sDecimal
+154	Verlauf.cs	feld
+155	Verlauf.cs	vorId
+156	Verlauf.cs	vorName
+157	Verlauf.cs	id
+158	Verlauf.cs	name
+159	Verlauf.cs	werte
+160	Verlauf.cs	start
+161	Verlauf.cs	karte
+162	Verlauf.cs	erlass
+163	Verlauf.cs	gespeichert
+164	Verlauf.cs	geladen
+165	Verlauf.cs	zeit
+166	Verlauf.cs	jahr
+167	Verlauf.cs	seed
+168	Verlauf.cs	koenig
+169	Verlauf.cs	ab
+170	Verlauf.cs	jahrVon
+171	Verlauf.cs	ziel
+172	Verlauf.cs	ueberlappt
+173	Verlauf.cs	gold
+174	Verlauf.cs	felder
+175	Verlauf.cs	global
