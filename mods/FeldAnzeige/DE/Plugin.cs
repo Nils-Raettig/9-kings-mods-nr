@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.36.0";
+    public const string Version = "3.37.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -86,6 +86,7 @@ internal class FieldSettings
     public ConfigEntry<TypeColorMode> TypeColorModeCfg;
     public ConfigEntry<string> AltTroop, AltTower, AltBuilding, AltBase, AltSpell;
     public ConfigEntry<string> ColorSame;
+    private const string SameGreen = "#00FF2A";
     public ConfigEntry<bool> MarkBlessing;
     public ConfigEntry<string> ColorBlessing;
     public ConfigEntry<MarkingMode> Marking;
@@ -209,8 +210,10 @@ internal class FieldSettings
             "true = schaut man bei der Kartenauswahl über das Augensymbol auf die eigenen Felder, sind wie beim Ziehen einer Karte die noch nicht freigeschalteten Felder rot und die freien Felder blau unterlegt.");
         MarkSame = config.Bind("2 - Anzeige", "GleicheKarteMarkieren", true,
             "true = solange eine Karte gezogen wird oder die Maus über einem Feld oder einer Handkarte steht, sind die (anderen) Felder grün unterlegt, auf denen eine identische Karte liegt.");
-        ColorSame = config.Bind("3 - Farben", "GleicheKarte", "#3FD467",
+        ColorSame = config.Bind("3 - Farben", "GleicheKarte", SameGreen,
             "Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen und beim Mausover.");
+        // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
+        if (string.Equals(ColorSame.Value?.Trim(), "#3FD467", StringComparison.OrdinalIgnoreCase)) ColorSame.Value = SameGreen;
         ShowBuildingValues = config.Bind("2 - Anzeige", "GebaeudewerteAnzeigen", true,
             "true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle). Bei Unterstützungsgebäuden steht dort, was sie bisher bewirkt haben (von der Mod mitgezählt, auch solange die Anzeige aus ist). Im Spiel umschaltbar mit dem Knopf \"Maus-Info\".");
         MarkBlessing = config.Bind("2 - Anzeige", "SegenMarkieren", true,
@@ -382,7 +385,7 @@ internal class BadgeLogic
         _aBase = FieldSettings.ParseColor(S.AltBase.Value, new Color(0.91f, 0.91f, 0.94f));
         _aSpell = FieldSettings.ParseColor(S.AltSpell.Value, new Color(0.78f, 0.55f, 1f));
         _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
-        _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0.25f, 0.83f, 0.4f));
+        _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0f, 1f, 0.16f));
         _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
         _cTroop = FieldSettings.ParseColor(S.ColorTroop.Value, new Color(1f, 0.62f, 0.5f));
         _cTower = FieldSettings.ParseColor(S.ColorTower.Value, new Color(0.5f, 0.85f, 1f));
@@ -1407,7 +1410,7 @@ internal class BadgeLogic
             foreach (var b in _same)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawBlocked(plot, _cSame, MarkSize(b));
+                DrawSame(plot, MarkSize(b));
             }
             var hovered = HoveredArea();
             if (!(hovered != null && S.HideOnHover.Value == HoverMode.Alle))
@@ -2043,6 +2046,18 @@ internal class BadgeLogic
         GUI.color = Color.white;
     }
 
+    /// <summary>Feld mit derselben Karte: kräftiger gefüllt als die übrigen Markierungen und mit deckendem Rand.</summary>
+    private void DrawSame(Rect plot, float size)
+    {
+        DrawBlocked(plot, _cSame, size, 0.6f);
+        if (_diamondEdge == null) _diamondEdge = DiamondTexture.Create(256, 128, 0.9f);
+        if (_diamondEdge == null) return;
+        float w = plot.width * 0.94f * size, h = plot.height * 0.94f * size;
+        GUI.color = new Color(_cSame.r, _cSame.g, _cSame.b, 1f);
+        GUI.DrawTexture(new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h), _diamondEdge);
+        GUI.color = Color.white;
+    }
+
     /// <summary>Auf Feldern mit ausstehendem Segen kleiner zeichnen, damit der türkise Rand sichtbar bleibt.</summary>
     private float MarkSize(FieldBadge b) => _blessing.Contains(b.Area) ? 0.55f : 1f;
 
@@ -2062,7 +2077,7 @@ internal class BadgeLogic
         GUI.color = Color.white;
     }
 
-    private Texture2D _diamond;
+    private Texture2D _diamond, _diamondEdge;
 
     private bool _hoverBroken;
     private bool _adjacentBroken;
@@ -2612,7 +2627,8 @@ internal static class StarTexture
 /// <summary>Weiße, kantengeglättete Raute (für die isometrischen Felder), wird per GUI.color eingefärbt.</summary>
 internal static class DiamondTexture
 {
-    public static Texture2D Create(int w, int h)
+    /// <param name="inner">0 = gefüllte Raute, sonst nur der Rand ab diesem Anteil vom Mittelpunkt aus.</param>
+    public static Texture2D Create(int w, int h, float inner = 0f)
     {
         try
         {
@@ -2627,7 +2643,8 @@ internal static class DiamondTexture
                 for (int sx = 0; sx < ss; sx++)
                 {
                     float px = x + (sx + 0.5f) / ss, py = y + (sy + 0.5f) / ss;
-                    if (Math.Abs(px - cx) / cx + Math.Abs(py - cy) / cy <= 1f) hits++;
+                    float d = Math.Abs(px - cx) / cx + Math.Abs(py - cy) / cy;
+                    if (d <= 1f && d >= inner) hits++;
                 }
                 pixels[y * w + x] = new Color32(255, 255, 255, (byte)(255 * hits / (ss * ss)));
             }

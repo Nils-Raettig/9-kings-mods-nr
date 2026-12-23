@@ -78,7 +78,7 @@
 84	Plugin.cs	GleicheKarteMarkieren
 85	Plugin.cs	true = solange eine Karte gezogen wird oder die Maus über einem Feld oder einer Handkarte steht, sind die (anderen) Felder grün unterlegt, auf denen eine identische Karte liegt.
 86	Plugin.cs	GleicheKarte
-87	Plugin.cs	#3FD467
+87	Plugin.cs	#00FF2A
 88	Plugin.cs	Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen und beim Mausover.
 89	Plugin.cs	FreieFelderMarkieren
 90	Plugin.cs	true = solange eine Karte gezogen wird, sind die freigeschalteten, noch leeren Felder blau unterlegt.
