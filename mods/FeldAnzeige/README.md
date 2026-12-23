@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.33.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.33.1)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -21,7 +21,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Only on the normal map**: as soon as effects are applied before a battle, the displays hide by themselves. They come back after the battle and the card selection. If you switched them off by hand, they stay off.
 - **Menus**: while a game menu covers the map (reward selection after a battle, merchant, decrees, diplomat, prophet, year summary, cataclysms, pause menu, end of game), the displays are hidden. They come back when you place a card you just picked.
 - **Eye view**: when you look at your tiles via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
-- **Tile highlights while dragging**: while you drag a card from your hand, locked tiles are highlighted red, free tiles blue and tiles holding the same card green, matching the diamond shape of the tiles. In expansion mode (unlocking new tiles) the tiles you can unlock are blue.
+- **Tile highlights while dragging**: while you drag a card from your hand, locked tiles are highlighted red, free tiles blue and tiles holding the same card green, matching the diamond shape of the tiles. In expansion mode (unlocking new tiles) the tiles you can unlock are blue. Hovering is enough for the green highlight: with the mouse over a tile or a card in your hand, all other tiles holding the same card turn green.
 - **Turquoise blessing highlight**: after you choose a blessing, everything it affects stays highlighted in turquoise until it takes effect. Usually these are tiles. If the blessing changes your gold, the coin in the gold display turns turquoise; if it is about sacrificed cards, the well (both in their own shape); and if it duplicates hand cards, the affected cards in your hand. The extra blessing from the Grace decree is highlighted the same way. Turn off with `SegenMarkieren = false`, colour `Segen`.
 
 | Key / button | Effect |
@@ -44,7 +44,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.33.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.33.1 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -63,7 +63,7 @@ After the first start you will find `...\9 Kings\BepInEx\config\nils.ninekings.f
 - `InMenuesAusblenden = false` keeps the displays visible over menus
 - `Feldmarkierungen`: red (locked) and blue (free) tile highlights `Immer` (always, default), `WieBisher` (while dragging, in eye view and in expansion mode) or `Aus` (off)
 - `BeiAugenansichtMarkieren`: `true` = in eye view, locked tiles are red and free tiles blue, as while dragging a card
-- `GleicheKarteMarkieren`: `true` = while dragging a card, tiles with an identical card are green (colour `GleicheKarte`)
+- `GleicheKarteMarkieren`: `true` = while dragging a card or hovering over a tile or a hand card, the (other) tiles with an identical card are green (colour `GleicheKarte`)
 - `SegenMarkieren`: `true` = the targets of a chosen blessing are turquoise until it takes effect (colour `Segen`). Independent of `Feldmarkierungen`
 - `FreieFelderMarkieren`: `true` = while dragging a card, free tiles are blue (colour `FreiesFeld`)
 - `NichtBelegbarMarkieren`, `ErweiterungMarkieren`: red highlights while dragging and blue highlights in expansion mode on/off (colours `NichtBelegbar`, `Erweiterung`)
@@ -83,7 +83,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.33.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.33.1 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

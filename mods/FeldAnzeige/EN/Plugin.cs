@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.33.0";
+    public const string Version = "3.33.1";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -192,9 +192,9 @@ internal class FieldSettings
         MarkInTerrainView = config.Bind("2 - Display", "BeiAugenansichtMarkieren", true,
             "true = when you look at your own tiles via the eye icon during card selection, tiles not unlocked yet are highlighted red and free tiles blue, as when dragging a card.");
         MarkSame = config.Bind("2 - Display", "GleicheKarteMarkieren", true,
-            "true = while a card is dragged, tiles that already hold an identical card are highlighted green.");
+            "true = while a card is dragged or the mouse is over a tile or a hand card, the (other) tiles that hold an identical card are highlighted green.");
         ColorSame = config.Bind("3 - Colours", "GleicheKarte", "#3FD467",
-            "Colour of the green highlight for tiles with an identical card when dragging.");
+            "Colour of the green highlight for tiles with an identical card when dragging and hovering.");
         MarkBlessing = config.Bind("2 - Display", "SegenMarkieren", true,
             "true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.");
         ColorBlessing = config.Bind("3 - Colours", "Segen", "#19E6D2",
@@ -309,9 +309,11 @@ internal class BadgeLogic
     private bool _drawErrorLogged;
 
     private readonly List<FieldBadge> _badges = new();
-    private readonly List<FieldBadge> _same = new();    // Felder mit identischer Karte beim Ziehen (grün)
+    private readonly List<FieldBadge> _same = new();    // Felder mit identischer Karte beim Ziehen und beim Mausover (grün)
     private string _lastDragName;
     private string _dragName;                            // interner Name der gezogenen Karte, sonst null
+    private readonly GleicheKarte _hover = new();        // Karte unter der Maus (Feld oder Hand)
+    private string SameName => _dragName ?? _hover.Name; // Felder mit dieser Karte werden grün unterlegt
     private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
     private readonly List<FieldBadge> _blocked = new(); // Felder, auf die die gerade gespielte Karte nicht passt
     private readonly BlessingMarks _blessing = new();   // Ziele eines gewählten, noch nicht eingetroffenen Segens (türkis)
@@ -439,6 +441,12 @@ internal class BadgeLogic
             UpdateMenuState(false);
         }
 
+        // Maus über einem Feld oder einer Handkarte: sofort die Felder mit derselben Karte suchen.
+        if (_hover.Tick(S.MarkSame.Value && _dragName == null && !_menuOpen && !_inCombat))
+        {
+            try { CollectLocked(_markMode != 0 || SameName != null); } catch { _same.Clear(); }
+        }
+
         // Markierung der gesperrten Felder: rot beim Ziehen einer Karte, blau im Erweiterungsmodus.
         // Bei einem Wechsel sofort neu berechnen.
         if (Time.realtimeSinceStartup >= _nextPlacingCheck)
@@ -452,7 +460,7 @@ internal class BadgeLogic
                     _lastDragName = _dragName;
                     _markMode = mode;
                     _markColor = mode == 2 ? _cExpansion : _cBlocked;
-                    CollectLocked(mode != 0 || _dragName != null);
+                    CollectLocked(mode != 0 || SameName != null);
                 }
             }
             catch (Exception e)
@@ -517,7 +525,7 @@ internal class BadgeLogic
         if (_cam == null) _cam = Camera.main;
 
         // Freigeschaltete Felder können sich ändern: mit auffrischen.
-        if (_markMode != 0 || _dragName != null)
+        if (_markMode != 0 || SameName != null)
         {
             try { CollectLocked(true); }
             catch { _blocked.Clear(); }
@@ -549,7 +557,7 @@ internal class BadgeLogic
     {
         _dragName = null;
         var drag = FindPlacingCard(out _placingSource);
-        if (drag != null && S.MarkSame.Value) { try { _dragName = (drag.name ?? "").Replace("(Clone)", "").Trim(); } catch { } }
+        if (drag != null && S.MarkSame.Value) _dragName = GleicheKarte.NameOf(drag);
         var m = S.Marking.Value;
         if (m == MarkingMode.Aus) return 0;
         if (m == MarkingMode.Immer)
@@ -593,9 +601,9 @@ internal class BadgeLogic
                 {
                     if (area.HasPlaced)
                     {
-                        if (_dragName == null) continue;
-                        string pn; try { pn = (area.Placed?.name ?? "").Replace("(Clone)", "").Trim(); } catch { pn = ""; }
-                        if (!string.Equals(pn, _dragName, StringComparison.Ordinal)) continue;
+                        var same = SameName;
+                        if (same == null || (_dragName == null && area.Pointer == _hover.Area)) continue; // das Feld unter der Maus selbst nicht
+                        if (!string.Equals(GleicheKarte.NameOf(area.Placed), same, StringComparison.Ordinal)) continue;
                         var sb = new FieldBadge { Area = area };
                         FillWorldBounds(area, sb);
                         _same.Add(sb);

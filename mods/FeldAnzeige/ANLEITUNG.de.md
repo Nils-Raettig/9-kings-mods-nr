@@ -22,6 +22,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
 - **Rote Felder beim Ziehen**: Solange du eine Karte mit gedrückter linker Maustaste aus der Hand ziehst, sind alle noch nicht freigeschalteten Felder rot unterlegt, passend zur Rautenform der Felder. Abschalten mit `NichtBelegbarMarkieren = false`, Farbe über `NichtBelegbar`.
+- **Gleiche Karte grün**: Fährst du mit der Maus über ein belegtes Feld oder eine Karte in deiner Hand, sind alle anderen Felder mit derselben Karte grün unterlegt. Beim Ziehen einer Karte gilt das ebenso. Die Stufe spielt keine Rolle. Abschalten mit `GleicheKarteMarkieren = false`, Farbe über `GleicheKarte`.
 - **Türkise Segen-Markierung**: Hast du einen Segen gewählt, ist alles, was er betrifft, durchgehend türkis hervorgehoben, bis er eintrifft. Meist sind das Felder. Verändert der Segen dein Gold, ist die Münze der Goldanzeige türkis, geht es um geopferte Karten, der Brunnen (beide in ihrer eigenen Form), und verdoppelt er Handkarten, die betroffenen Karten in deiner Hand. Der zusätzliche Segen durch den Erlass „Gnade“ wird genauso markiert. Abschalten mit `SegenMarkieren = false`, Farbe über `Segen`.
 - **Blaue Felder beim Erweitern**: Im Erweiterungsmodus (neue Felder freischalten) sind alle noch nicht freigeschalteten Felder blau unterlegt. Abschalten mit `ErweiterungMarkieren = false`, Farbe über `Erweiterung`.
 
@@ -48,7 +49,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.33.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.33.1 geladen.`
 
 ## Einstellungen
 
@@ -67,7 +68,7 @@ Nach dem ersten Start gibt es `...\9 Kings\BepInEx\config\nils.ninekings.feldanz
 - `InMenuesAusblenden = false`, wenn die Anzeigen auch über Menüs sichtbar bleiben sollen
 - `Feldmarkierungen`: rote (gesperrte) und blaue (freie) Feldmarkierungen `Immer` (Standard), `WieBisher` (beim Ziehen, in der Augenansicht, im Erweiterungsmodus) oder `Aus`. Im Spiel umschaltbar mit dem Knopf „Felder“ links unter „Werte“, darüber liegt „Farben an/aus“.
 - `BeiAugenansichtMarkieren`: `true` = beim Blick über das Augensymbol (Kartenauswahl, Händler usw.) sind wie beim Ziehen einer Karte die gesperrten Felder rot und die freien Felder blau unterlegt.
-- `GleicheKarteMarkieren`: `true` = beim Ziehen einer Karte sind Felder mit einer identischen Karte grün unterlegt (Farbe `GleicheKarte`). Unabhängig vom Schalter `Feldmarkierungen`.
+- `GleicheKarteMarkieren`: `true` = beim Ziehen einer Karte und beim Mausover über ein Feld oder eine Handkarte sind die (anderen) Felder mit einer identischen Karte grün unterlegt (Farbe `GleicheKarte`). Unabhängig vom Schalter `Feldmarkierungen`.
 - `SegenMarkieren`: `true` = Ziele eines gewählten Segens sind türkis hervorgehoben, bis er eintrifft (Farbe `Segen`). Unabhängig vom Schalter `Feldmarkierungen`.
 - `FreieFelderMarkieren`: `true` = beim Ziehen einer Karte sind die freien Felder blau unterlegt (Farbe `FreiesFeld`).
 - `FarbenNachTyp`: `Aus` = Standardfarben. `An` = jede Anzeige komplett in der Farbe ihrer Kartenart: Rahmen, Hintergrund, Sterne, Zahl sowie Name und Art (Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Farben im Abschnitt [3 - Farben]). `Alternativ` = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben: Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett (Farben `AltTruppe` usw.). Im Spiel umschaltbar mit dem Knopf „Farben nach Typ“ (aus, an, alt.).
@@ -84,7 +85,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.33.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.33.1 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

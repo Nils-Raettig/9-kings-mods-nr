@@ -41,8 +41,8 @@
 79	Colour of the blue highlight for tiles not unlocked yet in expansion mode.
 81	Red (locked) and blue (free) tile highlights: WieBisher = when dragging a card, in eye view and in expansion mode; Immer = always; Aus = never. Can be toggled in the game with the \"Tiles\" button.
 83	true = when you look at your own tiles via the eye icon during card selection, tiles not unlocked yet are highlighted red and free tiles blue, as when dragging a card.
-85	true = while a card is dragged, tiles that already hold an identical card are highlighted green.
-88	Colour of the green highlight for tiles with an identical card when dragging.
+85	true = while a card is dragged or the mouse is over a tile or a hand card, the (other) tiles that hold an identical card are highlighted green.
+88	Colour of the green highlight for tiles with an identical card when dragging and hovering.
 90	true = while a card is dragged, unlocked empty tiles are highlighted blue.
 92	true = every display (frame, background, stars, number, name and type) is kept in the colour of its card type (troop, tower, building, base, spell); false = default colours. Can be toggled in the game with the \"Colours by type\" button.
 94	Colours by card type: Aus = default colours; An = troop light red, tower light blue, building light green, base light yellow, spell light violet; Alternativ = colours that stand out clearly from the red, blue and green tile highlights (troop orange, tower turquoise, building yellow, base silver-white, spell violet). Can be toggled in the game with the \"Colours by type\" button. Replaces TypFarben.

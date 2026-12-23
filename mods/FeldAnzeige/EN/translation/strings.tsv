@@ -82,10 +82,10 @@
 82	Plugin.cs	BeiAugenansichtMarkieren
 83	Plugin.cs	true = schaut man bei der Kartenauswahl über das Augensymbol auf die eigenen Felder, sind wie beim Ziehen einer Karte die noch nicht freigeschalteten Felder rot und die freien Felder blau unterlegt.
 84	Plugin.cs	GleicheKarteMarkieren
-85	Plugin.cs	true = solange eine Karte gezogen wird, sind die Felder grün unterlegt, auf denen bereits eine identische Karte liegt.
+85	Plugin.cs	true = solange eine Karte gezogen wird oder die Maus über einem Feld oder einer Handkarte steht, sind die (anderen) Felder grün unterlegt, auf denen eine identische Karte liegt.
 86	Plugin.cs	GleicheKarte
 87	Plugin.cs	#3FD467
-88	Plugin.cs	Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen.
+88	Plugin.cs	Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen und beim Mausover.
 89	Plugin.cs	FreieFelderMarkieren
 90	Plugin.cs	true = solange eine Karte gezogen wird, sind die freigeschalteten, noch leeren Felder blau unterlegt.
 91	Plugin.cs	TypFarben
