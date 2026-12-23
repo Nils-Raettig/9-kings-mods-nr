@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.34.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.35.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -16,6 +16,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Bar instead of stars**: cards with a very high maximum level (above 10) get a proportionally filled bar. Cards without a level limit show a single star with e.g. `Lv. 12`.
 - The displays follow the camera when it moves or zooms. A display is at most twice as wide as the tile (`MaxBreite`).
 - **Readable damage numbers**: the damage number the game shows on the tiles is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1 M`, `2.15 B`, `1.23 T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
+- **Values the game keeps for buildings**: with the mouse over such a tile, a small field below the game's info window shows the fallen allies of the demon's altar, the permanently lost units of the ziggurat and the champion of the great hall. The game does not keep totals for other buildings, e.g. the gold a vault has earned. Turn off with `GebaeudewerteAnzeigen = false`.
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the tiles and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100 % = the tile with the highest value in that category**, so `Damage: 42 %` means 42 % of the damage of your strongest tile. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
 - **Damage above 2.15 billion**: the game counts damage per tile only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4 B` or `1.23 T`, also for the percentage view. After loading a save, the last battle shows at most the game's own value again.
 - **Only on the normal map**: as soon as effects are applied before a battle, the displays hide by themselves. They come back after the battle and the card selection. If you switched them off by hand, they stay off.
@@ -46,7 +47,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.34.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.35.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -87,7 +88,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.34.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.35.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

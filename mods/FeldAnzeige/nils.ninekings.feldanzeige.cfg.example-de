@@ -60,6 +60,11 @@ SternenfeldAnzeigen = true
 # Default value: false
 IsometrischeAnsicht = false
 
+## true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle).
+# Setting type: Boolean
+# Default value: true
+GebaeudewerteAnzeigen = true
+
 ## Wie VerschiebungX, aber für die isometrische Ansicht. Jede Ansicht merkt sich ihre eigene Lage.
 # Setting type: Single
 # Default value: 0

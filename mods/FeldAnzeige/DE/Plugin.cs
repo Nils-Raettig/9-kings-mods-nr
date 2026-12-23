@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.34.0";
+    public const string Version = "3.35.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -73,6 +73,7 @@ internal class FieldSettings
     public ConfigEntry<KeyCode> PercentKey;
     public ConfigEntry<bool> PercentOnStart;
     public ConfigEntry<bool> FormatNumbers;
+    public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -209,6 +210,8 @@ internal class FieldSettings
             "true = solange eine Karte gezogen wird oder die Maus über einem Feld oder einer Handkarte steht, sind die (anderen) Felder grün unterlegt, auf denen eine identische Karte liegt.");
         ColorSame = config.Bind("3 - Farben", "GleicheKarte", "#3FD467",
             "Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen und beim Mausover.");
+        ShowBuildingValues = config.Bind("2 - Anzeige", "GebaeudewerteAnzeigen", true,
+            "true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle).");
         MarkBlessing = config.Bind("2 - Anzeige", "SegenMarkieren", true,
             "true = nach der Wahl eines Segens ist alles, was er betrifft, türkis hervorgehoben, bis er eintrifft: Felder, die Goldanzeige, der Brunnen oder die Handkarten. Unabhängig vom Knopf \"Felder\".");
         ColorBlessing = config.Bind("3 - Farben", "Segen", "#19E6D2",
@@ -326,6 +329,7 @@ internal class BadgeLogic
     private readonly List<FieldBadge> _same = new();    // Felder mit identischer Karte beim Ziehen und beim Mausover (grün)
     private string _lastDragName;
     private string _dragName;                            // interner Name der gezogenen Karte, sonst null
+    private readonly Gebaeudewerte _values;               // Werte des Gebäudes unter der Maus, die das Spiel mitführt
     private readonly GleicheKarte _hover = new();        // Karte unter der Maus (Feld oder Hand)
     private string SameName => _dragName ?? _hover.Name; // Felder mit dieser Karte werden grün unterlegt
     private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
@@ -356,6 +360,7 @@ internal class BadgeLogic
 
     public BadgeLogic()
     {
+        _values = new Gebaeudewerte(CardName);
         _visible = S.VisibleOnStart.Value;
         LoadColors();
         LogSizes();
@@ -1421,6 +1426,7 @@ internal class BadgeLogic
                 }
                 badgesDone:;
             }
+            if (S.ShowBuildingValues.Value && _dragName == null) DrawBuildingValues(cam);
         }
         catch (Exception e)
         {
@@ -1434,6 +1440,45 @@ internal class BadgeLogic
         {
             GUI.color = Color.white;
         }
+    }
+
+    /// <summary>
+    /// Mitgeführte Werte des Gebäudes unter der Maus, direkt unter dem Info-Fenster des Spiels (ist dort kein Platz: darüber).
+    /// Ohne Info-Fenster erscheint nichts.
+    /// </summary>
+    private void DrawBuildingValues(Camera cam)
+    {
+        _values.Tick();
+        if (_values.Feld == null) return;
+        ScanPopups(cam);
+        if (_popupRects.Count == 0) return;
+        var popup = _popupRects[0];
+
+        int oldSize = _textStyle.fontSize;
+        var oldAlign = _textStyle.alignment;
+        int font = Mathf.RoundToInt(Mathf.Max(10f, 15f * TextScaleEff()));
+        _textStyle.fontSize = font;
+        _textStyle.alignment = TextAnchor.MiddleCenter;
+        float pad = Mathf.Round(font * 0.6f), lineH = Mathf.Round(font * 1.5f), w = 0f;
+        foreach (var z in _values.Zeilen) w = Mathf.Max(w, _textStyle.CalcSize(new GUIContent(z)).x);
+        w += 2f * pad;
+        float h = _values.Zeilen.Count * lineH + pad;
+        float x = Mathf.Clamp(popup.center.x - w / 2f, 0f, Mathf.Max(0f, Screen.width - w));
+        float y = popup.yMax + 4f;
+        if (y + h > Screen.height) y = Mathf.Max(0f, popup.yMin - 4f - h);
+        var r = new Rect(x, y, w, h);
+        Panel(r);
+        Panel(r); // zweimal: deckender, falls darunter eine Feldanzeige liegt
+        for (int i = 0; i < _values.Zeilen.Count; i++)
+        {
+            var tr = new Rect(x, y + pad / 2f + i * lineH, w, lineH);
+            GUI.color = new Color(0f, 0f, 0f, 0.9f);
+            SharpLabel(new Rect(tr.x + 1f, tr.y + 1f, tr.width, tr.height), _values.Zeilen[i], _textStyle);
+            GUI.color = Color.white;
+            SharpLabel(tr, _values.Zeilen[i], _textStyle);
+        }
+        _textStyle.fontSize = oldSize;
+        _textStyle.alignment = oldAlign;
     }
 
     // ---------- Schaltfläche ----------
