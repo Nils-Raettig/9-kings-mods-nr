@@ -59,11 +59,13 @@ namespace NineKingsLauncher
                     "• Prozentanzeige (F2 oder Schaltfläche \"Werte: Zahl / %\"): Schaden und Einheitenwerte in Prozent vom stärksten Feld. Gut fürs Lategame.\n" +
                     "• Schaden über 2,15 Mrd: Der Zähler des Spiels bleibt dort stehen, die Mod zählt weiter.\n" +
                     "• Roteffekt: Die rote Färbung im Endlosmodus lässt sich mit \"Roteffekt\" direkt im Spiel ein- und ausschalten.\n" +
+                    "• Zusätzliche Infos beim Mausover: Bei Unterstützungsgebäuden steht unter dem Info-Fenster, was sie bisher bewirkt haben, z.B. das Gold der Schatzkammer, " +
+                    "die Einheiten vom Bauernhof oder wie oft und wie stark der Schmied welche Zahl an Feldern verstärkt hat.\n" +
                     "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. Für das Grün genügt es, mit der Maus über ein Feld oder eine Handkarte zu fahren. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
-                    "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
+                    "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
                     "• Tasten: F10 Anzeigen ein/aus, F2 Prozent ein/aus, F11 Konfig neu einlesen, Shift+F10 bzw. Shift+F2 Daten ins Log.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. Die Mod liest nur aus und ändert nichts am Spielverlauf.")

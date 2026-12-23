@@ -60,7 +60,7 @@ SternenfeldAnzeigen = true
 # Default value: false
 IsometrischeAnsicht = false
 
-## true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle).
+## true = steht die Maus über einem Feld, zu dem das Spiel einen Wert mitführt, erscheint er am Info-Fenster: gefallene Verbündete (Dämonenaltar), dauerhaft verlorene Einheiten (Zikkurat), Champion (Große Halle). Bei Unterstützungsgebäuden steht dort, was sie bisher bewirkt haben (von der Mod mitgezählt, auch solange die Anzeige aus ist). Im Spiel umschaltbar mit dem Knopf "Maus-Info".
 # Setting type: Boolean
 # Default value: true
 GebaeudewerteAnzeigen = true

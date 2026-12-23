@@ -16,7 +16,8 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Balken statt Sterne**: Bei Karten mit sehr hoher Höchststufe (über 10) gibt es einen anteilig gefüllten Balken. Bei Karten ohne Stufengrenze steht ein einzelner Stern mit z.B. `St. 12`.
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
 - **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
-- **Mitgeführte Gebäudewerte**: Steht die Maus über einem solchen Feld, zeigt ein kleines Feld unter dem Info-Fenster des Spiels die gefallenen Verbündeten des Dämonenaltars, die dauerhaft verlorenen Einheiten der Zikkurat und den Champion der Großen Halle. Für andere Gebäude führt das Spiel keine Summen, etwa für das Gold der Schatzkammer. Abschalten mit `GebaeudewerteAnzeigen = false`.
+- **Zusätzliche Infos beim Mausover**: Steht die Maus über bestimmten Feldern, zeigt ein kleines Feld unter dem Info-Fenster des Spiels mehr. Aus dem Spielstand kommen die gefallenen Verbündeten des Dämonenaltars, die dauerhaft verlorenen Einheiten der Zikkurat und den Champion der Großen Halle. Umschalten mit dem Knopf **„Maus-Info“** oder `GebaeudewerteAnzeigen`.
+- **Wirkung der Unterstützungsgebäude**: Dafür führt das Spiel keine Summen. Die Mod zählt deshalb selbst mit und zeigt im selben Feld: erwirtschaftetes Gold (Schatzkammer), hinzugefügte Einheiten und auf wie vielen Feldern (Bauernhof, Friedhof), wie oft wie viele Felder verstärkt wurden und wie viel jedes Feld insgesamt gewonnen hat (Schmied, Wald, Fanal, Tempel, Lager, Spähturm, Steinbruch und weitere), verteilte Effekte und Versuche (Bibliothek), ausgebaute Gebäude und ausgegebenes Gold (Schrein), erzeugte Karten sowie weitergegebene Verstärkungen und Stufen (Verstärker). Verstärkungen multiplizieren sich im Spiel, deshalb steht der Zuwachs je Feld da (`Schaden je Feld: +60 % bis +410 %`) und keine Summe der Prozente. Gezählt wird ab Version 3.36.0, auch solange die Anzeige aus ist. Der Stand liegt im Spielstand und endet, wenn das Gebäude entfernt wird.
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
 - **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
 - **Nur auf der normalen Karte**: Sobald vor dem Kampf die Effekte angewendet werden, blenden sich die Anzeigen von selbst aus. Nach dem Kampf und der Kartenauswahl sind sie wieder da. Hast du sie von Hand ausgeschaltet, bleiben sie aus.
@@ -35,7 +36,11 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **Schaltfläche „Name/Typ: an/aus“** | Feld mit Name und Art ein/aus (links unter den runden Knöpfen) |
 | **Schaltfläche „Stufen: an/aus“** | Sternenfeld mit Stufe und Einheitenzahl ein/aus |
 | **Schaltfläche „Iso-Ansicht: an/aus“** | Zwischen flacher und isometrischer Ansicht wechseln |
-| **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (75 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
+| **Schaltfläche „Maus-Info: an/aus“** | Zusätzliche Infos beim Mausover (Gebäudewerte und Wirkung der Unterstützungsgebäude) ein/aus |
+| **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (25 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
+| **Pfeile „Lage“** | Anzeigen auf den Feldern verschieben; **Standard** setzt zurück |
+| **Schaltfläche „Farben nach Typ“** | aus / an / alt. (siehe `FarbenNachTyp`) |
+| **Schaltfläche „Felder“** | Feldmarkierungen normal / immer / aus (siehe `Feldmarkierungen`) |
 | **Schaltfläche „Roteffekt: an/aus“** | Rote Färbung im Endlosmodus ein/aus (dieselbe Einstellung wie „Endlos-Rot deaktivieren“ in den Optionen des Spiels) |
 | **Shift + F10** | Zustand aller Spielmenüs und die Stufenwerte aller Felder ins Log schreiben (für die Fehlersuche) |
 | **F11** | Konfigdatei neu einlesen, ohne Neustart |
@@ -52,7 +57,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.35.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.36.0 geladen.`
 
 ## Einstellungen
 
@@ -90,7 +95,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.35.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.36.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

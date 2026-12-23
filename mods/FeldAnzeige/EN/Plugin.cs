@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.35.0";
+    public const string Version = "3.36.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -27,6 +27,7 @@ public class Plugin : BasePlugin
         Settings = new FieldSettings(Config);
         PercentMode.Init(Guid);
         SchadenZaehler.Patchen(Guid);
+        Wirkungszaehler.Patchen(Guid);
         KampfPhase.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
@@ -211,7 +212,7 @@ internal class FieldSettings
         ColorSame = config.Bind("3 - Colours", "GleicheKarte", "#3FD467",
             "Colour of the green highlight for tiles with an identical card when dragging and hovering.");
         ShowBuildingValues = config.Bind("2 - Display", "GebaeudewerteAnzeigen", true,
-            "true = with the mouse over a tile for which the game keeps a running value, it is shown next to the info window: fallen allies (demon's altar), permanently lost units (ziggurat), champion (great hall).");
+            "true = with the mouse over a tile for which the game keeps a running value, it is shown next to the info window: fallen allies (demon's altar), permanently lost units (ziggurat), champion (great hall). For support buildings it shows what they have done so far (counted by the mod, even while this is off). Can be switched in the game with the \"Hover info\" button.");
         MarkBlessing = config.Bind("2 - Display", "SegenMarkieren", true,
             "true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.");
         ColorBlessing = config.Bind("3 - Colours", "Segen", "#19E6D2",
@@ -396,6 +397,7 @@ internal class BadgeLogic
     {
         KampfPhase.Tick();
         SchadenZaehler.Tick();
+        Wirkungszaehler.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -1484,7 +1486,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent, _btnRed, _btnLabels, _btnIso;
+    private Rect _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1583,6 +1585,11 @@ internal class BadgeLogic
         {
             S.Isometric.Value = !S.Isometric.Value;
             Plugin.Logger.LogInfo("Isometrische Ansicht: " + (S.Isometric.Value ? "an" : "aus"));
+        }
+        else if (_btnInfo.Contains(p))
+        {
+            S.ShowBuildingValues.Value = !S.ShowBuildingValues.Value;
+            Plugin.Logger.LogInfo("Zusätzliche Infos beim Mausover: " + (S.ShowBuildingValues.Value ? "an" : "aus"));
         }
         else if (_btnStarMinus.Contains(p)) StepScale(S.Scale, -1);
         else if (_btnStarPlus.Contains(p)) StepScale(S.Scale, +1);
@@ -1789,8 +1796,9 @@ internal class BadgeLogic
         string labelsText = LabelsOn ? (de ? "Name/Typ: an" : "Name/type: on") : (de ? "Name/Typ: aus" : "Name/type: off");
         string text = StarsOn ? (de ? "Stufen: an" : "Levels: on") : (de ? "Stufen: aus" : "Levels: off");
         string isoText = S.Isometric.Value ? (de ? "Iso-Ansicht: an" : "Iso view: on") : (de ? "Iso-Ansicht: aus" : "Iso view: off");
+        string infoText = S.ShowBuildingValues.Value ? (de ? "Maus-Info: an" : "Hover info: on") : (de ? "Maus-Info: aus" : "Hover info: off");
         float w = 0f;
-        foreach (var s in de ? new[] { "Name/Typ: aus", "Stufen: aus", "Iso-Ansicht: aus" } : new[] { "Name/type: off", "Levels: off", "Iso view: off" })
+        foreach (var s in de ? new[] { "Name/Typ: aus", "Stufen: aus", "Iso-Ansicht: aus", "Maus-Info: aus" } : new[] { "Name/type: off", "Levels: off", "Iso view: off", "Hover info: off" })
             w = Mathf.Max(w, Mathf.Round(_buttonStyle.CalcSize(new GUIContent(s)).x + 2f));
         float h = Mathf.Round(34f * ui);
         float x = Mathf.Round(Mathf.Clamp01(S.ButtonX.Value) * Screen.width);
@@ -1804,10 +1812,12 @@ internal class BadgeLogic
         _btnLabels = r;
         _btnToggle = new Rect(x, y + step, w, h);
         _btnIso = new Rect(x, y + 2f * step, w, h);
+        _btnInfo = new Rect(x, y + 3f * step, w, h);
         if (Event.current.type == EventType.Repaint) _buttonsSeenAt = Time.realtimeSinceStartup;
         GUI.Box(_btnLabels, labelsText, Hover(_btnLabels) ? HoverStyle(_buttonStyle) : _buttonStyle);
         GUI.Box(_btnToggle, text, Hover(_btnToggle) ? HoverStyle(_buttonStyle) : _buttonStyle);
         GUI.Box(_btnIso, isoText, Hover(_btnIso) ? HoverStyle(_buttonStyle) : _buttonStyle);
+        GUI.Box(_btnInfo, infoText, Hover(_btnInfo) ? HoverStyle(_buttonStyle) : _buttonStyle);
 
         if (_smallButtonStyle == null)
         {
@@ -1820,7 +1830,7 @@ internal class BadgeLogic
         // Darunter: Sterne [-] 100 % [+], Schrift [-] 100 % [+] und die Pfeile für die Lage
         float gap = Mathf.Round(4f * ui);
         float rowH = Mathf.Round(h * 0.8f);
-        float sy = _btnIso.yMax + Mathf.Round(8f * ui);
+        float sy = _btnInfo.yMax + Mathf.Round(8f * ui);
         DrawStepper(x, sy, rowH, (Spielsprache.Deutsch ? "Sterne" : "Stars"), S.Scale.Value, ref _btnStarMinus, ref _btnStarPlus, gap);
         sy += rowH + Mathf.Round(gap * 0.5f);
         DrawStepper(x, sy, rowH, (Spielsprache.Deutsch ? "Schrift" : "Text"), S.TextScale.Value, ref _btnTextMinus, ref _btnTextPlus, gap);
@@ -1840,6 +1850,7 @@ internal class BadgeLogic
         GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
         DrawButtonLetter(_btnPercent, "%", PercentMode.On, pad, icon);
         DrawButtonLetter(_btnLabels, "A", LabelsOn, pad, icon);
+        DrawButtonLetter(_btnInfo, "i", S.ShowBuildingValues.Value, pad, icon);
 
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {

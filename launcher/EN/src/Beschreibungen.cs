@@ -59,11 +59,13 @@ namespace NineKingsLauncher
                     "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
                     "• Damage above 2.15 B: the game's counter stops there, the mod keeps counting.\n" +
                     "• Red effect: switch the red tint of the endless mode on and off directly in the game with \"Red effect\".\n" +
+                    "• Extra info on hover: for support buildings, the area below the info window shows what they have done so far, e.g. the gold of the vault, " +
+                    "the units from the farm, or how often, how strongly and on how many tiles the blacksmith raised the damage.\n" +
                     "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. For the green ones, hovering over a tile or a hand card is enough. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
-                    "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
+                    "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
                     "• Keys: F10 displays on/off, F2 percent on/off, F11 reload config, Shift+F10 or Shift+F2 write data to the log.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. The mod only reads and changes nothing about how the game plays.")

@@ -8,8 +8,8 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// Werte, die das Spiel pro Feld im Spielstand mitführt, in seinem eigenen Info-Fenster aber nicht nennt.
-/// Sie stehen in KingdomArea.customProperties. Mehr als diese Einträge gibt es für Gebäude nicht: Das Gold der
-/// Schatzkammer oder die Truppen des Bauernhofs etwa zählt das Spiel nirgends mit.
+/// Sie stehen in KingdomArea.customProperties. Mehr als diese Einträge gibt es für Gebäude nicht. Was Unterstützungsgebäude
+/// bewirkt haben (Gold der Schatzkammer, Truppen des Bauernhofs usw.), zählt deshalb der Wirkungszaehler der Mod.
 /// </summary>
 internal class Gebaeudewerte
 {
@@ -75,6 +75,8 @@ internal class Gebaeudewerte
             string champion = Champion(werte["GreatHallChampionCard"]);
             if (!string.IsNullOrEmpty(champion)) Zeilen.Add("Champion: " + champion);
         }
+
+        Wirkungszaehler.Zeilen(a, Zeilen);
     }
 
     private string Champion(string intern)
