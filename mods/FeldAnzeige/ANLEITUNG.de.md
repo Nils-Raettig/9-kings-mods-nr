@@ -8,11 +8,11 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 ★ ★ ★ ☆ ☆  3/5
 ```
 
-- **Sterne**: Ein Stern pro Stufe bis zur Höchststufe. Gelbe Sterne = erreicht, dunkle Sterne mit hellem Rand = noch offen. Man sieht also auf einen Blick die aktuelle Stufe und die Maximalstufe.
+- **Sterne**: Ein Stern pro Stufe bis zur Höchststufe. Gefüllte Sterne = erreicht, Umrisse = noch offen. Das Sternenfeld selbst ist knallig gefärbt und hebt sich so vom dunklen Feld mit Name und Art ab: **rot** = weniger als die Hälfte der Höchststufe, **gelb** = ab der Hälfte, **grün** = Höchststufe erreicht. Karten ohne Stufengrenze sind gelb.
 - **Aussehen**: Die Beschriftungen und die Schaltfläche nutzen die Schrift des Spiels und dunkle Petrol-Felder mit hellem Rand wie die Spieloberfläche. Eine andere Schrift lässt sich mit `Schriftart` wählen (die verfügbaren Namen stehen nach dem Start im Log).
 - **Name und Art**: Über den Sternen steht in einer eigenen Zeile der Name der Karte und ihre Art, z.B. `Bauernhof · Gebäude`, in der Sprache des Spiels. Abschalten mit `NameAnzeigen = false` bzw. `ArtAnzeigen = false`.
 - **Einheiten**: Auf Truppenfeldern steht dahinter die Zahl der Einheiten, z.B. `★★★☆☆ 3/5  ×12`. Gebäude und Burg haben keine Einheitenzahl, dort steht nur die Stufe.
-- **Grün**: Hat das Feld die Höchststufe erreicht, werden alle Sterne und die Zahl grün.
+- **Isometrische Ansicht**: Mit dem Knopf **„Iso-Ansicht“** folgen die Felder der Perspektive des Spiels: Name und Art verlaufen an der linken Kante des Feldes, die Sterne an der rechten. Größe, Position und alle anderen Einstellungen wirken in beiden Ansichten. Die mit den Pfeilen eingestellte Lage merkt sich jede Ansicht für sich.
 - **Balken statt Sterne**: Bei Karten mit sehr hoher Höchststufe (über 10) gibt es einen anteilig gefüllten Balken. Bei Karten ohne Stufengrenze steht ein einzelner Stern mit z.B. `St. 12`.
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
 - **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
@@ -28,10 +28,12 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 
 | Taste | Wirkung |
 |---|---|
-| **F10** | Anzeigen ein/aus |
+| **F10** | Alle Anzeigen und Feldmarkierungen ein/aus |
 | **F2** / **Schaltfläche „Werte: Zahl/%“** | Feldschaden und Einheitenwerte in Prozent vom besten Feld ein/aus |
 | **Shift + F2** | Höchstwerte und Werte aller Felder ins Log schreiben (Fehlersuche Prozentanzeige) |
-| **Schaltfläche „Stufen: an/aus“** | Anzeigen ein/aus per Mausklick (links unter den runden Knöpfen) |
+| **Schaltfläche „Name/Typ: an/aus“** | Feld mit Name und Art ein/aus (links unter den runden Knöpfen) |
+| **Schaltfläche „Stufen: an/aus“** | Sternenfeld mit Stufe und Einheitenzahl ein/aus |
+| **Schaltfläche „Iso-Ansicht: an/aus“** | Zwischen flacher und isometrischer Ansicht wechseln |
 | **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (75 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
 | **Schaltfläche „Roteffekt: an/aus“** | Rote Färbung im Endlosmodus ein/aus (dieselbe Einstellung wie „Endlos-Rot deaktivieren“ in den Optionen des Spiels) |
 | **Shift + F10** | Zustand aller Spielmenüs und die Stufenwerte aller Felder ins Log schreiben (für die Fehlersuche) |
@@ -49,7 +51,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.33.1 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.34.0 geladen.`
 
 ## Einstellungen
 
@@ -71,12 +73,14 @@ Nach dem ersten Start gibt es `...\9 Kings\BepInEx\config\nils.ninekings.feldanz
 - `GleicheKarteMarkieren`: `true` = beim Ziehen einer Karte und beim Mausover über ein Feld oder eine Handkarte sind die (anderen) Felder mit einer identischen Karte grün unterlegt (Farbe `GleicheKarte`). Unabhängig vom Schalter `Feldmarkierungen`.
 - `SegenMarkieren`: `true` = Ziele eines gewählten Segens sind türkis hervorgehoben, bis er eintrifft (Farbe `Segen`). Unabhängig vom Schalter `Feldmarkierungen`.
 - `FreieFelderMarkieren`: `true` = beim Ziehen einer Karte sind die freien Felder blau unterlegt (Farbe `FreiesFeld`).
-- `FarbenNachTyp`: `Aus` = Standardfarben. `An` = jede Anzeige komplett in der Farbe ihrer Kartenart: Rahmen, Hintergrund, Sterne, Zahl sowie Name und Art (Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Farben im Abschnitt [3 - Farben]). `Alternativ` = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben: Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett (Farben `AltTruppe` usw.). Im Spiel umschaltbar mit dem Knopf „Farben nach Typ“ (aus, an, alt.).
+- `FarbenNachTyp`: `Aus` = Standardfarben. `An` = das Feld mit Name und Art in der Farbe der Kartenart: Rahmen, Hintergrund und Schrift (Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Farben im Abschnitt [3 - Farben]). `Alternativ` = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben: Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett (Farben `AltTruppe` usw.). Im Spiel umschaltbar mit dem Knopf „Farben nach Typ“ (aus, an, alt.).
 - `BeiMausAusblenden`: Steht die Maus über einem Feld und das Spiel zeigt dort seine eigene Info, werden genau die Anzeigen ausgeblendet, die das Info-Fenster des Spiels überlagern würden (`Ueberdeckt`, Standard; findet die Mod das Fenster nicht, alle). `Nachbarn` blendet das Feld und die acht angrenzenden aus, `Feld` blendet nur dieses Feld aus, `Alle` blendet solange alle Anzeigen aus, `Aus` schaltet das ab.
 - `MenuesIgnorieren`: einzelne Menüs, bei denen die Anzeigen trotzdem sichtbar bleiben (siehe unten)
 - `ImKampfSichtbar = true`, wenn die Anzeigen auch rund um den Kampf zu sehen sein sollen (Standard: nur auf der normalen Karte)
 - `MaxSterne`: bis zu welcher Höchststufe Sterne statt Balken gezeigt werden
-- Farben `Erreicht`, `Offen`, `Maximal` als HTML-Farbcode (z.B. `#F2C230`)
+- Farben des Sternenfelds `StufeNiedrig`, `StufeMittel`, `StufeMaximal` als HTML-Farbcode (z.B. `#FFE600`)
+- `NamensfeldAnzeigen`, `SternenfeldAnzeigen`, `IsometrischeAnsicht`: Zustand der Knöpfe „Name/Typ“, „Stufen“ und „Iso-Ansicht“
+- `VerschiebungIsoX` / `VerschiebungIsoY`: wie `VerschiebungX` / `VerschiebungY`, für die isometrische Ansicht
 - die Tasten (Namen wie `F10`, `L`, `Keypad5`)
 
 Speichern, im Spiel **F11** drücken. Die Datei `nils.ninekings.feldanzeige.cfg.beispiel` zeigt den Inhalt vorab.
@@ -85,7 +89,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.33.1 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.34.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

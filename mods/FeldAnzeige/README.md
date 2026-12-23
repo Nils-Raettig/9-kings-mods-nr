@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.33.1)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.34.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -8,11 +8,11 @@ A display looks like this (at the bottom of the tile, on a dark background):
 ★ ★ ★ ☆ ☆  3/5
 ```
 
-- **Stars**: one star per level up to the maximum level. Yellow stars = reached, dark stars with a light border = still open. You see the current and the maximum level at a glance.
+- **Stars**: one star per level up to the maximum level. Filled stars = reached, outlined stars = still open. The star field itself is brightly coloured, so it stands out from the dark field with name and type: **red** = less than half of the maximum level, **yellow** = half or more, **green** = maximum level reached. Cards without a level limit are yellow.
 - **Look**: labels and buttons use the game's font and dark teal panels with a light border, like the game's interface. Another font can be chosen with `Schriftart` (the available names are written to the log after start).
 - **Name and type**: above the stars, a separate line shows the card's name and type, e.g. `Farm · Building`, in the game's language. Turn off with `NameAnzeigen = false` or `ArtAnzeigen = false`.
 - **Units**: on troop tiles the unit count follows, e.g. `★★★☆☆ 3/5  ×12`. Buildings and the castle have no unit count, they only show the level.
-- **Green**: when a tile has reached its maximum level, all stars and the number turn green.
+- **Isometric view**: with the button **"Iso view"** the fields follow the perspective of the game: name and type run along the left edge of the tile, the stars along the right edge. Size, position and all other settings work in both views; each view remembers its own offset from the arrow buttons.
 - **Bar instead of stars**: cards with a very high maximum level (above 10) get a proportionally filled bar. Cards without a level limit show a single star with e.g. `Lv. 12`.
 - The displays follow the camera when it moves or zooms. A display is at most twice as wide as the tile (`MaxBreite`).
 - **Readable damage numbers**: the damage number the game shows on the tiles is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1 M`, `2.15 B`, `1.23 T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
@@ -26,10 +26,12 @@ A display looks like this (at the bottom of the tile, on a dark background):
 
 | Key / button | Effect |
 |---|---|
-| **F10** | displays on/off |
+| **F10** | all displays and tile highlights on/off |
 | **F2** / button **"Values: number/%"** | tile damage and unit values as percent of the best tile, on/off |
 | **Shift + F2** | write the maximum values and the values of all tiles to the log (for troubleshooting the percentage view) |
-| button **"Levels: on/off"** | displays on/off with the mouse (bottom left, below the round buttons) |
+| button **"Name/type: on/off"** | field with name and type on/off (left, below the round buttons) |
+| button **"Levels: on/off"** | star field with level and unit count on/off |
+| button **"Iso view: on/off"** | switch between flat and isometric view |
 | **Stars − / +** and **Text − / +** next to the button | make the stars or the text smaller or larger in steps (25 % to 300 %), applied immediately and saved in the config |
 | **Position** arrows | move the displays on the tiles; **Default** resets |
 | button **"Colours by type"** | off / on / alt. (see `FarbenNachTyp`) |
@@ -44,7 +46,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.33.1 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.34.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -67,12 +69,14 @@ After the first start you will find `...\9 Kings\BepInEx\config\nils.ninekings.f
 - `SegenMarkieren`: `true` = the targets of a chosen blessing are turquoise until it takes effect (colour `Segen`). Independent of `Feldmarkierungen`
 - `FreieFelderMarkieren`: `true` = while dragging a card, free tiles are blue (colour `FreiesFeld`)
 - `NichtBelegbarMarkieren`, `ErweiterungMarkieren`: red highlights while dragging and blue highlights in expansion mode on/off (colours `NichtBelegbar`, `Erweiterung`)
-- `FarbenNachTyp`: `Aus` = default colours. `An` = every display fully in the colour of its card type (troop light red, tower light blue, building light green, base light yellow, spell light violet; colours in section `[3 - Colours]`). `Alternativ` = colours that stand out from the red, blue and green tile highlights: troop orange, tower turquoise, building yellow, base silver white, spell violet (colours `AltTruppe` etc.)
+- `FarbenNachTyp`: `Aus` = default colours. `An` = the field with name and type in the colour of its card type (troop light red, tower light blue, building light green, base light yellow, spell light violet; colours in section `[3 - Colours]`). `Alternativ` = colours that stand out from the red, blue and green tile highlights: troop orange, tower turquoise, building yellow, base silver white, spell violet (colours `AltTruppe` etc.)
 - `BeiMausAusblenden`: when the mouse is over a tile and the game shows its own info, the displays that the game's info window would cover are hidden (`Ueberdeckt`, default). `Nachbarn` hides the tile and its eight neighbours, `Feld` only this tile, `Alle` all displays, `Aus` turns this off
 - `MenuesIgnorieren`: single menus over which the displays stay visible anyway (see below)
 - `ImKampfSichtbar = true` shows the displays during battles too
 - `MaxSterne`: up to which maximum level stars are shown instead of a bar
-- colours `Erreicht`, `Offen`, `Maximal` as HTML colour codes (e.g. `#F2C230`)
+- colours of the star field `StufeNiedrig`, `StufeMittel`, `StufeMaximal` as HTML colour codes (e.g. `#FFE600`)
+- `NamensfeldAnzeigen`, `SternenfeldAnzeigen`, `IsometrischeAnsicht`: state of the buttons "Name/type", "Levels" and "Iso view"
+- `VerschiebungIsoX` / `VerschiebungIsoY`: like `VerschiebungX` / `VerschiebungY`, for the isometric view
 - the keys (names like `F10`, `L`, `Keypad5`)
 
 Save and press **F11** in the game. The file `nils.ninekings.feldanzeige.cfg.example-de` shows the content in advance (German version).
@@ -83,7 +87,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.33.1 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.34.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

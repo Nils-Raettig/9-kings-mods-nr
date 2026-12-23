@@ -65,13 +65,7 @@
 65	Plugin.cs	MaxSterne
 66	Plugin.cs	Bis zu dieser Maximalstufe wird die Stufe als Reihe von Sternen gezeigt. Darüber (und bei Karten ohne Stufengrenze) wird ein Balken gezeigt.
 67	Plugin.cs	3 - Farben
-68	Plugin.cs	Erreicht
-69	Plugin.cs	Farbe für erreichte Stufen (HTML-Farbcode).
-70	Plugin.cs	Offen
-71	Plugin.cs	Farbe für noch nicht erreichte Stufen.
-72	Plugin.cs	Maximal
 73	Plugin.cs	#5BD66B
-74	Plugin.cs	Farbe, wenn die Höchststufe erreicht ist.
 75	Plugin.cs	NichtBelegbar
 76	Plugin.cs	Farbe der roten Unterlegung für noch nicht freigeschaltete Felder beim Ziehen einer Karte.
 77	Plugin.cs	Erweiterung
@@ -343,3 +337,19 @@
 343	Plugin.cs	true = nach der Wahl eines Segens ist alles, was er betrifft, türkis hervorgehoben, bis er eintrifft: Felder, die Goldanzeige, der Brunnen oder die Handkarten. Unabhängig vom Knopf \"Felder\".
 344	Plugin.cs	Segen
 345	Plugin.cs	Farbe der Hervorhebung für alles, was ein ausstehender Segen betrifft.
+346	Plugin.cs	NamensfeldAnzeigen
+347	Plugin.cs	true = das Feld mit Name und Art der Karte ist zu sehen. Im Spiel umschaltbar mit dem Knopf \"Name/Typ\". Welche der beiden Angaben darin stehen, legen NameAnzeigen und ArtAnzeigen fest.
+348	Plugin.cs	SternenfeldAnzeigen
+349	Plugin.cs	true = das Sternenfeld mit der Stufe der Karte (und der Einheitenzahl) ist zu sehen. Im Spiel umschaltbar mit dem Knopf \"Stufen\".
+350	Plugin.cs	IsometrischeAnsicht
+351	Plugin.cs	true = isometrische Ansicht: Name und Art stehen schräg an der linken, die Sterne an der rechten Kante des Feldes, passend zur Perspektive des Spiels. false = flache Ansicht. Größe und Position gelten für beide Ansichten, die Lage merkt sich jede Ansicht für sich. Im Spiel umschaltbar mit dem Knopf \"Iso-Ansicht\".
+352	Plugin.cs	VerschiebungIsoX
+353	Plugin.cs	Wie VerschiebungX, aber für die isometrische Ansicht. Jede Ansicht merkt sich ihre eigene Lage.
+354	Plugin.cs	VerschiebungIsoY
+355	Plugin.cs	Wie VerschiebungY, aber für die isometrische Ansicht.
+356	Plugin.cs	StufeNiedrig
+357	Plugin.cs	Farbe des Sternenfelds, solange weniger als die Hälfte der Höchststufe erreicht ist (HTML-Farbcode).
+358	Plugin.cs	StufeMittel
+359	Plugin.cs	Farbe des Sternenfelds ab der Hälfte der Höchststufe und bei Karten ohne Stufengrenze.
+360	Plugin.cs	StufeMaximal
+361	Plugin.cs	Farbe des Sternenfelds, wenn die Höchststufe erreicht ist.

@@ -52,7 +52,7 @@ namespace NineKingsLauncher
                     "Also readable damage numbers (1,450,000 or 40.1 M), a percentage view compared to the best tile (F2) " +
                     "and coloured tile highlights while dragging a card. F10 turns the displays on and off.",
                     "Shows the current upgrade level and the maximum level right in the game on every occupied tile (including the castle).\n\n" +
-                    "• Stars: one star per level up to the maximum, yellow = reached, dark = open, all green = maximum level. " +
+                    "• Stars: one star per level up to the maximum, filled = reached, outline = open. The field is red (below half), yellow (half or more) or green (maximum level). " +
                     "For very high maximum levels there is a bar, for cards without a limit e.g. \"Lv. 12\".\n" +
                     "• Above that the card's name and type in the game's language, optionally coloured by card type. Troops show the unit count after it (×12).\n" +
                     "• Readable numbers: damage numbers with thousands separators, large values as M, B, T instead of 4.01E+7. This also applies in the hover window.\n" +
@@ -63,7 +63,7 @@ namespace NineKingsLauncher
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
-                    "• Buttons at the bottom left: levels on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
+                    "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
                     "• Keys: F10 displays on/off, F2 percent on/off, F11 reload config, Shift+F10 or Shift+F2 write data to the log.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. The mod only reads and changes nothing about how the game plays.")

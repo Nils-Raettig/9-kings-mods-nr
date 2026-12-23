@@ -34,9 +34,6 @@
 64	How wide the display may be at most, as a multiple of the tile width (1 = never wider than the tile). Larger values allow larger displays, which can then reach over neighbouring tiles.
 66	Up to this maximum level, the level is shown as a row of stars. Above that (and for cards without a level limit) a bar is shown.
 67	3 - Colours
-69	Colour for reached levels (HTML colour code).
-71	Colour for levels not reached yet.
-74	Colour when the maximum level is reached.
 76	Colour of the red highlight for tiles not unlocked yet when dragging a card.
 79	Colour of the blue highlight for tiles not unlocked yet in expansion mode.
 81	Red (locked) and blue (free) tile highlights: WieBisher = when dragging a card, in eye view and in expansion mode; Immer = always; Aus = never. Can be toggled in the game with the \"Tiles\" button.
@@ -91,3 +88,11 @@
 341	Can be changed in the game with the A- and A+ switches.
 343	true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.
 345	Colour of the highlight for everything a pending blessing affects.
+347	true = the field with the name and type of the card is visible. Can be switched in the game with the \"Name/type\" button. NameAnzeigen and ArtAnzeigen set which of the two it contains.
+349	true = the star field with the level of the card (and the unit count) is visible. Can be switched in the game with the \"Levels\" button.
+351	true = isometric view: name and type run along the left edge of the tile, the stars along the right edge, matching the perspective of the game. false = flat view. Size and Position apply to both views; each view remembers its own offset. Can be switched in the game with the \"Iso view\" button.
+353	Like VerschiebungX, but for the isometric view. Each view remembers its own position.
+355	Like VerschiebungY, but for the isometric view.
+357	Colour of the star field while less than half of the maximum level is reached (HTML colour code).
+359	Colour of the star field from half of the maximum level on, and for cards without a level limit.
+361	Colour of the star field when the maximum level is reached.

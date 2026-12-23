@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.33.1";
+    public const string Version = "3.34.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -93,7 +93,12 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowButton;
     public ConfigEntry<bool> AutoScale;
     public ConfigEntry<float> MaxWidth;
-    public ConfigEntry<float> OffsetX, OffsetY;
+    public ConfigEntry<float> OffsetX, OffsetY, IsoOffsetX, IsoOffsetY;
+
+    // Jede Ansicht hat ihre eigene Lage: Was flach passt, verschiebt die isometrischen Felder von der Kante weg.
+    public ConfigEntry<float> ActiveOffsetX => Isometric.Value ? IsoOffsetX : OffsetX;
+    public ConfigEntry<float> ActiveOffsetY => Isometric.Value ? IsoOffsetY : OffsetY;
+
     public ConfigEntry<float> TextScale;
     public ConfigEntry<float> ButtonX;
     public ConfigEntry<float> ButtonY;
@@ -107,9 +112,8 @@ internal class FieldSettings
     public ConfigEntry<Position> Place;
     public ConfigEntry<float> Scale;
     public ConfigEntry<int> MaxPips;
-    public ConfigEntry<string> ColorFilled;
-    public ConfigEntry<string> ColorEmpty;
-    public ConfigEntry<string> ColorMax;
+    public ConfigEntry<string> ColorLow, ColorMid, ColorTop; // Sternenfeld je nach erreichter Stufe
+    public ConfigEntry<bool> ShowLabels, ShowStars, Isometric;
 
     public FieldSettings(ConfigFile config)
     {
@@ -150,6 +154,12 @@ internal class FieldSettings
             "Abstand der Schaltfläche vom oberen Rand, als Anteil der Bildschirmhöhe (0 = ganz oben, 1 = ganz unten). Standard: unter den runden Knöpfen links.");
         FontName = config.Bind("2 - Anzeige", "Schriftart", "",
             "Leer = automatisch die Schrift des Spiels verwenden. Sonst ein Teil des Schriftnamens (die verfügbaren Namen stehen nach dem Start im Log).");
+        ShowLabels = config.Bind("2 - Anzeige", "NamensfeldAnzeigen", true,
+            "true = das Feld mit Name und Art der Karte ist zu sehen. Im Spiel umschaltbar mit dem Knopf \"Name/Typ\". Welche der beiden Angaben darin stehen, legen NameAnzeigen und ArtAnzeigen fest.");
+        ShowStars = config.Bind("2 - Anzeige", "SternenfeldAnzeigen", true,
+            "true = das Sternenfeld mit der Stufe der Karte (und der Einheitenzahl) ist zu sehen. Im Spiel umschaltbar mit dem Knopf \"Stufen\".");
+        Isometric = config.Bind("2 - Anzeige", "IsometrischeAnsicht", false,
+            "true = isometrische Ansicht: Name und Art stehen schräg an der linken, die Sterne an der rechten Kante des Feldes, passend zur Perspektive des Spiels. false = flache Ansicht. Größe und Position gelten für beide Ansichten, die Lage merkt sich jede Ansicht für sich. Im Spiel umschaltbar mit dem Knopf \"Iso-Ansicht\".");
         ShowName = config.Bind("2 - Anzeige", "NameAnzeigen", true,
             "true = über den Sternen steht der Name der Karte (in der Spielsprache).");
         ShowType = config.Bind("2 - Anzeige", "ArtAnzeigen", true,
@@ -172,17 +182,21 @@ internal class FieldSettings
             "Verschiebt die Anzeigen auf den Feldern nach rechts (positiv) oder links (negativ), als Anteil der Feldbreite (z.B. 0.04). Im Spiel einstellbar mit den Pfeilknöpfen in der Zeile \"Lage\".");
         OffsetY = config.Bind("2 - Anzeige", "VerschiebungY", 0f,
             "Verschiebt die Anzeigen auf den Feldern nach unten (positiv) oder oben (negativ), als Anteil der Feldhöhe (z.B. 0.04). Im Spiel einstellbar mit den Pfeilknöpfen in der Zeile \"Lage\".");
+        IsoOffsetX = config.Bind("2 - Anzeige", "VerschiebungIsoX", 0f,
+            "Wie VerschiebungX, aber für die isometrische Ansicht. Jede Ansicht merkt sich ihre eigene Lage.");
+        IsoOffsetY = config.Bind("2 - Anzeige", "VerschiebungIsoY", 0f,
+            "Wie VerschiebungY, aber für die isometrische Ansicht.");
         MaxWidth = config.Bind("2 - Anzeige", "MaxBreite", 2f,
             "Wie breit die Anzeige höchstens sein darf, als Vielfaches der Feldbreite (1 = nie breiter als das Feld). Größere Werte lassen größere Anzeigen zu, die dann über Nachbarfelder ragen können.");
         MaxPips = config.Bind("2 - Anzeige", "MaxSterne", 10,
             "Bis zu dieser Maximalstufe wird die Stufe als Reihe von Sternen gezeigt. Darüber (und bei Karten ohne Stufengrenze) wird ein Balken gezeigt.");
 
-        ColorFilled = config.Bind("3 - Farben", "Erreicht", "#F2C230",
-            "Farbe für erreichte Stufen (HTML-Farbcode).");
-        ColorEmpty = config.Bind("3 - Farben", "Offen", "#3A3A3A",
-            "Farbe für noch nicht erreichte Stufen.");
-        ColorMax = config.Bind("3 - Farben", "Maximal", "#5BD66B",
-            "Farbe, wenn die Höchststufe erreicht ist.");
+        ColorLow = config.Bind("3 - Farben", "StufeNiedrig", "#FF2A2A",
+            "Farbe des Sternenfelds, solange weniger als die Hälfte der Höchststufe erreicht ist (HTML-Farbcode).");
+        ColorMid = config.Bind("3 - Farben", "StufeMittel", "#FFE600",
+            "Farbe des Sternenfelds ab der Hälfte der Höchststufe und bei Karten ohne Stufengrenze.");
+        ColorTop = config.Bind("3 - Farben", "StufeMaximal", "#1EFF3C",
+            "Farbe des Sternenfelds, wenn die Höchststufe erreicht ist.");
         ColorBlocked = config.Bind("3 - Farben", "NichtBelegbar", "#E03131",
             "Farbe der roten Unterlegung für noch nicht freigeschaltete Felder beim Ziehen einer Karte.");
         ColorExpansion = config.Bind("3 - Farben", "Erweiterung", "#2F7DE1",
@@ -334,7 +348,8 @@ internal class BadgeLogic
     private Texture2D _star;        // gefüllter Stern (weiß, wird eingefärbt)
     private Texture2D _starOutline; // nur der Rand eines Sterns
     private GUIStyle _textStyle;
-    private Color _cFilled, _cEmpty, _cMax, _cBlocked, _cExpansion;
+    private static readonly Color ButtonOn = new(0.95f, 0.76f, 0.19f), ButtonOff = new(0.45f, 0.45f, 0.45f);
+    private Color _cLow, _cMid, _cTop, _cBlocked, _cExpansion;
     private Color _markColor;
 
     private static FieldSettings S => Plugin.Settings;
@@ -349,9 +364,10 @@ internal class BadgeLogic
     private void LoadColors()
     {
         _kindPanels?.Clear();
-        _cFilled = FieldSettings.ParseColor(S.ColorFilled.Value, new Color(0.95f, 0.76f, 0.19f));
-        _cEmpty = FieldSettings.ParseColor(S.ColorEmpty.Value, new Color(0.23f, 0.23f, 0.23f));
-        _cMax = FieldSettings.ParseColor(S.ColorMax.Value, new Color(0.36f, 0.84f, 0.42f));
+        _levelPanels?.Clear();
+        _cLow = FieldSettings.ParseColor(S.ColorLow.Value, new Color(1f, 0.16f, 0.16f));
+        _cMid = FieldSettings.ParseColor(S.ColorMid.Value, new Color(1f, 0.9f, 0f));
+        _cTop = FieldSettings.ParseColor(S.ColorTop.Value, new Color(0.12f, 1f, 0.24f));
         _cBlocked = FieldSettings.ParseColor(S.ColorBlocked.Value, new Color(0.88f, 0.19f, 0.19f));
         _cExpansion = FieldSettings.ParseColor(S.ColorExpansion.Value, new Color(0.18f, 0.49f, 0.88f));
         _aTroop = FieldSettings.ParseColor(S.AltTroop.Value, new Color(1f, 0.62f, 0.25f));
@@ -384,7 +400,7 @@ internal class BadgeLogic
             }
             else
             {
-                _visible = !_visible;
+                ToggleAll();
                 _nextRefresh = 0f;
                 _lastMenu = "-"; // Menü-Zustand nach dem Umschalten erneut ins Log schreiben
                 Plugin.Logger.LogInfo(_visible ? "Feldanzeige eingeschaltet" : "Feldanzeige ausgeschaltet");
@@ -638,6 +654,8 @@ internal class BadgeLogic
     private string _spracheStand;
     private int _labelLogCount;
 
+    private const string LabelSeparator = " · ";
+
     private string CardLabel(Core.Itens.CardSo card)
     {
         bool wantName = S.ShowName.Value, wantType = S.ShowType.Value;
@@ -657,7 +675,7 @@ internal class BadgeLogic
         string type = wantType ? CardType(card) : null;
         string label = string.IsNullOrEmpty(name) ? type
                      : string.IsNullOrEmpty(type) ? name
-                     : name + " · " + type;
+                     : name + LabelSeparator + type;
         if (string.IsNullOrEmpty(label)) label = null;
         if (_labelCache.Count > 500) _labelCache.Clear();
         _labelCache[key] = label;
@@ -1421,7 +1439,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent, _btnRed;
+    private Rect _btnPercent, _btnRed, _btnLabels, _btnIso;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1475,6 +1493,37 @@ internal class BadgeLogic
         return h;
     }
 
+    // _visible ist der Hauptschalter (F10) für alles samt Feldmarkierungen, darunter lassen sich Namens- und Sternenfeld einzeln schalten.
+    private bool LabelsOn => _visible && S.ShowLabels.Value;
+    private bool StarsOn => _visible && S.ShowStars.Value;
+
+    /// <summary>F10: alles ausblenden bzw. wieder einblenden. Sind beide Felder einzeln abgeschaltet, kommen beide zurück.</summary>
+    private void ToggleAll()
+    {
+        if (LabelsOn || StarsOn) { _visible = false; return; }
+        _visible = true;
+        if (S.ShowLabels.Value || S.ShowStars.Value) return;
+        S.ShowLabels.Value = true;
+        S.ShowStars.Value = true;
+    }
+
+    /// <summary>Knöpfe "Name/Typ" und "Stufen": genau dieses eine Feld umschalten.</summary>
+    private void ToggleField(bool labels)
+    {
+        if (!_visible)
+        {
+            // Alles war per F10 aus: nur das angeklickte Feld einschalten.
+            _visible = true;
+            S.ShowLabels.Value = labels;
+            S.ShowStars.Value = !labels;
+        }
+        else if (labels) S.ShowLabels.Value = !S.ShowLabels.Value;
+        else S.ShowStars.Value = !S.ShowStars.Value;
+        _nextRefresh = 0f;
+        _lastMenu = "-";
+        Plugin.Logger.LogInfo($"Name/Typ: {(LabelsOn ? "an" : "aus")}, Stufen: {(StarsOn ? "an" : "aus")} (Schaltfläche)");
+    }
+
     /// <summary>Mausklick auf die Schaltflächen auswerten (aus Update aufgerufen).</summary>
     private void HandleButtonClicks()
     {
@@ -1483,12 +1532,12 @@ internal class BadgeLogic
         var p = MouseGui();
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
-        else if (_btnToggle.Contains(p))
+        else if (_btnLabels.Contains(p)) ToggleField(labels: true);
+        else if (_btnToggle.Contains(p)) ToggleField(labels: false);
+        else if (_btnIso.Contains(p))
         {
-            _visible = !_visible;
-            _nextRefresh = 0f;
-            _lastMenu = "-";
-            Plugin.Logger.LogInfo(_visible ? "Feldanzeige eingeschaltet (Schaltfläche)" : "Feldanzeige ausgeschaltet (Schaltfläche)");
+            S.Isometric.Value = !S.Isometric.Value;
+            Plugin.Logger.LogInfo("Isometrische Ansicht: " + (S.Isometric.Value ? "an" : "aus"));
         }
         else if (_btnStarMinus.Contains(p)) StepScale(S.Scale, -1);
         else if (_btnStarPlus.Contains(p)) StepScale(S.Scale, +1);
@@ -1498,7 +1547,7 @@ internal class BadgeLogic
         else if (_btnRight.Contains(p)) StepOffset(+1, 0);
         else if (_btnUp.Contains(p)) StepOffset(0, -1);
         else if (_btnDown.Contains(p)) StepOffset(0, +1);
-        else if (_btnCenter.Contains(p)) { S.OffsetX.Value = 0f; S.OffsetY.Value = 0f; LogOffset(); }
+        else if (_btnCenter.Contains(p)) { S.ActiveOffsetX.Value = 0f; S.ActiveOffsetY.Value = 0f; LogOffset(); }
         else if (_btnMarks.Contains(p))
         {
             S.Marking.Value = S.Marking.Value switch { MarkingMode.WieBisher => MarkingMode.Immer, MarkingMode.Immer => MarkingMode.Aus, _ => MarkingMode.WieBisher };
@@ -1566,13 +1615,13 @@ internal class BadgeLogic
 
     private static void StepOffset(int dx, int dy)
     {
-        if (dx != 0) S.OffsetX.Value = Mathf.Clamp(Mathf.Round((S.OffsetX.Value + dx * OffsetStep) * 100f) / 100f, -0.5f, 0.5f);
-        if (dy != 0) S.OffsetY.Value = Mathf.Clamp(Mathf.Round((S.OffsetY.Value + dy * OffsetStep) * 100f) / 100f, -0.5f, 0.5f);
+        if (dx != 0) S.ActiveOffsetX.Value = Mathf.Clamp(Mathf.Round((S.ActiveOffsetX.Value + dx * OffsetStep) * 100f) / 100f, -0.5f, 0.5f);
+        if (dy != 0) S.ActiveOffsetY.Value = Mathf.Clamp(Mathf.Round((S.ActiveOffsetY.Value + dy * OffsetStep) * 100f) / 100f, -0.5f, 0.5f);
         LogOffset();
     }
 
     private static void LogOffset()
-        => Plugin.Logger.LogInfo($"Lage: rechts {Mathf.RoundToInt(S.OffsetX.Value * 100)} %, unten {Mathf.RoundToInt(S.OffsetY.Value * 100)} % der Feldgröße");
+        => Plugin.Logger.LogInfo($"Lage: rechts {Mathf.RoundToInt(S.ActiveOffsetX.Value * 100)} %, unten {Mathf.RoundToInt(S.ActiveOffsetY.Value * 100)} % der Feldgröße");
 
     /// <summary>Zeile "Lage" mit vier Pfeilknöpfen und einem Knopf zum Zurücksetzen.</summary>
     private void DrawMoveRow(float x, float y, float h, float gap)
@@ -1691,8 +1740,13 @@ internal class BadgeLogic
         float icon = Mathf.Round(18f * ui);
         _buttonStyle.padding = new RectOffset((int)(pad * 2f + icon), (int)pad, 0, 0);
 
-        string text = _visible ? (Spielsprache.Deutsch ? "Stufen: an" : "Levels: on") : (Spielsprache.Deutsch ? "Stufen: aus" : "Levels: off");
-        float w = Mathf.Round(_buttonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Stufen: aus" : "Levels: off"))).x + 2f);
+        bool de = Spielsprache.Deutsch;
+        string labelsText = LabelsOn ? (de ? "Name/Typ: an" : "Name/type: on") : (de ? "Name/Typ: aus" : "Name/type: off");
+        string text = StarsOn ? (de ? "Stufen: an" : "Levels: on") : (de ? "Stufen: aus" : "Levels: off");
+        string isoText = S.Isometric.Value ? (de ? "Iso-Ansicht: an" : "Iso view: on") : (de ? "Iso-Ansicht: aus" : "Iso view: off");
+        float w = 0f;
+        foreach (var s in de ? new[] { "Name/Typ: aus", "Stufen: aus", "Iso-Ansicht: aus" } : new[] { "Name/type: off", "Levels: off", "Iso view: off" })
+            w = Mathf.Max(w, Mathf.Round(_buttonStyle.CalcSize(new GUIContent(s)).x + 2f));
         float h = Mathf.Round(34f * ui);
         float x = Mathf.Round(Mathf.Clamp01(S.ButtonX.Value) * Screen.width);
         float y = Mathf.Round(Mathf.Clamp01(S.ButtonY.Value) * Screen.height);
@@ -1701,9 +1755,14 @@ internal class BadgeLogic
 
         // Klicks werten wir selbst in Update() aus (Input.GetMouseButtonDown), weil das Spiel
         // die Mausereignisse von IMGUI-Schaltflächen nicht zuverlässig durchreicht.
-        _btnToggle = r;
+        float step = h + Mathf.Round(6f * ui);
+        _btnLabels = r;
+        _btnToggle = new Rect(x, y + step, w, h);
+        _btnIso = new Rect(x, y + 2f * step, w, h);
         if (Event.current.type == EventType.Repaint) _buttonsSeenAt = Time.realtimeSinceStartup;
-        GUI.Box(r, text, Hover(r) ? HoverStyle(_buttonStyle) : _buttonStyle);
+        GUI.Box(_btnLabels, labelsText, Hover(_btnLabels) ? HoverStyle(_buttonStyle) : _buttonStyle);
+        GUI.Box(_btnToggle, text, Hover(_btnToggle) ? HoverStyle(_buttonStyle) : _buttonStyle);
+        GUI.Box(_btnIso, isoText, Hover(_btnIso) ? HoverStyle(_buttonStyle) : _buttonStyle);
 
         if (_smallButtonStyle == null)
         {
@@ -1713,10 +1772,10 @@ internal class BadgeLogic
         }
         _smallButtonStyle.fontSize = _buttonStyle.fontSize + 2;
 
-        // Direkt unter "Stufen": Sterne [-] 100 % [+], Schrift [-] 100 % [+] und die Pfeile für die Lage
+        // Darunter: Sterne [-] 100 % [+], Schrift [-] 100 % [+] und die Pfeile für die Lage
         float gap = Mathf.Round(4f * ui);
         float rowH = Mathf.Round(h * 0.8f);
-        float sy = r.yMax + Mathf.Round(8f * ui);
+        float sy = _btnIso.yMax + Mathf.Round(8f * ui);
         DrawStepper(x, sy, rowH, (Spielsprache.Deutsch ? "Sterne" : "Stars"), S.Scale.Value, ref _btnStarMinus, ref _btnStarPlus, gap);
         sy += rowH + Mathf.Round(gap * 0.5f);
         DrawStepper(x, sy, rowH, (Spielsprache.Deutsch ? "Schrift" : "Text"), S.TextScale.Value, ref _btnTextMinus, ref _btnTextPlus, gap);
@@ -1734,17 +1793,8 @@ internal class BadgeLogic
         DrawDivider(x, sy + sp, colW, ui);
         _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 3f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
         GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
-        {
-            // "%" als Symbol links, wo bei "Stufen" der Stern sitzt (gelb = an)
-            int oldSize = _textStyle.fontSize; var oldAlign = _textStyle.alignment; var oldCol = _textStyle.normal.textColor;
-            _textStyle.fontSize = _buttonStyle.fontSize + 1;
-            _textStyle.alignment = TextAnchor.MiddleCenter;
-            var ir = new Rect(_btnPercent.x + pad, _btnPercent.y, icon, _btnPercent.height);
-            SharpLabel(new Rect(ir.x + 1f, ir.y + 1f, ir.width, ir.height), "%", ShadowStyle());
-            _textStyle.normal.textColor = PercentMode.On ? _cFilled : new Color(0.45f, 0.45f, 0.45f);
-            SharpLabel(ir, "%", _textStyle);
-            _textStyle.fontSize = oldSize; _textStyle.alignment = oldAlign; _textStyle.normal.textColor = oldCol;
-        }
+        DrawButtonLetter(_btnPercent, "%", PercentMode.On, pad, icon);
+        DrawButtonLetter(_btnLabels, "A", LabelsOn, pad, icon);
 
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
@@ -1769,13 +1819,35 @@ internal class BadgeLogic
         }
         if (Event.current.type == EventType.Repaint)
         {
-            var ir = Snap(new Rect(x + pad, y + (h - icon) / 2f, icon, icon));
-            GUI.color = new Color(0f, 0f, 0f, 0.5f);
-            GUI.DrawTexture(new Rect(ir.x + 1f, ir.y + 1f, ir.width, ir.height), _star);
-            GUI.color = _visible ? _cFilled : new Color(0.45f, 0.45f, 0.45f);
-            GUI.DrawTexture(ir, _star);
+            DrawButtonIcon(_btnToggle, _star, StarsOn, pad, icon, icon);
+            if (_diamond == null) _diamond = DiamondTexture.Create(128, 64);
+            DrawButtonIcon(_btnIso, _diamond, S.Isometric.Value, pad, icon, icon * 0.6f);
             GUI.color = Color.white;
         }
+    }
+
+    /// <summary>Zeichen links in einem Knopf (gelb = an, grau = aus).</summary>
+    private void DrawButtonLetter(Rect button, string letter, bool on, float pad, float width)
+    {
+        int oldSize = _textStyle.fontSize; var oldAlign = _textStyle.alignment; var oldCol = _textStyle.normal.textColor;
+        _textStyle.fontSize = _buttonStyle.fontSize + 1;
+        _textStyle.alignment = TextAnchor.MiddleCenter;
+        var ir = new Rect(button.x + pad, button.y, width, button.height);
+        SharpLabel(new Rect(ir.x + 1f, ir.y + 1f, ir.width, ir.height), letter, ShadowStyle());
+        _textStyle.normal.textColor = on ? ButtonOn : ButtonOff;
+        SharpLabel(ir, letter, _textStyle);
+        _textStyle.fontSize = oldSize; _textStyle.alignment = oldAlign; _textStyle.normal.textColor = oldCol;
+    }
+
+    /// <summary>Symbol links in einem Knopf (gelb = an, grau = aus).</summary>
+    private static void DrawButtonIcon(Rect button, Texture2D tex, bool on, float pad, float width, float height)
+    {
+        if (tex == null) return;
+        var ir = Snap(new Rect(button.x + pad, button.center.y - height / 2f, width, height));
+        GUI.color = new Color(0f, 0f, 0f, 0.5f);
+        GUI.DrawTexture(new Rect(ir.x + 1f, ir.y + 1f, ir.width, ir.height), tex);
+        GUI.color = on ? ButtonOn : ButtonOff;
+        GUI.DrawTexture(ir, tex);
     }
 
     // ---------- Schrift des Spiels ----------
@@ -1937,8 +2009,6 @@ internal class BadgeLogic
     private Texture2D _diamond;
 
     private bool _hoverBroken;
-    private Color _labelColor = Color.white;
-    private int _labelKind;
     private bool _adjacentBroken;
 
     // ---------- Info-Fenster des Spiels (TerrainPopup) ----------
@@ -2064,170 +2134,294 @@ internal class BadgeLogic
         return null;
     }
 
+    private static readonly Color Ink = new(0.04f, 0.04f, 0.04f); // dunkle Schrift und Sterne auf dem knalligen Sternenfeld
+
+    /// <summary>Maße des Sternenfelds, fertig auf die erlaubte Breite verkleinert.</summary>
+    private struct StarField
+    {
+        public string Text;
+        public int Font, Level, Max;
+        public bool Pips, Single;
+        public float Pip, Gap, Pad, Sep, Symbols, Width, Height;
+        public int State; // 0 = unter der Hälfte, 1 = ab der Hälfte, 2 = Höchststufe
+    }
+
+    /// <summary>Maße des Felds mit Name und Art (eine oder zwei Zeilen).</summary>
+    private struct NameField
+    {
+        public string[] Lines;
+        public int Font;
+        public float Pad, LineHeight, Width, Height;
+    }
+
     private void DrawBadge(Rect plot, FieldBadge b)
     {
-        float scale = EffectiveScale();
-        int max = b.MaxLevel;
-        int level = Mathf.Max(0, b.Level);
-        bool atMax = max > 0 && level >= max;
-        bool usePips = max > 0 && max <= Mathf.Max(1, S.MaxPips.Value);
-        bool single = max <= 0; // ohne Stufengrenze: ein Stern + Zahl
+        bool stars = StarsOn, label = LabelsOn && b.Label != null;
+        if (!stars && !label) return;
+        if (S.Isometric.Value) DrawBadgeIso(plot, b, stars, label);
+        else DrawBadgeFlat(plot, b, stars, label);
+    }
 
-        string text = S.ShowText.Value ? (max > 0 ? $"{level}/{max}" : (Spielsprache.Deutsch ? $"St. {level}" : $"Lv. {level}")) : null;
-        if (b.Troops >= 0)
-            text = (text == null ? "" : text + "  ") + "×" + b.Troops;
-
-        // Grundmaße (bei Größe 1)
-        float pip = 13f * scale;
-        float gap = 1.5f * scale;
-        float pad = 4f * scale;
-        float barW = 60f * scale;
-        float fontPx = Mathf.Round(13f * scale); // Stufenzahl wächst mit den Sternen, nicht mit SchriftGroesse
-        float height = Mathf.Max(pip, fontPx * 1.15f) + 2f * pad;
-
-        float symbolsW = usePips ? max * pip + (max - 1) * gap : single ? pip : barW;
-        float textW = 0f;
-        if (text != null)
-        {
-            _textStyle.fontSize = (int)Mathf.Max(8f, fontPx);
-            textW = _textStyle.CalcSize(new GUIContent(text)).x + 4f * scale;
-        }
-        float width = pad + symbolsW + (text != null ? 4f * scale + textW : 0f) + pad;
-
-        // Nie breiter als das Feld: notfalls verkleinern.
+    /// <summary>Flache Ansicht: Name und Art waagerecht über den Sternen (bei Position Oben darunter).</summary>
+    private void DrawBadgeFlat(Rect plot, FieldBadge b, bool stars, bool label)
+    {
         float limit = plot.width * Mathf.Clamp(S.MaxWidth.Value, 0.5f, 5f);
-        if (width > limit && width > 0f)
-        {
-            float f = limit / width;
-            pip *= f; gap *= f; pad *= f; barW *= f; textW *= f; height *= f;
-            symbolsW = usePips ? max * pip + (max - 1) * gap : single ? pip : barW;
-            width = limit;
-            _textStyle.fontSize = (int)Mathf.Max(7f, fontPx * f);
-        }
+        var sf = stars ? MeasureStars(b, limit) : default;
+        var nf = label ? MeasureName(new[] { b.Label }, limit) : default;
 
-        float x = plot.center.x - width / 2f;
-        float y = S.Place.Value switch
+        float height = sf.Height + nf.Height;
+        float cx = plot.center.x + Mathf.Clamp(S.ActiveOffsetX.Value, -0.5f, 0.5f) * plot.width;
+        // Bei "Mitte" sitzen die Sterne auf der Feldmitte; ohne Sterne tritt das Namensfeld an ihre Stelle.
+        float top = S.Place.Value switch
         {
             Position.Oben => plot.yMin + plot.height * 0.08f,
-            Position.Mitte => plot.center.y - height / 2f,
+            Position.Mitte => plot.center.y - (stars ? sf.Height / 2f + nf.Height : nf.Height / 2f),
             _ => plot.yMax - plot.height * 0.08f - height,
         };
-        x += Mathf.Clamp(S.OffsetX.Value, -0.5f, 0.5f) * plot.width;
-        y += Mathf.Clamp(S.OffsetY.Value, -0.5f, 0.5f) * plot.height;
+        top += Mathf.Clamp(S.ActiveOffsetY.Value, -0.5f, 0.5f) * plot.height;
 
-        // Würde die Anzeige (samt Namenszeile) das Info-Fenster des Spiels überlagern, nicht zeichnen.
-        if (_popupRectsActive)
+        // Würde die Anzeige das Info-Fenster des Spiels überlagern, nicht zeichnen.
+        float width = Mathf.Max(sf.Width, nf.Width);
+        if (OverlapsPopup(new Rect(cx - width / 2f, top, width, height))) return;
+
+        bool starsFirst = S.Place.Value == Position.Oben;
+        if (stars) DrawStarField(sf, cx - sf.Width / 2f, starsFirst ? top : top + nf.Height);
+        if (label) DrawNameField(nf, cx - nf.Width / 2f, starsFirst ? top + sf.Height : top, b.Kind);
+    }
+
+    /// <summary>
+    /// Isometrische Ansicht: Name und Art verlaufen an der linken, die Sterne an der rechten Kante der Raute.
+    /// Buchstaben und Sterne bleiben senkrecht, nur die Grundlinie folgt der Kante (Scherung über GUI.matrix).
+    /// Unten = an den beiden vorderen Kanten, Oben = an den hinteren, Mitte = dazwischen.
+    /// </summary>
+    private void DrawBadgeIso(Rect plot, FieldBadge b, bool stars, bool label)
+    {
+        // Bei 100 % passt jedes Feld auf eine Kante der Raute, damit es nicht in das Nachbarfeld ragt.
+        // Größere Einstellungen dürfen entsprechend darüber hinausgehen.
+        float edge = plot.width * 0.48f;
+        float max = plot.width * Mathf.Clamp(S.MaxWidth.Value, 0.5f, 5f);
+        float starLimit = Mathf.Min(max, edge * Mathf.Clamp(S.Scale.Value, 0.25f, 4f));
+        float nameLimit = Mathf.Min(max, edge * Mathf.Clamp(S.TextScale.Value, 0.25f, 4f));
+        var sf = stars ? MeasureStars(b, starLimit) : default;
+        var nf = label ? MeasureName(IsoLines(b.Label, nameLimit), nameLimit) : default;
+
+        bool back = S.Place.Value == Position.Oben;
+        float slope = Mathf.Clamp(plot.height / Mathf.Max(1f, plot.width), 0.3f, 0.7f);
+        float inset = plot.height * 0.02f;
+        float cx = plot.center.x + Mathf.Clamp(S.ActiveOffsetX.Value, -0.5f, 0.5f) * plot.width;
+        float corner = S.Place.Value switch
         {
-            float labelH = b.Label != null ? Mathf.Round(13f * TextScaleEff()) * 1.6f : 0f;
-            var full = S.Place.Value == Position.Oben
-                ? new Rect(x, y, width, height + labelH)
-                : new Rect(x, y - labelH, width, height + labelH);
-            if (OverlapsPopup(full)) return;
+            Position.Oben => plot.yMin + inset,
+            Position.Mitte => plot.yMax - plot.height * 0.25f - inset,
+            _ => plot.yMax - inset,
+        };
+        corner += Mathf.Clamp(S.ActiveOffsetY.Value, -0.5f, 0.5f) * plot.height;
+
+        // Mittig auf der Kante; zu breite Felder beginnen an der Ecke und wachsen nach außen.
+        float gap = plot.width * 0.01f;
+        var nameRect = new Rect(cx - Mathf.Max(gap, plot.width * 0.25f - nf.Width / 2f) - nf.Width, back ? corner : corner - nf.Height, nf.Width, nf.Height);
+        var starRect = new Rect(cx + Mathf.Max(gap, plot.width * 0.25f - sf.Width / 2f), back ? corner : corner - sf.Height, sf.Width, sf.Height);
+        float nameSlope = back ? -slope : slope;
+
+        if (label && OverlapsPopup(ShearedBounds(nameRect, nameSlope, cx))) return;
+        if (stars && OverlapsPopup(ShearedBounds(starRect, -nameSlope, cx))) return;
+
+        var old = GUI.matrix;
+        try
+        {
+            if (label)
+            {
+                GUI.matrix = Shear(nameSlope, cx);
+                DrawNameField(nf, nameRect.x, nameRect.y, b.Kind);
+            }
+            if (stars)
+            {
+                GUI.matrix = Shear(-nameSlope, cx);
+                DrawStarField(sf, starRect.x, starRect.y);
+            }
         }
+        finally { GUI.matrix = old; }
+    }
 
-        // Farben nach Typ: Rahmen, Hintergrund, Sterne, Zahl und Beschriftung in der Farbe der Kartenart.
-        int kind = S.TypeColorModeCfg.Value != TypeColorMode.Aus ? b.Kind : 0;
-        Color kc = kind > 0 ? KindColor(kind) : Color.white;
+    /// <summary>Senkrechte Scherung um die Achse x = pivotX: y wird zu y + slope * (x - pivotX).</summary>
+    private static Matrix4x4 Shear(float slope, float pivotX)
+    {
+        var m = Matrix4x4.identity;
+        m.m10 = slope;
+        m.m13 = -slope * pivotX;
+        return m;
+    }
 
-        // Hintergrund
-        Panel(new Rect(x, y, width, height), kind);
+    private static Rect ShearedBounds(Rect r, float slope, float pivotX)
+    {
+        float a = slope * (r.xMin - pivotX), b = slope * (r.xMax - pivotX);
+        return Rect.MinMaxRect(r.xMin, r.yMin + Mathf.Min(a, b), r.xMax, r.yMax + Mathf.Max(a, b));
+    }
 
-        // Name und Art als eigene Zeile direkt über der Stufe (bei Position Oben darunter).
-        _labelColor = kc;
-        _labelKind = kind;
-        if (b.Label != null) DrawLabel(plot, b.Label, x, y, width, height, scale);
+    /// <summary>Name und Art in einer Zeile, wenn sie auf die Kante passen, sonst untereinander.</summary>
+    private string[] IsoLines(string label, float limit)
+    {
+        int cut = label.LastIndexOf(LabelSeparator, StringComparison.Ordinal);
+        if (cut < 0 || MeasureName(new[] { label }, float.MaxValue).Width <= limit) return new[] { label };
+        return new[] { label.Substring(0, cut), label.Substring(cut + LabelSeparator.Length) };
+    }
 
-        float cx = x + pad;
-        float cy = y + (height - pip) / 2f;
-        Color on = atMax ? _cMax : (kind > 0 ? kc : _cFilled);
+    private float TextWidth(string text, int font)
+    {
+        int old = _textStyle.fontSize;
+        _textStyle.fontSize = font;
+        float w = _textStyle.CalcSize(new GUIContent(text)).x;
+        _textStyle.fontSize = old;
+        return w;
+    }
 
-        if (usePips)
+    private StarField MeasureStars(FieldBadge b, float limit)
+    {
+        var f = new StarField { Level = Mathf.Max(0, b.Level), Max = b.MaxLevel };
+        f.Pips = f.Max > 0 && f.Max <= Mathf.Max(1, S.MaxPips.Value);
+        f.Single = f.Max <= 0; // ohne Stufengrenze: ein Stern + Zahl
+        f.State = f.Max <= 0 ? 1 : f.Level >= f.Max ? 2 : f.Level * 2 >= f.Max ? 1 : 0;
+
+        if (S.ShowText.Value) f.Text = f.Max > 0 ? $"{f.Level}/{f.Max}" : (Spielsprache.Deutsch ? $"St. {f.Level}" : $"Lv. {f.Level}");
+        if (b.Troops >= 0) f.Text = (f.Text == null ? "" : f.Text + "  ") + "×" + b.Troops;
+
+        float scale = EffectiveScale();
+        Size(ref f, scale, 8f);
+        // Nie breiter als erlaubt: notfalls alles gemeinsam verkleinern.
+        if (f.Width > limit && f.Width > 0f) Size(ref f, scale * limit / f.Width, 7f);
+        return f;
+    }
+
+    private void Size(ref StarField f, float scale, float minFont)
+    {
+        f.Pip = 13f * scale;
+        f.Gap = 1.5f * scale;
+        f.Pad = 4f * scale;
+        f.Font = (int)Mathf.Max(minFont, Mathf.Round(13f * scale)); // wächst mit den Sternen, nicht mit SchriftGroesse
+        f.Height = Mathf.Max(f.Pip, f.Font * 1.15f) + 2f * f.Pad;
+        f.Symbols = f.Pips ? f.Max * f.Pip + (f.Max - 1) * f.Gap : f.Single ? f.Pip : 60f * scale;
+        f.Sep = f.Text != null ? 4f * scale : 0f;
+        f.Width = f.Pad + f.Symbols + f.Sep + (f.Text != null ? TextWidth(f.Text, f.Font) : 0f) + f.Pad;
+    }
+
+    private NameField MeasureName(string[] lines, float limit)
+    {
+        float scale = TextScaleEff(); // hängt nur an SchriftGroesse, nicht an der Sterngröße
+        var f = new NameField { Lines = lines };
+        float font = Mathf.Max(8f, Mathf.Round(13f * scale)); // Grundgröße 13 px bei 1080p
+        f.Pad = 4f * scale;
+        f.Font = (int)font;
+        float w = 0f;
+        foreach (var l in lines) w = Mathf.Max(w, TextWidth(l, f.Font));
+        w += 2f * f.Pad;
+        if (w > limit)
         {
-            for (int i = 0; i < max; i++)
-                DrawStar(new Rect(cx + i * (pip + gap), cy, pip, pip), i < level, on);
+            float k = limit / w;
+            f.Font = (int)Mathf.Max(6f, font * k);
+            f.Pad *= k;
+            w = limit;
         }
-        else if (single)
+        f.Width = w;
+        f.LineHeight = f.Font * 1.1f;
+        f.Height = f.Font + (lines.Length - 1) * f.LineHeight + 2f * f.Pad * 0.6f;
+        return f;
+    }
+
+    /// <summary>
+    /// Sternenfeld: Die Fläche selbst leuchtet rot, gelb oder grün, Sterne und Zahl sind dunkel darauf.
+    /// So hebt es sich immer vom dunklen Namensfeld ab, auch mit "Farben nach Typ".
+    /// </summary>
+    private void DrawStarField(StarField f, float x, float y)
+    {
+        LevelPanel(new Rect(x, y, f.Width, f.Height), f.State);
+        float cx = x + f.Pad, cy = y + (f.Height - f.Pip) / 2f;
+
+        if (f.Pips)
         {
-            DrawStar(new Rect(cx, cy, pip, pip), true, on);
+            for (int i = 0; i < f.Max; i++)
+                DrawStar(new Rect(cx + i * (f.Pip + f.Gap), cy, f.Pip, f.Pip), i < f.Level);
+        }
+        else if (f.Single)
+        {
+            DrawStar(new Rect(cx, cy, f.Pip, f.Pip), true);
         }
         else
         {
-            // Balken: bei bekannter Höchststufe anteilig gefüllt, ohne Grenze ganz gefüllt.
-            float frac = max > 0 ? Mathf.Clamp01((float)level / max) : 1f;
-            Fill(new Rect(cx, cy, barW, pip), _cEmpty);
-            Fill(new Rect(cx, cy, barW * frac, pip), on);
+            // Balken: anteilig gefüllt
+            Fill(new Rect(cx, cy, f.Symbols, f.Pip), new Color(0f, 0f, 0f, 0.3f));
+            Fill(new Rect(cx, cy, f.Symbols * Mathf.Clamp01((float)f.Level / f.Max), f.Pip), Ink);
         }
 
-        if (text != null)
+        if (f.Text != null)
         {
-            var tr = new Rect(cx + symbolsW + 4f * scale, y, textW, height);
-            // leichter Schatten für Lesbarkeit
-            GUI.color = new Color(0f, 0f, 0f, 0.8f);
-            SharpLabel(new Rect(tr.x + 1f, tr.y + 1f, tr.width, tr.height), text, _textStyle);
-            GUI.color = atMax ? _cMax : kc;
-            SharpLabel(tr, text, _textStyle);
-            GUI.color = Color.white;
+            int old = _textStyle.fontSize;
+            _textStyle.fontSize = f.Font;
+            GUI.color = Ink;
+            SharpLabel(new Rect(cx + f.Symbols + f.Sep, y, x + f.Width - (cx + f.Symbols + f.Sep), f.Height), f.Text, _textStyle);
+            _textStyle.fontSize = old;
         }
+        GUI.color = Color.white;
     }
 
-    private void DrawLabel(Rect plot, string label, float badgeX, float badgeY, float badgeW, float badgeH, float scale)
+    /// <summary>Namensfeld: dunkle Fläche, mit "Farben nach Typ" Rahmen und Schrift in der Farbe der Kartenart.</summary>
+    private void DrawNameField(NameField f, float x, float y, int badgeKind)
     {
+        int kind = S.TypeColorModeCfg.Value != TypeColorMode.Aus ? badgeKind : 0;
+        Color color = kind > 0 ? KindColor(kind) : Color.white;
+        Panel(new Rect(x, y, f.Width, f.Height), kind);
+
         int oldSize = _textStyle.fontSize;
-        float fontPx = Mathf.Max(8f, Mathf.Round(13f * TextScaleEff())); // Grundgröße 13 px bei 1080p (vorher 11) für bessere Lesbarkeit
-        _textStyle.fontSize = (int)fontPx;
-        var content = new GUIContent(label);
-        float pad = 4f * TextScaleEff(); // Namensfeld hängt nur an SchriftGroesse, nicht an der Sterngröße
-        float w = _textStyle.CalcSize(content).x + 2f * pad;
-        float h = fontPx + 2f * pad * 0.6f;
-        float limit = plot.width * Mathf.Clamp(S.MaxWidth.Value, 0.5f, 5f);
-        if (w > limit)
-        {
-            float f = limit / w;
-            _textStyle.fontSize = (int)Mathf.Max(6f, fontPx * f);
-            w = limit;
-        }
-        float x = badgeX + badgeW / 2f - w / 2f;
-        float y = S.Place.Value == Position.Oben ? badgeY + badgeH : badgeY - h;
-        Panel(new Rect(x, y, w, h), _labelKind);
-        var tr = new Rect(x + pad, y, w - 2f * pad, h);
         var oldAlign = _textStyle.alignment;
         var oldClip = _textStyle.clipping;
+        _textStyle.fontSize = f.Font;
         _textStyle.alignment = TextAnchor.MiddleCenter;
         _textStyle.clipping = TextClipping.Clip;
-        // Farbige Schrift: kräftiger dunkler Schatten in zwei Richtungen, damit sie auf jedem Untergrund lesbar bleibt.
-        GUI.color = new Color(0f, 0f, 0f, 0.9f);
-        SharpLabel(new Rect(tr.x + 1f, tr.y + 1f, tr.width, tr.height), label, _textStyle);
-        if (_labelColor != Color.white) SharpLabel(new Rect(tr.x - 1f, tr.y + 1f, tr.width, tr.height), label, _textStyle);
-        GUI.color = _labelColor;
-        SharpLabel(tr, label, _textStyle);
+        float lineH = f.Lines.Length == 1 ? f.Height : f.LineHeight;
+        float top = f.Lines.Length == 1 ? y : y + (f.Height - f.Lines.Length * f.LineHeight) / 2f;
+        // Clip schneidet am Rechteck ab: jede Zeile bekommt oben und unten etwas Luft.
+        float air = f.Lines.Length == 1 ? 0f : f.Font * 0.25f;
+        for (int i = 0; i < f.Lines.Length; i++)
+        {
+            var tr = new Rect(x + f.Pad, top + i * lineH - air, f.Width - 2f * f.Pad, lineH + 2f * air);
+            // Farbige Schrift: kräftiger dunkler Schatten in zwei Richtungen, damit sie auf jedem Untergrund lesbar bleibt.
+            GUI.color = new Color(0f, 0f, 0f, 0.9f);
+            SharpLabel(new Rect(tr.x + 1f, tr.y + 1f, tr.width, tr.height), f.Lines[i], _textStyle);
+            if (color != Color.white) SharpLabel(new Rect(tr.x - 1f, tr.y + 1f, tr.width, tr.height), f.Lines[i], _textStyle);
+            GUI.color = color;
+            SharpLabel(tr, f.Lines[i], _textStyle);
+        }
         GUI.color = Color.white;
         _textStyle.alignment = oldAlign;
         _textStyle.clipping = oldClip;
         _textStyle.fontSize = oldSize;
     }
 
-    /// <summary>Erreichte Stufe: farbiger Stern mit Schatten. Offene Stufe: dunkler Stern mit hellem Rand.</summary>
-    private void DrawStar(Rect r, bool filled, Color on)
+    /// <summary>Erreichte Stufe: dunkler Stern. Offene Stufe: nur der Umriss.</summary>
+    private void DrawStar(Rect r, bool filled)
     {
         r = Snap(r);
-        if (_star == null) { Fill(r, filled ? on : _cEmpty); return; }
-        if (filled)
+        var tex = filled ? _star : _starOutline;
+        if (tex == null) { Fill(r, filled ? Ink : new Color(0f, 0f, 0f, 0.3f)); return; }
+        GUI.color = filled ? Ink : new Color(Ink.r, Ink.g, Ink.b, 0.75f);
+        GUI.DrawTexture(r, tex);
+    }
+
+    private readonly Dictionary<int, GUIStyle> _levelPanels = new();
+
+    /// <summary>Leuchtende Fläche des Sternenfelds: 0 = rot, 1 = gelb, 2 = grün.</summary>
+    private void LevelPanel(Rect r, int state)
+    {
+        if (!_levelPanels.TryGetValue(state, out var st) || st == null || st.normal.background == null)
         {
-            GUI.color = new Color(0f, 0f, 0f, 0.7f);
-            GUI.DrawTexture(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), _star);
-            GUI.color = on;
-            GUI.DrawTexture(r, _star);
+            Color32 fill = state switch { 2 => _cTop, 1 => _cMid, _ => _cLow };
+            fill.a = 245;
+            st = new GUIStyle();
+            st.normal.background = PanelTexture.Create(fill, fill, new Color32(10, 10, 10, 255));
+            st.border = new RectOffset(3, 3, 3, 3);
+            _levelPanels[state] = st;
         }
-        else
-        {
-            GUI.color = _cEmpty;
-            GUI.DrawTexture(r, _star);
-            if (_starOutline != null)
-            {
-                GUI.color = new Color(0.65f, 0.65f, 0.65f, 0.9f);
-                GUI.DrawTexture(r, _starOutline);
-            }
-        }
+        if (Event.current.type == EventType.Repaint)
+            st.Draw(Snap(r), false, false, false, false);
     }
 
     /// <summary>Auf ganze Bildschirmpixel runden: verhindert verschwommene Kanten und Schrift.</summary>

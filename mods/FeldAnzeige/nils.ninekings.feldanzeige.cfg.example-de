@@ -45,6 +45,31 @@ NichtBelegbarMarkieren = true
 # Default value: true
 ErweiterungMarkieren = true
 
+## true = das Feld mit Name und Art der Karte ist zu sehen. Im Spiel umschaltbar mit dem Knopf "Name/Typ". Welche der beiden Angaben darin stehen, legen NameAnzeigen und ArtAnzeigen fest.
+# Setting type: Boolean
+# Default value: true
+NamensfeldAnzeigen = true
+
+## true = das Sternenfeld mit der Stufe der Karte (und der Einheitenzahl) ist zu sehen. Im Spiel umschaltbar mit dem Knopf "Stufen".
+# Setting type: Boolean
+# Default value: true
+SternenfeldAnzeigen = true
+
+## true = isometrische Ansicht: Name und Art stehen schräg an der linken, die Sterne an der rechten Kante des Feldes, passend zur Perspektive des Spiels. false = flache Ansicht. Größe und Position gelten für beide Ansichten, die Lage merkt sich jede Ansicht für sich. Im Spiel umschaltbar mit dem Knopf "Iso-Ansicht".
+# Setting type: Boolean
+# Default value: false
+IsometrischeAnsicht = false
+
+## Wie VerschiebungX, aber für die isometrische Ansicht. Jede Ansicht merkt sich ihre eigene Lage.
+# Setting type: Single
+# Default value: 0
+VerschiebungIsoX = 0
+
+## Wie VerschiebungY, aber für die isometrische Ansicht.
+# Setting type: Single
+# Default value: 0
+VerschiebungIsoY = 0
+
 ## true = über den Sternen steht der Name der Karte (in der Spielsprache).
 # Setting type: Boolean
 # Default value: true
@@ -134,20 +159,20 @@ MaxSterne = 10
 
 [3 - Farben]
 
-## Farbe für erreichte Stufen (HTML-Farbcode).
+## Farbe des Sternenfelds, solange weniger als die Hälfte der Höchststufe erreicht ist (HTML-Farbcode).
 # Setting type: String
-# Default value: #F2C230
-Erreicht = #F2C230
+# Default value: #FF2A2A
+StufeNiedrig = #FF2A2A
 
-## Farbe für noch nicht erreichte Stufen.
+## Farbe des Sternenfelds ab der Hälfte der Höchststufe und bei Karten ohne Stufengrenze.
 # Setting type: String
-# Default value: #3A3A3A
-Offen = #3A3A3A
+# Default value: #FFE600
+StufeMittel = #FFE600
 
-## Farbe, wenn die Höchststufe erreicht ist.
+## Farbe des Sternenfelds, wenn die Höchststufe erreicht ist.
 # Setting type: String
-# Default value: #5BD66B
-Maximal = #5BD66B
+# Default value: #1EFF3C
+StufeMaximal = #1EFF3C
 
 ## Farbe der roten Unterlegung für noch nicht freigeschaltete Felder beim Ziehen einer Karte.
 # Setting type: String

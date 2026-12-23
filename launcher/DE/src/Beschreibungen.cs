@@ -52,7 +52,7 @@ namespace NineKingsLauncher
                     "Außerdem lesbare Schadenszahlen (1.450.000 bzw. 40,1 Mio), eine Prozentanzeige im Vergleich zum besten Feld (F2) " +
                     "und farbige Feldmarkierungen beim Ziehen einer Karte. F10 schaltet die Anzeigen ein und aus.",
                     "Zeigt an jedem belegten Feld (auch an der Burg) direkt im Spiel die aktuelle Ausbaustufe und die Höchststufe.\n\n" +
-                    "• Sterne: ein Stern pro Stufe bis zur Höchststufe, gelb = erreicht, dunkel = offen, alles grün = Höchststufe. " +
+                    "• Sterne: ein Stern pro Stufe bis zur Höchststufe, gefüllt = erreicht, Umriss = offen. Das Feld ist rot (unter der Hälfte), gelb (ab der Hälfte) oder grün (Höchststufe). " +
                     "Bei sehr hohen Höchststufen gibt es einen Balken, bei Karten ohne Grenze z.B. \"St. 12\".\n" +
                     "• Darüber Name und Art der Karte in der Sprache des Spiels, auf Wunsch nach Kartenart eingefärbt. Bei Truppen steht die Einheitenzahl dahinter (×12).\n" +
                     "• Lesbare Zahlen: Schadenszahlen mit Tausenderpunkten, große Werte als Mio, Mrd, Bio statt 4,01E+7. Das gilt auch im Maus-Over-Fenster.\n" +
@@ -63,7 +63,7 @@ namespace NineKingsLauncher
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
-                    "• Schaltflächen links unten: Stufen an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
+                    "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
                     "• Tasten: F10 Anzeigen ein/aus, F2 Prozent ein/aus, F11 Konfig neu einlesen, Shift+F10 bzw. Shift+F2 Daten ins Log.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. Die Mod liest nur aus und ändert nichts am Spielverlauf.")
