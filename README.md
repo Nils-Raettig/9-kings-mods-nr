@@ -52,7 +52,7 @@ Details: [`launcher/EN/README.md`](launcher/EN/README.md).
 
 ### With the launcher
 
-The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.24.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.24.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.25.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.25.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
 
 **Language in the game:** the mods' texts follow the language set in the game's menu, also when it is changed while the game is running. They are German when the game is in German and English in every other language. It doesn't matter whether the English or the German version is installed. The version only decides the language of the launcher, the config files and the log.
 
