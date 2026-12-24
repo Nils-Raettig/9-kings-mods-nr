@@ -2,7 +2,7 @@
 
 🇩🇪 [Deutsche Version](README.de.md)
 
-Eight mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Every mod and the launcher come in an English and a German version.
+Ten mods for the strategy game **9 Kings** (Sad Socket) and a launcher that starts the game and turns the mods on and off with check boxes. Every mod and the launcher come in an English and a German version.
 
 > [!IMPORTANT]
 > **Made for single player.** Please turn the mods off before you play multiplayer. The Speed Mod in particular has no place there.
@@ -34,6 +34,7 @@ Eight mods for the strategy game **9 Kings** (Sad Socket) and a launcher that st
 | [Parallel Runs](mods/Runs) | `NineKingsRuns.dll` | 1.0.0 | Up to five runs at the same time: "All runs" button in the singleplayer menu. A new run parks the current one instead of overwriting it. |
 | [Save Guard](mods/Schutz) | `NineKingsSchutz.dll` | 1.0.0 | Prevents a save in which the troops' stats have dropped to 0 from overwriting the good save, and shows a notice in the game. |
 | [Save Backup](mods/Sicherung) | `NineKingsSicherung.dll` | 1.4.0 | Backs up your save automatically every time the game starts and saves, five backups per run in progress. Saves with zeroed stats are marked as broken and never push out a healthy backup. The launcher can restore the backups. |
+| [Card History](mods/Kartenverlauf) | `NineKingsKartenverlauf.dll` | 1.0.0 | Records the year, the target tile and the values of all affected tiles before and after for every card played and every decree picked, in one table for Excel per run. |
 
 There is also [`NineKingsSpielstandOrdner.dll`](mods/SpielstandOrdner) (1.0.0), a small helper mod of the launcher for separate saves per game version. It does not appear in the mod list.
 
@@ -55,7 +56,7 @@ Details: [`launcher/EN/README.md`](launcher/EN/README.md).
 
 ### With the launcher
 
-The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.25.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.25.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.26.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.26.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
 
 **Language in the game:** the mods' texts follow the language set in the game's menu, also when it is changed while the game is running. They are German when the game is in German and English in every other language. It doesn't matter whether the English or the German version is installed. The version only decides the language of the launcher, the config files and the log.
 

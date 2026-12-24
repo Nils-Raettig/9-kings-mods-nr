@@ -11,7 +11,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyProduct("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.25.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.26.0.0")]
 
 namespace NineKingsLauncher
 {

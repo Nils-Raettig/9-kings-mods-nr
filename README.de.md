@@ -2,7 +2,7 @@
 
 🇬🇧 [English version](README.md)
 
-Acht Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
+Zehn Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der das Spiel startet und die Mods per Haken ein- und ausschaltet. Alles gibt es auf Deutsch und auf Englisch.
 
 > [!IMPORTANT]
 > **Für den Einzelspielermodus gemacht.** Bitte schalte die Mods aus, bevor du im Mehrspielermodus spielst. Vor allem die Speed-Mod hat dort nichts zu suchen.
@@ -22,6 +22,7 @@ Acht Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der
 | Parallele Runs | `NineKingsRuns.dll` | 1.0.0 | Bis zu fünf Runs gleichzeitig: Knopf „Alle Runs“ im Einzelspielermenü. Ein neuer Run parkt den laufenden, statt ihn zu überschreiben. |
 | Spielstand-Schutz | `NineKingsSchutz.dll` | 1.0.0 | Verhindert, dass ein Spielstand, in dem die Truppenwerte auf 0 gefallen sind, den guten Spielstand überschreibt, und zeigt im Spiel einen Hinweis. |
 | Spielstand-Sicherung | `NineKingsSicherung.dll` | 1.4.0 | Sichert den Spielstand automatisch bei jedem Spielstart und jeder Speicherung, fünf Sicherungen je laufendem Run. Stände mit Nullwerten werden als defekt markiert und verdrängen keine gesunde Sicherung. Der Launcher kann die Sicherungen wiederherstellen. |
+| Kartenverlauf | `NineKingsKartenverlauf.dll` | 1.0.0 | Schreibt zu jeder gespielten Karte und jedem Erlass Jahr, Zielfeld und die Werte aller betroffenen Felder davor und danach mit, je Durchgang in einer Tabelle für Excel. |
 
 Dazu kommt `NineKingsSpielstandOrdner.dll` (1.0.0), eine kleine Hilfs-Mod des Launchers für getrennte Spielstände je Spielversion. Sie taucht nicht in der Mod-Liste auf.
 
@@ -43,7 +44,7 @@ Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`lau
 
 ### Mit dem Launcher
 
-Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.25.0_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.25.0_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
+Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.26.0_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.26.0_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
 
 **Sprache im Spiel:** Die Texte der Mods folgen der Sprache, die im Menü des Spiels eingestellt ist, auch beim Umstellen im laufenden Spiel. Auf Deutsch sind sie deutsch, in jeder anderen Sprache englisch. Ob die deutsche oder die englische Fassung installiert ist, spielt dafür keine Rolle. Die Fassung bestimmt nur die Sprache des Launchers, der Konfigurationsdateien und des Logs.
 

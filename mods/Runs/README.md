@@ -54,7 +54,7 @@ Between two versions on the same PC, the launcher can take over a whole save inc
 
 - **Save Backup** from 1.4.0 keeps five backups per run in progress. Older versions keep five for all runs together.
 - **Launcher:** restoring a backup of a different run parks the current one.
-- **Save Guard** and **Kartenverlauf** tell the runs apart on their own.
+- **Save Guard** and **Card History** tell the runs apart on their own.
 
 ## Installation
 
