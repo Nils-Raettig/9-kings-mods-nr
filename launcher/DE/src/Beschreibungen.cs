@@ -125,7 +125,7 @@ namespace NineKingsLauncher
                     "Bis zu fünf Runs gleichzeitig. Startest du einen neuen Run, bleibt der laufende erhalten.\n\n" +
                     "Im Einzelspielermenü öffnet der Knopf \"Alle Runs\" eine Liste zum Fortsetzen und Löschen.",
                     "Du kannst mehrere Runs nebeneinander spielen und jederzeit zwischen ihnen wechseln.\n\n" +
-                    "• Im Einzelspielermenü steht unter \"Neuer Run\" der Knopf \"Alle Runs\". Die Liste zeigt König, Jahr, Schwierigkeit, Leben, Spielzeit und Gegner.\n" +
+                    "• Im Einzelspielermenü steht unter \"Neuer Durchlauf\" der Knopf \"Alle Runs\". Die Liste zeigt König, Jahr, Schwierigkeit, Leben, Spielzeit und Gegner.\n" +
                     "• Startest du einen neuen Run, wird der laufende geparkt statt überschrieben.\n" +
                     "• Fortsetzen lädt den gewählten Run und parkt den bisherigen. Gelöschte Runs liegen noch im Papierkorb, die fünf neuesten bleiben erhalten.\n" +
                     "• Es laufen höchstens fünf Runs gleichzeitig, die Zahl lässt sich ändern.\n" +

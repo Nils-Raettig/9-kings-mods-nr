@@ -4,7 +4,7 @@ Bis zu fünf Runs gleichzeitig. Startest du einen neuen Run, bleibt der laufende
 
 ## Bedienung
 
-Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Run“ steht der Knopf **Alle Runs (2/5)**. Er öffnet eine Liste mit König, Jahr, Schwierigkeit, Leben, Spielzeit, Gegnern und Speicherzeit.
+Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Durchlauf“ steht der Knopf **Alle Runs (2/5)**. Er öffnet eine Liste mit König, Jahr, Schwierigkeit, Leben, Spielzeit, Gegnern und Speicherzeit.
 
 - **Fortsetzen** lädt den gewählten Run. Der bisher aktive wird geparkt.
 - **Neuer Run** führt wie gewohnt zur Königswahl. Geparkt wird der laufende Run erst, wenn der neue wirklich beginnt. Brichst du die Königswahl ab, ändert sich nichts.
