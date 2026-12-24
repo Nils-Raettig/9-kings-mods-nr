@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Build:  dotnet build -c Release -p:GameDir="C:\Program Files (x86)\GOG Galaxy\Games\9 Kings"
+    GameDir must contain BepInEx 6 (IL2CPP), and the game must have been started once with BepInEx
+    so that BepInEx\interop\ exists.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>NineKingsRuns</AssemblyName>
+    <RootNamespace>NineKingsRuns</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Version>1.0.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\GOG Galaxy\Games\9 Kings</GameDir>
+    <CoreDir Condition="'$(CoreDir)' == ''">$(GameDir)\BepInEx\core</CoreDir>
+    <InteropDir Condition="'$(InteropDir)' == ''">$(GameDir)\BepInEx\interop</InteropDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="$(CoreDir)\BepInEx.Core.dll" Private="false" />
+    <Reference Include="$(CoreDir)\BepInEx.Unity.IL2CPP.dll" Private="false" />
+    <Reference Include="$(CoreDir)\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(CoreDir)\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(CoreDir)\0Harmony.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Il2CppSystem.Core.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(InteropDir)\Assembly-CSharp.dll" Private="false" />
+  </ItemGroup>
+</Project>

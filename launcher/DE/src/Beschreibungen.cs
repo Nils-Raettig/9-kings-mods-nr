@@ -105,6 +105,21 @@ namespace NineKingsLauncher
                     "Einstellungen: BepInEx\\config\\nils.ninekings.ruckelfix.cfg.")
             },
             {
+                "NineKingsRuns", new ModBeschreibung(
+                    "Parallele Runs",
+                    "Bis zu fünf Runs gleichzeitig. Startest du einen neuen Run, bleibt der laufende erhalten.\n\n" +
+                    "Im Einzelspielermenü öffnet der Knopf \"Alle Runs\" eine Liste zum Fortsetzen und Löschen.",
+                    "Du kannst mehrere Runs nebeneinander spielen und jederzeit zwischen ihnen wechseln.\n\n" +
+                    "• Im Einzelspielermenü steht unter \"Neuer Run\" der Knopf \"Alle Runs\". Die Liste zeigt König, Jahr, Schwierigkeit, Leben, Spielzeit und Gegner.\n" +
+                    "• Startest du einen neuen Run, wird der laufende geparkt statt überschrieben.\n" +
+                    "• Fortsetzen lädt den gewählten Run und parkt den bisherigen. Gelöschte Runs liegen noch im Papierkorb, die fünf neuesten bleiben erhalten.\n" +
+                    "• Es laufen höchstens fünf Runs gleichzeitig, die Zahl lässt sich ändern.\n" +
+                    "• Der aktive Run bleibt der normale Spielstand des Spiels. Auch ohne die Mod geht es mit ihm weiter.\n" +
+                    "• Die geparkten Runs liegen im Unterordner Runs des Spielstand-Ordners. GOG gleicht sie über die Cloud mit ab.\n" +
+                    "• Vollversion und Steam-Demo nutzen dasselbe Format.\n\n" +
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.runs.cfg.")
+            },
+            {
                 "NineKingsSchutz", new ModBeschreibung(
                     "Spielstand-Schutz",
                     "Verhindert, dass ein Spielstand mit genullten Truppen deinen guten Spielstand überschreibt.\n\n" +
@@ -129,7 +144,7 @@ namespace NineKingsLauncher
                     "Sichert deinen Spielstand automatisch, damit ein verlorener oder zurückgesetzter Lauf nicht alles kostet.\n\n" +
                     "• Bei jedem Spielstart und jeder Speicherung kopiert die Mod den Spielstand in einen eigenen Ordner mit Datum, Uhrzeit und Welle.\n" +
                     "• Ort: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, also direkt neben dem Spielstand des Spiels.\n" +
-                    "• Die fünf neuesten Sicherungen bleiben erhalten, ältere werden automatisch entfernt.\n" +
+                    "• Von jedem laufenden Run bleiben die fünf neuesten Sicherungen erhalten, ältere werden automatisch entfernt.\n" +
                     "• Speicherungen, die sich nur in der Spielzeit unterscheiden (z.B. reines Neuladen), verdrängen keine ältere Sicherung.\n" +
                     "• Stände, in denen die Truppenwerte auf 0 stehen, werden als defekt markiert. Sie zählen nicht mit und verdrängen keine gesunde Sicherung.\n" +
                     "\n" +

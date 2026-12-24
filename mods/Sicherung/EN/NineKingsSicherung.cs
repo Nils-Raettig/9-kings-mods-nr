@@ -1,10 +1,9 @@
 ﻿// 9 Kings Spielstand-Sicherung
 // Legt bei jeder Speicherung des Spiels automatisch eine Kopie des Spielstands an
-// und behaelt die letzten N (Standard 5). Speicherungen, die sich nur in der
+// und behält je laufendem Durchgang die letzten N (Standard 5). Speicherungen, die sich nur in der
 // Spielzeit unterscheiden (z. B. mehrmaliges Neuladen), ersetzen keine Sicherung.
 // Stände, in denen die Truppenwerte auf 0 stehen, bekommen den Zusatz _DEFEKT und zählen nicht mit.
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -14,7 +13,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.3.0")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.4.0")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -27,7 +26,7 @@ namespace NineKingsSicherung
         public override void Load()
         {
             _anzahl = Config.Bind("General", "AnzahlSicherungen", 5,
-                "How many backups are kept (the newest).");
+                "How many backups are kept per run (the newest).");
             _ziel = Config.Bind("General", "Ordner", "",
                 "Target folder of the backups. Empty = subfolder 'Sicherungen' in the save folder in use (default: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, with a separate save the folder of this version)");
 
@@ -49,8 +48,8 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Save Backup 1.3.0 loaded. Keeping " + _anzahl.Value +
-                            " backups in " + ZielOrdner());
+                Log.LogInfo("9 Kings Save Backup 1.4.0 loaded. Keeping " + _anzahl.Value +
+                            " backups per run in " + ZielOrdner());
             }
             catch (Exception ex)
             {
@@ -110,21 +109,18 @@ namespace NineKingsSicherung
 
                     string ziel = ZielOrdner();
                     Directory.CreateDirectory(ziel);
-                    List<string> ordner = Bestand.Alle(ziel);
+                    string durchgang = Wert(inhalt, "\"Seed\":");
 
-                    string kern = OhneSpielzeit(inhalt);
-                    if (ordner.Count > 0)
-                    {
-                        string letzte = Path.Combine(ordner[ordner.Count - 1], "GameSnapshot.json");
-                        if (File.Exists(letzte) && OhneSpielzeit(File.ReadAllText(letzte)) == kern)
-                            return; // nichts Neues ausser der Spielzeit
-                    }
+                    // Verglichen wird innerhalb desselben Durchgangs, damit ein Wechsel zwischen parallelen Runs keine Sicherung auslöst.
+                    string letzte = Bestand.Neueste(ziel, durchgang);
+                    if (letzte != null && OhneSpielzeit(File.ReadAllText(Path.Combine(letzte, "GameSnapshot.json"))) == OhneSpielzeit(inhalt))
+                        return; // nichts Neues ausser der Spielzeit
 
                     string welle = Wert(inhalt, "\"WaveNumber\":");
                     string name = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") +
                                   (welle != null ? "_Welle" + welle : "");
                     Stand stand = Stand.Lesen(inhalt);
-                    bool defekt = stand != null && stand.AnzahlNull > 0 && stand.Defekt(Bestand.NeuesteGesunde(ziel));
+                    bool defekt = stand != null && stand.AnzahlNull > 0 && stand.Defekt(Bestand.NeuesteGesunde(ziel, durchgang));
                     if (defekt) name += Bestand.Zusatz;
                     string neu = Path.Combine(ziel, name);
                     Directory.CreateDirectory(neu);
@@ -141,7 +137,7 @@ namespace NineKingsSicherung
                     if (defekt) Log.LogWarning("The save contains zeroed stats (troops at 0). Backed up as " + name);
                     else Log.LogInfo("Save backed up (" + anlass + "): " + name);
 
-                    Bestand.Aufraeumen(ziel, _anzahl.Value);
+                    Bestand.Aufraeumen(ziel, _anzahl.Value, Bestand.Laufende(_quelle));
                 }
                 catch (Exception ex)
                 {

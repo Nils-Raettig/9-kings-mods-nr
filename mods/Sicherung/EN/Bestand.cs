@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 
 namespace NineKingsSicherung
@@ -33,13 +34,57 @@ namespace NineKingsSicherung
             return l;
         }
 
-        /// <summary>Neueste gesunde Sicherung, null = keine.</summary>
-        public static Stand NeuesteGesunde(string ziel)
+        /// <summary>
+        /// Kennung des Durchgangs (WaveData.Seed), null = nicht lesbar. Sie steht ganz am Anfang der Datei,
+        /// deshalb muss dafür nicht der ganze Spielstand gelesen werden.
+        /// </summary>
+        public static string Durchgang(string datei)
+        {
+            try
+            {
+                using (FileStream fs = new FileStream(datei, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                using (StreamReader sr = new StreamReader(fs, Encoding.UTF8))
+                {
+                    char[] anfang = new char[16384];
+                    Match m = Regex.Match(new string(anfang, 0, sr.ReadBlock(anfang, 0, anfang.Length)), "\"Seed\"\\s*:\\s*(-?\\d+)");
+                    return m.Success ? m.Groups[1].Value : null;
+                }
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
+        /// <summary>Durchgänge, die noch laufen: der aktive und die von der Mod Parallele Runs geparkten.</summary>
+        public static HashSet<string> Laufende(string spielstandOrdner)
+        {
+            HashSet<string> l = new HashSet<string>();
+            List<string> dateien = new List<string> { Path.Combine(spielstandOrdner, "GameSnapshot.json") };
+            string runs = Path.Combine(spielstandOrdner, "Runs");
+            if (Directory.Exists(runs)) dateien.AddRange(Directory.GetFiles(runs, "*.json"));
+            foreach (string d in dateien)
+            {
+                string k = File.Exists(d) ? Durchgang(d) : null;
+                if (k != null) l.Add(k);
+            }
+            return l;
+        }
+
+        /// <summary>Ordner der neuesten Sicherung dieses Durchgangs, null = keine.</summary>
+        public static string Neueste(string ziel, string durchgang)
+        {
+            List<string> l = Alle(ziel);
+            for (int i = l.Count - 1; i >= 0; i--)
+                if (Durchgang(Path.Combine(l[i], "GameSnapshot.json")) == durchgang) return l[i];
+            return null;
+        }
+
+        /// <summary>Neueste gesunde Sicherung dieses Durchgangs, null = keine.</summary>
+        public static Stand NeuesteGesunde(string ziel, string durchgang)
         {
             List<string> l = Alle(ziel);
             for (int i = l.Count - 1; i >= 0; i--)
             {
-                if (IstDefekt(l[i])) continue;
+                if (IstDefekt(l[i]) || Durchgang(Path.Combine(l[i], "GameSnapshot.json")) != durchgang) continue;
                 Stand s = Stand.Lesen(Datei(l[i]));
                 if (s != null) return s;
             }
@@ -50,13 +95,15 @@ namespace NineKingsSicherung
         public static List<string> Markieren(string ziel)
         {
             List<string> neu = new List<string>();
-            Stand gut = null;
+            Dictionary<int, Stand> gute = new Dictionary<int, Stand>();
             foreach (string d in Alle(ziel))
             {
                 if (IstDefekt(d)) continue;
                 Stand s = Stand.Lesen(Datei(d));
                 if (s == null) continue;
-                if (!s.Defekt(gut)) { gut = s; continue; }
+                Stand gut;
+                gute.TryGetValue(s.Durchgang, out gut);
+                if (!s.Defekt(gut)) { gute[s.Durchgang] = s; continue; }
                 try { Directory.Move(d, d + Zusatz); neu.Add(Path.GetFileName(d)); }
                 catch (IOException) { } // gerade geöffnet: beim nächsten Start erneut
                 catch (UnauthorizedAccessException) { }
@@ -64,14 +111,24 @@ namespace NineKingsSicherung
             return neu;
         }
 
-        /// <summary>Behält die neuesten gesunden Sicherungen und getrennt davon die zwei neuesten defekten.</summary>
-        public static void Aufraeumen(string ziel, int behalten)
+        /// <summary>
+        /// Behält je laufendem Durchgang die neuesten gesunden Sicherungen und getrennt davon die zwei neuesten defekten.
+        /// Durchgänge, die es nicht mehr gibt, teilen sich zusammen noch einmal dieselbe Anzahl.
+        /// </summary>
+        public static void Aufraeumen(string ziel, int behalten, HashSet<string> laufende)
         {
-            int gesund = 0, defekt = 0;
+            Dictionary<string, int> gezaehlt = new Dictionary<string, int>();
             List<string> l = Alle(ziel);
             for (int i = l.Count - 1; i >= 0; i--)
             {
-                bool weg = IstDefekt(l[i]) ? ++defekt > DefekteBehalten : ++gesund > Math.Max(1, behalten);
+                string gruppe = Durchgang(Path.Combine(l[i], "GameSnapshot.json"));
+                if (gruppe == null || !laufende.Contains(gruppe)) gruppe = "beendet";
+                bool defekt = IstDefekt(l[i]);
+                if (defekt) gruppe += Zusatz;
+                int n;
+                gezaehlt.TryGetValue(gruppe, out n);
+                gezaehlt[gruppe] = ++n;
+                bool weg = n > (defekt ? DefekteBehalten : Math.Max(1, behalten));
                 if (weg) Directory.Delete(l[i], true);
             }
         }

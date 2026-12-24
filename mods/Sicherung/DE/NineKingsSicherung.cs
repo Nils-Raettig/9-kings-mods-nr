@@ -1,10 +1,9 @@
 ﻿// 9 Kings Spielstand-Sicherung
 // Legt bei jeder Speicherung des Spiels automatisch eine Kopie des Spielstands an
-// und behaelt die letzten N (Standard 5). Speicherungen, die sich nur in der
+// und behält je laufendem Durchgang die letzten N (Standard 5). Speicherungen, die sich nur in der
 // Spielzeit unterscheiden (z. B. mehrmaliges Neuladen), ersetzen keine Sicherung.
 // Stände, in denen die Truppenwerte auf 0 stehen, bekommen den Zusatz _DEFEKT und zählen nicht mit.
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -14,7 +13,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Spielstand-Sicherung", "1.3.0")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Spielstand-Sicherung", "1.4.0")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -27,7 +26,7 @@ namespace NineKingsSicherung
         public override void Load()
         {
             _anzahl = Config.Bind("Allgemein", "AnzahlSicherungen", 5,
-                "Wie viele Sicherungen behalten werden (die neuesten).");
+                "Wie viele Sicherungen je Durchgang behalten werden (die neuesten).");
             _ziel = Config.Bind("Allgemein", "Ordner", "",
                 "Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)");
 
@@ -49,8 +48,8 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Spielstand-Sicherung 1.3.0 geladen. Behalte " + _anzahl.Value +
-                            " Sicherungen in " + ZielOrdner());
+                Log.LogInfo("9 Kings Spielstand-Sicherung 1.4.0 geladen. Behalte " + _anzahl.Value +
+                            " Sicherungen je Durchgang in " + ZielOrdner());
             }
             catch (Exception ex)
             {
@@ -110,21 +109,18 @@ namespace NineKingsSicherung
 
                     string ziel = ZielOrdner();
                     Directory.CreateDirectory(ziel);
-                    List<string> ordner = Bestand.Alle(ziel);
+                    string durchgang = Wert(inhalt, "\"Seed\":");
 
-                    string kern = OhneSpielzeit(inhalt);
-                    if (ordner.Count > 0)
-                    {
-                        string letzte = Path.Combine(ordner[ordner.Count - 1], "GameSnapshot.json");
-                        if (File.Exists(letzte) && OhneSpielzeit(File.ReadAllText(letzte)) == kern)
-                            return; // nichts Neues ausser der Spielzeit
-                    }
+                    // Verglichen wird innerhalb desselben Durchgangs, damit ein Wechsel zwischen parallelen Runs keine Sicherung auslöst.
+                    string letzte = Bestand.Neueste(ziel, durchgang);
+                    if (letzte != null && OhneSpielzeit(File.ReadAllText(Path.Combine(letzte, "GameSnapshot.json"))) == OhneSpielzeit(inhalt))
+                        return; // nichts Neues ausser der Spielzeit
 
                     string welle = Wert(inhalt, "\"WaveNumber\":");
                     string name = DateTime.Now.ToString("yyyy-MM-dd_HH-mm-ss") +
                                   (welle != null ? "_Welle" + welle : "");
                     Stand stand = Stand.Lesen(inhalt);
-                    bool defekt = stand != null && stand.AnzahlNull > 0 && stand.Defekt(Bestand.NeuesteGesunde(ziel));
+                    bool defekt = stand != null && stand.AnzahlNull > 0 && stand.Defekt(Bestand.NeuesteGesunde(ziel, durchgang));
                     if (defekt) name += Bestand.Zusatz;
                     string neu = Path.Combine(ziel, name);
                     Directory.CreateDirectory(neu);
@@ -141,7 +137,7 @@ namespace NineKingsSicherung
                     if (defekt) Log.LogWarning("Der Spielstand enthält Nullwerte (Truppen auf 0). Gesichert als " + name);
                     else Log.LogInfo("Spielstand gesichert (" + anlass + "): " + name);
 
-                    Bestand.Aufraeumen(ziel, _anzahl.Value);
+                    Bestand.Aufraeumen(ziel, _anzahl.Value, Bestand.Laufende(_quelle));
                 }
                 catch (Exception ex)
                 {

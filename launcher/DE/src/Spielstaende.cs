@@ -328,6 +328,8 @@ namespace NineKingsLauncher
                 foreach (var alt in Directory.GetDirectories(VorherOrdner()).OrderByDescending(x => x).Skip(10))
                     try { Directory.Delete(alt, true); } catch { }
 
+                string geparkt = ParkenFuerRuns(ziel, s.Ordner);
+
                 // 2. Gesicherten Stand zurückkopieren (nur der Spielstand, nicht Einstellungen/Freischaltungen)
                 string quelleHaupt = Spielstand.SpielstandDatei(s.Ordner);
                 foreach (var n in namen)
@@ -337,13 +339,37 @@ namespace NineKingsLauncher
                     File.Copy(q, Path.Combine(ziel, n), true);
                 }
                 SpielstaendeLaden();
-                MessageBox.Show(this, "Spielstand wiederhergestellt: " + s.Kurz() + "\n\nBeim nächsten Spielstart kannst du ihn mit „Fortsetzen“ weiterspielen.",
+                MessageBox.Show(this, "Spielstand wiederhergestellt: " + s.Kurz() + "\n\nBeim nächsten Spielstart kannst du ihn mit „Fortsetzen“ weiterspielen."
+                    + (geparkt != null ? "\n\nDein bisheriger Run ist nicht verloren: Du findest ihn im Einzelspielermenü unter „Alle Runs“." : ""),
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(this, "Wiederherstellen hat nicht geklappt:\n" + ex.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        // Parkt den laufenden Durchgang bei den Runs der Mod „Parallele Runs“, wenn die Sicherung zu einem anderen Durchgang gehört.
+        // Sonst wäre er nach dem Wiederherstellen nicht mehr spielbar. Gibt null zurück, wenn es nichts zu parken gibt.
+        private static string ParkenFuerRuns(string ordner, string gesicherterOrdner)
+        {
+            if (string.IsNullOrEmpty(AktuellerSpielordner) ||
+                !File.Exists(Path.Combine(AktuellerSpielordner, @"BepInEx\plugins\NineKingsRuns.dll"))) return null;
+            string laufend = Path.Combine(ordner, "GameSnapshot.json");
+            string a = DurchgangKennung(laufend), b = DurchgangKennung(Spielstand.SpielstandDatei(gesicherterOrdner));
+            if (a == null || a == b) return null;
+            string runs = Path.Combine(ordner, "Runs");
+            Directory.CreateDirectory(runs);
+            string ziel = Path.Combine(runs, "Run_" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "_Launcher.json");
+            File.Copy(laufend, ziel, false);
+            return ziel;
+        }
+
+        private static string DurchgangKennung(string datei)
+        {
+            if (datei == null || !File.Exists(datei)) return null;
+            var m = Regex.Match(File.ReadAllText(datei), "\"Seed\"\\s*:\\s*(-?\\d+)");
+            return m.Success ? m.Groups[1].Value : null;
         }
 
         private void StandSpalteZeichnen(object sender, DrawListViewSubItemEventArgs e)

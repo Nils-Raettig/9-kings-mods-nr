@@ -105,6 +105,21 @@ namespace NineKingsLauncher
                     "Settings: BepInEx\\config\\nils.ninekings.ruckelfix.cfg.")
             },
             {
+                "NineKingsRuns", new ModBeschreibung(
+                    "Parallel Runs",
+                    "Up to five runs at the same time. When you start a new run, the current one is kept.\n\n" +
+                    "In the singleplayer menu, the button \"All runs\" opens a list where you continue or delete them.",
+                    "Play several runs side by side and switch between them at any time.\n\n" +
+                    "• The singleplayer menu has a button \"All runs\" below \"New Run\". The list shows king, year, difficulty, lives, time played and enemies.\n" +
+                    "• When you start a new run, the current one is parked instead of overwritten.\n" +
+                    "• Continue loads the chosen run and parks the previous one. Deleted runs go to a recycle folder, which keeps the newest five.\n" +
+                    "• Up to five runs at the same time, the number can be changed.\n" +
+                    "• The active run stays the game's normal save. You can go on with it even without the mod.\n" +
+                    "• Parked runs are in the subfolder Runs of the save folder. GOG syncs them through the cloud.\n" +
+                    "• The full version and the Steam demo use the same format.\n\n" +
+                    "Settings: BepInEx\\config\\nils.ninekings.runs.cfg.")
+            },
+            {
                 "NineKingsSchutz", new ModBeschreibung(
                     "Save Guard",
                     "Prevents a save with zeroed troops from overwriting your good save.\n\n" +
@@ -129,7 +144,7 @@ namespace NineKingsLauncher
                     "Backs up your save automatically, so a lost or reset run doesn't cost you everything.\n\n" +
                     "• Every time the game starts and every time it saves, the mod copies the save into its own folder with date, time and wave.\n" +
                     "• Location: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, right next to the game's save.\n" +
-                    "• The five newest backups are kept, older ones are removed automatically.\n" +
+                    "• The five newest backups of every run in progress are kept, older ones are removed automatically.\n" +
                     "• Saves that differ only in play time (e.g. just reloading) don't push out an older backup.\n" +
                     "• Saves in which the troops' stats are 0 are marked as broken. They don't count and never push out a healthy backup.\n" +
                     "\n" +

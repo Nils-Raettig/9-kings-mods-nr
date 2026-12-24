@@ -1,43 +1,48 @@
-1	Bestand.cs	_DEFEKT
-2	Bestand.cs	GameSnapshot.json
-3	NineKingsSicherung.cs	nils.ninekings.sicherung
-4	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung
-5	NineKingsSicherung.cs	Allgemein
-6	NineKingsSicherung.cs	AnzahlSicherungen
-7	NineKingsSicherung.cs	Wie viele Sicherungen behalten werden (die neuesten).
-8	NineKingsSicherung.cs	Ordner
-9	NineKingsSicherung.cs	Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)
-10	NineKingsSicherung.cs	Sicherung enthält Nullwerte und zählt nicht mehr mit: 
-11	NineKingsSicherung.cs	Spielstart
-12	NineKingsSicherung.cs	Speicherung
-13	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung 1.3.0 geladen. Behalte 
-14	NineKingsSicherung.cs	 Sicherungen in 
-15	NineKingsSicherung.cs	Sicherung konnte nicht starten: 
-16	NineKingsSicherung.cs	AppData
-17	NineKingsSicherung.cs	LocalLow
-18	NineKingsSicherung.cs	SadSocket
-19	NineKingsSicherung.cs	9Kings
-20	NineKingsSicherung.cs	nils.ninekings.spielstandordner.txt
-21	NineKingsSicherung.cs	Sicherungen
-22	NineKingsSicherung.cs	Spielstand unvollständig gelesen, Sicherung übersprungen.
-23	NineKingsSicherung.cs	\"WaveNumber\":
-24	NineKingsSicherung.cs	yyyy-MM-dd_HH-mm-ss
-25	NineKingsSicherung.cs	_Welle
-26	NineKingsSicherung.cs	GameSnapshot.backup.json
-27	NineKingsSicherung.cs	9KingsSettings.json
-28	NineKingsSicherung.cs	Der Spielstand enthält Nullwerte (Truppen auf 0). Gesichert als 
-29	NineKingsSicherung.cs	Spielstand gesichert (
-30	NineKingsSicherung.cs	Sicherung fehlgeschlagen: 
-31	NineKingsSicherung.cs	\"TimeInGame\"
-32	NineKingsSicherung.cs	\"UnscaledTimeInGame\"
-33	Stand.cs	\"Areas\"
-34	Stand.cs	Seed
-35	Stand.cs	WaveNumber
-36	Stand.cs	\"IsUnlocked\"
-37	Stand.cs	PlacedEntityType
-38	Stand.cs	Troop
-39	Stand.cs	XCoordinate
-40	Stand.cs	YCoordinate
-41	Stand.cs	TroopQuantity
-42	Stand.cs	MaxHP
-43	Stand.cs	PlacedCardName
+1	AssemblyInfo.cs	9 Kings Spielstand-Sicherung
+2	Bestand.cs	_DEFEKT
+3	Bestand.cs	\"Seed\"\\s*:\\s*(-?\\d+)
+4	Bestand.cs	GameSnapshot.json
+5	Bestand.cs	Runs
+6	Bestand.cs	*.json
+7	Bestand.cs	beendet
+8	NineKingsSicherung.cs	nils.ninekings.sicherung
+9	NineKingsSicherung.cs	Allgemein
+10	NineKingsSicherung.cs	AnzahlSicherungen
+11	NineKingsSicherung.cs	Wie viele Sicherungen je Durchgang behalten werden (die neuesten).
+12	NineKingsSicherung.cs	Ordner
+13	NineKingsSicherung.cs	Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)
+14	NineKingsSicherung.cs	Sicherung enthält Nullwerte und zählt nicht mehr mit: 
+15	NineKingsSicherung.cs	Spielstart
+16	NineKingsSicherung.cs	Speicherung
+17	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung 1.4.0 geladen. Behalte 
+18	NineKingsSicherung.cs	 Sicherungen je Durchgang in 
+19	NineKingsSicherung.cs	Sicherung konnte nicht starten: 
+20	NineKingsSicherung.cs	AppData
+21	NineKingsSicherung.cs	LocalLow
+22	NineKingsSicherung.cs	SadSocket
+23	NineKingsSicherung.cs	9Kings
+24	NineKingsSicherung.cs	nils.ninekings.spielstandordner.txt
+25	NineKingsSicherung.cs	Sicherungen
+26	NineKingsSicherung.cs	Spielstand unvollständig gelesen, Sicherung übersprungen.
+27	NineKingsSicherung.cs	\"Seed\":
+28	NineKingsSicherung.cs	\"WaveNumber\":
+29	NineKingsSicherung.cs	yyyy-MM-dd_HH-mm-ss
+30	NineKingsSicherung.cs	_Welle
+31	NineKingsSicherung.cs	GameSnapshot.backup.json
+32	NineKingsSicherung.cs	9KingsSettings.json
+33	NineKingsSicherung.cs	Der Spielstand enthält Nullwerte (Truppen auf 0). Gesichert als 
+34	NineKingsSicherung.cs	Spielstand gesichert (
+35	NineKingsSicherung.cs	Sicherung fehlgeschlagen: 
+36	NineKingsSicherung.cs	\"TimeInGame\"
+37	NineKingsSicherung.cs	\"UnscaledTimeInGame\"
+38	Stand.cs	\"Areas\"
+39	Stand.cs	Seed
+40	Stand.cs	WaveNumber
+41	Stand.cs	\"IsUnlocked\"
+42	Stand.cs	PlacedEntityType
+43	Stand.cs	Troop
+44	Stand.cs	XCoordinate
+45	Stand.cs	YCoordinate
+46	Stand.cs	TroopQuantity
+47	Stand.cs	MaxHP
+48	Stand.cs	PlacedCardName

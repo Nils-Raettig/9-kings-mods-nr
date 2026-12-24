@@ -1,0 +1,73 @@
+# 9 Kings Parallel Runs (`NineKingsRuns.dll`, 1.0.0)
+
+Up to five runs at the same time. When you start a new run, the current one is kept. German guide: [ANLEITUNG.de.md](ANLEITUNG.de.md)
+
+## How to use it
+
+Click **Singleplayer** in the main menu. Below "New Run" there is a button **All runs (2/5)**. It opens a list with king, year, difficulty, lives, time played, enemies and time of saving.
+
+- **Continue** loads the chosen run and parks the one that was active.
+- **New run** leads to the king selection as usual. The current run is parked only when the new one really begins, so cancelling changes nothing.
+- **Delete** asks once. Deleted runs go to `Runs\Papierkorb`, which keeps the newest five.
+- If all slots are taken, no further run starts until you finish or delete one.
+- Giving up, restarting and losing end only the active run, as in the original game.
+- The game normally discards a run it cannot load once you confirm the warning. With the mod it stays in the list.
+- **A−** and **A+** change the text size, Esc closes the list.
+
+Quests, challenges and multiplayer have no entries in the list.
+
+## Where the runs are
+
+In the save folder `C:\Users\<name>\AppData\LocalLow\SadSocket\9Kings`:
+
+| File | Content |
+|---|---|
+| `GameSnapshot.json` | the active run, as in the game without mods |
+| `Runs\*.json` | the parked runs, each one a complete save |
+| `9KingsSettings.json` | progress, unlocks and settings, shared by all runs |
+
+The game loads the active run without the mod too. If you remove the mod, the parked runs stay in their folder. If a game version has its own save in the launcher, that folder is used, for example `9Kings Demo`.
+
+## GOG, Steam and Steam demo
+
+- **GOG:** Galaxy syncs the whole save folder including subfolders, so `Runs` is included. The mod has to be installed on every PC for the parked runs to show up. Quit the game and let Galaxy finish syncing before you play on another PC. If Galaxy reports a conflict, choose the save of the PC you played on last.
+- **Separate save in the launcher:** that folder is not part of the GOG cloud. Transfer the runs by hand.
+- **Steam and Steam demo:** they use the same folder and format as the GOG version. The game loads a run if the first two parts of the version match (1.0.3 and 1.0.5 do) and it knows all cards of the run. A run that doesn't fit stays parked unchanged, and the list shows the reason. To use another PC, transfer the runs by hand.
+
+## Moving runs to another PC
+
+1. Quit 9 Kings on both PCs.
+2. On the old PC press `Win + R`, enter `%USERPROFILE%\AppData\LocalLow\SadSocket\9Kings` and press Enter.
+3. Copy `GameSnapshot.json` and the folder `Runs` to a USB stick or a cloud folder.
+4. Open the same folder on the new PC. If it has no subfolder `Runs` yet, create it.
+5. Copy the contents of the `Runs` folder you brought into `Runs`.
+6. Copy the `GameSnapshot.json` you brought **into the folder `Runs`** as well, preferably renamed, for example to `From old PC.json`. That way it doesn't overwrite a run in progress there.
+7. Start the game, **Singleplayer**, **All runs**. All transferred runs are in the list.
+
+The file name doesn't matter as long as it ends in `.json`. Single runs are moved the same way.
+
+To take your progress (levels, unlocks, statistics) along, also copy `9KingsSettings.json` into the save folder. It **replaces** the progress on the new PC, so back up the file there first.
+
+Between two versions on the same PC, the launcher can take over a whole save including the parked runs.
+
+## Together with the other mods
+
+- **Save Backup** from 1.4.0 keeps five backups per run in progress. Older versions keep five for all runs together.
+- **Launcher:** restoring a backup of a different run parks the current one.
+- **Save Guard** and **Kartenverlauf** tell the runs apart on their own.
+
+## Installation
+
+Copy `NineKingsRuns.dll` to `...\9 Kings\BepInEx\plugins\` and start the game. The log shows `9 Kings Parallel Runs 1.0.0 loaded.`
+
+## Settings
+
+File `BepInEx\config\nils.ninekings.runs.cfg`:
+
+- `HoechstzahlRuns`: how many runs can be in progress, default `5`, at most `20`
+- `GeloeschteBehalten`: how many deleted runs are kept, default `5`, `0` = none
+- `Schriftgroesse`: text size of the list, default `1`
+
+## Building
+
+See [Building](../../README.md#building) in the main README. Source: `DE/` (German) and `EN/` (English). `Lauf.cs` and `Ablage.cs` work without the game.
