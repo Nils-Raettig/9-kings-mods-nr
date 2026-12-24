@@ -12,7 +12,7 @@ Ten mods for the strategy game **9 Kings** (Sad Socket) and a launcher that star
 
 > Made with the help of AI (Claude).
 
-<img width="1920" height="1080" alt="01_Title" src="https://github.com/user-attachments/assets/bb4736e1-b98b-419f-948f-4332f6646bb2" />
+<img width="1920" height="1080" alt="01_Title" src="https://github.com/user-attachments/assets/4cc84e96-be61-4d09-a7cb-af29414f9285" />
 <img width="1922" height="1112" alt="Screenshot 2026-12-23 193342" src="https://github.com/user-attachments/assets/13aab056-80c1-4111-b4a6-2e1007b6c050" />
 <img width="1287" height="935" alt="02_Launcher_mods" src="https://github.com/user-attachments/assets/2fc4f852-3bb2-4fb0-93ff-1c443097c504" />
 <img width="1920" height="1080" alt="3" src="https://github.com/user-attachments/assets/e016048a-4c2d-4d4d-9702-060963414f2e" />
