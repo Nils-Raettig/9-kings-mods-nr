@@ -18,7 +18,7 @@ namespace NineKingsRuns
     {
         public const string Guid = "nils.ninekings.runs";
         public const string Name = "9 Kings Parallele Runs";
-        public const string Version = "1.0.0";
+        public const string Version = "1.0.1";
 
         internal static ManualLogSource Logger;
         internal static ConfigEntry<int> Hoechstzahl, PapierkorbBehalten;
@@ -67,7 +67,8 @@ namespace NineKingsRuns
                 Patch(h, typeof(MainMenuUI_Main.StartGamePanel), "SingleplayerBtn_Click",
                     vor: nameof(Eingriffe.VorEinzelspieler), nach: nameof(Eingriffe.NachEinzelspieler));
                 Patch(h, typeof(MainMenuUI_Main.SingleplayerPanel), "NewRunButton_Click", vor: nameof(Eingriffe.VorNeuerRunKnopf));
-                Patch(h, typeof(MainMenuUI_Main.SingleplayerPanel), "OnEnable", nach: nameof(Eingriffe.NachPanelOffen));
+                // Nicht SingleplayerPanel.OnEnable: Diese Methode hat der Compiler in MainMenuUI_Main.OnEnable eingebaut, sie wird nie aufgerufen.
+                Patch(h, typeof(MainMenuUI_Main), "OnEnable", nach: nameof(Eingriffe.NachMenueOffen));
             }
             catch (Exception e)
             {
@@ -151,7 +152,11 @@ namespace NineKingsRuns
             catch (Exception e) { Plugin.Logger.LogWarning("Geparkte Runs nicht lesbar: " + e.Message); }
         }
 
-        internal static void NachEinzelspieler() { _panelTrotzdem = false; Fenster.KnopfAuffrischen(); }
+        internal static void NachEinzelspieler(MainMenuUI_Main.StartGamePanel __instance)
+        {
+            _panelTrotzdem = false;
+            Fenster.PanelOffen(__instance.controller);
+        }
 
         internal static void NachHatSpielstand(ref bool __result)
         {
@@ -162,10 +167,7 @@ namespace NineKingsRuns
             __result = true;
         }
 
-        internal static void NachPanelOffen(MainMenuUI_Main.SingleplayerPanel __instance)
-        {
-            Fenster.PanelOffen(__instance);
-        }
+        internal static void NachMenueOffen(MainMenuUI_Main __instance) { Fenster.PanelOffen(__instance); }
 
         internal static bool VorNeuerRunKnopf()
         {

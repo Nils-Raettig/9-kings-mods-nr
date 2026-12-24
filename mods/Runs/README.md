@@ -1,4 +1,4 @@
-# 9 Kings Parallel Runs (`NineKingsRuns.dll`, 1.0.0)
+# 9 Kings Parallel Runs (`NineKingsRuns.dll`, 1.0.1)
 
 Up to five runs at the same time. When you start a new run, the current one is kept. German guide: [ANLEITUNG.de.md](ANLEITUNG.de.md)
 
@@ -58,7 +58,7 @@ Between two versions on the same PC, the launcher can take over a whole save inc
 
 ## Installation
 
-Copy `NineKingsRuns.dll` to `...\9 Kings\BepInEx\plugins\` and start the game. The log shows `9 Kings Parallel Runs 1.0.0 loaded.`
+Copy `NineKingsRuns.dll` to `...\9 Kings\BepInEx\plugins\` and start the game. The log shows `9 Kings Parallel Runs 1.0.1 loaded.`
 
 ## Settings
 

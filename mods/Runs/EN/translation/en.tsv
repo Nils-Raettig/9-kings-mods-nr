@@ -8,28 +8,30 @@
 16	 (still in the Papierkorb folder)
 22	The copy does not match the original: 
 23	9 Kings Parallel Runs
-28	Button in the singleplayer menu could not be added: 
-30	Button not labelled: 
-35	Runs cannot be read: 
-36	Menu not locked: 
-37	Run cannot be loaded: 
-40	Switching failed: 
-43	Deleting failed: 
-46	List cannot be shown: 
-82	Game font not found: 
-110	Picture for 
-111	 cannot be read: 
-124	Parked runs are in 
-125	General
-127	How many runs can be in progress at the same time, including the active one.
-129	How many deleted runs are kept in the subfolder 'Runs\\Papierkorb' of the save folder. 0 = none.
-130	Display
-139	The menu cannot be extended (different game version?). The mod is off. 
-140	 loaded. Up to 
-141	 runs at the same time.
-142	The previous run could not be parked: 
-144	The run stays the active run, parking failed: 
-145	Parked runs cannot be read: 
-146	Number of runs unknown: 
-148	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
-149	Can be changed in the game with the A- and A+ switches.
+25	Singleplayer menu not found.
+29	Button added to the singleplayer menu.
+30	Button in the singleplayer menu could not be added: 
+32	Button not labelled: 
+37	Runs cannot be read: 
+38	Menu not locked: 
+39	Run cannot be loaded: 
+42	Switching failed: 
+45	Deleting failed: 
+48	List cannot be shown: 
+84	Game font not found: 
+112	Picture for 
+113	 cannot be read: 
+126	Parked runs are in 
+127	General
+129	How many runs can be in progress at the same time, including the active one.
+131	How many deleted runs are kept in the subfolder 'Runs\\Papierkorb' of the save folder. 0 = none.
+132	Display
+141	The menu cannot be extended (different game version?). The mod is off. 
+142	 loaded. Up to 
+143	 runs at the same time.
+144	The previous run could not be parked: 
+146	The run stays the active run, parking failed: 
+147	Parked runs cannot be read: 
+148	Number of runs unknown: 
+150	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+151	Can be changed in the game with the A- and A+ switches.
