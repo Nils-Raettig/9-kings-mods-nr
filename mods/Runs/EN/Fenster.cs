@@ -56,8 +56,14 @@ namespace NineKingsRuns
 
         // ------------------------------------------------------------------ Knopf im Einzelspielermenü
 
-        internal static void PanelOffen(MainMenuUI_Main.SingleplayerPanel panel)
+        internal static void PanelOffen(MainMenuUI_Main menue)
         {
+            MainMenuUI_Main.SingleplayerPanel panel = menue == null ? null : menue._singleplayerPanel;
+            if (panel == null)
+            {
+                Plugin.Logger.LogWarning("Singleplayer menu not found.");
+                return;
+            }
             _panel = panel;
             KnopfAnlegen();
             KnopfAuffrischen();
@@ -86,6 +92,7 @@ namespace NineKingsRuns
                 go.transform.SetSiblingIndex(vorlage.transform.GetSiblingIndex() + 1);
                 go.SetActive(true);
                 _knopf = go;
+                Plugin.Logger.LogInfo("Button added to the singleplayer menu.");
             }
             catch (Exception e)
             {

@@ -1,4 +1,4 @@
-# 9 Kings Parallele Runs (`NineKingsRuns.dll`, 1.0.0)
+# 9 Kings Parallele Runs (`NineKingsRuns.dll`, 1.0.1)
 
 Bis zu fünf Runs gleichzeitig. Startest du einen neuen Run, bleibt der laufende erhalten.
 
@@ -58,7 +58,7 @@ Zwischen zwei Versionen auf demselben PC überträgt der Launcher alles mit „S
 
 ## Installation
 
-`NineKingsRuns.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log steht dann `9 Kings Parallele Runs 1.0.0 geladen.`
+`NineKingsRuns.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log steht dann `9 Kings Parallele Runs 1.0.1 geladen.`
 
 ## Einstellungen
 
