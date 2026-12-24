@@ -196,7 +196,7 @@ namespace NineKingsLauncher
                     "• Höchster Sieg mit Schwierigkeitsgrad und den meisten Jahren auf genau diesem Grad, dazu 25 nummerierte Vierecke für alle Grade.\n" +
                     "• Durchgänge, meiste Jahre in einem Durchgang, eigene freigeschaltete Fähigkeiten und Spielzeit.\n" +
                     "• Oben eine Gesamtzeile mit Durchgängen, Spielzeit, Königen mit Sieg und universellen Fähigkeiten.\n" +
-                    "• Rangliste (Taste Tab): Könige nach höchstem Schwierigkeitsgrad, Stufe und Spielzeit, dazu höchstes Jahr, Gegner, Schaden, Gold und meistgespielte Karte.\n" +
+                    "• Rangliste (Taste Tab): Könige nach höchstem Schwierigkeitsgrad, höchstem Jahr, Spielzeit und Stufe, dazu Gegner, Schaden, Gold und meistgespielte Karte.\n" +
                     "• Joker (noch einmal Tab): eigene Karte und die Rangliste mit ihm als zehntem Teilnehmer.\n" +
                     "• Markierungen: Totenkopf (Taste T) für die drei schwächsten Könige, Sanduhr (Taste Z) für die drei mit der wenigsten Spielzeit. " +
                     "Größe und Farbe zeigen den Platz (rot, gelb, grün).\n" +

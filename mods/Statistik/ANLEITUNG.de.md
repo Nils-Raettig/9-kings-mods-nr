@@ -26,16 +26,16 @@ Oben steht eine Gesamtzeile: Durchgänge gesamt, meiste Jahre in einem Durchgang
 
 \* Das Spiel speichert den Bestwert Jahre nur für alle Könige zusammen (oben in der Gesamtzeile). Je König zählt ihn die Mod deshalb selbst mit, erst nach ihrer ersten Installation (auf der Seite: „Zählt er nach der ersten Installation der Mod mit“), am Anfang steht dort „–“. Gespeichert in `BepInEx\config\nils.ninekings.statistik.txt`. Alle anderen Werte kommen direkt aus deinem Spielstand.
 
-**Rangliste:** Über die Umschalter unter dem Titel (oder die Taste **Tab**) wechselst du zur zweiten Seite. Sie sortiert die Könige nach 1. höchstem gewonnenem Schwierigkeitsgrad, 2. Stufe und 3. Spielzeit. Bei völligem Gleichstand teilen sich Könige den Platz. Zu jedem König zeigt sie außerdem:
+**Rangliste:** Über die Umschalter unter dem Titel (oder die Taste **Tab**) wechselst du zur zweiten Seite. Sie sortiert die Könige nach 1. höchstem gewonnenem Schwierigkeitsgrad, 2. höchstem erreichtem Jahr, 3. Spielzeit und 4. Stufe. Ein König ohne gezähltes Jahr („–“) steht bei gleichem Schwierigkeitsgrad hinter Königen mit Jahreswert. Bei völligem Gleichstand teilen sich Könige den Platz. Zu jedem König zeigt sie außerdem:
 - **Höchstes Jahr** \* mit dem Schwierigkeitsgrad dieses Durchgangs in Klammern, "(?)" = Grad nicht bekannt
 - **Fähigkeiten**: freigeschaltete eigene Fähigkeiten von allen
 - **Gegner, Schaden, Gold** \*: Summen über alle Durchgänge
-- **Meistgespielte Karte** \*: jede aus der Hand auf ein Feld gelegte Karte zählt, in die Grube geworfene nicht. Beim Drüberfahren erscheinen die fünf häufigsten
+- **Meistgespielte Karte** \* mit ihrem Namen in der Spielsprache: jede aus der Hand auf ein Feld gelegte Karte zählt, in die Grube geworfene nicht. Beim Drüberfahren erscheinen die fünf häufigsten
 
 Gegner, Schaden, Gold und Karten speichert das Spiel nicht je König. Die Mod zählt sie ab Version 1.19.0 selbst, gespeichert in `BepInEx\config\nils.ninekings.statistik.koenige.txt`. Ein beim Update laufender Durchgang zählt mit seinen bisherigen Gegnern und seinem Gold mit. Wer einen älteren Spielstand lädt, bekommt wiederholte Kämpfe erneut angerechnet.
 
 **Joker:** Die dritte Seite zeigt oben die Karte des Jokers wie auf der Übersicht, daneben Gegner, Schaden, Gold und meistgespielte Karte. Darunter steht die Rangliste noch einmal mit dem Joker als zehntem Teilnehmer.
-- Der Joker hat im Spiel keine Stufe und zählt in der Rangliste als Stufe 0. Bei gleichem Schwierigkeitsgrad steht er deshalb hinter den Königen
+- Der Joker hat im Spiel keine Stufe und zählt in der Rangliste als Stufe 0. Das spielt nur eine Rolle, wenn Schwierigkeitsgrad, Jahr und Spielzeit gleich sind
 - Er schaltet keine Fähigkeiten frei, sondern kann die aller Könige sofort nutzen. Die Seite zeigt "alle" und dahinter die Anzahl
 - Durchgänge, Spielzeit und höchster Sieg kommen aus dem Spielstand. Jahre, Gegner, Schaden, Gold und Karten zählt die Mod beim Joker ab Version 1.20.0
 

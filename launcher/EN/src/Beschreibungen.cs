@@ -196,7 +196,7 @@ namespace NineKingsLauncher
                     "• Highest win with difficulty and the most years on exactly that difficulty, plus 25 numbered squares for all difficulties.\n" +
                     "• Runs, most years in one run, own unlocked perks and play time.\n" +
                     "• At the top a summary row with runs, play time, kings with a win and universal perks.\n" +
-                    "• Ranking (key Tab): kings by highest difficulty, level and play time, plus highest year, enemies, damage, gold and most played card.\n" +
+                    "• Ranking (key Tab): kings by highest difficulty, highest year, play time and level, plus enemies, damage, gold and most played card.\n" +
                     "• Joker (Tab again): his own card and the ranking with him as the tenth entry.\n" +
                     "• Markers: skull (key T) for the three weakest kings, hourglass (key Z) for the three with the least play time. " +
                     "Size and colour show the rank (red, yellow, green).\n" +

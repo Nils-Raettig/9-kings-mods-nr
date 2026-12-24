@@ -22,12 +22,12 @@ internal partial class StatLogic
     // Spalten der breiten Ansicht: Überschrift und Breitenanteil
     private static readonly (string titel, float anteil)[] SpaltenDe =
     {
-        ("KÖNIG", 310f), ("1. HÖCHSTER SIEG", 175f), ("2. STUFE", 90f), ("3. SPIELZEIT", 140f), ("HÖCHSTES JAHR *", 185f),
+        ("KÖNIG", 310f), ("1. HÖCHSTER SIEG", 175f), ("2. HÖCHSTES JAHR *", 195f), ("3. SPIELZEIT", 135f), ("4. STUFE", 90f),
         ("FÄHIGKEITEN", 120f), ("GEGNER *", 125f), ("SCHADEN *", 140f), ("GOLD *", 110f), ("MEISTGESPIELTE KARTE *", 215f),
     };
     private static readonly (string titel, float anteil)[] SpaltenEn =
     {
-        ("KING", 310f), ("1. HIGHEST WIN", 175f), ("2. LEVEL", 90f), ("3. PLAY TIME", 140f), ("HIGHEST YEAR *", 185f),
+        ("KING", 310f), ("1. HIGHEST WIN", 175f), ("2. HIGHEST YEAR *", 195f), ("3. PLAY TIME", 135f), ("4. LEVEL", 90f),
         ("PERKS", 120f), ("ENEMIES *", 125f), ("DAMAGE *", 140f), ("GOLD *", 110f), ("MOST PLAYED CARD *", 215f),
     };
     private static (string titel, float anteil)[] Spalten => Spielsprache.Deutsch ? SpaltenDe : SpaltenEn;
@@ -45,13 +45,14 @@ internal partial class StatLogic
 
     // ------------------------------------------------------------------ Daten
 
-    /// <summary>1. höchster gewonnener Schwierigkeitsgrad, 2. Stufe, 3. Spielzeit (jeweils höher = besser).</summary>
+    /// <summary>1. höchster gewonnener Schwierigkeitsgrad, 2. höchstes Jahr, 3. Spielzeit, 4. Stufe (jeweils höher = besser).</summary>
     private static int RangVergleich(KingRow a, KingRow b)
     {
         int c = a.FehltInDemo.CompareTo(b.FehltInDemo);
         if (c == 0) c = b.BestDifficultyIndex.CompareTo(a.BestDifficultyIndex);
-        if (c == 0) c = b.Level.CompareTo(a.Level);
+        if (c == 0) c = b.BestYears.CompareTo(a.BestYears);
         if (c == 0) c = b.Seconds.CompareTo(a.Seconds);
+        if (c == 0) c = b.Level.CompareTo(a.Level);
         return c;
     }
 
@@ -98,7 +99,10 @@ internal partial class StatLogic
             }
     }
 
-    /// <summary>Name der Karte in der Sprache des Spiels, sonst der interne Name.</summary>
+    /// <summary>
+    /// Name der Karte in der Sprache des Spiels, sonst der englische, sonst der interne Name.
+    /// CardSo.GetTranslatedName() übersetzt fest ins Englische, deshalb direkt über den Begriff der Karte ("Building_Farm" -> "Bauernhof").
+    /// </summary>
     private static string KartenName(string intern)
     {
         try
@@ -106,12 +110,19 @@ internal partial class StatLogic
             var karte = Game.Entities?.GetCard(intern);
             if (karte != null)
             {
-                string n = StripTags(karte.GetTranslatedName());
-                if (!string.IsNullOrWhiteSpace(n)) return n;
+                string n = Uebersetzung(karte.ItemNameString) ?? StripTags(karte.GetTranslatedName());
+                if (!string.IsNullOrWhiteSpace(n)) return n.Trim();
             }
         }
         catch { }
         return intern;
+    }
+
+    private static string Uebersetzung(string begriff)
+    {
+        if (string.IsNullOrEmpty(begriff)) return null;
+        string t = StripTags(I2.Loc.LocalizationManager.GetTranslation(begriff, true, 0, true, false, null, I2.Loc.LocalizationManager.mCurrentLanguage, true));
+        return string.IsNullOrWhiteSpace(t) || t == begriff ? null : t;
     }
 
     // ------------------------------------------------------------------ Texte
@@ -208,7 +219,7 @@ internal partial class StatLogic
             {
                 float w = Spalten[i].anteil * einheit;
                 var st = i == 0 ? _small : _caption;
-                ShadowLabel(new Rect(x + 4, y, w - 8, RangKopfH - 6), Spalten[i].titel, st, i >= 1 && i <= 3 ? Mint : TextDim);
+                ShadowLabel(new Rect(x + 4, y, w - 8, RangKopfH - 6), Spalten[i].titel, st, i >= 1 && i <= 4 ? Mint : TextDim);
                 x += w;
             }
             y += RangKopfH;
@@ -262,8 +273,8 @@ internal partial class StatLogic
                 return;
             }
             else ShadowLabel(feld, werte[i], _zelle, i == 1 && k.BestDifficultyIndex >= 0 ? Gold : werte[i] == "–" ? TextDim : Color.white);
-            if (i == 4) TippFuer(feld, JahrTipp(k));
-            if (i == 2) TippFuer(feld, StufenTipp(k));
+            if (i == 2) TippFuer(feld, JahrTipp(k));
+            if (i == 4) TippFuer(feld, StufenTipp(k));
             if (i == 5) TippFuer(feld, FaehigkeitenTipp(k));
             if (i == 9) TippFuer(feld, KartenTipp(k));
             x += w;
@@ -287,11 +298,11 @@ internal partial class StatLogic
         {
             int sp = (i - 1) % 3, ze = (i - 1) / 3;
             var feld = new Rect(z.x + 16 + sp * w, z.y + kopf + ze * 30f, w - 12, 28f);
-            ShadowLabel(new Rect(feld.x, feld.y, feld.width * 0.46f, feld.height), Spalten[i].titel, _small, i <= 3 ? Mint : TextDim);
+            ShadowLabel(new Rect(feld.x, feld.y, feld.width * 0.46f, feld.height), Spalten[i].titel, _small, i <= 4 ? Mint : TextDim);
             ShadowLabel(new Rect(feld.x + feld.width * 0.48f, feld.y, feld.width * 0.52f, feld.height), werte[i], _labelRight,
                 i == 1 && k.BestDifficultyIndex >= 0 ? Gold : Color.white);
-            if (i == 4) TippFuer(feld, JahrTipp(k));
-            if (i == 2) TippFuer(feld, StufenTipp(k));
+            if (i == 2) TippFuer(feld, JahrTipp(k));
+            if (i == 4) TippFuer(feld, StufenTipp(k));
             if (i == 5) TippFuer(feld, FaehigkeitenTipp(k));
             if (i == 9) TippFuer(feld, KartenTipp(k));
         }
@@ -311,7 +322,7 @@ internal partial class StatLogic
     /// <summary>Texte in der Reihenfolge der Spalten.</summary>
     private static string[] Werte(KingRow k) => new[]
     {
-        k.Name, SiegText(k), StufeText(k), FormatTime(k.Seconds), JahrText(k), FaehigkeitenText(k),
+        k.Name, SiegText(k), JahrText(k), FormatTime(k.Seconds), StufeText(k), FaehigkeitenText(k),
         ZahlText(k.Gegner), ZahlText(k.Schaden), ZahlText(k.Gold), KarteText(k),
     };
 }

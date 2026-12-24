@@ -1,4 +1,4 @@
-# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.22.0)
+# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.23.0)
 
 Adds a **Statistics** button to the **main menu** (above "Quit") and, during a run, to the **pause menu** (Esc) and the **menu at the end of the run**. It opens a page with a card for each of the nine kings:
 
@@ -29,16 +29,16 @@ The choice is saved.
 
 \* The game stores the best years value only for all kings together (shown in the total row). The mod therefore counts it per king itself, starting from its first installation; until then the card shows "–". Saved in `BepInEx\config\nils.ninekings.statistik.txt`. All other values come directly from your save.
 
-**Ranking:** the tabs below the title (or the **Tab** key) switch to the second page. It sorts the kings by 1. highest difficulty won, 2. level and 3. play time. Kings with exactly the same result share a rank. For each king it also shows:
+**Ranking:** the tabs below the title (or the **Tab** key) switch to the second page. It sorts the kings by 1. highest difficulty won, 2. highest year reached, 3. play time and 4. level. A king without a counted year ("–") ranks behind kings with one at the same difficulty. Kings with exactly the same result share a rank. For each king it also shows:
 - **Highest year** \* with the difficulty of that run in brackets, "(?)" = difficulty not known
 - **Perks**: unlocked king-specific perks out of all
 - **Enemies, damage, gold** \*: totals over all runs
-- **Most played card** \*: every card placed from the hand onto a plot counts, cards thrown into the pit don't. Hover to see the top five
+- **Most played card** \* with its name in the game language: every card placed from the hand onto a plot counts, cards thrown into the pit don't. Hover to see the top five
 
 The game does not store enemies, damage, gold and cards per king. The mod counts them itself from version 1.19.0 on, saved in `BepInEx\config\nils.ninekings.statistik.koenige.txt`. A run in progress during the update counts with its enemies and gold so far. If you load an older save, repeated battles are counted again.
 
 **Joker:** the third page shows the Joker's card as on the overview, next to it enemies, damage, gold and most played card. Below is the ranking again with the Joker as the tenth entry.
-- The Joker has no level in the game and counts as level 0 in the ranking. With the same difficulty he therefore comes after the kings
+- The Joker has no level in the game and counts as level 0 in the ranking. This only matters when difficulty, year and play time are equal
 - He unlocks no perks but can use those of all kings right away. The page shows "all" followed by their number
 - Runs, play time and highest win come from the save. Years, enemies, damage, gold and cards are counted by the mod for the Joker from version 1.20.0 on
 
@@ -58,7 +58,7 @@ Works together with Speed Mod (F6–F9), Tile Info (F10, F11) and Perk Shelf (F5
 ## Installation
 
 1. Copy `NineKingsStatistik.dll` to `...\9 Kings\BepInEx\plugins\` (or use the 9 Kings Mod Launcher).
-2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.22.0 geladen.`) and shortly after it the note that the button was added to the main menu.
+2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.23.0 geladen.`) and shortly after it the note that the button was added to the main menu.
 
 ## Settings
 

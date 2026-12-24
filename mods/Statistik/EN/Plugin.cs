@@ -26,7 +26,7 @@ public partial class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.statistik";
     public const string Name = "9 Kings Statistics";
-    public const string Version = "1.22.0";
+    public const string Version = "1.23.0";
 
     internal static ManualLogSource Logger;
     internal static StatSettings Settings;
