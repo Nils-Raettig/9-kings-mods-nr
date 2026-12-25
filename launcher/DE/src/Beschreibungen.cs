@@ -129,6 +129,8 @@ namespace NineKingsLauncher
                     "• Startest du einen neuen Run, wird der laufende geparkt statt überschrieben.\n" +
                     "• Fortsetzen lädt den gewählten Run und parkt den bisherigen. Gelöschte Runs liegen noch im Papierkorb, die fünf neuesten bleiben erhalten.\n" +
                     "• Es laufen höchstens fünf Runs gleichzeitig, die Zahl lässt sich ändern.\n" +
+                    "• Quests werden ebenfalls gespeichert, bis zu fünf nebeneinander. Die Liste öffnet der Knopf \"Laufende Quests\" auf der Questkarte.\n" +
+                    "• Ein Mehrspieler-Match löscht den laufenden Run nicht mehr. Er ist danach wieder der aktive.\n" +
                     "• Der aktive Run bleibt der normale Spielstand des Spiels. Auch ohne die Mod geht es mit ihm weiter.\n" +
                     "• Die geparkten Runs liegen im Unterordner Runs des Spielstand-Ordners. GOG gleicht sie über die Cloud mit ab.\n" +
                     "• Vollversion und Steam-Demo nutzen dasselbe Format.\n\n" +

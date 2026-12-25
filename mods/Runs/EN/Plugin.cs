@@ -10,6 +10,7 @@ using Core.Animations;
 using Gameplay;
 using HarmonyLib;
 using MainMenuUI;
+using MultiplayerHubInterface;
 
 namespace NineKingsRuns
 {
@@ -18,7 +19,7 @@ namespace NineKingsRuns
     {
         public const string Guid = "nils.ninekings.runs";
         public const string Name = "9 Kings Parallel Runs";
-        public const string Version = "1.0.1";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Logger;
         internal static ConfigEntry<int> Hoechstzahl, PapierkorbBehalten;
@@ -68,7 +69,12 @@ namespace NineKingsRuns
                     vor: nameof(Eingriffe.VorEinzelspieler), nach: nameof(Eingriffe.NachEinzelspieler));
                 Patch(h, typeof(MainMenuUI_Main.SingleplayerPanel), "NewRunButton_Click", vor: nameof(Eingriffe.VorNeuerRunKnopf));
                 // Nicht SingleplayerPanel.OnEnable: Diese Methode hat der Compiler in MainMenuUI_Main.OnEnable eingebaut, sie wird nie aufgerufen.
-                Patch(h, typeof(MainMenuUI_Main), "OnEnable", nach: nameof(Eingriffe.NachMenueOffen));
+                Patch(h, typeof(MainMenuUI_Main), "OnEnable", vor: nameof(Eingriffe.VorMenueOffen), nach: nameof(Eingriffe.NachMenueOffen));
+                // Mehrspieler: Matches benutzen dieselbe Datei wie der Einzelspieler.
+                Patch(h, typeof(MultiplayerHubUI), "OnEnable", vor: nameof(Eingriffe.VorMehrspielerOffen));
+                Patch(h, typeof(MainMenuUI_ResetProgress_AreYouSure), "YesBtn_Click",
+                    vor: nameof(Eingriffe.VorFortschrittLoeschen), nach: nameof(Eingriffe.NachFortschrittLoeschen));
+                h.Patch(Speichern(), new HarmonyMethod(typeof(Eingriffe), nameof(Eingriffe.VorSpeichern)));
             }
             catch (Exception e)
             {
@@ -76,8 +82,16 @@ namespace NineKingsRuns
                 Log.LogError("The menu cannot be extended (different game version?). The mod is off. " + e.Message);
                 return;
             }
+            Quests.Einrichten();
             AddComponent<Takt>();
             Log.LogInfo(Name + " " + Version + " loaded. Up to " + Hoechstzahl.Value + " runs at the same time.");
+        }
+
+        /// <summary>Alle Speicherwege des Spiels enden in dieser einen Methode.</summary>
+        internal static MethodInfo Speichern()
+        {
+            return AccessTools.Method(typeof(GameplayStatistics), "SaveSnapshot", new[] { typeof(GameSnapshot), typeof(string) })
+                   ?? throw new MissingMethodException("GameplayStatistics.SaveSnapshot");
         }
 
         private static void Patch(Harmony h, Type typ, string methode, string vor = null, string nach = null)
@@ -95,9 +109,12 @@ namespace NineKingsRuns
     /// <summary>Die Stellen, an denen die Mod in den Ablauf des Spiels eingreift.</summary>
     internal static class Eingriffe
     {
-        private static bool _neuerRunBeginnt, _warnungBestaetigt, _panelTrotzdem;
+        private static bool _neuerRunBeginnt, _warnungBestaetigt, _fortschrittLoeschen, _panelTrotzdem;
+        private static GameplayData _geprueft; // Die GameSnapshot.json gehört zu diesem laufenden Spiel.
 
-        // ---- Ein neuer Run beginnt: Das Spiel löscht hier den alten Spielstand. Stattdessen wird er geparkt.
+        private static bool ImMatch { get { return Wave.Data != null && Wave.Data.IsMultiplayer; } }
+
+        // ---- Ein neuer Run oder ein Match beginnt: Das Spiel löscht hier den alten Spielstand. Stattdessen wird er geparkt.
 
         internal static void VorNeuemRun()
         {
@@ -105,23 +122,50 @@ namespace NineKingsRuns
             {
                 Lauf aktiv = Plugin.Ablage.Aktiver();
                 if (aktiv == null) return;
-                // Herausforderungen und Quests lassen den Spielstand unberührt.
+                // Quests lassen den Spielstand unberührt.
                 GameplayStatistics stat = GameplayManager.gameplay;
                 if (stat != null && stat.IsQuestRun) return;
                 // Derselbe Run wird gerade geladen, dann gibt es nichts zu parken.
                 if (GameplayManager.LoadingGame && Wave.Data != null && Wave.Data.Seed == aktiv.Seed) return;
                 _neuerRunBeginnt = true;
-                Plugin.Ablage.Parken();
+                Plugin.Ablage.Raeumen(ImMatch);
             }
             catch (Exception e) { Plugin.Logger.LogError("The previous run could not be parked: " + e); }
         }
 
         internal static void NachNeuemRun() { _neuerRunBeginnt = false; }
 
-        /// <summary>false = Das Spiel löscht nicht. Nur falls das Parken eben nicht geklappt hat.</summary>
+        /// <summary>false = Das Spiel löscht nicht.</summary>
         internal static bool VorLoeschen()
         {
-            return !_neuerRunBeginnt || NochmalParken();
+            // Nur falls das Parken eben nicht geklappt hat, liegt der alte Run hier noch.
+            if (_neuerRunBeginnt) return NochmalParken();
+            // Das Ende eines Matches darf keinen Run treffen, der inzwischen wieder der aktive ist.
+            return !ImMatch || AktivIstMatch();
+        }
+
+        /// <summary>
+        /// Zweite Absicherung: Liegt beim ersten Speichern eines Runs oder Matches noch ein anderer Stand in der Datei,
+        /// macht er vorher Platz. false = Das Spiel speichert nicht.
+        /// </summary>
+        internal static bool VorSpeichern(GameplayStatistics __instance, string customPath)
+        {
+            try
+            {
+                GameplayData daten = Wave.Data;
+                if (daten == null || __instance.IsQuestRun || !string.IsNullOrWhiteSpace(customPath)) return true;
+                if (_geprueft != null && _geprueft.Pointer == daten.Pointer) return true;
+                Lauf aktiv = Plugin.Ablage.Aktiver();
+                bool derselbe = aktiv == null || (daten.IsMultiplayer ? aktiv.Mehrspieler : !aktiv.Mehrspieler && aktiv.Seed == daten.Seed);
+                if (!derselbe) Plugin.Ablage.Raeumen(daten.IsMultiplayer);
+                _geprueft = daten;
+                return true;
+            }
+            catch (Exception e)
+            {
+                Plugin.Logger.LogError("Not saved, to keep the other run in the file: " + e);
+                return false;
+            }
         }
 
         // ---- "Spielstand passt nicht": Das Spiel verwirft den Run nach der Bestätigung. Er bleibt stattdessen in der Liste.
@@ -129,19 +173,54 @@ namespace NineKingsRuns
         internal static void VorWarnungBestaetigt() { _warnungBestaetigt = true; }
         internal static void NachWarnungBestaetigt() { _warnungBestaetigt = false; Fenster.KnopfAuffrischen(); }
 
+        internal static void VorFortschrittLoeschen() { _fortschrittLoeschen = true; }
+        internal static void NachFortschrittLoeschen() { _fortschrittLoeschen = false; }
+
         internal static bool VorVerwerfen()
         {
-            return !_warnungBestaetigt || NochmalParken();
+            if (_warnungBestaetigt) return NochmalParken();
+            // Sonst ruft nur der Mehrspieler hier an, teils erst Sekunden nach dem Match, wenn der Server geantwortet hat.
+            return _fortschrittLoeschen || AktivIstMatch();
+        }
+
+        private static bool AktivIstMatch()
+        {
+            try
+            {
+                Lauf aktiv = Plugin.Ablage.Aktiver();
+                if (aktiv == null || aktiv.Mehrspieler) return true;
+                Plugin.Logger.LogInfo("Match completed, the active run is kept.");
+                return false;
+            }
+            catch (Exception e)
+            {
+                Plugin.Logger.LogWarning("Save cannot be read, it is not deleted: " + e.Message);
+                return false;
+            }
         }
 
         private static bool NochmalParken()
         {
-            try { Plugin.Ablage.Parken(); return true; }
+            try { Plugin.Ablage.Raeumen(ImMatch && !_warnungBestaetigt); return true; }
             catch (Exception e)
             {
                 Plugin.Logger.LogError("The run stays the active run, parking failed: " + e.Message);
                 return false;
             }
+        }
+
+        // ---- Mehrspieler: Unterbrochene Matches rechnet das Spiel beim Öffnen des Mehrspielers ab. Dafür müssen sie in der Datei liegen.
+
+        internal static void VorMehrspielerOffen()
+        {
+            try { Plugin.Ablage.MatchZurueck(); }
+            catch (Exception e) { Plugin.Logger.LogError("The interrupted match could not be put back: " + e); }
+        }
+
+        internal static void VorMenueOffen()
+        {
+            try { Plugin.Ablage.NachMehrspieler(); }
+            catch (Exception e) { Plugin.Logger.LogError("The run from before the match stays parked: " + e); }
         }
 
         // ---- Einzelspieler: Ohne aktiven Run springt das Spiel sofort zur Königswahl. Mit geparkten Runs kommt erst das Menü.

@@ -20,6 +20,12 @@ namespace NineKingsRuns
         public readonly List<string> Gegner = new List<string>();
         public int Seed, Jahr = -1, Leben = -1;
         public double Spielzeit = -1;   // Sekunden
+        public bool Mehrspieler;        // Zwischenstand eines Mehrspieler-Matches, lässt sich nicht fortsetzen
+        public string Quest = "";       // Textschlüssel der Quest, z. B. "Challenge_Landfill"
+        public int QuestStufe;          // 0 = keine Quest von der Karte, sonst 1 bis 3
+        public bool TaeglicheQuest;
+
+        public bool IstQuest { get { return QuestStufe > 0 || TaeglicheQuest; } }
 
         public static Lauf Lesen(string datei, bool aktiv)
         {
@@ -50,6 +56,10 @@ namespace NineKingsRuns
             Jahr = (int)zahl;
             if (Zahl(kopf, "PlayerLifes", out zahl)) Leben = (int)zahl;
             if (Zahl(kopf, "UnscaledTimeInGame", out zahl)) Spielzeit = zahl;
+            Mehrspieler = Wahr(kopf, "IsMultiplayer");
+            TaeglicheQuest = Wahr(kopf, "IsDailyChallenge");
+            if (Zahl(kopf, "ChallengeDifficulty", out zahl)) QuestStufe = (int)zahl;
+            Quest = Text(kopf, "ChallengeNameTerm");
             Version = Text(kopf, "Version");
             Koenig = Text(kopf, "PlayerKing");
             Schwierigkeit = Text(kopf, "Difficulty");
@@ -63,6 +73,11 @@ namespace NineKingsRuns
         {
             Match m = Regex.Match(t, "\"" + name + "\"\\s*:\\s*\"([^\"]*)\"");
             return m.Success ? m.Groups[1].Value : "";
+        }
+
+        private static bool Wahr(string t, string name)
+        {
+            return Regex.IsMatch(t, "\"" + name + "\"\\s*:\\s*true");
         }
 
         private static bool Zahl(string t, string name, out double wert)

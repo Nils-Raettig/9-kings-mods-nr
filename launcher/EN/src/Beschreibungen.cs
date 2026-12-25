@@ -129,6 +129,8 @@ namespace NineKingsLauncher
                     "• When you start a new run, the current one is parked instead of overwritten.\n" +
                     "• Continue loads the chosen run and parks the previous one. Deleted runs go to a recycle folder, which keeps the newest five.\n" +
                     "• Up to five runs at the same time, the number can be changed.\n" +
+                    "• Quests are saved too, up to five side by side. The button \"Quests in progress\" on the quest map opens the list.\n" +
+                    "• A multiplayer match no longer deletes the run in progress. It is the active one again afterwards.\n" +
                     "• The active run stays the game's normal save. You can go on with it even without the mod.\n" +
                     "• Parked runs are in the subfolder Runs of the save folder. GOG syncs them through the cloud.\n" +
                     "• The full version and the Steam demo use the same format.\n\n" +

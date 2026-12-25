@@ -1,4 +1,4 @@
-# 9 Kings Save Backup (`NineKingsSicherung.dll`, 1.4.0)
+# 9 Kings Save Backup (`NineKingsSicherung.dll`, 1.4.1)
 
 Backs up your save automatically every time the game starts and every time it saves, so a lost or broken run doesn't cost you everything.
 
@@ -12,7 +12,7 @@ The **Saves** tab of the 9 Kings Mod Launcher lists the backups with time, king,
 
 ## Installation
 
-Copy `NineKingsSicherung.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). The log shows `9 Kings Save Backup 1.4.0 loaded. Keeping 5 backups per run in ...`.
+Copy `NineKingsSicherung.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). The log shows `9 Kings Save Backup 1.4.1 loaded. Keeping 5 backups per run in ...`.
 
 ## Settings
 
@@ -35,6 +35,7 @@ See [Building](../../README.md#building) in the main README. Source: `DE/` (Germ
 
 ## Changes
 
+- **1.4.1**: multiplayer matches are skipped, because the game cannot continue them.
 - **1.4.0**: backups are counted and compared per run.
 - **1.3.0**: backups with zeroed troop stats are marked as `_DEFEKT` and no longer push out healthy backups.
 - **1.2.0**: with a separate save per game version (9 Kings Mod Launcher), the mod now backs up the folder of that version instead of always the shared `9Kings` folder.

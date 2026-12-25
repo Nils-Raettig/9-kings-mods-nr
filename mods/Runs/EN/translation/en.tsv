@@ -1,37 +1,58 @@
-9	Removed a duplicate run, it is already the active one: 
-10	Run parked: 
-11	Run cannot be read: 
-12	Run switched: 
-13	 is now active
-14	, the previous one is in 
-15	Run deleted: 
-16	 (still in the Papierkorb folder)
-22	The copy does not match the original: 
-23	9 Kings Parallel Runs
-25	Singleplayer menu not found.
-29	Button added to the singleplayer menu.
-30	Button in the singleplayer menu could not be added: 
-32	Button not labelled: 
-37	Runs cannot be read: 
-38	Menu not locked: 
-39	Run cannot be loaded: 
-42	Switching failed: 
-45	Deleting failed: 
-48	List cannot be shown: 
-84	Game font not found: 
-112	Picture for 
-113	 cannot be read: 
-126	Parked runs are in 
-127	General
-129	How many runs can be in progress at the same time, including the active one.
-131	How many deleted runs are kept in the subfolder 'Runs\\Papierkorb' of the save folder. 0 = none.
-132	Display
-141	The menu cannot be extended (different game version?). The mod is off. 
-142	 loaded. Up to 
-143	 runs at the same time.
-144	The previous run could not be parked: 
-146	The run stays the active run, parking failed: 
-147	Parked runs cannot be read: 
-148	Number of runs unknown: 
-150	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
-151	Can be changed in the game with the A- and A+ switches.
+15	Removed a duplicate run, it is already the active one: 
+16	The interrupted match is back in place for multiplayer.
+17	Interrupted multiplayer match set aside.
+19	Quest save written incompletely.
+21	Quest finished, save removed: 
+22	Run parked: 
+23	Run cannot be read: 
+24	Run switched: 
+25	 is now active
+26	, the previous one is in 
+27	Run deleted: 
+28	 (still in the Papierkorb folder)
+34	The copy does not match the original: 
+35	9 Kings Parallel Runs
+36	Singleplayer menu not found.
+38	Button added to the singleplayer menu.
+39	Button in the singleplayer menu could not be added: 
+46	Button not labelled: 
+49	Button added to the quest map.
+50	Button on the quest map could not be added: 
+57	Runs cannot be read: 
+58	Menu not locked: 
+59	Quest map not unlocked: 
+60	Run cannot be loaded: 
+63	Switching failed: 
+66	Quest cannot be loaded: 
+69	Quest cannot be continued: 
+72	Deleting failed: 
+75	List cannot be shown: 
+115	Game font not found: 
+143	Picture for 
+144	 cannot be read: 
+163	Parked runs are in 
+164	General
+166	How many runs can be in progress at the same time, including the active one.
+168	How many deleted runs are kept in the subfolder 'Runs\\Papierkorb' of the save folder. 0 = none.
+169	Display
+179	The menu cannot be extended (different game version?). The mod is off. 
+180	 loaded. Up to 
+181	 runs at the same time.
+184	The previous run could not be parked: 
+185	Not saved, to keep the other run in the file: 
+187	Match completed, the active run is kept.
+188	Save cannot be read, it is not deleted: 
+189	The run stays the active run, parking failed: 
+190	The interrupted match could not be put back: 
+191	The run from before the match stays parked: 
+192	Parked runs cannot be read: 
+193	Number of runs unknown: 
+200	Quests cannot be saved (different game version?). Everything else keeps working. 
+201	Quest not saved: 
+202	Save of the finished quest not removed: 
+204	Pause menu not extended: 
+205	Number of quests unknown: 
+208	Quest map not updated: 
+209	Quest continued: 
+213	This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. 
+214	Can be changed in the game with the A- and A+ switches.
