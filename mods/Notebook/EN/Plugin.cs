@@ -26,7 +26,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.notebook";
     public const string Name = "9 Kings Low-PC Mode";
-    public const string Version = "1.7.0";
+    public const string Version = "1.7.1";
 
     internal static ManualLogSource Logger;
     internal static NotebookSettings Settings;
@@ -482,6 +482,7 @@ public class NotebookController : MonoBehaviour
 
             int rootId = EffectRoot(ps).GetInstanceID();
             if (Keep(rootId, f)) continue;
+            if (IsFlameTower(ps)) continue; // die Flamme ist der Angriff des Turms und bleibt immer sichtbar
             r.enabled = false;
             st.Hidden = true;
             hidden++;
@@ -506,6 +507,13 @@ public class NotebookController : MonoBehaviour
         var p = t.parent;
         while (p != null && p.GetComponent<ParticleSystem>() != null) { t = p; p = p.parent; }
         return t;
+    }
+
+    private static bool IsFlameTower(ParticleSystem ps)
+    {
+        for (var t = ps.transform; t != null; t = t.parent)
+            if (t.GetComponent<Core.Entities.FlameTower>() != null) return true;
+        return false;
     }
 
     private static bool Keep(int id, float f)

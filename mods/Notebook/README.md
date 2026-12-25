@@ -1,4 +1,4 @@
-# 9 Kings Low-PC Mode (`NineKingsNotebook.dll`, 1.7.0)
+# 9 Kings Low-PC Mode (`NineKingsNotebook.dll`, 1.7.1)
 
 Less graphics load, so 9 Kings runs more smoothly on weak laptops (integrated graphics, little cooling).
 
@@ -28,7 +28,7 @@ There are two ways to save performance:
 | Resolution scale | 0.7 | 1.0 (off) | The playing field is rendered at 70 % resolution and upscaled with FSR. That saves about half of the pixels, which is most of what slows down integrated graphics. |
 | Anti-aliasing off | on | off | MSAA and camera anti-aliasing off. |
 | HDR off | on | off | Saves memory bandwidth. Glow effects may look a bit flatter. |
-| Particle effects | 50 % | 100 % | Only about every second particle effect (blood, explosions, sparks) is drawn. Helps mostly in big battles. |
+| Particle effects | 50 % | 100 % | Only about every second particle effect (blood, explosions, sparks) is drawn. The flame of the Flame Tower always stays visible. Helps mostly in big battles. |
 | Background frame rate | 15 | 0 (off) | Saves battery and heat when the window is not in front. |
 | Frame rate limit | 60 | 0 (off) | A laptop that doesn't run at its limit gets less hot and throttles less often. |
 | Supersampling | – | off | Individually only: resolution scale above 100 % (up to 200 %). The image is rendered larger and scaled down, so edges and details get much cleaner. Costs a lot of performance, only for strong PCs. |
@@ -74,7 +74,7 @@ Delete `NineKingsNotebook.dll` from `BepInEx\plugins`.
 
 - Resolution scale, upscaling, MSAA, HDR: directly on the active `UniversalRenderPipelineAsset` (URP, Unity 6000.3). If the asset changes, it is picked up again.
 - Cameras: `UniversalAdditionalCameraData.renderPostProcessing` / `antialiasing`, `Camera.allowMSAA`.
-- Particles: the setters for `maxParticles` and the emission rate were stripped from the game build (IL2CPP stripping). So the mod hides the `ParticleSystemRenderer` of whole effects instead. A fixed hash of the object ID of the top particle system decides which effect stays visible. It searches every 3 seconds with `FindObjectsByType`, including inactive pool objects.
+- Particles: the setters for `maxParticles` and the emission rate were stripped from the game build (IL2CPP stripping). So the mod hides the `ParticleSystemRenderer` of whole effects instead. A fixed hash of the object ID of the top particle system decides which effect stays visible; effects below a `FlameTower` are never hidden. It searches every 3 seconds with `FindObjectsByType`, including inactive pool objects.
 - Blur effects: in `Volume.sharedProfile.components`, the types DepthOfField, MotionBlur, ChromaticAberration, FilmGrain and LensDistortion are set to `active = false` and restored when turned off.
 - Texture sharpness: `Texture.mipMapBias` of all loaded `Texture2D` with mipmaps (new ones searched about every 12 s), `QualitySettings.anisotropicFiltering = ForceEnable`, `Texture.SetGlobalAnisotropicFilteringLimits`.
 - Supersampling: `renderScale` up to 2.0; FSR sharpening does not apply then.
