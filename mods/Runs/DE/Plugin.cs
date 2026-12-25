@@ -19,7 +19,7 @@ namespace NineKingsRuns
     {
         public const string Guid = "nils.ninekings.runs";
         public const string Name = "9 Kings Parallele Runs";
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
 
         internal static ManualLogSource Logger;
         internal static ConfigEntry<int> Hoechstzahl, PapierkorbBehalten;

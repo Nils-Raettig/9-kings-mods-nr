@@ -1,10 +1,10 @@
-# 9 Kings Parallel Runs (`NineKingsRuns.dll`, 1.1.0)
+# 9 Kings Parallel Runs (`NineKingsRuns.dll`, 1.1.1)
 
 Up to five runs at the same time. When you start a new run, the current one is kept. German guide: [ANLEITUNG.de.md](ANLEITUNG.de.md)
 
 ## How to use it
 
-Click **Singleplayer** in the main menu. Below "New Run" there is a button **All runs (2/5)**. It opens a list with king, year, difficulty, lives, time played, enemies and time of saving.
+Click **Singleplayer** in the main menu. Below "New Run" there is a button **All runs (2/5)**. "New Run" shows the same count of taken slots. "All runs" opens a list with king, year, difficulty, lives, time played, enemies and time of saving.
 
 - **Continue** loads the chosen run and parks the one that was active.
 - **New run** leads to the king selection as usual. The current run is parked only when the new one really begins, so cancelling changes nothing.
@@ -72,7 +72,7 @@ Between two versions on the same PC, the launcher can take over a whole save inc
 
 ## Installation
 
-Copy `NineKingsRuns.dll` to `...\9 Kings\BepInEx\plugins\` and start the game. The log shows `9 Kings Parallel Runs 1.1.0 loaded.`
+Copy `NineKingsRuns.dll` to `...\9 Kings\BepInEx\plugins\` and start the game. The log shows `9 Kings Parallel Runs 1.1.1 loaded.`
 
 ## Settings
 

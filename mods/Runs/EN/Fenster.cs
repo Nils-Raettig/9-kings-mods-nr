@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Challenges;
 using Core;
 using Core.Entities;
@@ -116,7 +117,12 @@ namespace NineKingsRuns
         {
             try
             {
-                if (_knopf != null) Beschriften(_knopf, T("Alle Runs", "All runs"), Plugin.Ablage.Alle().Count);
+                if (_knopf != null)
+                {
+                    int runs = Plugin.Ablage.Alle().Count;
+                    Beschriften(_knopf, T("Alle Runs", "All runs"), runs);
+                    if (_panel != null && _panel.newRunBtn != null) BelegungAnhaengen(_panel.newRunBtn.gameObject, runs);
+                }
                 if (_questKnopf != null) Beschriften(_questKnopf, T("Laufende Quests", "Quests in progress"), Plugin.Ablage.Quests().Count);
             }
             catch (Exception e) { Plugin.Logger.LogWarning("Button not labelled: " + e.Message); }
@@ -124,8 +130,23 @@ namespace NineKingsRuns
 
         private static void Beschriften(GameObject knopf, string name, int anzahl)
         {
-            string text = name + " (" + anzahl + "/" + Plugin.Hoechstzahl.Value + ")";
+            string text = name + Belegung(anzahl);
             foreach (TMP_Text t in knopf.GetComponentsInChildren<TMP_Text>(true)) if (t != null && t.text != text) t.text = text;
+        }
+
+        private static string Belegung(int anzahl) { return " (" + anzahl + "/" + Plugin.Hoechstzahl.Value + ")"; }
+
+        /// <summary>Hängt die Zahl an die Beschriftung des Spiels an, damit sie in jeder Sprache stimmt. Eine frühere Zahl wird ersetzt.</summary>
+        private static void BelegungAnhaengen(GameObject knopf, int anzahl)
+        {
+            foreach (TMP_Text t in knopf.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (t == null || string.IsNullOrWhiteSpace(t.text)) continue;
+                string text = Regex.Replace(t.text, @"\s*\(\d+/\d+\)$", "") + Belegung(anzahl);
+                if (t.text == text) continue;
+                t.enableWordWrapping = false; // Der Knopf ist schmaler als der längere Text, rechts daneben ist Platz.
+                t.text = text;
+            }
         }
 
         // ------------------------------------------------------------------ Knopf auf der Questkarte
@@ -425,7 +446,7 @@ namespace NineKingsRuns
                 ? T("Quests speichern ab jetzt nach jedem Jahr. Eine neue startest du auf der Karte.", "Quests are now saved after every year. Start a new one on the map.")
                 : T("Startest du einen neuen Run, bleibt der aktive in dieser Liste erhalten.", "When you start a new run, the active one stays in this list."), _text, Gedimmt);
             float bKnopf = 230f * f, hKnopf = 48f * f, yKnopf = r.yMax - rand - hKnopf;
-            if (!_quests) Knopf(new Rect(r.x + rand, yKnopf, bKnopf, hKnopf), T("Neuer Run", "New run"), Hell, NeuerRun);
+            if (!_quests) Knopf(new Rect(r.x + rand, yKnopf, bKnopf, hKnopf), T("Neuer Run", "New run") + Belegung(_laeufe.Count), Hell, NeuerRun);
             Knopf(new Rect(r.xMax - rand - bKnopf, yKnopf, bKnopf, hKnopf), T("Zurück", "Back"), Hell, Schliessen);
         }
 

@@ -1,10 +1,10 @@
-# 9 Kings Parallele Runs (`NineKingsRuns.dll`, 1.1.0)
+# 9 Kings Parallele Runs (`NineKingsRuns.dll`, 1.1.1)
 
 Bis zu fünf Runs gleichzeitig. Startest du einen neuen Run, bleibt der laufende erhalten.
 
 ## Bedienung
 
-Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Durchlauf“ steht der Knopf **Alle Runs (2/5)**. Er öffnet eine Liste mit König, Jahr, Schwierigkeit, Leben, Spielzeit, Gegnern und Speicherzeit.
+Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Durchlauf“ steht der Knopf **Alle Runs (2/5)**. Hinter „Neuer Durchlauf“ steht dieselbe Zahl der belegten Plätze. „Alle Runs“ öffnet eine Liste mit König, Jahr, Schwierigkeit, Leben, Spielzeit, Gegnern und Speicherzeit.
 
 - **Fortsetzen** lädt den gewählten Run. Der bisher aktive wird geparkt.
 - **Neuer Run** führt wie gewohnt zur Königswahl. Geparkt wird der laufende Run erst, wenn der neue wirklich beginnt. Brichst du die Königswahl ab, ändert sich nichts.
@@ -72,7 +72,7 @@ Zwischen zwei Versionen auf demselben PC überträgt der Launcher alles mit „S
 
 ## Installation
 
-`NineKingsRuns.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log steht dann `9 Kings Parallele Runs 1.1.0 geladen.`
+`NineKingsRuns.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log steht dann `9 Kings Parallele Runs 1.1.1 geladen.`
 
 ## Einstellungen
 
