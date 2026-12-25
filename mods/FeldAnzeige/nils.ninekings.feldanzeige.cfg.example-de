@@ -45,6 +45,11 @@ NichtBelegbarMarkieren = true
 # Default value: true
 ErweiterungMarkieren = true
 
+## true = im Erweiterungsmodus (neue Felder freischalten) gibt es unten in der Mitte ein Augensymbol. Ein Klick darauf zeigt die normale Feldansicht und markiert belegte, freie und gesperrte Felder, ein weiterer Klick führt zurück zum Freischalten.
+# Setting type: Boolean
+# Default value: true
+AugensymbolBeimErweitern = true
+
 ## true = das Feld mit Name und Art der Karte ist zu sehen. Im Spiel umschaltbar mit dem Knopf "Name/Typ". Welche der beiden Angaben darin stehen, legen NameAnzeigen und ArtAnzeigen fest.
 # Setting type: Boolean
 # Default value: true
@@ -188,6 +193,11 @@ NichtBelegbar = #E03131
 # Setting type: String
 # Default value: #2F7DE1
 Erweiterung = #2F7DE1
+
+## Farbe der Unterlegung für belegte Felder, wenn man im Erweiterungsmodus auf das Augensymbol klickt.
+# Setting type: String
+# Default value: #F2B705
+Belegt = #F2B705
 
 [4 - Schaltfläche]
 

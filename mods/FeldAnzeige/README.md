@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.39.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.40.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -25,6 +25,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Menus**: while a game menu covers the map (reward selection after a battle, merchant, decrees, diplomat, prophet, year summary, cataclysms, pause menu, end of game), the displays are hidden. They come back when you place a card you just picked.
 - **Eye view**: when you look at your tiles via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
 - **Tile highlights while dragging**: while you drag a card from your hand, locked tiles are highlighted red, free tiles blue and tiles holding the same card bright green with a solid outline, matching the diamond shape of the tiles. In expansion mode (unlocking new tiles) the tiles you can unlock are blue. Hovering is enough for the green highlight: with the mouse over a tile or a card in your hand, all other tiles holding the same card turn green.
+- **Eye icon while unlocking tiles**: in expansion mode, including when the game opens it by itself in certain years, there is an eye icon at the bottom centre. Clicking it shows the normal tile view with occupied tiles yellow, free tiles blue and locked tiles red, plus the number of each. While the overview is on, clicking a tile does not unlock anything. Click the eye again to return to unlocking. Turn off with `AugensymbolBeimErweitern = false`, colour of occupied tiles `Belegt`.
 - **Turquoise blessing highlight**: after you choose a blessing, everything it affects stays highlighted in turquoise until it takes effect. Usually these are tiles. If the blessing changes your gold, the coin in the gold display turns turquoise; if it is about sacrificed cards, the well (both in their own shape); and if it duplicates hand cards, the affected cards in your hand. The extra blessing from the Grace decree is highlighted the same way. Turn off with `SegenMarkieren = false`, colour `Segen`.
 
 | Key / button | Effect |
@@ -50,7 +51,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.39.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.40.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -91,7 +92,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.39.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.40.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
@@ -112,6 +113,7 @@ Delete `NineKingsFeldAnzeige.dll` from `BepInEx\plugins`.
 - Menus: every game menu is a `UISubController<GameplayUI>` and is checked via `IsActive()` (e.g. `GameplayUI.ShopView`, `MerchantView`, `PolicyView`, `EndUI`). Exception: `GameplayUI.IsPlacingViewVisibleFromShop()`.
 - Tile highlights: all `KingdomArea` without `Unlocked` while `GameplayUI.HoverCardView.IsDragging` is true and the left mouse button is held (red), or in expansion mode `GameplayUI.ConstructionView.IsActive()` (blue).
 - Eye view: `m_IsTerrainViewActive` of `ShopView`, `MerchantView`, `PolicyView` and `DiplomatView`.
+- Overview while unlocking: `KingdomArea.OnSwitchConstructionMode` only switches how the tiles look, `ConstructionView` stays active. A Harmony prefix on `KingdomArea.MouseDown` holds back clicks on tiles.
 - Percent: tile damage from `KingdomArea.TotalDamage` (text `m_DamageTxt`, intercepted with a Harmony postfix on `UpdateTotalDamageText` and refreshed four times per second), unit values from `TerrainPopup` (`m_HealthVal` etc.), maximum values via `KingdomArea.TryGetPopupData` of all occupied tiles. Only the displayed text is replaced, not the value.
 - Damage above 2.15 B: `KingdomArea.AddDamage` clamps `TotalDamage` to 2,147,483,646. A Harmony prefix on it adds up the passed damage in a separate sum per tile once the limit is reached. The game's value stays unchanged.
 - Red effect: the button calls `GameplayManager.DisableEndlessRed`, the same function as the game's options menu. The game applies and saves the setting itself; the mod only updates the tick in the options menu (`OptionsUI.DisableEndlessRedToggle`). The tint starts in year 44 and grows in steps up to year 133.

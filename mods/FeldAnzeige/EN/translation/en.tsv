@@ -96,3 +96,5 @@
 357	Colour of the star field while less than half of the maximum level is reached (HTML colour code).
 359	Colour of the star field from half of the maximum level on, and for cards without a level limit.
 361	Colour of the star field when the maximum level is reached.
+363	true = in expansion mode (unlocking new tiles) there is an eye icon at the bottom centre. Clicking it shows the normal tile view and highlights occupied, free and locked tiles, another click leads back to unlocking.
+365	Colour of the highlight for occupied tiles when you click the eye icon in expansion mode.

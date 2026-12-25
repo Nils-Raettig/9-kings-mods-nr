@@ -28,6 +28,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Gleiche Karte grün**: Fährst du mit der Maus über ein belegtes Feld oder eine Karte in deiner Hand, leuchten alle anderen Felder mit derselben Karte knallgrün mit kräftigem Rand. Beim Ziehen einer Karte gilt das ebenso. Die Stufe spielt keine Rolle. Abschalten mit `GleicheKarteMarkieren = false`, Farbe über `GleicheKarte`.
 - **Türkise Segen-Markierung**: Hast du einen Segen gewählt, ist alles, was er betrifft, durchgehend türkis hervorgehoben, bis er eintrifft. Meist sind das Felder. Verändert der Segen dein Gold, ist die Münze der Goldanzeige türkis, geht es um geopferte Karten, der Brunnen (beide in ihrer eigenen Form), und verdoppelt er Handkarten, die betroffenen Karten in deiner Hand. Der zusätzliche Segen durch den Erlass „Gnade“ wird genauso markiert. Abschalten mit `SegenMarkieren = false`, Farbe über `Segen`.
 - **Blaue Felder beim Erweitern**: Im Erweiterungsmodus (neue Felder freischalten) sind alle noch nicht freigeschalteten Felder blau unterlegt. Abschalten mit `ErweiterungMarkieren = false`, Farbe über `Erweiterung`.
+- **Augensymbol beim Freischalten**: Im Erweiterungsmodus, auch wenn ihn das Spiel in bestimmten Jahren von selbst öffnet, gibt es unten in der Mitte ein Augensymbol. Ein Klick zeigt die normale Feldansicht: belegte Felder gelb, freie blau, gesperrte rot, über dem Auge steht jeweils die Anzahl. Solange der Überblick an ist, schaltet ein Klick auf ein Feld nichts frei. Ein weiterer Klick auf das Auge führt zurück zum Freischalten. Abschalten mit `AugensymbolBeimErweitern = false`, Farbe der belegten Felder über `Belegt`.
 
 | Taste | Wirkung |
 |---|---|
@@ -58,7 +59,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.39.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.40.0 geladen.`
 
 ## Einstellungen
 
@@ -96,7 +97,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.39.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.40.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
@@ -117,6 +118,7 @@ Die Mod schreibt in `BepInEx\LogOutput.log` jedes Mal, welches Menü die Anzeige
 - Menüs: Jedes Spielmenü ist ein `UISubController<GameplayUI>` und wird über `IsActive()` abgefragt (z.B. `GameplayUI.ShopView`, `MerchantView`, `PolicyView`, `EndUI`). Ausnahme: `GameplayUI.IsPlacingViewVisibleFromShop()`.
 - Rote Felder: alle `KingdomArea` ohne `Unlocked`, solange `GameplayUI.HoverCardView.IsDragging` gilt und die linke Maustaste gedrückt ist (rot), bzw. im Erweiterungsmodus `GameplayUI.ConstructionView.IsActive()` (blau).
 - Augenansicht: `m_IsTerrainViewActive` von `ShopView`, `MerchantView`, `PolicyView` und `DiplomatView`.
+- Feldüberblick beim Freischalten: `KingdomArea.OnSwitchConstructionMode` stellt nur die Ansicht der Felder um, `ConstructionView` bleibt aktiv. Klicks auf Felder hält ein Harmony-Prefix auf `KingdomArea.MouseDown` ab.
 - Prozent: Feldschaden aus `KingdomArea.TotalDamage` (Text `m_DamageTxt`, abgefangen per Harmony-Postfix auf `UpdateTotalDamageText` und viermal pro Sekunde nachgeführt), Einheitenwerte aus `TerrainPopup` (`m_HealthVal` usw.), Höchstwerte über `KingdomArea.TryGetPopupData` aller belegten Felder (nur Werte, die das Spiel für das Feld auch anzeigt). Es wird nur der angezeigte Text ersetzt, nicht der Wert.
 - Schaden über 2,15 Mrd: `KingdomArea.AddDamage` begrenzt `TotalDamage` fest auf 2.147.483.646. Ein Harmony-Prefix darauf addiert den übergebenen Schaden ab der Grenze in einer eigenen Summe pro Feld. Der Wert des Spiels bleibt unverändert.
 - Roteffekt: Die Schaltfläche ruft `GameplayManager.DisableEndlessRed` auf, dieselbe Funktion wie das Optionsmenü des Spiels. Das Spiel wendet die Einstellung an und speichert sie selbst, die Mod zieht nur den Haken im Optionsmenü nach (`OptionsUI.DisableEndlessRedToggle`). Die Färbung beginnt in Jahr 44 und wird bis Jahr 133 stufenweise stärker.
