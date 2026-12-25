@@ -1,17 +1,25 @@
 2	9 Kings Save Guard
-3	General
-5	true = a save in which the troops' stats have dropped to 0 does not overwrite the good save.
-7	true = the game shows a notice when a save was blocked. The log always records it.
-9	How many blocked saves are kept in the subfolder 'Blockiert' of the save folder. 0 = none.
+4	General
+6	true = a save in which the troops' stats have dropped to 0 does not overwrite the last save without errors.
+8	true = the game shows a notice when a save was blocked and the stats stay at 0. The log always records it.
+10	How many blocked saves are kept in the subfolder 'Blockiert' of the save folder. 0 = none.
 13	Saving cannot be intercepted (different game version?). The guard is off. 
-14	 loaded. Saves with zeroed stats are intercepted.
-15	Some troops have a value of 0, the rest are fine. Saving normally. 
-16	The save on disk already contains zeroed stats, saving normally. 
-17	Save blocked: the troops' stats are 0. Year 
-18	. The good save from year 
-19	 is kept.
-20	. There is no good save of this run yet.
-22	Save could not be checked, saving normally: 
-24	affected: 
-29	Blocked save not kept: 
-30	Notice cannot be shown: 
+15	 loaded. Saves with zeroed stats are intercepted.
+16	Some troops have a value of 0, the rest are fine. Saving normally. 
+17	The save on disk already contains zeroed stats, saving normally. 
+18	Save blocked while troops have a value of 0. Year 
+20	. The last save without errors, from year 
+21	 is kept.
+22	. There is no save without errors of this run yet.
+24	Save could not be checked, saving normally: 
+25	The troops have their stats back, the run is fine.
+26	The troops' stats stay at 0, 
+27	The blocked save has been made up for.
+28	Blocked save not made up for: 
+32	affected: 
+37	Blocked save not kept: 
+39	Affected tiles not found: 
+45	Follow-up check failed: 
+46	Notice cannot be shown: 
+76	Tiles not outlined: 
+78	No name for card '{id}': {e.Message}

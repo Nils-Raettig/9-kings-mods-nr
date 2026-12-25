@@ -139,13 +139,14 @@ namespace NineKingsLauncher
             {
                 "NineKingsSchutz", new ModBeschreibung(
                     "Spielstand-Schutz",
-                    "Verhindert, dass ein Spielstand mit genullten Truppen deinen guten Spielstand überschreibt.\n\n" +
-                    "Stehen beim Speichern die Werte deiner Truppen auf 0, wird nicht gespeichert und im Spiel erscheint ein Hinweis. " +
-                    "Über das Hauptmenü und Fortsetzen lädst du dann den letzten guten Stand.",
+                    "Verhindert, dass ein Spielstand mit genullten Truppen deinen letzten Spielstand ohne Fehler überschreibt.\n\n" +
+                    "Stehen beim Speichern die Werte deiner Truppen auf 0, wird nicht gespeichert. Bleiben sie auf 0, nennt ein Hinweis im Spiel die betroffenen Felder. " +
+                    "Mit \"Speichern und beenden\" und danach \"Fortsetzen\" lädst du deinen letzten Spielstand ohne Fehler.",
                     "Schützt deinen Durchgang davor, dass alle Truppenwerte auf 0 fallen und so gespeichert werden.\n\n" +
                     "• Vor jedem Speichern prüft die Mod die Gesundheit aller Truppen, auch bei \"Speichern und beenden\".\n" +
-                    "• Stehen alle Truppen auf 0 oder ein Feld, das vorher noch Werte hatte, wird nicht gespeichert. Der letzte gute Spielstand bleibt unverändert.\n" +
-                    "• Im Spiel erscheint dann ein Hinweis. Geh ins Hauptmenü und setze den Durchgang fort, um den guten Stand zu laden.\n" +
+                    "• Stehen alle Truppen auf 0 oder ein Feld, das vorher noch Werte hatte, wird nicht gespeichert. Der letzte Spielstand ohne Fehler bleibt unverändert.\n" +
+                    "• Beim Laden stehen die Werte kurz auf 0, dann erscheint kein Hinweis. Bleiben sie auf 0, nennt ein Hinweis die Karten und umrandet ihre Felder rot.\n" +
+                    "• Zum Laden des letzten Spielstands ohne Fehler: im Pausemenü (Esc) \"Speichern und beenden\", im Hauptmenü \"Fortsetzen\". Der Spielstand wird dabei nicht überschrieben.\n" +
                     "• Der verhinderte Stand liegt zur Sicherheit im Unterordner Blockiert neben dem Spielstand, die fünf neuesten bleiben erhalten.\n" +
                     "• An Werten, Karten und Kämpfen ändert die Mod nichts.\n" +
                     "• Ergänzt die Spielstand-Sicherung, die ältere Stände aufbewahrt.\n\n" +

@@ -6,6 +6,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using BepInEx.Unity.IL2CPP;
+using Core.Kingdoms;
 using Gameplay;
 using HarmonyLib;
 using SaveSystemV2;
@@ -18,7 +19,7 @@ namespace NineKingsSchutz
     {
         public const string Guid = "nils.ninekings.schutz";
         public const string Name = "9 Kings Spielstand-Schutz";
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
 
         internal static ManualLogSource Logger;
         internal static ConfigEntry<bool> Aktiv, Hinweis;
@@ -28,9 +29,9 @@ namespace NineKingsSchutz
         {
             Logger = Log;
             Aktiv = Config.Bind("Allgemein", "Aktiv", true,
-                "true = Ein Spielstand, in dem die Werte der Truppen auf 0 stehen, überschreibt den guten Spielstand nicht.");
+                "true = Ein Spielstand, in dem die Werte der Truppen auf 0 stehen, überschreibt den letzten Spielstand ohne Fehler nicht.");
             Hinweis = Config.Bind("Allgemein", "HinweisAnzeigen", true,
-                "true = Im Spiel erscheint ein Hinweis, wenn ein Speichern verhindert wurde. Im Log steht es immer.");
+                "true = Im Spiel erscheint ein Hinweis, wenn ein Speichern verhindert wurde und die Werte auf 0 bleiben. Im Log steht es immer.");
             Behalten = Config.Bind("Allgemein", "BlockierteBehalten", 5,
                 "Wie viele verhinderte Spielstände im Unterordner 'Blockiert' des Spielstand-Ordners aufgehoben werden. 0 = keine.");
             try
@@ -53,6 +54,8 @@ namespace NineKingsSchutz
     /// <summary>Prüft jeden Spielstand, bevor das Spiel ihn schreibt.</summary>
     internal static class Waechter
     {
+        private static Nachpruefung _pruefung;
+
         // false = Das Spiel schreibt nicht. Dann bleiben GameSnapshot.json, die Backup-Datei und der Stand im Speicher unverändert.
         internal static bool VorSpeichern(GameSnapshot snapshot, string customPath)
         {
@@ -63,7 +66,7 @@ namespace NineKingsSchutz
                 if (welle == null || welle.IsMultiplayer) return true;
 
                 Stand neu = Lesen(snapshot, welle);
-                if (neu.AnzahlNull == 0) { HinweisFenster.Schliessen(); return true; }
+                if (neu.AnzahlNull == 0) { Fertig(); return true; }
 
                 string datei = GameSnapshotFiles.DefaultSnapshotPath;
                 Stand alt = File.Exists(datei) ? Stand.Lesen(File.ReadAllText(datei, Encoding.UTF8)) : null;
@@ -78,15 +81,20 @@ namespace NineKingsSchutz
                 {
                     // Hier gibt es nichts mehr zu schützen. Der Spieler soll trotzdem weiterspielen können.
                     Plugin.Logger.LogWarning("Der gespeicherte Stand enthält schon Nullwerte, es wird normal gespeichert. " + Felder(neu));
-                    HinweisFenster.Zeigen(HinweisFenster.Art.SchonKaputt, neu.AnzahlNull, alt.Jahr);
+                    _pruefung = null;
+                    HinweisFenster.Zeigen(HinweisFenster.Art.SchonKaputt, neu, alt.Jahr);
                     return true;
                 }
 
-                Plugin.Logger.LogError("Speichern verhindert: Die Truppenwerte stehen auf 0. Jahr " + neu.Jahr + ", " + Felder(neu) +
-                                       (gleicherDurchgang ? ". Der gute Stand aus Jahr " + alt.Jahr + " bleibt erhalten." : ". Von diesem Durchgang gibt es noch keinen guten Stand."));
+                Plugin.Logger.LogWarning("Speichern verhindert, solange Truppen den Wert 0 haben. Jahr " + neu.Jahr + ", " + Felder(neu) +
+                                         (gleicherDurchgang ? ". Der letzte Spielstand ohne Fehler aus Jahr " + alt.Jahr + " bleibt erhalten." : ". Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler."));
                 Aufheben(snapshot, neu, Path.Combine(Path.GetDirectoryName(datei), "Blockiert"));
-                HinweisFenster.Zeigen(gleicherDurchgang ? HinweisFenster.Art.Verhindert : HinweisFenster.Art.OhneGutenStand,
-                    neu.AnzahlNull, gleicherDurchgang ? alt.Jahr : -1);
+                // Speichert das Spiel mehrmals hintereinander, läuft die begonnene Prüfung weiter.
+                if (_pruefung == null || _pruefung.Gesperrt.Durchgang != neu.Durchgang || _pruefung.Gesperrt.Jahr != neu.Jahr)
+                {
+                    HinweisFenster.Schliessen();
+                    _pruefung = new Nachpruefung(neu, gleicherDurchgang ? alt : null);
+                }
                 return false;
             }
             catch (Exception e)
@@ -95,6 +103,67 @@ namespace NineKingsSchutz
                 Plugin.Logger.LogError("Spielstand nicht prüfbar, es wird normal gespeichert: " + e);
                 return true;
             }
+        }
+
+        /// <summary>Läuft in jedem Bild. Meldet sich nur, wenn die Truppen auch nach dem Laden ohne Werte bleiben.</summary>
+        internal static void Weiter(float dauer)
+        {
+            var p = _pruefung;
+            if (p == null) return;
+            GameSnapshot frisch = null;
+            switch (p.Weiter(dauer, () => Jetzt(out frisch)))
+            {
+                case Nachpruefung.Ergebnis.Erholt:
+                    Plugin.Logger.LogInfo("Die Truppen haben ihre Werte wieder, der Durchgang ist in Ordnung.");
+                    Fertig();
+                    if (p.StandFehlt) Nachholen(frisch);
+                    break;
+                case Nachpruefung.Ergebnis.Beendet:
+                    Fertig();
+                    break;
+                case Nachpruefung.Ergebnis.BleibtNull:
+                    Plugin.Logger.LogError("Die Truppenwerte bleiben auf 0, " + Felder(p.Gesperrt));
+                    HinweisFenster.Zeigen(p.Gespeichert != null ? HinweisFenster.Art.Verhindert : HinweisFenster.Art.OhneStand,
+                        p.Gesperrt, p.Gespeichert != null ? p.Gespeichert.Jahr : -1);
+                    break;
+            }
+        }
+
+        private static void Fertig()
+        {
+            _pruefung = null;
+            HinweisFenster.Schliessen();
+        }
+
+        private static Stand Jetzt(out GameSnapshot snapshot)
+        {
+            snapshot = null;
+            try
+            {
+                var felder = KingdomAreaManager.areas;
+                if (felder == null || felder.Length == 0 || felder[0] == null) return null;
+                snapshot = GameSnapshot.CaptureSnapshot();
+                return snapshot == null || snapshot.WaveData == null ? null : Lesen(snapshot, snapshot.WaveData);
+            }
+            catch { return null; } // zum Beispiel beim Wechsel ins Hauptmenü
+        }
+
+        /// <summary>Holt ein verhindertes Speichern nach. Im Kampf nicht, denn danach speichert das Spiel von selbst.</summary>
+        private static void Nachholen(GameSnapshot frisch)
+        {
+            try
+            {
+                if (frisch == null || GameplayManager.gameplay == null || ImKampf()) return;
+                GameplayManager.gameplay.SaveSnapshot(frisch, null);
+                Plugin.Logger.LogInfo("Das verhinderte Speichern wurde nachgeholt.");
+            }
+            catch (Exception e) { Plugin.Logger.LogWarning("Speichern nicht nachgeholt: " + e.Message); }
+        }
+
+        private static bool ImKampf()
+        {
+            var daten = Core.Wave.Data;
+            return daten != null && daten.CombatOn;
         }
 
         private static Stand Lesen(GameSnapshot snapshot, GameSnapshot.WaveDataSnapshot welle)
@@ -136,36 +205,88 @@ namespace NineKingsSchutz
         }
     }
 
-    /// <summary>Hinweis oben in der Mitte. Bleibt stehen, bis er angeklickt oder wieder normal gespeichert wird.</summary>
+    /// <summary>Hinweis oben in der Mitte. Bleibt stehen, bis er angeklickt wird oder die Truppen wieder Werte haben.</summary>
     public class HinweisFenster : MonoBehaviour
     {
         public HinweisFenster(IntPtr ptr) : base(ptr) { }
 
-        internal enum Art { Verhindert, OhneGutenStand, SchonKaputt }
+        internal enum Art { Verhindert, OhneStand, SchonKaputt }
 
         private static bool _offen;
         private static Art _art;
-        private static int _felder, _jahr;
+        private static int _jahr;
+        private static readonly List<string> _namen = new List<string>();
+        private static readonly List<KingdomArea> _betroffen = new List<KingdomArea>();
         private static bool _schonKaputtGezeigt;
 
         private GUIStyle _titel, _text;
+        private Texture2D _raute;
         private Rect _rahmen;
-        private bool _fehler;
+        private bool _fehler, _keineUmrandung;
 
-        internal static void Zeigen(Art art, int felder, int jahr)
+        internal static void Zeigen(Art art, Stand stand, int jahr)
         {
             if (!Plugin.Hinweis.Value) return;
             // Dieser Hinweis käme sonst bei jedem Speichern wieder.
             if (art == Art.SchonKaputt && _schonKaputtGezeigt) return;
             _schonKaputtGezeigt = art == Art.SchonKaputt;
-            _art = art; _felder = felder; _jahr = jahr;
+            _art = art; _jahr = jahr;
+            Betroffene(stand);
             _offen = true;
         }
 
         internal static void Schliessen() { _offen = false; _schonKaputtGezeigt = false; }
 
+        /// <summary>Sucht zu den Feldern mit Nullwerten die Kartennamen in der Spielsprache und die Felder auf der Karte.</summary>
+        private static void Betroffene(Stand stand)
+        {
+            _namen.Clear();
+            _betroffen.Clear();
+            var offen = new Dictionary<string, string>();
+            foreach (var p in stand.Truppen) if (p.Value.Null) offen[p.Key] = p.Value.Karte;
+            try
+            {
+                var felder = KingdomAreaManager.areas;
+                for (int i = 0; felder != null && i < felder.Length; i++)
+                {
+                    var feld = felder[i];
+                    if (feld == null || feld.MultiplayerEnemyArea) continue;
+                    var ort = feld.GetGridPosition();
+                    string schluessel = ort.x + "," + ort.y;
+                    if (!offen.TryGetValue(schluessel, out string karte)) continue;
+                    var gelegt = feld.Placed;
+                    _namen.Add(gelegt == null ? karte : Kartennamen.Karte(gelegt, Kartennamen.Id(gelegt)));
+                    _betroffen.Add(feld);
+                    offen.Remove(schluessel);
+                }
+            }
+            catch (Exception e) { Plugin.Logger.LogWarning("Betroffene Felder nicht gefunden: " + e.Message); }
+            _namen.AddRange(offen.Values);
+        }
+
+        /// <summary>Zum Beispiel "Raptor, 2 × Bogenschütze".</summary>
+        private static string Aufzaehlung(bool de)
+        {
+            const int hoechstens = 8;
+            var reihenfolge = new List<string>();
+            var anzahl = new Dictionary<string, int>();
+            foreach (string n in _namen)
+            {
+                if (!anzahl.ContainsKey(n)) { anzahl[n] = 0; reihenfolge.Add(n); }
+                anzahl[n]++;
+            }
+            var teile = new List<string>();
+            for (int i = 0; i < reihenfolge.Count && i < hoechstens; i++)
+                teile.Add((anzahl[reihenfolge[i]] > 1 ? anzahl[reihenfolge[i]] + " × " : "") + reihenfolge[i]);
+            string text = string.Join(", ", teile);
+            int rest = reihenfolge.Count - teile.Count;
+            return rest > 0 ? text + (de ? " und " + rest + " weitere" : " and " + rest + " more") : text;
+        }
+
         private void Update()
         {
+            try { Waechter.Weiter(Time.unscaledDeltaTime); }
+            catch (Exception e) { Plugin.Logger.LogWarning("Nachprüfung fehlgeschlagen: " + e.Message); }
             if (!_offen || !Input.GetMouseButtonDown(0)) return;
             var m = Input.mousePosition;
             if (_rahmen.Contains(new Vector2(m.x, Screen.height - m.y))) _offen = false;
@@ -190,31 +311,40 @@ namespace NineKingsSchutz
             _titel.fontSize = Mathf.RoundToInt(24f * f);
             _text.fontSize = Mathf.RoundToInt(18f * f);
 
+            string felder = Aufzaehlung(de), wo = _betroffen.Count == 0 || _keineUmrandung ? "" : de ? " (im Spiel rot umrandet)" : " (outlined in red)";
             string titel, text;
             switch (_art)
             {
                 case Art.Verhindert:
                     titel = de ? "Speichern verhindert" : "Save blocked";
                     text = de
-                        ? "Die Werte deiner Truppen stehen auf 0 (betroffene Felder: " + _felder + "). Dein guter Spielstand aus Jahr " + _jahr + " ist erhalten.\n" +
-                          "Geh ins Hauptmenü und setze den Durchgang fort, dann wird dieser Stand geladen. Alles danach ist nicht gespeichert."
-                        : "Your troops' stats have dropped to 0 (affected plots: " + _felder + "). Your good save from year " + _jahr + " is intact.\n" +
-                          "Go to the main menu and continue the run to load that save. Anything after it has not been saved.";
+                        ? "Leben und Schaden stehen auf 0 bei: " + felder + wo + ".\n" +
+                          "Dein letzter Spielstand ohne Fehler aus Jahr " + _jahr + " ist noch da. So lädst du ihn:\n" +
+                          "1. Öffne mit Esc das Pausemenü und klicke auf „Speichern und beenden“. Du kommst ins Hauptmenü, der Spielstand wird dabei nicht überschrieben.\n" +
+                          "2. Klicke im Hauptmenü auf „Fortsetzen“.\n" +
+                          "Was du seit diesem Spielstand gespielt hast, geht dabei verloren."
+                        : "Health and damage are 0 for: " + felder + wo + ".\n" +
+                          "Your last save without errors, from year " + _jahr + ", is still there. To load it:\n" +
+                          "1. Press Esc to open the pause menu and click \"Save and quit\". This takes you to the main menu and does not overwrite the save.\n" +
+                          "2. Click \"Continue\" in the main menu.\n" +
+                          "Anything you played since that save will be lost.";
                     break;
-                case Art.OhneGutenStand:
+                case Art.OhneStand:
                     titel = de ? "Speichern verhindert" : "Save blocked";
                     text = de
-                        ? "Die Werte deiner Truppen stehen auf 0 (betroffene Felder: " + _felder + "). Von diesem Durchgang gibt es noch keinen guten Spielstand.\n" +
-                          "Eine ältere Sicherung findest du im Mod-Launcher unter „Spielstände“."
-                        : "Your troops' stats have dropped to 0 (affected plots: " + _felder + "). There is no good save of this run yet.\n" +
+                        ? "Leben und Schaden stehen auf 0 bei: " + felder + wo + ".\n" +
+                          "Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.\n" +
+                          "Ältere Sicherungen findest du im Mod-Launcher unter „Spielstände“."
+                        : "Health and damage are 0 for: " + felder + wo + ".\n" +
+                          "There is no save without errors of this run yet.\n" +
                           "Older backups are in the mod launcher under \"Saves\".";
                     break;
                 default:
                     titel = de ? "Spielstand enthält Nullwerte" : "Save contains zeroed stats";
                     text = de
-                        ? "Die Werte deiner Truppen standen schon im geladenen Spielstand auf 0 (betroffene Felder: " + _felder + ").\n" +
+                        ? "Schon im geladenen Spielstand standen Leben und Schaden auf 0 bei: " + felder + wo + ".\n" +
                           "Beende das Spiel und stelle im Mod-Launcher unter „Spielstände“ eine ältere Sicherung wieder her."
-                        : "Your troops' stats were already 0 in the loaded save (affected plots: " + _felder + ").\n" +
+                        : "Health and damage were already 0 in the loaded save for: " + felder + wo + ".\n" +
                           "Quit the game and restore an older backup in the mod launcher under \"Saves\".";
                     break;
             }
@@ -226,6 +356,7 @@ namespace NineKingsSchutz
 
             GUI.depth = -1000;
             var alt = GUI.color;
+            Umranden();
             GUI.color = new Color(0.07f, 0.08f, 0.1f, 0.95f);
             GUI.DrawTexture(_rahmen, Texture2D.whiteTexture);
             GUI.color = new Color(0.9f, 0.3f, 0.2f, 1f);
@@ -234,6 +365,49 @@ namespace NineKingsSchutz
             GUI.Label(new Rect(_rahmen.x + rand, _rahmen.y + rand, innen, hTitel), titel, _titel);
             GUI.Label(new Rect(_rahmen.x + rand, _rahmen.y + rand + hTitel, innen, hText), text, _text);
             GUI.color = alt;
+        }
+
+        /// <summary>Zeichnet um jedes betroffene Feld eine rote Raute.</summary>
+        private void Umranden()
+        {
+            if (_keineUmrandung || _betroffen.Count == 0) return;
+            try
+            {
+                var kamera = Camera.main;
+                if (kamera == null) return;
+                if (_raute == null) _raute = Raute(256, 128, 0.9f);
+                GUI.color = new Color(1f, 0.2f, 0.15f, 1f);
+                foreach (var feld in _betroffen)
+                {
+                    if (feld == null || feld._renderer == null) continue;
+                    var b = feld._renderer.bounds;
+                    float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var p = kamera.WorldToScreenPoint(new Vector3((i & 1) == 0 ? b.min.x : b.max.x,
+                            (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z));
+                        xMin = Mathf.Min(xMin, p.x); xMax = Mathf.Max(xMax, p.x);
+                        yMin = Mathf.Min(yMin, Screen.height - p.y); yMax = Mathf.Max(yMax, Screen.height - p.y);
+                    }
+                    GUI.DrawTexture(Rect.MinMaxRect(xMin, yMin, xMax, yMax), _raute);
+                }
+            }
+            catch (Exception e) { _keineUmrandung = true; Plugin.Logger.LogWarning("Felder nicht umrandet: " + e.Message); }
+        }
+
+        private static Texture2D Raute(int breite, int hoehe, float innen)
+        {
+            var punkte = new Color32[breite * hoehe];
+            for (int y = 0; y < hoehe; y++)
+            for (int x = 0; x < breite; x++)
+            {
+                float d = Math.Abs(x + 0.5f - breite / 2f) / (breite / 2f) + Math.Abs(y + 0.5f - hoehe / 2f) / (hoehe / 2f);
+                punkte[y * breite + x] = new Color32(255, 255, 255, (byte)(d <= 1f && d >= innen ? 255 : 0));
+            }
+            var t = new Texture2D(breite, hoehe, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
+            t.SetPixels32(punkte);
+            t.Apply();
+            return t;
         }
     }
 }

@@ -139,13 +139,14 @@ namespace NineKingsLauncher
             {
                 "NineKingsSchutz", new ModBeschreibung(
                     "Save Guard",
-                    "Prevents a save with zeroed troops from overwriting your good save.\n\n" +
-                    "If your troops' stats are 0 when the game saves, nothing is written and a notice appears in the game. " +
-                    "Go to the main menu and continue the run to load the last good save.",
+                    "Prevents a save with zeroed troops from overwriting your last save without errors.\n\n" +
+                    "If your troops' stats are 0 when the game saves, nothing is written. If they stay at 0, a notice in the game names the affected tiles. " +
+                    "Use \"Save and quit\" and then \"Continue\" to load your last save without errors.",
                     "Protects your run from having all troop stats drop to 0 and being saved that way.\n\n" +
                     "• Before every save the mod checks the health of all troops, including \"Save and quit\".\n" +
-                    "• If all troops are at 0, or a plot that had values before is, nothing is saved. The last good save stays unchanged.\n" +
-                    "• A notice then appears in the game. Go to the main menu and continue the run to load the good save.\n" +
+                    "• If all troops are at 0, or a plot that had values before is, nothing is saved. The last save without errors stays unchanged.\n" +
+                    "• While loading, the stats are briefly 0 and no notice appears. If they stay at 0, a notice names the cards and outlines their tiles in red.\n" +
+                    "• To load the last save without errors: \"Save and quit\" in the pause menu (Esc), then \"Continue\" in the main menu. This does not overwrite the save.\n" +
                     "• The blocked save is kept in the subfolder Blockiert next to your save, the five newest remain.\n" +
                     "• The mod changes nothing about stats, cards or battles.\n" +
                     "• Complements Save Backup, which keeps older saves.\n\n" +
