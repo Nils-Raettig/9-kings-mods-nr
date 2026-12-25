@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.38.0";
+    public const string Version = "3.39.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -1391,6 +1391,7 @@ internal class BadgeLogic
 
         try
         {
+            _cards.Erfassen(cam, MouseGui());
             foreach (var b in _blessing.Fields)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
@@ -2042,8 +2043,40 @@ internal class BadgeLogic
         float w = plot.width * 0.94f * size, h = plot.height * 0.94f * size;
         var r = new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h);
         GUI.color = new Color(c.r, c.g, c.b, alpha);
-        GUI.DrawTexture(r, _diamond);
+        DrawBehindCards(r, _diamond);
         GUI.color = Color.white;
+    }
+
+    private readonly Vordergrundkarten _cards = new(); // Flächen der Handkarten in diesem Bild
+
+    /// <summary>
+    /// Zeichnet eine Feldmarkierung so, als läge sie hinter den Handkarten: Die Kartenflächen werden ausgespart.
+    /// Der Zuschnitt läuft über GUI.BeginClip (GUI.DrawTextureWithTexCoords lässt das Spiel abstürzen).
+    /// </summary>
+    private void DrawBehindCards(Rect r, Texture2D tex) => DrawPart(r, r, tex, 0);
+
+    private void DrawPart(Rect part, Rect r, Texture2D tex, int from)
+    {
+        if (part.width <= 0f || part.height <= 0f) return;
+        var cards = _cards.Karten;
+        for (int i = from; i < cards.Count; i++)
+        {
+            var c = cards[i];
+            if (!c.Overlaps(part)) continue;
+            // Rest um die Karte herum: oben, unten, links, rechts. Jeder Teil wird gegen die übrigen Karten geprüft.
+            float top = Mathf.Max(part.yMin, c.yMin), bottom = Mathf.Min(part.yMax, c.yMax);
+            DrawPart(Rect.MinMaxRect(part.xMin, part.yMin, part.xMax, top), r, tex, i + 1);
+            DrawPart(Rect.MinMaxRect(part.xMin, bottom, part.xMax, part.yMax), r, tex, i + 1);
+            DrawPart(Rect.MinMaxRect(part.xMin, top, c.xMin, bottom), r, tex, i + 1);
+            DrawPart(Rect.MinMaxRect(c.xMax, top, part.xMax, bottom), r, tex, i + 1);
+            return;
+        }
+        if (part == r) { GUI.DrawTexture(r, tex); return; }
+        part = Snap(part);
+        if (part.width < 1f || part.height < 1f) return;
+        GUI.BeginClip(part);
+        try { GUI.DrawTexture(new Rect(r.x - part.x, r.y - part.y, r.width, r.height), tex); }
+        finally { GUI.EndClip(); }
     }
 
     /// <summary>Feld mit derselben Karte: kräftiger gefüllt als die übrigen Markierungen und mit deckendem Rand.</summary>
@@ -2054,7 +2087,7 @@ internal class BadgeLogic
         if (_diamondEdge == null) return;
         float w = plot.width * 0.94f * size, h = plot.height * 0.94f * size;
         GUI.color = new Color(_cSame.r, _cSame.g, _cSame.b, 1f);
-        GUI.DrawTexture(new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h), _diamondEdge);
+        DrawBehindCards(new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h), _diamondEdge);
         GUI.color = Color.white;
     }
 
@@ -2145,8 +2178,10 @@ internal class BadgeLogic
         }
     }
 
-    private bool OverlapsPopup(Rect r)
+    /// <summary>Würde das Infofeld eine hervorgehobene Karte oder das Info-Fenster des Spiels überdecken?</summary>
+    private bool CoversForeground(Rect r)
     {
+        foreach (var c in _cards.Hervorgehoben) if (c.Overlaps(r)) return true;
         if (!_popupRectsActive) return false;
         for (int i = 0; i < _popupRects.Count; i++) if (_popupRects[i].Overlaps(r)) return true;
         return false;
@@ -2253,7 +2288,7 @@ internal class BadgeLogic
 
         // Würde die Anzeige das Info-Fenster des Spiels überlagern, nicht zeichnen.
         float width = Mathf.Max(sf.Width, nf.Width);
-        if (OverlapsPopup(new Rect(cx - width / 2f, top, width, height))) return;
+        if (CoversForeground(new Rect(cx - width / 2f, top, width, height))) return;
 
         bool starsFirst = S.Place.Value == Position.Oben;
         if (stars) DrawStarField(sf, cx - sf.Width / 2f, starsFirst ? top : top + nf.Height);
@@ -2294,8 +2329,8 @@ internal class BadgeLogic
         var starRect = new Rect(cx + Mathf.Max(gap, plot.width * 0.25f - sf.Width / 2f), back ? corner : corner - sf.Height, sf.Width, sf.Height);
         float nameSlope = back ? -slope : slope;
 
-        if (label && OverlapsPopup(ShearedBounds(nameRect, nameSlope, cx))) return;
-        if (stars && OverlapsPopup(ShearedBounds(starRect, -nameSlope, cx))) return;
+        if (label && CoversForeground(ShearedBounds(nameRect, nameSlope, cx))) return;
+        if (stars && CoversForeground(ShearedBounds(starRect, -nameSlope, cx))) return;
 
         var old = GUI.matrix;
         try
