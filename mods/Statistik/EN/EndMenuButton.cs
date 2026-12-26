@@ -10,8 +10,8 @@ namespace NineKingsStatistik;
 
 /// <summary>
 /// Zusätzlicher Knopf in der Auswahl am Ende eines Durchgangs (Neustart, Fähigkeiten, Königsauswahl, Hauptmenü).
-/// Kopie des Hauptmenü-Knopfes, direkt darüber eingereiht. Beim Verlassen der Statistik geht es ins Hauptmenü,
-/// genau wie mit dem Hauptmenü-Knopf des Spiels.
+/// Kopie des Hauptmenü-Knopfes, direkt darüber eingereiht. Nach dem Schließen der Statistik
+/// ist wieder die Auswahl zu sehen.
 /// </summary>
 internal static class EndMenuButton
 {
@@ -93,19 +93,30 @@ internal static class EndMenuButton
         catch { }
     }
 
-    /// <summary>Dasselbe wie ein Klick auf den Hauptmenü-Knopf des Spiels.</summary>
-    public static void ZumHauptmenue()
+    private static int _freigabeAb = -1;
+
+    /// <summary>
+    /// Nach dem Schließen der Statistik zurück zur Auswahl. Die Knöpfe werden erst nach dem laufenden Klick wieder frei,
+    /// sonst könnte derselbe Klick (z.B. neben die Seite) gleich einen Knopf der Auswahl auslösen.
+    /// </summary>
+    public static void ZurueckZurAuswahl()
     {
-        if (!IsOpen) return;
-        try
-        {
-            _ui.MenuBtn_Click();
-            Plugin.Logger.LogInfo("Statistics closed at the end of a run, going to the main menu.");
-        }
-        catch (Exception e)
-        {
-            Plugin.Logger.LogError("Going to the main menu: " + e);
-            BlockClicks(false); // Auswahl wieder bedienbar machen
-        }
+        _freigabeAb = Time.frameCount + 2;
+        Plugin.Logger.LogInfo("Statistics closed at the end of a run, back to the menu.");
+    }
+
+    /// <summary>Läuft in jedem Bild und hebt die Sperre auf, sobald Maustaste und Schließen-Taste durch sind.</summary>
+    public static void Update()
+    {
+        if (_freigabeAb < 0 || Time.frameCount < _freigabeAb || Input.GetMouseButton(0)) return;
+        _freigabeAb = -1;
+        BlockClicks(false);
+    }
+
+    /// <summary>Statistik wird (wieder) geöffnet: Auswahl sperren und eine ausstehende Freigabe verwerfen.</summary>
+    public static void Sperren()
+    {
+        _freigabeAb = -1;
+        BlockClicks(true);
     }
 }

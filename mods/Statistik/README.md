@@ -1,15 +1,15 @@
-# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.23.0)
+# 9 Kings Statistics (`NineKingsStatistik.dll`, 1.27.0)
 
 Adds a **Statistics** button to the **main menu** (above "Quit") and, during a run, to the **pause menu** (Esc) and the **menu at the end of the run**. It opens a page with a card for each of the nine kings:
 
 - **Level** of the king. The large bar shows the level compared to the king with the highest level. Below it, a thin golden bar shows the progress to the next level (XP still needed).
 - **Highest win**: the highest difficulty you have won with this king, with its number in brackets and the most years you reached on exactly this difficulty \*. Years from runs on other difficulties don't count there. Below it, a numbered square for each of the 25 difficulties (filled up to your highest win), in three groups: difficulties 1–9, 10–17 and 18–25.
 - **Runs**: how often you have played the king
-- **Most years** \*: the most years you reached with the king in one run
+- **Most years** \*: the most years you reached with the king in one finished run, followed by the difficulty of that run in brackets, "(?)" = difficulty not known
 - **Own perks**: unlocked king-specific perks out of all
 - **Play time** with the king
 
-A total row at the top shows: total runs, most years in one run, total play time, kings with a win and unlocked **universal perks**. The bars for runs and play time show how the king compares to the most played king.
+A total row at the top shows: total runs, most years in one run, total play time, kings with a win, unlocked **universal perks** and unlocked **rainbow perks**. The bars for runs and play time show how the king compares to the most played king.
 
 In the Steam demo, kings that only exist in the full version are greyed out with "Missing in the demo".
 
@@ -27,10 +27,10 @@ The choice is saved.
 - Hovering over the skull, the hourglass or a switch shows a tooltip explaining the ranking.
 - As long as no king has any value yet, both switches start off.
 
-\* The game stores the best years value only for all kings together (shown in the total row). The mod therefore counts it per king itself, starting from its first installation; until then the card shows "–". Saved in `BepInEx\config\nils.ninekings.statistik.txt`. All other values come directly from your save.
+\* The game stores the best years value only for all kings together (shown in the total row). The mod therefore counts it per king itself, starting from its first installation; until then the card shows "–". Only **finished runs** count: lost, given up or not continued after the win. Paused and parked runs are added once they have ended, a quick restart does not count. Up to version 1.25.0 running runs counted too. Version 1.26.0 removes such values once and keeps the previous file next to it as `nils.ninekings.statistik.vor-1.26.txt`. Saved in `BepInEx\config\nils.ninekings.statistik.txt`. All other values come directly from your save.
 
 **Ranking:** the tabs below the title (or the **Tab** key) switch to the second page. It sorts the kings by 1. highest difficulty won, 2. highest year reached, 3. play time and 4. level. A king without a counted year ("–") ranks behind kings with one at the same difficulty. Kings with exactly the same result share a rank. For each king it also shows:
-- **Highest year** \* with the difficulty of that run in brackets, "(?)" = difficulty not known
+- **Highest year** \* on the highest difficulty won, shown in brackets. If there is no value, the next lower difficulty is used. Sorted by this difficulty first, then by the year: 10 years on King II rank above 51 years on King. The overview always shows the most years on any difficulty
 - **Perks**: unlocked king-specific perks out of all
 - **Enemies, damage, gold** \*: totals over all runs
 - **Most played card** \* with its name in the game language: every card placed from the hand onto a plot counts, cards thrown into the pit don't. Hover to see the top five
@@ -47,7 +47,7 @@ The game does not store enemies, damage, gold and cards per king. The mod counts
 | What | How |
 |---|---|
 | Open statistics | **Statistics** button in the main menu, pause menu (Esc) or the menu at the end of a run, or **F4** (also with the pause menu open) |
-| Close | **Back** at the top left, **F4**, **Esc**, or click anywhere outside the page. In the pause menu, Esc only closes the statistics; the pause menu stays open. At the end of a run, closing the page leads to the main menu |
+| Close | **Back** at the top left, **F4**, **Esc**, or click anywhere outside the page. In the pause menu, Esc only closes the statistics; the pause menu stays open. At the end of a run, closing the page returns to the menu with restart, perks and king selection |
 | Text size | **Text [A–] 100 % [A+]** at the bottom right of the page (60 % to 250 %) |
 | Scroll | mouse wheel |
 
@@ -58,7 +58,7 @@ Works together with Speed Mod (F6–F9), Tile Info (F10, F11) and Perk Shelf (F5
 ## Installation
 
 1. Copy `NineKingsStatistik.dll` to `...\9 Kings\BepInEx\plugins\` (or use the 9 Kings Mod Launcher).
-2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.23.0 geladen.`) and shortly after it the note that the button was added to the main menu.
+2. Start the game. `BepInEx\LogOutput.log` should contain the start line of the mod (`9 Kings Statistics 1.27.0 geladen.`) and shortly after it the note that the button was added to the main menu.
 
 ## Settings
 

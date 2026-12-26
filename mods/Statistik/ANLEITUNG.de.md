@@ -5,7 +5,7 @@ Fügt dem **Hauptmenü** einen Knopf **Statistik** hinzu (über „Beenden“), 
 - **Stufe** des Königs. Der große Balken zeigt die Stufe im Vergleich zum König mit der höchsten Stufe. Darunter ein schmaler goldener Balken mit „noch … XP bis Stufe …“ für den Fortschritt zur nächsten Stufe
 - **Höchster Sieg**: der höchste Schwierigkeitsgrad, auf dem du mit dem König gewonnen hast, mit seiner Nummer in Klammern und den meisten Jahren, die du auf genau diesem Grad geschafft hast \*, z.B. „Graf (6) (42 Jahre\*)“. Jahre aus Runs auf anderen Schwierigkeitsgraden zählen dort nicht mit. Darunter ein nummeriertes Viereck für jeden der 25 Schwierigkeitsgrade (gefüllt bis zu deinem höchsten Sieg). Die Vierecke sind in drei Gruppen: Bauer bis König, König II bis IX, König IX II bis IX IX
 - **Durchgänge**: wie oft du den König gespielt hast
-- **Meiste Jahre** \*: die meisten Jahre, die du mit dem König in einem Durchgang geschafft hast
+- **Meiste Jahre** \*: die meisten Jahre, die du mit dem König in einem beendeten Durchgang geschafft hast, dahinter in Klammern der Schwierigkeitsgrad dieses Durchgangs, "(?)" = Grad nicht bekannt
 - **Eigene Fähigkeiten**: freigeschaltete königsspezifische Fähigkeiten von allen
 - **Spielzeit** mit dem König
 
@@ -22,12 +22,12 @@ Die Wahl wird gespeichert.
 - Fährst du mit der Maus über Totenkopf, Sanduhr oder einen der Schalter, erklärt ein Hinweisfenster die Zuteilung und die Farben.
 - Die Größe zeigt den Platz: beim schlechtesten König ist das Symbol am größten, beim drittschlechtesten am kleinsten. Die Farbe ebenso: Platz 1 rot, Platz 2 gelb, Platz 3 grün.
 
-Oben steht eine Gesamtzeile: Durchgänge gesamt, meiste Jahre in einem Durchgang, Spielzeit gesamt, Könige mit Sieg und freigeschaltete **universelle Fähigkeiten**. Die Balken bei Durchgängen und Spielzeit zeigen, wie der König im Vergleich zum meistgespielten König liegt.
+Oben steht eine Gesamtzeile: Durchgänge gesamt, meiste Jahre in einem Durchgang, Spielzeit gesamt, Könige mit Sieg, freigeschaltete **universelle Fähigkeiten** und freigeschaltete **Regenbogenfähigkeiten**. Die Balken bei Durchgängen und Spielzeit zeigen, wie der König im Vergleich zum meistgespielten König liegt.
 
-\* Das Spiel speichert den Bestwert Jahre nur für alle Könige zusammen (oben in der Gesamtzeile). Je König zählt ihn die Mod deshalb selbst mit, erst nach ihrer ersten Installation (auf der Seite: „Zählt er nach der ersten Installation der Mod mit“), am Anfang steht dort „–“. Gespeichert in `BepInEx\config\nils.ninekings.statistik.txt`. Alle anderen Werte kommen direkt aus deinem Spielstand.
+\* Das Spiel speichert den Bestwert Jahre nur für alle Könige zusammen (oben in der Gesamtzeile). Je König zählt ihn die Mod deshalb selbst mit, erst nach ihrer ersten Installation, am Anfang steht dort „–“. Es zählen nur **beendete Durchgänge**: verloren, aufgegeben oder nach dem Sieg nicht fortgesetzt. Pausierte und geparkte Durchgänge kommen erst dazu, wenn sie zu Ende sind, ein Schnellneustart zählt nicht. Bis Version 1.25.0 zählten auch laufende Durchgänge. Version 1.26.0 entfernt solche Werte einmalig, der vorherige Stand liegt daneben als `nils.ninekings.statistik.vor-1.26.txt`. Gespeichert in `BepInEx\config\nils.ninekings.statistik.txt`. Alle anderen Werte kommen direkt aus deinem Spielstand.
 
 **Rangliste:** Über die Umschalter unter dem Titel (oder die Taste **Tab**) wechselst du zur zweiten Seite. Sie sortiert die Könige nach 1. höchstem gewonnenem Schwierigkeitsgrad, 2. höchstem erreichtem Jahr, 3. Spielzeit und 4. Stufe. Ein König ohne gezähltes Jahr („–“) steht bei gleichem Schwierigkeitsgrad hinter Königen mit Jahreswert. Bei völligem Gleichstand teilen sich Könige den Platz. Zu jedem König zeigt sie außerdem:
-- **Höchstes Jahr** \* mit dem Schwierigkeitsgrad dieses Durchgangs in Klammern, "(?)" = Grad nicht bekannt
+- **Höchstes Jahr** \* auf dem höchsten gewonnenen Schwierigkeitsgrad, der in Klammern steht. Fehlt dort ein Wert, gilt der nächstniedrigere Grad. Sortiert wird erst nach diesem Grad, dann nach der Jahreszahl: 10 Jahre auf König II stehen vor 51 Jahren auf König. Die Übersicht zeigt dagegen immer die meisten Jahre, egal auf welchem Grad
 - **Fähigkeiten**: freigeschaltete eigene Fähigkeiten von allen
 - **Gegner, Schaden, Gold** \*: Summen über alle Durchgänge
 - **Meistgespielte Karte** \* mit ihrem Namen in der Spielsprache: jede aus der Hand auf ein Feld gelegte Karte zählt, in die Grube geworfene nicht. Beim Drüberfahren erscheinen die fünf häufigsten
@@ -44,7 +44,7 @@ Gegner, Schaden, Gold und Karten speichert das Spiel nicht je König. Die Mod z�
 | Was | Wie |
 |---|---|
 | Statistik öffnen | Knopf **Statistik** im Hauptmenü, im Pause-Menü (Esc) oder in der Auswahl am Ende eines Durchgangs, oder **F4** (auch bei offenem Pause-Menü) |
-| Schließen | **Zurück** oben links, **F4**, **Esc**, oder irgendwo neben die Seite klicken. Im Pause-Menü schließt Esc nur die Statistik, das Pause-Menü bleibt offen. Am Ende eines Durchgangs geht es nach dem Schließen ins Hauptmenü |
+| Schließen | **Zurück** oben links, **F4**, **Esc**, oder irgendwo neben die Seite klicken. Im Pause-Menü schließt Esc nur die Statistik, das Pause-Menü bleibt offen. Am Ende eines Durchgangs landest du nach dem Schließen wieder in der Auswahl mit Neustart, Fähigkeiten und Königsauswahl |
 
 Verträgt sich mit Speed-Mod (F6–F9), Feldanzeige (F10, F11) und Ablage (F5).
 

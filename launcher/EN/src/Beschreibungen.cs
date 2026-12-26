@@ -64,6 +64,8 @@ namespace NineKingsLauncher
                     "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. For the green ones, hovering over a tile or a hand card is enough. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
+                    "• Unlocking tiles: the eye icon at the bottom centre shows the normal tile view, occupied tiles yellow, free ones blue and locked ones red. Clicks unlock nothing until you click the eye again.\n" +
+                    "• Enlarged or dragged hand cards stay in front of the displays.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
                     "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
@@ -96,7 +98,7 @@ namespace NineKingsLauncher
                     "• After installing, the game is unchanged. You set everything in the main menu or the pause menu (Esc) under \"Performance\". " +
                     "Changes take effect immediately and are saved.\n" +
                     "• The big Low-PC Mode switch applies a proven preset: 70 % resolution (upscaled with FSR), " +
-                    "half the particle effects, at most 60 FPS, 15 FPS in the background.\n" +
+                    "half the particle effects (the flame of the Flame Tower stays visible), at most 60 FPS, 15 FPS in the background.\n" +
                     "• Individual options: resolution scale, supersampling for strong PCs (up to 200 %), blur effects off, " +
                     "texture sharpness, image sharpening (FSR), post-processing off, half texture resolution.\n" +
                     "• At the bottom of the page, green text shows what is actually in effect.\n" +
@@ -197,16 +199,16 @@ namespace NineKingsLauncher
                     "It opens a page with a card for each of the nine kings:\n\n" +
                     "• The king's level with a bar compared to the strongest king, and the XP to the next level.\n" +
                     "• Highest win with difficulty and the most years on exactly that difficulty, plus 25 numbered squares for all difficulties.\n" +
-                    "• Runs, most years in one run, own unlocked perks and play time.\n" +
-                    "• At the top a summary row with runs, play time, kings with a win and universal perks.\n" +
-                    "• Ranking (key Tab): kings by highest difficulty, highest year, play time and level, plus enemies, damage, gold and most played card.\n" +
+                    "• Runs, most years in one finished run with the difficulty, own unlocked perks and play time.\n" +
+                    "• At the top a summary row with runs, play time, kings with a win, universal perks and rainbow perks.\n" +
+                    "• Ranking (key Tab): kings by highest difficulty won, highest year (first by its difficulty, then by the number), play time and level, plus enemies, damage, gold and most played card.\n" +
                     "• Joker (Tab again): his own card and the ranking with him as the tenth entry.\n" +
                     "• Markers: skull (key T) for the three weakest kings, hourglass (key Z) for the three with the least play time. " +
                     "Size and colour show the rank (red, yellow, green).\n" +
                     "• Win colours (key F): groups, single colour or gradient.\n" +
                     "• Open and close with F4, close also with Esc, Back or a click outside.\n" +
                     "• Text: matched to the screen resolution and crisp. A– and A+ at the bottom right make it smaller or larger.\n\n" +
-                    "The mod counts years, enemies, damage, gold and cards only from its installation on, all other values come from your save. " +
+                    "The mod counts years, enemies, damage, gold and cards only from its installation on, years only once a run has ended. All other values come from your save. " +
                     "Settings: BepInEx\\config\\nils.ninekings.statistik.cfg.")
             },
         };

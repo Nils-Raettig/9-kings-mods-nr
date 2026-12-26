@@ -45,12 +45,13 @@ internal partial class StatLogic
 
     // ------------------------------------------------------------------ Daten
 
-    /// <summary>1. höchster gewonnener Schwierigkeitsgrad, 2. höchstes Jahr, 3. Spielzeit, 4. Stufe (jeweils höher = besser).</summary>
+    /// <summary>1. höchster gewonnener Schwierigkeitsgrad, 2. höchstes Jahr (erst dessen Schwierigkeitsgrad, dann die Jahreszahl), 3. Spielzeit, 4. Stufe (jeweils höher = besser).</summary>
     private static int RangVergleich(KingRow a, KingRow b)
     {
         int c = a.FehltInDemo.CompareTo(b.FehltInDemo);
         if (c == 0) c = b.BestDifficultyIndex.CompareTo(a.BestDifficultyIndex);
-        if (c == 0) c = b.BestYears.CompareTo(a.BestYears);
+        if (c == 0) c = b.RangJahreGradIndex.CompareTo(a.RangJahreGradIndex);
+        if (c == 0) c = b.RangJahre.CompareTo(a.RangJahre);
         if (c == 0) c = b.Seconds.CompareTo(a.Seconds);
         if (c == 0) c = b.Level.CompareTo(a.Level);
         return c;
@@ -64,7 +65,7 @@ internal partial class StatLogic
         if (_joker != null) { SpielwerteLesen(_joker); alle.Add(_joker); }
         Einordnen(alle, _ranglisteMitJoker);
         foreach (var (k, rang) in _ranglisteMitJoker)
-            Plugin.Logger.LogInfo("Rangliste mit Joker " + rang + ": " + k.Owner + ", Jahr " + k.BestYears + " (" + k.BestYearsDifficulty + "), Gegner " + k.Gegner +
+            Plugin.Logger.LogInfo("Rangliste mit Joker " + rang + ": " + k.Owner + ", Jahr " + k.RangJahre + " (" + k.RangJahreGrad + "), Gegner " + k.Gegner +
                                   ", Schaden " + k.Schaden.ToString("G4", CultureInfo.InvariantCulture) + ", Gold " + k.Gold +
                                   (k.Karten.Count > 0 ? ", Karte " + k.Karten[0].name + " x" + k.Karten[0].anzahl : ""));
     }
@@ -129,8 +130,9 @@ internal partial class StatLogic
 
     private static string SiegText(KingRow k) => k.BestDifficultyIndex >= 0 ? k.BestDifficultyName + " (" + (k.BestDifficultyIndex + 1) + ")" : "–";
     private static string StufeText(KingRow k) => k.Unlocked && !k.IstJoker ? k.Level.ToString() : "–";
-    private static string JahrText(KingRow k) => k.BestYears <= 0 ? "–" :
-        k.BestYears.ToString("N0", Zahlen) + (k.BestYearsDifficulty.Length > 0 ? " (" + k.BestYearsDifficulty + ")" : " (?)");
+    private static string JahrText(KingRow k) => JahreMitGrad(k.RangJahre, k.RangJahreGrad);
+    private static string JahreMitGrad(int jahre, string grad) => jahre <= 0 ? "–" :
+        jahre.ToString("N0", Zahlen) + " (" + (grad.Length > 0 ? grad : "?") + ")";
     private static string FaehigkeitenText(KingRow k) => k.IstJoker ? (Spielsprache.Deutsch ? "alle (" : "all (") + k.PerksTotal + ")" : k.PerksTotal > 0 ? k.PerksUnlocked + " / " + k.PerksTotal : k.PerksUnlocked.ToString();
     private static string ZahlText(double v) => v > 0 ? GrosseZahl(v) : "–";
     private static string KarteText(KingRow k) => k.Karten.Count > 0 ? k.Karten[0].name + " (" + k.Karten[0].anzahl.ToString("N0", Zahlen) + "×)" : "–";
@@ -152,9 +154,11 @@ internal partial class StatLogic
 
     private static string JahrTipp(KingRow k)
     {
-        if (k.BestYears > 0 && k.BestYearsDifficulty.Length == 0)
+        if (k.RangJahre > 0 && k.RangJahreGrad.Length == 0)
             return (Spielsprache.Deutsch ? "<b>Höchstes Jahr</b>\nDer Schwierigkeitsgrad dieses Durchgangs ist nicht bekannt." : "<b>Highest year</b>\nThe difficulty of this run is not known.");
-        return null;
+        return Spielsprache.Deutsch
+            ? "<b>Höchstes Jahr</b>\nDas höchste Jahr auf dem höchsten gewonnenen Schwierigkeitsgrad. Fehlt es dort, gilt der nächstniedrigere. Jahre auf einem höheren Grad stehen immer vor Jahren auf einem niedrigeren.\nEs zählen nur beendete Durchgänge."
+            : "<b>Highest year</b>\nThe highest year on the highest difficulty won. If there is none, the next lower difficulty is used. Years on a higher difficulty always rank above years on a lower one.\nOnly finished runs count.";
     }
 
     private static string StufenTipp(KingRow k) => !k.IstJoker ? null :

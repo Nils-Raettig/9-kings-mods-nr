@@ -26,7 +26,7 @@ public partial class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.statistik";
     public const string Name = "9 Kings Statistics";
-    public const string Version = "1.23.0";
+    public const string Version = "1.27.0";
 
     internal static ManualLogSource Logger;
     internal static StatSettings Settings;
@@ -48,6 +48,8 @@ public partial class Plugin : BasePlugin
         catch (Exception e) { Log.LogWarning("Esc protection for the pause menu not possible: " + e.Message); }
         try { EndMenuButton.Install(new HarmonyLib.Harmony(Guid + ".ende")); }
         catch (Exception e) { Log.LogWarning("Statistics button at the end of a run not possible: " + e.Message); }
+        try { BestYears.Install(new HarmonyLib.Harmony(Guid + ".jahre")); }
+        catch (Exception e) { Log.LogWarning("Years are not counted: " + e.Message); }
         Log.LogInfo($"{Name} {Version} geladen. Taste: {Settings.ToggleKey.Value}");
     }
 }
@@ -110,7 +112,7 @@ internal class StatSettings
         PauseButton = config.Bind("1 - Controls", "KnopfImPausemenue", true,
             "true = the 'Statistics' button also appears in the pause menu, which opens with Esc during a run.");
         EndButton = config.Bind("1 - Controls", "KnopfAmRundenende", true,
-            "true = the 'Statistics' button also appears in the menu at the end of a run. Leaving the statistics then opens the main menu.");
+            "true = the 'Statistics' button also appears in the menu at the end of a run. Closing the statistics returns to this menu.");
         AlsoInGame = config.Bind("1 - Controls", "AuchImDurchgang", false,
             "true = the key also opens the statistics during a run in progress.");
         Scale = config.Bind("2 - Display", "Groesse", 1.0f,
@@ -204,6 +206,10 @@ internal class KingRow
     public int Seconds;
     public Texture2D Face;
     public string BestYearsDifficulty = ""; // Schwierigkeitsgrad des Durchgangs mit den meisten Jahren, leer = unbekannt
+    // Für die Rangliste: Jahre auf dem höchsten gewonnenen Grad, sonst auf dem nächstniedrigeren mit Jahreswert
+    public int RangJahre;
+    public string RangJahreGrad = "";
+    public int RangJahreGradIndex = -2; // -2 = kein Jahreswert, -1 = Grad unbekannt oder dort noch nicht gewonnen
     public long Gegner;
     public double Schaden;
     public long Gold;
@@ -246,10 +252,10 @@ internal static class Kings
 }
 
 /// <summary>
-/// Merkt sich je König die meisten Jahre in einem Durchgang. Das Spiel speichert diesen Bestwert nur
-/// für alle Könige zusammen, deshalb zählt die Mod ab ihrer Installation selbst mit.
-/// Quellen: GameplayStatistics.Default während eines Durchgangs, und beim Öffnen der Statistik
-/// der Eintrag GameplayStatistics im Spielstand (letzter/aktueller Durchgang).
+/// Merkt sich je König die meisten Jahre in einem beendeten Durchgang. Das Spiel speichert diesen Bestwert nur
+/// für alle Könige zusammen, deshalb zählt die Mod ab ihrer Installation selbst mit. Wie beim Bestwert des Spiels
+/// zählt ein Durchgang erst, wenn er zu Ende ist (Niederlage, aufgegeben oder nach dem Sieg nicht fortgesetzt).
+/// Pausierte und geparkte Durchgänge sowie ein Schnellneustart zählen nicht.
 /// Gespeichert in BepInEx\config\nils.ninekings.statistik.txt
 /// </summary>
 internal class BestYears
@@ -258,9 +264,11 @@ internal class BestYears
     private readonly Dictionary<CardOwnership, int> _best = new();
     // Meiste Jahre je König UND Schwierigkeitsgrad (interner Name, z.B. Difficulty_Count)
     private readonly Dictionary<string, int> _bestDiff = new();
-    private string _lastLog;
+    private bool _nurBeendete; // Datei enthält nur noch Werte beendeter Durchgänge (ab Version 1.26)
 
-    public BestYears() { Load(); }
+    private const string NurBeendeteZeile = "V;2";
+
+    public BestYears() { _aktiv = this; Load(); }
 
     public int Get(CardOwnership k) => _best.TryGetValue(k, out var v) ? v : 0;
     public int Get(CardOwnership k, string diff) =>
@@ -269,131 +277,82 @@ internal class BestYears
     /// <summary>true, wenn der Bestwert des Königs auf diesem Schwierigkeitsgrad erreicht wurde.</summary>
     public bool IsBestOn(CardOwnership k, string diff) => Get(k) > 0 && Get(k, diff) == Get(k);
 
-    /// <summary>
-    /// Wave ist der Jahreszähler des Spiels; Jahr = Wave + JahrVersatz.
-    /// diff = Schwierigkeitsgrad des laufenden Runs; nur dann wird der Wert auch diesem Grad zugeordnet.
-    /// </summary>
-    public void Observe(CardOwnership king, int wave, string source, string diff = null)
+    private static BestYears _aktiv;
+
+    /// <summary>Hängt sich an alle Stellen, an denen ein Durchgang endgültig endet.</summary>
+    public static void Install(HarmonyLib.Harmony h)
     {
-        if (!Kings.Zaehlt(king) || wave <= 0) return;
-        int year = wave + Plugin.Settings.YearOffset.Value;
-        string log = $"{source}: {king} Wave {wave} → Jahr {year}, Schwierigkeit '{diff}'";
-        if (log != _lastLog) { _lastLog = log; Plugin.Logger.LogInfo("Years " + log); }
-        bool changed = false;
-        if (year > Get(king))
-        {
-            _best[king] = year;
-            Plugin.Logger.LogInfo($"Neuer Bestwert Jahre für {king}: {year}");
-            changed = true;
-        }
-        if (!string.IsNullOrEmpty(diff) && year > Get(king, diff))
-        {
-            _bestDiff[king + "|" + diff] = year;
-            Plugin.Logger.LogInfo($"Neuer Bestwert Jahre für {king} auf {diff}: {year}");
-            changed = true;
-        }
-        if (changed) Save();
+        // Nicht an GameplayStatistics.DeleteSnapshot: Das läuft auch auf der Ergebnisseite nach einem Sieg, wenn der Durchgang noch weitergehen kann.
+        var vor = new HarmonyLib.HarmonyMethod(typeof(BestYears), nameof(VorEnde));
+        h.Patch(HarmonyLib.AccessTools.Method(typeof(Core.Wave), nameof(Core.Wave.GameOver)), prefix: vor);
+        h.Patch(HarmonyLib.AccessTools.Method(typeof(GameplayInterface.GameplayUI_EndUI), "NewRunBtn_Click"), prefix: vor);
+        h.Patch(HarmonyLib.AccessTools.Method(typeof(GameplayInterface.GameplayUI_EndUI_Stats), "NewGameBtn_Click"), prefix: vor);
     }
 
-    private float _nextSaveRead;
-
-    private string _lastState;
-    private CardOwnership _guardKing = (CardOwnership)(-1);
-    private int _guardWave;
-    private bool _guardOpen, _guardFirst = true;
-
-    /// <summary>
-    /// Läuft alle 2 s, solange das Hauptmenü nicht offen ist. Hängt bewusst NICHT an
-    /// KingRunStatistics.SessionActive, das sich als unzuverlässig erwiesen hat.
-    /// </summary>
-    public void TickInRun(bool inMainMenu)
+    public static void VorEnde()
     {
-        bool session = false;
-        try { session = KingRunStatistics.SessionActive; } catch { }
+        try { _aktiv?.DurchgangBeendet(); }
+        catch (Exception e) { Plugin.Logger.LogWarning("Years at the end of a run: " + e.Message); }
+    }
 
-        // Live-Werte stehen im statischen Feld GameplayManager.gameplay.
-        // GameplayStatistics.Default liefert nur ein leeres Objekt (No_King, Wave -1).
-        GameplayStatistics gs = null;
-        try { gs = GameplayManager.gameplay; } catch { }
-        int hs = -1;
-        try { hs = GameplayManager.statistics?.HighScores?.YearsSurvived ?? -1; } catch { }
-        // Der echte Jahreszähler: Core.Wave.Data (GameplayData). GameplayStatistics.Wave bleibt im Run bei 0.
-        int dataWave = -1, dataMax = -1, contWave = -1;
-        try { var d = Core.Wave.Data; if (d != null) { dataWave = d.Wave; dataMax = d.MaxReachedWave; } } catch { }
-        try { var c = GameContainer.Instance; if (c != null) contWave = c.Wave; } catch { }
-        string state = $"Hauptmenü={inMainMenu}, SessionActive={session}, König={(gs == null ? "?" : gs.PlayerKing.ToString())}, " +
-                       $"Data.Wave={dataWave}, Data.MaxReachedWave={dataMax}, GameContainer.Wave={contWave}, Bestwert gesamt={hs}";
-        if (state != _lastState) { _lastState = state; Plugin.Logger.LogInfo("Years state: " + state); }
-
-        if (inMainMenu) return;
-
-        // Zweite Quelle: Spielstand und Zwischenstand des Durchgangs, die das Spiel fortschreibt
-        float now = Time.realtimeSinceStartup;
-        if (now >= _nextSaveRead)
-        {
-            _nextSaveRead = now + 10f;
-            var text = StatLogic.ReadSaveText();
-            if (text != null) ReadFromSave(text);
-            var snap = StatLogic.ReadSaveText("GameSnapshot.json");
-            if (snap != null) ReadFromSnapshot(snap);
-        }
-
-        if (gs == null) return;
+    private void DurchgangBeendet()
+    {
+        // Live-Werte stehen im statischen Feld GameplayManager.gameplay, der Jahreszähler in Core.Wave.Data.
+        // GameplayStatistics.Wave bleibt im Run bei 0.
+        var gs = GameplayManager.gameplay;
+        var d = Core.Wave.Data;
+        if (gs == null || d == null) return;
         if (gs.IsQuestRun && !Plugin.Settings.CountChallenges.Value) return;
-        int wave = Math.Max(dataWave, dataMax);
-        if (wave <= 0) wave = contWave;
-        if (wave <= 0) wave = gs.Wave;
-
-        // Schutz: Nach einem Königswechsel kann der Jahreszähler noch kurz den Stand des
-        // vorigen Runs zeigen. Für den neuen König erst zählen, wenn sich der Zähler bewegt hat.
         var king = gs.PlayerKing;
-        if (king != _guardKing)
-        {
-            _guardKing = king;
-            _guardWave = wave;
-            _guardOpen = _guardFirst; // beim ersten Blick nach Spielstart: Wert gilt (fortgesetzter Run)
-            _guardFirst = false;
-        }
-        if (!_guardOpen && wave != _guardWave) _guardOpen = true;
-        if (!_guardOpen) return;
-        string diff = null;
-        try { diff = gs.Difficulty; } catch { }
-        if (string.IsNullOrEmpty(diff))
-        {
-            try { diff = DifficultySO.Instance?.GetSelectedDifficulty()?.Name; } catch { }
-        }
-        Observe(king, wave, "Run", diff);
+        int wave = Math.Max(d.Wave, d.MaxReachedWave);
+        if (!Kings.Zaehlt(king) || wave <= 0) return;
+        string diff = gs.Difficulty;
+        if (string.IsNullOrEmpty(diff)) diff = DifficultySO.Instance?.GetSelectedDifficulty()?.Name;
+
+        Bereinigen();
+        int year = wave + Plugin.Settings.YearOffset.Value;
+        Plugin.Logger.LogInfo($"Years at the end of the run: {king}, {year}, '{diff}'");
+        bool changed = false;
+        if (year > Get(king)) { _best[king] = year; changed = true; }
+        if (!string.IsNullOrEmpty(diff) && year > Get(king, diff)) { _bestDiff[king + "|" + diff] = year; changed = true; }
+        if (!changed) return;
+        Plugin.Logger.LogInfo($"New best years for {king}: {year}");
+        Save();
     }
 
-    /// <summary>Zwischenstand GameSnapshot.json: erstes "PlayerKing" und "Wave" darin.</summary>
-    public void ReadFromSnapshot(string text)
+    /// <summary>
+    /// Bis Version 1.25 zählten auch laufende Durchgänge. Einmalig alle Werte entfernen, die nur von einem noch
+    /// offenen Durchgang stammen können: über dem Bestwert des Spiels oder gleich dem Stand eines offenen Durchgangs.
+    /// </summary>
+    public void Bereinigen()
     {
+        if (_nurBeendete) return;
         try
         {
-            var mw = System.Text.RegularExpressions.Regex.Match(text, "Wave\\\\?\"\\s*:\\s*(\\d+)");
-            var mk = System.Text.RegularExpressions.Regex.Match(text, "PlayerKing\\\\?\"\\s*:\\s*(\\d+)");
-            if (!mw.Success || !mk.Success) return;
-            Observe((CardOwnership)int.Parse(mk.Groups[1].Value), int.Parse(mw.Groups[1].Value), "Interim");
+            int gesamt = StatLogic.ReadBestYears();
+            if (gesamt == 0 && _best.Count > 0) return; // Spielstand gerade nicht lesbar, später noch einmal
+            var weg = JahreBereinigung.Entfernen(_best, _bestDiff, gesamt, Plugin.Settings.YearOffset.Value, OffeneDurchgaenge());
+            if (File.Exists(_path)) File.Copy(_path, Path.ChangeExtension(_path, ".vor-1.26.txt"), true);
+            _nurBeendete = true;
+            Save();
+            if (weg.Count > 0) Plugin.Logger.LogInfo("Best years cleaned up, only finished runs count. Removed: " + string.Join(", ", weg));
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Years from interim state: " + e.Message); }
+        catch (Exception e) { Plugin.Logger.LogWarning("Cleaning up best years: " + e.Message); }
     }
 
-    /// <summary>Liest den Eintrag GameplayStatistics (Wave, PlayerKing, IsQuestRun) aus dem Spielstand.</summary>
-    public void ReadFromSave(string text)
+    /// <summary>Der pausierte Durchgang und die von der Mod "Parallele Runs" geparkten.</summary>
+    private static List<string> OffeneDurchgaenge()
     {
-        try
+        var texte = new List<string>();
+        var dateien = new List<string> { "GameSnapshot.json" };
+        string runs = Path.Combine(Application.persistentDataPath, "Runs");
+        if (Directory.Exists(runs)) dateien.AddRange(Directory.GetFiles(runs, "*.json"));
+        foreach (var d in dateien)
         {
-            int i = text.IndexOf("\"GameplayStatistics\"", StringComparison.Ordinal);
-            if (i < 0) return;
-            string part = text.Substring(i, Math.Min(4000, text.Length - i));
-            var mw = System.Text.RegularExpressions.Regex.Match(part, "Wave\\\\?\"\\s*:\\s*(\\d+)");
-            var mk = System.Text.RegularExpressions.Regex.Match(part, "PlayerKing\\\\?\"\\s*:\\s*(\\d+)");
-            var mq = System.Text.RegularExpressions.Regex.Match(part, "IsQuestRun\\\\?\"\\s*:\\s*(true|false)");
-            if (!mw.Success || !mk.Success) return;
-            if (mq.Success && mq.Groups[1].Value == "true" && !Plugin.Settings.CountChallenges.Value) return;
-            Observe((CardOwnership)int.Parse(mk.Groups[1].Value), int.Parse(mw.Groups[1].Value), "Save");
+            string t = StatLogic.ReadSaveText(d);
+            if (t != null) texte.Add(t);
         }
-        catch (Exception e) { Plugin.Logger.LogWarning("Years from save: " + e.Message); }
+        return texte;
     }
 
     /// <summary>Datei neu einlesen (z.B. nach Hand-Änderung), höhere Werte gewinnen.</summary>
@@ -413,6 +372,7 @@ internal class BestYears
             foreach (var raw in File.ReadAllLines(_path))
             {
                 var p = raw.Trim().Split(';');
+                if (raw.Trim() == NurBeendeteZeile) { _nurBeendete = true; continue; }
                 if (p.Length >= 4 && p[0].Trim() == "S" && Enum.TryParse(p[1].Trim(), out CardOwnership dk) && int.TryParse(p[3].Trim(), out var dy))
                 {
                     string key = dk + "|" + p[2].Trim();
@@ -432,6 +392,7 @@ internal class BestYears
         try
         {
             var lines = new List<string> { "# 9 Kings Statistics: most years in one run per king (counted by the mod)", "# King;Years" };
+            if (_nurBeendete) lines.Add(NurBeendeteZeile);
             foreach (var k in Kings.MitJoker) if (_best.ContainsKey(k)) lines.Add($"{k};{_best[k]}");
             lines.Add("# Per difficulty: S;King;Difficulty;Years");
             foreach (var kv in _bestDiff)
@@ -457,7 +418,6 @@ internal partial class StatLogic
     private KingRow _joker;
     private readonly Dictionary<CardOwnership, Texture2D> _faces = new();
     private readonly BestYears _bestPerKing = new();
-    private float _nextRunTick;
 
     private MainMenuUI_Main _menu;
     private GameObject _button;
@@ -491,13 +451,6 @@ internal partial class StatLogic
     {
         float now = Time.realtimeSinceStartup;
 
-        if (now >= _nextRunTick)
-        {
-            _nextRunTick = now + 2f;
-            try { _bestPerKing.TickInRun(InMainMenu()); }
-            catch (Exception e) { Plugin.Logger.LogWarning("Years in run: " + e.Message); }
-        }
-
         KoenigswerteSammler.Update(InMainMenu());
 
         if (now >= _nextFind)
@@ -516,6 +469,7 @@ internal partial class StatLogic
         }
 
         _pause.Update(S.PauseButton.Value);
+        EndMenuButton.Update();
         if (now >= _nextEndLabel) { _nextEndLabel = now + 1f; if (EndMenuButton.IsOpen) EndMenuButton.Beschriften(); }
 
         if (UnityEngine.Input.GetKeyDown(S.ToggleKey.Value))
@@ -647,7 +601,7 @@ internal partial class StatLogic
         _inPause = inPause;
         _atEnd = atEnd;
         if (inPause) _pause.BlockClicks(true);
-        else if (atEnd) EndMenuButton.BlockClicks(true);
+        else if (atEnd) EndMenuButton.Sperren();
         else if (_menu != null)
         {
             try
@@ -666,7 +620,7 @@ internal partial class StatLogic
         _open = false;
         _rectsValid = false;
         if (_inPause) _pause.BlockClicks(false);
-        else if (_atEnd) EndMenuButton.ZumHauptmenue(); // Auswahl bleibt gesperrt, bis das Hauptmenü geladen ist
+        else if (_atEnd) EndMenuButton.ZurueckZurAuswahl();
         else if (_menu != null)
         {
             try { var cg = _menu._canvasGroup; if (cg != null) cg.blocksRaycasts = _hadRaycasts; } catch { }
@@ -678,7 +632,7 @@ internal partial class StatLogic
     // ------------------------------------------------------------------ Daten
 
     private int _bestYears;
-    private int _universalUnlocked, _universalTotal;
+    private int _universalUnlocked, _universalTotal, _regenbogenFrei, _regenbogenAlle;
 
     private static KingSettings GetSettings(CardOwnership king)
     {
@@ -715,12 +669,13 @@ internal partial class StatLogic
         if (_firstRefresh) LogXpTable();
 
         _bestPerKing.Reload();
-        _saveText = null;
+        _bestPerKing.Bereinigen();
         _bestYears = ReadBestYears();
-        if (_saveText != null) _bestPerKing.ReadFromSave(_saveText);
 
         var universalAll = new HashSet<string>();
         var universalUnlocked = new HashSet<string>();
+        var regenbogenAlle = RegenbogenFaehigkeiten();
+        var regenbogenFrei = new HashSet<string>();
 
         foreach (var owner in Kings.MitJoker)
         {
@@ -770,9 +725,7 @@ internal partial class StatLogic
                 {
                     string internalName = d.level.Name;
                     if (!_bestPerKing.IsBestOn(owner, internalName)) continue;
-                    string shown = null;
-                    try { shown = StripTags(d.level.GetLocalizedName()); } catch { }
-                    row.BestYearsDifficulty = string.IsNullOrWhiteSpace(shown) ? internalName : shown;
+                    row.BestYearsDifficulty = GradName(d.level);
                 }
                 if (!row.IstJoker)
                 {
@@ -792,6 +745,7 @@ internal partial class StatLogic
                             var p = un[i];
                             if (p == null || !seen.Add(p.name)) continue;
                             if (IsUniversal(p)) universalUnlocked.Add(p.name);
+                            else if (IstRegenbogen(p)) regenbogenFrei.Add(p.name);
                             else if (specificAll.Count == 0 || specificAll.Contains(p.name)) row.PerksUnlocked++;
                         }
                     }
@@ -812,6 +766,19 @@ internal partial class StatLogic
                     Plugin.Logger.LogInfo($"Jahre {owner} auf '{lv.Name}': {row.BestDifficultyYears}");
                     break;
                 }
+
+                // Ein höheres Jahr auf einem leichteren Grad zählt in der Rangliste weniger als jedes Jahr auf einem schwereren
+                for (int d = row.BestDifficultyIndex; d >= 0 && row.RangJahre == 0; d--)
+                {
+                    row.RangJahre = _bestPerKing.Get(owner, diffs[d].level.Name);
+                    if (row.RangJahre > 0) { row.RangJahreGradIndex = d; row.RangJahreGrad = GradName(diffs[d].level); }
+                }
+                if (row.RangJahre == 0 && row.BestYears > 0)
+                {
+                    row.RangJahre = row.BestYears;
+                    row.RangJahreGrad = row.BestYearsDifficulty;
+                    row.RangJahreGradIndex = -1;
+                }
             }
 
             if (row.IstJoker) _joker = row; else _rows.Add(row);
@@ -827,8 +794,17 @@ internal partial class StatLogic
         _noData = noData;
         _universalUnlocked = universalUnlocked.Count;
         _universalTotal = universalAll.Count;
-        Plugin.Logger.LogInfo($"Statistik gesamt: Bestwert Jahre {_bestYears}, universelle Fähigkeiten {_universalUnlocked}/{_universalTotal}");
+        _regenbogenFrei = regenbogenFrei.Count;
+        _regenbogenAlle = regenbogenAlle;
+        Plugin.Logger.LogInfo($"Statistik gesamt: Bestwert Jahre {_bestYears}, universelle Fähigkeiten {_universalUnlocked}/{_universalTotal}, rainbow perks {_regenbogenFrei}/{_regenbogenAlle}");
         _firstRefresh = false;
+    }
+
+    private static string GradName(DifficultyLevelSO grad)
+    {
+        string n = null;
+        try { n = StripTags(grad.GetLocalizedName()); } catch { }
+        return string.IsNullOrWhiteSpace(n) ? grad.Name : n;
     }
 
     private bool _firstRefresh = true;
@@ -951,8 +927,6 @@ internal partial class StatLogic
     /// Bestwert Jahre aus dem Spielstand (9KingsSettings.json, Eintrag GameStatistics → HighScores.YearsSurvived).
     /// GameStatistics.Default liefert im Hauptmenü nur ein leeres Objekt.
     /// </summary>
-    private static string _saveText;
-
     internal static string ReadSaveText(string file = "9KingsSettings.json")
     {
         try
@@ -966,7 +940,7 @@ internal partial class StatLogic
         catch { return null; }
     }
 
-    private static int ReadBestYears()
+    internal static int ReadBestYears()
     {
         try
         {
@@ -974,12 +948,32 @@ internal partial class StatLogic
             if (text == null) { Plugin.Logger.LogWarning("Save not found."); return 0; }
             // Der Wert steht als eingebetteter JSON-Text, daher mit \" maskiert. Muster für beide Formen:
             var m = System.Text.RegularExpressions.Regex.Match(text, "HighScores\\\\?\"\\s*:\\s*\\{[^}]*?YearsSurvived\\\\?\"\\s*:\\s*(-?\\d+)");
-            _saveText = text;
             if (m.Success && int.TryParse(m.Groups[1].Value, out var y)) return Math.Max(0, y);
             Plugin.Logger.LogWarning("Best years not found in the save.");
         }
         catch (Exception e) { Plugin.Logger.LogWarning("Best years: " + e.Message); }
         return 0;
+    }
+
+    /// <summary>Regenbogenfähigkeiten gehören keinem König: Besitzer ist allein der Regenbogen, freigeschaltet gelten sie für alle.</summary>
+    private static bool IstRegenbogen(PerkSystem.Perk p)
+    {
+        try { return p.Owner == MultipleCardOwnership.JackOfRainbow; } catch { return false; }
+    }
+
+    /// <summary>Anzahl aller Regenbogenfähigkeiten im Spiel.</summary>
+    private static int RegenbogenFaehigkeiten()
+    {
+        int n = 0;
+        try
+        {
+            var alle = Game.Perks?.GroupArray;
+            if (alle == null) return 0;
+            for (int i = 0; i < alle.Length; i++)
+                if (alle[i] != null && IstRegenbogen(alle[i])) n++;
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning("Rainbow perks: " + e.Message); }
+        return n;
     }
 
     private static bool IsUniversal(PerkSystem.Perk p)
@@ -1210,8 +1204,8 @@ internal partial class StatLogic
         bool narrow = pw < 1500f;
         int cols = pw >= 1700f ? 3 : pw >= 1100f ? 2 : 1;
         bool stackSwitches = narrow && pw < 804f;
-        int sumPerRow = pw < 1100f ? 2 : narrow ? 3 : 5;
-        int sumRows = (5 + sumPerRow - 1) / sumPerRow;
+        int sumPerRow = pw < 1100f ? 2 : narrow ? 3 : 6;
+        int sumRows = (6 + sumPerRow - 1) / sumPerRow;
         float tabsH = narrow ? 38f : 0f; // schmale Seite: Umschalter in eigener Zeile unter dem Titel
         float headH = !narrow ? 96f : _seite != Seite.Uebersicht ? 190f : (stackSwitches ? 284f : 236f) + tabsH;
         float sumH = sumRows * 84f + (sumRows - 1) * 14f;
@@ -1350,8 +1344,8 @@ internal partial class StatLogic
         {
             string zu = (Spielsprache.Deutsch ? "Schließen: " : "Close: ") + S.ToggleKey.Value + (Spielsprache.Deutsch ? ", Zurück oder Klick daneben" : ", Back or click outside");
             string stern = jokerSeite
-                ? (Spielsprache.Deutsch ? "* Zählt die Mod selbst, beim Joker ab Version 1.20     Balken: im Vergleich zum besten König" : "* Counted by the mod itself, for the Joker since version 1.20     Bars: compared to the best king")
-                : (Spielsprache.Deutsch ? "* Zählt die Mod selbst: das Jahr ab ihrer ersten Installation, die übrigen Werte ab Version 1.19" : "* Counted by the mod itself: the year since its first installation, the other values since version 1.19");
+                ? (Spielsprache.Deutsch ? "* Zählt die Mod selbst, beim Joker ab Version 1.20, Jahre nur aus beendeten Durchgängen     Balken: im Vergleich zum besten König" : "* Counted by the mod itself, for the Joker since version 1.20, years from finished runs only     Bars: compared to the best king")
+                : (Spielsprache.Deutsch ? "* Zählt die Mod selbst: das Jahr ab ihrer ersten Installation aus beendeten Durchgängen, die übrigen Werte ab Version 1.19" : "* Counted by the mod itself: the year since its first installation from finished runs, the other values since version 1.19");
             if (narrow)
             {
                 ShadowLabel(new Rect(panel.x + 40, panel.yMax - 68, pw - 80, 30), stern, _small, TextDim);
@@ -1362,13 +1356,13 @@ internal partial class StatLogic
         else if (narrow)
         {
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 66, pw - 80, 30),
-                (Spielsprache.Deutsch ? "* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König" : "* Counted from the first installation of the mod on     Bars: compared to the best king"), _small, TextDim);
+                (Spielsprache.Deutsch ? "* Nur beendete Durchgänge, je König ab der ersten Installation der Mod gezählt     Balken: im Vergleich zum besten König" : "* Finished runs only, counted per king since the first installation of the mod     Bars: compared to the best king"), _small, TextDim);
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 36, pw - 80, 30),
                 (Spielsprache.Deutsch ? $"Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben" : $"Close: {S.ToggleKey.Value}, Back or click outside") + (_maxScroll > 0f ? (Spielsprache.Deutsch ? "     Mausrad: scrollen" : "     Mouse wheel: scroll") : ""), _small, TextDim);
         }
         else
             ShadowLabel(new Rect(panel.x + 40, panel.yMax - 40, pw - 80 - 300, 32),
-                (Spielsprache.Deutsch ? $"* Zählt er nach der ersten Installation der Mod mit     Balken: im Vergleich zum besten König     Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben" : $"* Counted from the first installation of the mod on     Bars: compared to the best king     Close: {S.ToggleKey.Value}, Back or click outside"),
+                (Spielsprache.Deutsch ? $"* Nur beendete Durchgänge, je König ab der ersten Installation der Mod gezählt     Balken: im Vergleich zum besten König     Schließen: {S.ToggleKey.Value}, Zurück oder Klick daneben" : $"* Finished runs only, counted per king since the first installation of the mod     Bars: compared to the best king     Close: {S.ToggleKey.Value}, Back or click outside"),
                 _small, TextDim);
 
         // Klick außerhalb schließt
@@ -1505,6 +1499,10 @@ internal partial class StatLogic
         return true;
     }
 
+    private static string JahreHinweis => Spielsprache.Deutsch
+        ? "<b>Meiste Jahre</b>\nEs zählen nur beendete Durchgänge. Ein pausierter oder geparkter Durchgang kommt erst dazu, wenn er zu Ende ist."
+        : "<b>Most years</b>\nOnly finished runs count. A paused or parked run is added once it has ended.";
+
     private void DrawSummary(Rect r, int perRow)
     {
         int runs = 0, secs = 0, wonKings = 0;
@@ -1520,8 +1518,9 @@ internal partial class StatLogic
             FormatTime(secs),
             $"{wonKings} / {_rows.Count}",
             _universalTotal > 0 ? $"{_universalUnlocked} / {_universalTotal}" : _universalUnlocked.ToString(),
+            _regenbogenAlle > 0 ? $"{_regenbogenFrei} / {_regenbogenAlle}" : _regenbogenFrei.ToString(),
         };
-        string[] caps = { (Spielsprache.Deutsch ? "DURCHGÄNGE GESAMT" : "TOTAL RUNS"), (Spielsprache.Deutsch ? "MEISTE JAHRE IN EINEM DURCHGANG" : "MOST YEARS IN ONE RUN"), (Spielsprache.Deutsch ? "SPIELZEIT GESAMT" : "TOTAL PLAY TIME"), (Spielsprache.Deutsch ? "KÖNIGE MIT SIEG" : "KINGS WITH A WIN"), (Spielsprache.Deutsch ? "UNIVERSELLE FÄHIGKEITEN" : "UNIVERSAL PERKS") };
+        string[] caps = { (Spielsprache.Deutsch ? "DURCHGÄNGE GESAMT" : "TOTAL RUNS"), (Spielsprache.Deutsch ? "MEISTE JAHRE IN EINEM DURCHGANG *" : "MOST YEARS IN ONE RUN *"), (Spielsprache.Deutsch ? "SPIELZEIT GESAMT" : "TOTAL PLAY TIME"), (Spielsprache.Deutsch ? "KÖNIGE MIT SIEG" : "KINGS WITH A WIN"), (Spielsprache.Deutsch ? "UNIVERSELLE FÄHIGKEITEN" : "UNIVERSAL PERKS"), (Spielsprache.Deutsch ? "REGENBOGENFÄHIGKEITEN" : "RAINBOW PERKS") };
         float gap = 14f;
         perRow = Mathf.Clamp(perRow, 1, vals.Length);
         float w = (r.width - gap * (perRow - 1)) / perRow;
@@ -1535,6 +1534,7 @@ internal partial class StatLogic
             DrawRing(c, 12f, new Color(Mint.r, Mint.g, Mint.b, 0.25f), 1.5f);
             ShadowLabel(new Rect(c.x, c.y + 4, c.width, 46), vals[i], _big, Color.white);
             ShadowLabel(new Rect(c.x + 8, c.y + 50, c.width - 16, 26), caps[i], _caption, TextDim);
+            if (i == 1) TippFuer(c, JahreHinweis);
         }
     }
 
@@ -1652,7 +1652,8 @@ internal partial class StatLogic
         float lineH = Mathf.Max(18f, (r.height - 150 - 4) / 4f);
         float lx = r.x + 18, lw = r.width - 36;
         Stat(new Rect(lx, y, lw, lineH), (Spielsprache.Deutsch ? "Durchgänge" : "Runs"), k.Runs.ToString("N0", Zahlen), (float)k.Runs / maxRuns, accent); y += lineH;
-        Stat(new Rect(lx, y, lw, lineH), (Spielsprache.Deutsch ? "Meiste Jahre *" : "Most years *"), k.BestYears > 0 ? k.BestYears.ToString("N0", Zahlen) : "–", (float)k.BestYears / maxBestYears, accent); y += lineH;
+        Stat(new Rect(lx, y, lw, lineH), (Spielsprache.Deutsch ? "Meiste Jahre *" : "Most years *"), JahreMitGrad(k.BestYears, k.BestYearsDifficulty), (float)k.BestYears / maxBestYears, accent);
+        TippFuer(new Rect(lx, y, lw, lineH), JahreHinweis); y += lineH;
         string perks = FaehigkeitenText(k);
         if (k.IstJoker)
         {
@@ -1679,7 +1680,7 @@ internal partial class StatLogic
 
     private void Stat(Rect r, string name, string value, float fill, Color accent)
     {
-        float nameW = r.width * 0.42f, valW = r.width * 0.25f;
+        float nameW = r.width * 0.38f, valW = r.width * 0.34f;
         // Höhere Zeilen (größeres Fenster) bekommen größere Schrift
         int ls = Mathf.Clamp(Mathf.RoundToInt(r.height * 0.8f), _label.fontSize, 28);
         int vs = Mathf.Clamp(Mathf.RoundToInt(r.height * 0.84f), _labelRight.fontSize, 29);

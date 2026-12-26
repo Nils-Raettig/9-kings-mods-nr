@@ -26,7 +26,7 @@ Ten mods for the strategy game **9 Kings** (Sad Socket) and a launcher that star
 | Mod | File | Version | What it does |
 |---|---|---|---|
 | [Tile Info](mods/FeldAnzeige) | `NineKingsFeldAnzeige.dll` | 3.40.0 | Shows name, type and upgrade level as stars (e.g. ★★★☆☆ 3/5) on every occupied tile, plus the unit count for troops. Readable damage numbers, percentage view compared to the best tile (F2), current and past effects of support buildings on hover, coloured tile highlights while dragging a card, turquoise highlight for everything a pending blessing affects. |
-| [Statistics](mods/Statistik) | `NineKingsStatistik.dll` | 1.23.0 | "Statistics" button in the main menu, the pause menu and the menu at the end of a run (or F4): level, highest win, runs, most years, unlocked perks and play time for each of the nine kings. Further pages show a ranking of the kings with enemies, damage, gold and most played card, and the Joker. |
+| [Statistics](mods/Statistik) | `NineKingsStatistik.dll` | 1.27.0 | "Statistics" button in the main menu, the pause menu and the menu at the end of a run (or F4): level, highest win, runs, most years, unlocked perks and play time for each of the nine kings. Further pages show a ranking of the kings with enemies, damage, gold and most played card, and the Joker. |
 | [Perk Shelf](mods/Ablage) | `NineKingsAblage.dll` | 1.13.0 | Two shelves "Not" and "Maybe" in the perk selection before a run, so the long row stays easy to scan. |
 | [Low-PC Mode](mods/Notebook) | `NineKingsNotebook.dll` | 1.7.1 | Less graphics load for weak PCs and laptops: resolution scale, particles, frame rate limit and more on the "Performance" page. F3 toggles it live. |
 | [Speed Mod](mods/SpeedMod) | `NineKingsSpeedMod.dll` | 1.8.0 | Three extra speed rows, each 1x to 50x: Effect speed (effects before a battle until the troops are in position), Battle speed (the battle itself) and Rest of game (everything outside effects and battle). |
@@ -56,7 +56,7 @@ Details: [`launcher/EN/README.md`](launcher/EN/README.md).
 
 ### With the launcher
 
-The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.26.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.26.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.27.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.27.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
 
 **Language in the game:** the mods' texts follow the language set in the game's menu, also when it is changed while the game is running. They are German when the game is in German and English in every other language. It doesn't matter whether the English or the German version is installed. The version only decides the language of the launcher, the config files and the log.
 

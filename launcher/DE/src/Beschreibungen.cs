@@ -64,6 +64,8 @@ namespace NineKingsLauncher
                     "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. Für das Grün genügt es, mit der Maus über ein Feld oder eine Handkarte zu fahren. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
+                    "• Felder freischalten: Das Augensymbol unten in der Mitte zeigt die normale Feldansicht, belegte Felder gelb, freie blau und gesperrte rot. Klicks schalten nichts frei, bis du das Auge noch einmal anklickst.\n" +
+                    "• Vergrößerte oder gezogene Handkarten bleiben vor den Anzeigen.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
                     "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
@@ -96,7 +98,7 @@ namespace NineKingsLauncher
                     "• Nach der Installation ist das Spiel unverändert. Alles stellst du im Hauptmenü oder im Pause-Menü (Esc) unter \"Leistung\" ein. " +
                     "Änderungen wirken sofort und werden gespeichert.\n" +
                     "• Der große Schalter Low-PC-Modus setzt eine bewährte Voreinstellung: 70 % Auflösung (per FSR hochgerechnet), " +
-                    "halb so viele Partikeleffekte, höchstens 60 FPS, 15 FPS im Hintergrund.\n" +
+                    "halb so viele Partikeleffekte (die Flamme des Flammenturms bleibt sichtbar), höchstens 60 FPS, 15 FPS im Hintergrund.\n" +
                     "• Einzeloptionen: Auflösungsskala, Supersampling für starke Rechner (bis 200 %), Unschärfe-Effekte aus, " +
                     "Texturschärfe, Bildschärfe (FSR), Nachbearbeitung aus, halbe Texturauflösung.\n" +
                     "• Unten auf der Seite steht in Grün, was gerade wirklich gilt.\n" +
@@ -197,16 +199,16 @@ namespace NineKingsLauncher
                     "Er öffnet eine Seite mit einer Karte für jeden der neun Könige:\n\n" +
                     "• Stufe des Königs mit Balken im Vergleich zum stärksten König und den XP bis zur nächsten Stufe.\n" +
                     "• Höchster Sieg mit Schwierigkeitsgrad und den meisten Jahren auf genau diesem Grad, dazu 25 nummerierte Vierecke für alle Grade.\n" +
-                    "• Durchgänge, meiste Jahre in einem Durchgang, eigene freigeschaltete Fähigkeiten und Spielzeit.\n" +
-                    "• Oben eine Gesamtzeile mit Durchgängen, Spielzeit, Königen mit Sieg und universellen Fähigkeiten.\n" +
-                    "• Rangliste (Taste Tab): Könige nach höchstem Schwierigkeitsgrad, höchstem Jahr, Spielzeit und Stufe, dazu Gegner, Schaden, Gold und meistgespielte Karte.\n" +
+                    "• Durchgänge, meiste Jahre in einem beendeten Durchgang mit Schwierigkeitsgrad, eigene freigeschaltete Fähigkeiten und Spielzeit.\n" +
+                    "• Oben eine Gesamtzeile mit Durchgängen, Spielzeit, Königen mit Sieg, universellen Fähigkeiten und Regenbogenfähigkeiten.\n" +
+                    "• Rangliste (Taste Tab): Könige nach höchstem gewonnenem Schwierigkeitsgrad, höchstem Jahr (erst nach dessen Grad, dann nach der Zahl), Spielzeit und Stufe, dazu Gegner, Schaden, Gold und meistgespielte Karte.\n" +
                     "• Joker (noch einmal Tab): eigene Karte und die Rangliste mit ihm als zehntem Teilnehmer.\n" +
                     "• Markierungen: Totenkopf (Taste T) für die drei schwächsten Könige, Sanduhr (Taste Z) für die drei mit der wenigsten Spielzeit. " +
                     "Größe und Farbe zeigen den Platz (rot, gelb, grün).\n" +
                     "• Sieg-Farben (Taste F): Gruppen, Einfarbig oder Verlauf.\n" +
                     "• Öffnen und Schließen mit F4, Schließen auch mit Esc, Zurück oder Klick daneben.\n" +
                     "• Schrift: passend zur Bildschirmauflösung und gestochen scharf. Rechts unten machen A– und A+ sie kleiner oder größer.\n\n" +
-                    "Jahre, Gegner, Schaden, Gold und Karten zählt die Mod erst ab ihrer Installation selbst mit, alle anderen Werte kommen aus deinem Spielstand. " +
+                    "Jahre, Gegner, Schaden, Gold und Karten zählt die Mod erst ab ihrer Installation selbst mit, Jahre erst am Ende eines Durchgangs. Alle anderen Werte kommen aus deinem Spielstand. " +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.statistik.cfg.")
             },
         };

@@ -234,8 +234,7 @@
 234	JokerSeite.cs	AUSGETEILTER SCHADEN *
 235	JokerSeite.cs	VERDIENTES GOLD *
 236	Plugin.cs	Statistik-Knopf am Rundenende nicht möglich: 
-237	Plugin.cs	true = der Knopf 'Statistik' erscheint auch in der Auswahl am Ende eines Durchgangs. Beim Verlassen der Statistik öffnet sich dann das Hauptmenü.
+237	Plugin.cs	true = der Knopf 'Statistik' erscheint auch in der Auswahl am Ende eines Durchgangs. Nach dem Schließen der Statistik bist du wieder in dieser Auswahl.
 238	EndMenuButton.cs	Statistik-Knopf in der Auswahl am Rundenende eingefügt.
 239	EndMenuButton.cs	Statistik-Knopf am Rundenende: 
-240	EndMenuButton.cs	Statistik am Rundenende geschlossen, weiter ins Hauptmenü.
-241	EndMenuButton.cs	Wechsel ins Hauptmenü: 
+240	EndMenuButton.cs	Statistik am Rundenende geschlossen, zurück zur Auswahl.

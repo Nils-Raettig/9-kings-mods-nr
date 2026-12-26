@@ -165,8 +165,7 @@
 234	DAMAGE DEALT *
 235	GOLD EARNED *
 236	Statistics button at the end of a run not possible: 
-237	true = the 'Statistics' button also appears in the menu at the end of a run. Leaving the statistics then opens the main menu.
+237	true = the 'Statistics' button also appears in the menu at the end of a run. Closing the statistics returns to this menu.
 238	Statistics button added to the menu at the end of the run.
 239	Statistics button at the end of a run: 
-240	Statistics closed at the end of a run, going to the main menu.
-241	Going to the main menu: 
+240	Statistics closed at the end of a run, back to the menu.
