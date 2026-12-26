@@ -12,13 +12,18 @@ namespace NineKingsRuns
     /// vollständige Spielstände im Unterordner "Runs". Der gehört zum Spielstand-Ordner und wird von der GOG-Cloud
     /// mit abgeglichen.
     ///
+    /// Mehrspieler-Matches benutzen im Spiel dieselbe GameSnapshot.json. Ein unterbrochenes Match ist kein Run: Es liegt
+    /// getrennt in "Runs\Mehrspieler", bis der Mehrspieler wieder geöffnet wird und das Spiel es dort abrechnet.
+    /// Quests speichert das Spiel gar nicht. Ihre Stände legt die Mod in "Runs\Quests" ab.
+    ///
     /// Grundregel: Eine Datei wird erst gelöscht, wenn ihr Inhalt nachweislich an anderer Stelle liegt. Bricht ein Wechsel
     /// ab, gibt es einen Run höchstens doppelt. Solche Doppel räumt Geparkte() weg.
     /// </summary>
     internal sealed class Ablage
     {
         public const string AktivName = "GameSnapshot.json", BackupName = "GameSnapshot.backup.json";
-        private const string Neu = ".neu"; // unfertige Kopie, wird nie als Run gelesen
+        public const string Neu = ".neu"; // unfertige Kopie, wird nie als Run gelesen
+        private const string Rueckkehr = "_vorMehrspieler"; // Namenszusatz: wird nach dem Match wieder aktiv
 
         private readonly string _ordner;
         private readonly int _papierkorbBehalten;
@@ -35,6 +40,8 @@ namespace NineKingsRuns
         public string AktivDatei { get { return Path.Combine(_ordner, AktivName); } }
         public string RunsOrdner { get { return Path.Combine(_ordner, "Runs"); } }
         public string Papierkorb { get { return Path.Combine(RunsOrdner, "Papierkorb"); } }
+        public string QuestOrdner { get { return Path.Combine(RunsOrdner, "Quests"); } }
+        public string MatchDatei { get { return Path.Combine(RunsOrdner, "Mehrspieler", "Offenes-Match.json"); } }
         private string BackupDatei { get { return Path.Combine(_ordner, BackupName); } }
 
         /// <summary>Der aktive Run oder null.</summary>
@@ -58,14 +65,20 @@ namespace NineKingsRuns
                     try { File.Delete(d); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                     continue;
                 }
-                l.Add(Lesen(d, false));
+                Lauf run = Lesen(d, false);
+                if (!run.Mehrspieler) l.Add(run);
             }
+            NeuesteZuerst(l);
+            return l;
+        }
+
+        private static void NeuesteZuerst(List<Lauf> l)
+        {
             l.Sort(delegate(Lauf a, Lauf b)
             {
                 int n = b.Gespeichert.CompareTo(a.Gespeichert);
                 return n != 0 ? n : string.CompareOrdinal(a.Datei, b.Datei);
             });
-            return l;
         }
 
         /// <summary>Der aktive Run zuerst, dann die geparkten.</summary>
@@ -73,15 +86,111 @@ namespace NineKingsRuns
         {
             List<Lauf> l = Geparkte();
             Lauf a = Aktiver();
-            if (a != null) l.Insert(0, a);
+            if (a != null && !a.Mehrspieler) l.Insert(0, a);
             return l;
         }
 
+        // ------------------------------------------------------------------ Mehrspieler
+
+        /// <summary>
+        /// Räumt die GameSnapshot.json, bevor etwas Neues beginnt: Ein Run wird geparkt, ein unterbrochenes Match beiseitegelegt.
+        /// Beginnt ein Match, wird der geparkte Run vorgemerkt und ist danach wieder der aktive.
+        /// </summary>
+        public void Raeumen(bool matchBeginnt)
+        {
+            Lauf a = Aktiver();
+            if (a == null) return;
+            if (!a.Mehrspieler) Parken(matchBeginnt);
+            else if (!matchBeginnt) MatchBeiseite(); // sonst überschreibt es das Spiel wie ohne Mod
+        }
+
+        /// <summary>Im Hauptmenü: Ein unterbrochenes Match macht Platz, der Run von vor dem Match ist wieder der aktive.</summary>
+        public void NachMehrspieler()
+        {
+            Lauf a = Aktiver();
+            if (a != null && a.Mehrspieler) { MatchBeiseite(); a = null; }
+            if (!Directory.Exists(RunsOrdner)) return;
+            var l = new List<Lauf>();
+            foreach (string d in Directory.GetFiles(RunsOrdner, "*" + Rueckkehr + ".json")) l.Add(Lesen(d, false));
+            NeuesteZuerst(l);
+            foreach (Lauf run in l)
+            {
+                if (a == null && run.Lesbar) { Wechseln(run.Datei); a = Aktiver(); continue; }
+                // Inzwischen läuft ein anderer Run. Dieser bleibt ein gewöhnlicher geparkter.
+                File.Move(run.Datei, FreierName(RunsOrdner, run));
+                _gelesen.Remove(run.Datei);
+            }
+        }
+
+        /// <summary>Beim Öffnen des Mehrspielers: Das Spiel sucht ein unterbrochenes Match in der GameSnapshot.json und rechnet es ab.</summary>
+        public void MatchZurueck()
+        {
+            if (!File.Exists(MatchDatei)) return;
+            Lauf a = Aktiver();
+            if (a != null && a.Mehrspieler) return;
+            if (a != null) Parken(true);
+            Uebertragen(MatchDatei, AktivDatei);
+            File.Delete(MatchDatei);
+            _log("The interrupted match is back in place for multiplayer.");
+        }
+
+        private void MatchBeiseite()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(MatchDatei));
+            File.Delete(MatchDatei);
+            Uebertragen(AktivDatei, MatchDatei);
+            File.Delete(AktivDatei);
+            BackupWeg();
+            _gelesen.Clear();
+            _log("Interrupted multiplayer match set aside.");
+        }
+
+        // ------------------------------------------------------------------ Quests
+
+        /// <summary>Alle gespeicherten Quests, die zuletzt gespielte zuerst.</summary>
+        public List<Lauf> Quests()
+        {
+            var l = new List<Lauf>();
+            if (!Directory.Exists(QuestOrdner)) return l;
+            foreach (string d in Directory.GetFiles(QuestOrdner, "*.json"))
+                if (d.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) l.Add(Lesen(d, false));
+            NeuesteZuerst(l);
+            return l;
+        }
+
+        /// <summary>Name für den Stand einer neu begonnenen Quest. Er bleibt bis zu ihrem Ende gleich.</summary>
+        public string NeueQuestDatei(string koenig)
+        {
+            Directory.CreateDirectory(QuestOrdner);
+            return FreierName(QuestOrdner, "Quest_", koenig);
+        }
+
+        /// <summary>Setzt eine fertig geschriebene Zwischendatei in einem Schritt an die Stelle des alten Stands.</summary>
+        public void QuestUebernehmen(string zwischen, string ziel)
+        {
+            if (!Lauf.Lesen(zwischen, false).Lesbar) throw new IOException("Quest save written incompletely.");
+            File.Move(zwischen, ziel, true);
+            _gelesen.Remove(ziel);
+        }
+
+        /// <summary>Anfangsstand einer täglichen Quest. Das Spiel braucht ihn, um sie von vorn zu beginnen.</summary>
+        public static string AnfangDatei(string questDatei) { return Path.ChangeExtension(questDatei, ".anfang"); }
+
+        /// <summary>Die Quest ist zu Ende.</summary>
+        public void QuestBeendet(string datei)
+        {
+            File.Delete(datei);
+            File.Delete(AnfangDatei(datei));
+            _log("Quest finished, save removed: " + Path.GetFileName(datei));
+        }
+
+        // ------------------------------------------------------------------ Runs
+
         /// <summary>Verschiebt den aktiven Run in den Ordner "Runs". Danach gibt es keinen aktiven Run. null = es gab keinen.</summary>
-        public string Parken()
+        public string Parken(bool vorMehrspieler = false)
         {
             if (!File.Exists(AktivDatei)) return null;
-            string ziel = Kopieren();
+            string ziel = Kopieren(vorMehrspieler ? Rueckkehr : "");
             File.Delete(AktivDatei);
             BackupWeg();
             _gelesen.Clear();
@@ -95,7 +204,9 @@ namespace NineKingsRuns
             Lauf ziel = Lauf.Lesen(geparkt, false);
             if (!ziel.Lesbar) throw new IOException("Run cannot be read: " + Path.GetFileName(geparkt));
 
-            string alt = File.Exists(AktivDatei) ? Kopieren() : null;
+            Lauf bisher = Aktiver();
+            if (bisher != null && bisher.Mehrspieler) { MatchBeiseite(); bisher = null; }
+            string alt = bisher != null ? Kopieren("") : null;
             string neu = AktivDatei + Neu;
             Uebertragen(geparkt, neu);
             File.Move(neu, AktivDatei, true); // ersetzt in einem Schritt
@@ -117,6 +228,7 @@ namespace NineKingsRuns
                 Uebertragen(lauf.Datei, FreierName(Papierkorb, lauf));
             }
             File.Delete(lauf.Datei);
+            File.Delete(AnfangDatei(lauf.Datei));
             if (lauf.Aktiv) BackupWeg();
             _log("Run deleted: " + Path.GetFileName(lauf.Datei) + (_papierkorbBehalten > 0 ? " (still in the Papierkorb folder)" : ""));
             if (!Directory.Exists(Papierkorb)) return;
@@ -129,25 +241,30 @@ namespace NineKingsRuns
         public void HalbeKopienEntfernen()
         {
             File.Delete(AktivDatei + Neu);
-            foreach (string o in new[] { RunsOrdner, Papierkorb })
+            foreach (string o in new[] { RunsOrdner, Papierkorb, QuestOrdner, Path.GetDirectoryName(MatchDatei) })
                 if (Directory.Exists(o))
                     foreach (string d in Directory.GetFiles(o, "*" + Neu)) File.Delete(d);
         }
 
-        private string Kopieren()
+        private string Kopieren(string zusatz)
         {
             Directory.CreateDirectory(RunsOrdner);
-            string ziel = FreierName(RunsOrdner, Lesen(AktivDatei, true));
+            string ziel = FreierName(RunsOrdner, Lesen(AktivDatei, true), zusatz);
             Uebertragen(AktivDatei, ziel);
             return ziel;
         }
 
-        private static string FreierName(string ordner, Lauf l)
+        private static string FreierName(string ordner, Lauf l, string zusatz = "")
         {
-            string basis = "Run_" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "_" + (l.Lesbar ? l.Koenig + "_Jahr" + l.Jahr : "unlesbar");
+            return FreierName(ordner, "Run_", l.Lesbar ? l.Koenig + "_Jahr" + l.Jahr : "unlesbar", zusatz);
+        }
+
+        private static string FreierName(string ordner, string art, string inhalt, string zusatz = "")
+        {
+            string basis = art + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "_" + inhalt;
             foreach (char c in Path.GetInvalidFileNameChars()) basis = basis.Replace(c, '-');
-            string p = Path.Combine(ordner, basis + ".json");
-            for (int i = 2; File.Exists(p); i++) p = Path.Combine(ordner, basis + "_" + i + ".json");
+            string p = Path.Combine(ordner, basis + zusatz + ".json");
+            for (int i = 2; File.Exists(p); i++) p = Path.Combine(ordner, basis + "_" + i + zusatz + ".json");
             return p;
         }
 

@@ -1,153 +1,216 @@
 1	Ablage.cs	Runs
-2	Ablage.cs	GameSnapshot.json
-3	Ablage.cs	GameSnapshot.backup.json
-4	Ablage.cs	.neu
-5	Ablage.cs	Papierkorb
-6	Ablage.cs	*.json
-7	Ablage.cs	.json
-8	Ablage.cs	.backup.json
-9	Ablage.cs	Doppelten Run entfernt, er ist schon der aktive: 
-10	Ablage.cs	Run geparkt: 
-11	Ablage.cs	Run nicht lesbar: 
-12	Ablage.cs	Run gewechselt: 
-13	Ablage.cs	 ist jetzt aktiv
-14	Ablage.cs	, der bisherige liegt in 
-15	Ablage.cs	Run gelöscht: 
-16	Ablage.cs	 (liegt noch im Papierkorb)
-17	Ablage.cs	Run_*.json
-18	Ablage.cs	Run_
-19	Ablage.cs	yyyyMMdd-HHmmss
-20	Ablage.cs	_Jahr
-21	Ablage.cs	unlesbar
-22	Ablage.cs	Kopie stimmt nicht mit dem Original überein: 
-23	AssemblyInfo.cs	9 Kings Parallele Runs
-24	Fenster.cs	Alle Runs
-25	Fenster.cs	Einzelspielermenü nicht gefunden.
-26	Fenster.cs	NineKingsRunsBtn
-27	Fenster.cs	Locali
-28	Fenster.cs	Translat
-29	Fenster.cs	Knopf im Einzelspielermenü eingefügt.
-30	Fenster.cs	Knopf im Einzelspielermenü nicht einfügbar: 
-31	Fenster.cs	All runs
-32	Fenster.cs	Knopf nicht beschriftet: 
-33	Fenster.cs	Alle Plätze sind belegt. Spiel einen Run zu Ende oder lösche einen, dann kannst du einen neuen starten.
-34	Fenster.cs	All slots are taken. Finish or delete a run to start a new one.
-35	Fenster.cs	Die Runs sind nicht lesbar: 
-36	Fenster.cs	The runs cannot be read: 
-37	Fenster.cs	Runs nicht lesbar: 
-38	Fenster.cs	Menü nicht gesperrt: 
-39	Fenster.cs	Run nicht ladbar: 
-40	Fenster.cs	Diese Spielversion kann den Run nicht laden. Er bleibt unverändert in der Liste. 
-41	Fenster.cs	This version of the game cannot load the run. It stays in the list unchanged. 
-42	Fenster.cs	Wechsel nicht möglich: 
-43	Fenster.cs	Der Wechsel hat nicht geklappt: 
-44	Fenster.cs	Switching failed: 
-45	Fenster.cs	Löschen nicht möglich: 
-46	Fenster.cs	Löschen hat nicht geklappt: 
-47	Fenster.cs	Deleting failed: 
-48	Fenster.cs	Liste nicht anzeigbar: 
-49	Fenster.cs	Deine Runs
-50	Fenster.cs	Your runs
-51	Fenster.cs	Noch keine Runs vorhanden.
-52	Fenster.cs	No runs yet.
-53	Fenster.cs	Startest du einen neuen Run, bleibt der aktive in dieser Liste erhalten.
-54	Fenster.cs	When you start a new run, the active one stays in this list.
-55	Fenster.cs	Neuer Run
-56	Fenster.cs	New run
-57	Fenster.cs	Zurück
-58	Fenster.cs	Back
-59	Fenster.cs	Jahr 
-60	Fenster.cs	year 
-61	Fenster.cs	Nicht lesbarer Spielstand
-62	Fenster.cs	Unreadable save
-63	Fenster.cs	aktiv
-64	Fenster.cs	active
-65	Fenster.cs	Gegner: 
-66	Fenster.cs	Enemies: 
-67	Fenster.cs	Gespeichert 
-68	Fenster.cs	Saved 
-69	Fenster.cs	dd.MM.yyyy, HH:mm
-70	Fenster.cs	yyyy-MM-dd, HH:mm
-71	Fenster.cs	Wirklich löschen
-72	Fenster.cs	Really delete
-73	Fenster.cs	Behalten
-74	Fenster.cs	Keep
-75	Fenster.cs	Fortsetzen
-76	Fenster.cs	Continue
-77	Fenster.cs	Löschen
-78	Fenster.cs	Delete
-79	Fenster.cs	Leben
-80	Fenster.cs	life
-81	Fenster.cs	lives
-82	Fenster.cs	Spielzeit 
-83	Fenster.cs	played 
-84	Fenster.cs	Spielschrift nicht gefunden: 
-85	Fenster.cs	KingOf
-86	Fenster.cs	Nothing
-87	Fenster.cs	des
-88	Fenster.cs	Nichts
-89	Fenster.cs	Spells
-90	Fenster.cs	der
-91	Fenster.cs	Zauber
-92	Fenster.cs	Blood
-93	Fenster.cs	Blutes
-94	Fenster.cs	Greed
-95	Fenster.cs	Gier
-96	Fenster.cs	Progress
-97	Fenster.cs	Fortschritts
-98	Fenster.cs	Stone
-99	Fenster.cs	Steins
-100	Fenster.cs	Nomads
-101	Fenster.cs	Nomaden
-102	Fenster.cs	Nature
-103	Fenster.cs	Natur
-104	Fenster.cs	Time
-105	Fenster.cs	Zeit
-106	Fenster.cs	Blut
-107	Fenster.cs	Fortschritt
-108	Fenster.cs	Stein
-109	Fenster.cs	König 
-110	Fenster.cs	King of 
-111	Fenster.cs	Difficulty_
-112	Fenster.cs	Bild für 
-113	Fenster.cs	 nicht lesbar: 
-114	Lauf.cs	Difficulty_KingII
-115	Lauf.cs	\"Areas\"
-116	Lauf.cs	Seed
-117	Lauf.cs	WaveNumber
-118	Lauf.cs	PlayerLifes
-119	Lauf.cs	UnscaledTimeInGame
-120	Lauf.cs	Version
-121	Lauf.cs	PlayerKing
-122	Lauf.cs	Difficulty
-123	Lauf.cs	\"EnemyKings\"\\s*:\\s*\\[([^\\]]*)\\]
-124	Lauf.cs	\"\\s*:\\s*(-?[0-9][0-9.eE+-]*)
-125	Plugin.cs	nils.ninekings.runs
-126	Plugin.cs	Geparkte Runs liegen in 
-127	Plugin.cs	Allgemein
-128	Plugin.cs	HoechstzahlRuns
-129	Plugin.cs	Wie viele Runs gleichzeitig laufen dürfen, der aktive mitgezählt.
-130	Plugin.cs	GeloeschteBehalten
-131	Plugin.cs	Wie viele gelöschte Runs im Unterordner 'Runs\\Papierkorb' des Spielstand-Ordners aufgehoben werden. 0 = keine.
-132	Plugin.cs	Anzeige
-133	Plugin.cs	Awake
-134	Plugin.cs	DeleteSnapshot
-135	Plugin.cs	ClearSnapshot
-136	Plugin.cs	InvalidSnapshotWarningConfirmBtn_Click
-137	Plugin.cs	HasSnapshotToContinue
-138	Plugin.cs	SingleplayerBtn_Click
-139	Plugin.cs	NewRunButton_Click
-140	Plugin.cs	OnEnable
-141	Plugin.cs	Menü nicht erweiterbar (andere Spielversion?). Die Mod ist aus. 
-142	Plugin.cs	 geladen. Bis zu 
-143	Plugin.cs	 Runs gleichzeitig.
-144	Plugin.cs	Der bisherige Run konnte nicht geparkt werden: 
-145	Plugin.cs	Spielstand passt nicht
-146	Plugin.cs	Der Run bleibt als aktiver Run liegen, Parken nicht möglich: 
-147	Plugin.cs	Geparkte Runs nicht lesbar: 
-148	Plugin.cs	Anzahl der Runs nicht ermittelbar: 
-149	Schrift.cs	Schriftgroesse
-150	Schrift.cs	Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. 
-151	Schrift.cs	Lässt sich im Spiel mit den Schaltern A− und A+ ändern.
-152	Spielsprache.cs	German
-153	Spielsprache.cs	Deutsch
+2	Ablage.cs	Runs\Mehrspieler
+3	Ablage.cs	Runs\Quests
+4	Ablage.cs	GameSnapshot.json
+5	Ablage.cs	GameSnapshot.backup.json
+6	Ablage.cs	.neu
+7	Ablage.cs	_vorMehrspieler
+8	Ablage.cs	Papierkorb
+9	Ablage.cs	Quests
+10	Ablage.cs	Mehrspieler
+11	Ablage.cs	Offenes-Match.json
+12	Ablage.cs	*.json
+13	Ablage.cs	.json
+14	Ablage.cs	.backup.json
+15	Ablage.cs	Doppelten Run entfernt, er ist schon der aktive: 
+16	Ablage.cs	Unterbrochenes Match liegt wieder für den Mehrspieler bereit.
+17	Ablage.cs	Unterbrochenes Mehrspieler-Match beiseitegelegt.
+18	Ablage.cs	Quest_
+19	Ablage.cs	Quest-Stand unvollständig geschrieben.
+20	Ablage.cs	.anfang
+21	Ablage.cs	Quest beendet, Stand entfernt: 
+22	Ablage.cs	Run geparkt: 
+23	Ablage.cs	Run nicht lesbar: 
+24	Ablage.cs	Run gewechselt: 
+25	Ablage.cs	 ist jetzt aktiv
+26	Ablage.cs	, der bisherige liegt in 
+27	Ablage.cs	Run gelöscht: 
+28	Ablage.cs	 (liegt noch im Papierkorb)
+29	Ablage.cs	Run_*.json
+30	Ablage.cs	Run_
+31	Ablage.cs	_Jahr
+32	Ablage.cs	unlesbar
+33	Ablage.cs	yyyyMMdd-HHmmss
+34	Ablage.cs	Kopie stimmt nicht mit dem Original überein: 
+35	AssemblyInfo.cs	9 Kings Parallele Runs
+36	Fenster.cs	Einzelspielermenü nicht gefunden.
+37	Fenster.cs	NineKingsRunsBtn
+38	Fenster.cs	Knopf im Einzelspielermenü eingefügt.
+39	Fenster.cs	Knopf im Einzelspielermenü nicht einfügbar: 
+40	Fenster.cs	Locali
+41	Fenster.cs	Translat
+42	Fenster.cs	Alle Runs
+43	Fenster.cs	All runs
+44	Fenster.cs	Laufende Quests
+45	Fenster.cs	Quests in progress
+46	Fenster.cs	Knopf nicht beschriftet: 
+47	Fenster.cs	NineKingsQuestsBtn
+48	Fenster.cs	Image
+49	Fenster.cs	Knopf auf der Questkarte eingefügt.
+50	Fenster.cs	Knopf auf der Questkarte nicht einfügbar: 
+51	Fenster.cs	Alle Plätze sind belegt. Spiel eine Quest zu Ende oder lösche eine, dann kannst du eine neue starten.
+52	Fenster.cs	All slots are taken. Finish or delete a quest to start a new one.
+53	Fenster.cs	Alle Plätze sind belegt. Spiel einen Run zu Ende oder lösche einen, dann kannst du einen neuen starten.
+54	Fenster.cs	All slots are taken. Finish or delete a run to start a new one.
+55	Fenster.cs	Die Runs sind nicht lesbar: 
+56	Fenster.cs	The runs cannot be read: 
+57	Fenster.cs	Runs nicht lesbar: 
+58	Fenster.cs	Menü nicht gesperrt: 
+59	Fenster.cs	Questkarte nicht freigegeben: 
+60	Fenster.cs	Run nicht ladbar: 
+61	Fenster.cs	Diese Spielversion kann den Run nicht laden. Er bleibt unverändert in der Liste. 
+62	Fenster.cs	This version of the game cannot load the run. It stays in the list unchanged. 
+63	Fenster.cs	Wechsel nicht möglich: 
+64	Fenster.cs	Der Wechsel hat nicht geklappt: 
+65	Fenster.cs	Switching failed: 
+66	Fenster.cs	Quest nicht ladbar: 
+67	Fenster.cs	Diese Spielversion kann die Quest nicht laden. Sie bleibt unverändert in der Liste. 
+68	Fenster.cs	This version of the game cannot load the quest. It stays in the list unchanged. 
+69	Fenster.cs	Quest nicht fortsetzbar: 
+70	Fenster.cs	Das Laden hat nicht geklappt: 
+71	Fenster.cs	Loading failed: 
+72	Fenster.cs	Löschen nicht möglich: 
+73	Fenster.cs	Löschen hat nicht geklappt: 
+74	Fenster.cs	Deleting failed: 
+75	Fenster.cs	Liste nicht anzeigbar: 
+76	Fenster.cs	Deine Runs
+77	Fenster.cs	Your runs
+78	Fenster.cs	Noch keine Quest gespeichert.
+79	Fenster.cs	No quests saved yet.
+80	Fenster.cs	Noch keine Runs vorhanden.
+81	Fenster.cs	No runs yet.
+82	Fenster.cs	Quests speichern ab jetzt nach jedem Jahr. Eine neue startest du auf der Karte.
+83	Fenster.cs	Quests are now saved after every year. Start a new one on the map.
+84	Fenster.cs	Startest du einen neuen Run, bleibt der aktive in dieser Liste erhalten.
+85	Fenster.cs	When you start a new run, the active one stays in this list.
+86	Fenster.cs	Neuer Run
+87	Fenster.cs	New run
+88	Fenster.cs	Zurück
+89	Fenster.cs	Back
+90	Fenster.cs	Jahr 
+91	Fenster.cs	year 
+92	Fenster.cs	Nicht lesbarer Spielstand
+93	Fenster.cs	Unreadable save
+94	Fenster.cs	aktiv
+95	Fenster.cs	active
+96	Fenster.cs	Gegner: 
+97	Fenster.cs	Enemies: 
+98	Fenster.cs	Gespeichert 
+99	Fenster.cs	Saved 
+100	Fenster.cs	dd.MM.yyyy, HH:mm
+101	Fenster.cs	yyyy-MM-dd, HH:mm
+102	Fenster.cs	Wirklich löschen
+103	Fenster.cs	Really delete
+104	Fenster.cs	Behalten
+105	Fenster.cs	Keep
+106	Fenster.cs	Fortsetzen
+107	Fenster.cs	Continue
+108	Fenster.cs	Löschen
+109	Fenster.cs	Delete
+110	Fenster.cs	Leben
+111	Fenster.cs	life
+112	Fenster.cs	lives
+113	Fenster.cs	Spielzeit 
+114	Fenster.cs	played 
+115	Fenster.cs	Spielschrift nicht gefunden: 
+116	Fenster.cs	KingOf
+117	Fenster.cs	Nothing
+118	Fenster.cs	des
+119	Fenster.cs	Nichts
+120	Fenster.cs	Spells
+121	Fenster.cs	der
+122	Fenster.cs	Zauber
+123	Fenster.cs	Blood
+124	Fenster.cs	Blutes
+125	Fenster.cs	Greed
+126	Fenster.cs	Gier
+127	Fenster.cs	Progress
+128	Fenster.cs	Fortschritts
+129	Fenster.cs	Stone
+130	Fenster.cs	Steins
+131	Fenster.cs	Nomads
+132	Fenster.cs	Nomaden
+133	Fenster.cs	Nature
+134	Fenster.cs	Natur
+135	Fenster.cs	Time
+136	Fenster.cs	Zeit
+137	Fenster.cs	Blut
+138	Fenster.cs	Fortschritt
+139	Fenster.cs	Stein
+140	Fenster.cs	König 
+141	Fenster.cs	King of 
+142	Fenster.cs	Difficulty_
+143	Fenster.cs	Bild für 
+144	Fenster.cs	 nicht lesbar: 
+145	Lauf.cs	Difficulty_KingII
+146	Lauf.cs	Challenge_Landfill
+147	Lauf.cs	\"Areas\"
+148	Lauf.cs	Seed
+149	Lauf.cs	WaveNumber
+150	Lauf.cs	PlayerLifes
+151	Lauf.cs	UnscaledTimeInGame
+152	Lauf.cs	IsMultiplayer
+153	Lauf.cs	IsDailyChallenge
+154	Lauf.cs	ChallengeDifficulty
+155	Lauf.cs	ChallengeNameTerm
+156	Lauf.cs	Version
+157	Lauf.cs	PlayerKing
+158	Lauf.cs	Difficulty
+159	Lauf.cs	\"EnemyKings\"\\s*:\\s*\\[([^\\]]*)\\]
+160	Lauf.cs	\"\\s*:\\s*true
+161	Lauf.cs	\"\\s*:\\s*(-?[0-9][0-9.eE+-]*)
+162	Plugin.cs	nils.ninekings.runs
+163	Plugin.cs	Geparkte Runs liegen in 
+164	Plugin.cs	Allgemein
+165	Plugin.cs	HoechstzahlRuns
+166	Plugin.cs	Wie viele Runs gleichzeitig laufen dürfen, der aktive mitgezählt.
+167	Plugin.cs	GeloeschteBehalten
+168	Plugin.cs	Wie viele gelöschte Runs im Unterordner 'Runs\\Papierkorb' des Spielstand-Ordners aufgehoben werden. 0 = keine.
+169	Plugin.cs	Anzeige
+170	Plugin.cs	Awake
+171	Plugin.cs	DeleteSnapshot
+172	Plugin.cs	ClearSnapshot
+173	Plugin.cs	InvalidSnapshotWarningConfirmBtn_Click
+174	Plugin.cs	HasSnapshotToContinue
+175	Plugin.cs	SingleplayerBtn_Click
+176	Plugin.cs	NewRunButton_Click
+177	Plugin.cs	OnEnable
+178	Plugin.cs	YesBtn_Click
+179	Plugin.cs	Menü nicht erweiterbar (andere Spielversion?). Die Mod ist aus. 
+180	Plugin.cs	 geladen. Bis zu 
+181	Plugin.cs	 Runs gleichzeitig.
+182	Plugin.cs	SaveSnapshot
+183	Plugin.cs	GameplayStatistics.SaveSnapshot
+184	Plugin.cs	Der bisherige Run konnte nicht geparkt werden: 
+185	Plugin.cs	Nicht gespeichert, damit der andere Run in der Datei erhalten bleibt: 
+186	Plugin.cs	Spielstand passt nicht
+187	Plugin.cs	Match abgeschlossen, der aktive Run bleibt erhalten.
+188	Plugin.cs	Spielstand nicht lesbar, er wird nicht gelöscht: 
+189	Plugin.cs	Der Run bleibt als aktiver Run liegen, Parken nicht möglich: 
+190	Plugin.cs	Unterbrochenes Match nicht bereitgestellt: 
+191	Plugin.cs	Der Run von vor dem Match bleibt geparkt: 
+192	Plugin.cs	Geparkte Runs nicht lesbar: 
+193	Plugin.cs	Anzahl der Runs nicht ermittelbar: 
+194	Quests.cs	.quests
+195	Quests.cs	OnCompleteGame
+196	Quests.cs	Wave.OnCompleteGame
+197	Quests.cs	RetryChallengBtn_Click
+198	Quests.cs	PlayBtn_Click
+199	Quests.cs	PlayButton_Click
+200	Quests.cs	Quests lassen sich nicht speichern (andere Spielversion?). Die übrigen Funktionen laufen weiter. 
+201	Quests.cs	Quest nicht gespeichert: 
+202	Quests.cs	Stand der beendeten Quest nicht entfernt: 
+203	Quests.cs	Speichern und beenden
+204	Quests.cs	Pausemenü nicht erweitert: 
+205	Quests.cs	Anzahl der Quests nicht ermittelbar: 
+206	Quests.cs	Gameplay
+207	Quests.cs	Wave.LoadGame
+208	Quests.cs	Questkarte nicht aktualisiert: 
+209	Quests.cs	Quest fortgesetzt: 
+210	Quests.cs	Tägliche Quest
+211	Quests.cs	Daily quest
+212	Schrift.cs	Schriftgroesse
+213	Schrift.cs	Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. 
+214	Schrift.cs	Lässt sich im Spiel mit den Schaltern A− und A+ ändern.
+215	Spielsprache.cs	German
+216	Spielsprache.cs	Deutsch

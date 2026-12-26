@@ -1,10 +1,10 @@
-# 9 Kings Parallele Runs (`NineKingsRuns.dll`, 1.0.1)
+# 9 Kings Parallele Runs (`NineKingsRuns.dll`, 1.1.1)
 
 Bis zu fünf Runs gleichzeitig. Startest du einen neuen Run, bleibt der laufende erhalten.
 
 ## Bedienung
 
-Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Durchlauf“ steht der Knopf **Alle Runs (2/5)**. Er öffnet eine Liste mit König, Jahr, Schwierigkeit, Leben, Spielzeit, Gegnern und Speicherzeit.
+Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Durchlauf“ steht der Knopf **Alle Runs (2/5)**. Hinter „Neuer Durchlauf“ steht dieselbe Zahl der belegten Plätze. „Alle Runs“ öffnet eine Liste mit König, Jahr, Schwierigkeit, Leben, Spielzeit, Gegnern und Speicherzeit.
 
 - **Fortsetzen** lädt den gewählten Run. Der bisher aktive wird geparkt.
 - **Neuer Run** führt wie gewohnt zur Königswahl. Geparkt wird der laufende Run erst, wenn der neue wirklich beginnt. Brichst du die Königswahl ab, ändert sich nichts.
@@ -14,7 +14,19 @@ Im Hauptmenü auf **Einzelspieler**. Unter „Neuer Durchlauf“ steht der Knopf
 - Das Spiel verwirft normalerweise einen Run, den es nicht laden kann, sobald du die Warnung bestätigst. Mit der Mod bleibt er in der Liste.
 - **A−** und **A+** ändern die Schriftgröße, Esc schließt die Liste.
 
-Quests, Herausforderungen und der Mehrspieler haben keine Einträge in der Liste.
+## Quests
+
+Ohne Mod speichert das Spiel Quests nicht: Wer aufhört, verliert sie. Mit der Mod wird eine Quest wie ein normaler Run nach jedem Jahr gespeichert, und bis zu fünf Quests laufen nebeneinander, zusätzlich zu den fünf Runs.
+
+- Auf der Questkarte öffnet der Knopf **Laufende Quests (2/5)** die Liste zum Fortsetzen und Löschen. Auch tägliche Quests stehen dort.
+- Im Pausemenü einer Quest gibt es ab Jahr 2 **Speichern und beenden**.
+- Gewonnene, verlorene, aufgegebene und neu gestartete Quests verschwinden aus der Liste. Spielst du nach dem Sieg weiter, erscheint die Quest beim nächsten Speichern wieder.
+
+## Mehrspieler
+
+Ein Match benutzt dieselbe Datei wie der Einzelspieler. Ohne Mod löscht der Start eines Matches den laufenden Run. Mit der Mod wird er geparkt und ist wieder der aktive Run, sobald du ins Hauptmenü zurückkehrst.
+
+Mehrere Matches nebeneinander gibt es nicht: Das Spiel kann ein unterbrochenes Match nicht fortsetzen. Es beendet es beim nächsten Öffnen des Mehrspielers, ein Ranglisten-Match zählt dann als abgebrochen. Daran ändert die Mod nichts.
 
 ## Wo die Runs liegen
 
@@ -24,6 +36,8 @@ Im Spielstand-Ordner `C:\Users\<Name>\AppData\LocalLow\SadSocket\9Kings`:
 |---|---|
 | `GameSnapshot.json` | der aktive Run, wie im Spiel ohne Mod |
 | `Runs\*.json` | die geparkten Runs, jeder ein vollständiger Spielstand |
+| `Runs\Quests` | die laufenden Quests |
+| `Runs\Mehrspieler` | ein unterbrochenes Match, bis das Spiel es abrechnet |
 | `9KingsSettings.json` | Fortschritt, Freischaltungen und Einstellungen, für alle Runs gemeinsam |
 
 Den aktiven Run lädt das Spiel auch ohne die Mod. Nimmst du sie heraus, bleiben die geparkten Runs im Ordner liegen. Hat eine Version im Launcher einen eigenen Spielstand, gilt deren Ordner, zum Beispiel `9Kings Demo`.
@@ -40,7 +54,7 @@ Den aktiven Run lädt das Spiel auch ohne die Mod. Nimmst du sie heraus, bleiben
 2. Auf dem alten PC `Win + R` drücken, `%USERPROFILE%\AppData\LocalLow\SadSocket\9Kings` eingeben und Enter drücken.
 3. `GameSnapshot.json` und den Ordner `Runs` auf einen USB-Stick oder in einen Cloud-Ordner kopieren.
 4. Auf dem neuen PC denselben Ordner öffnen. Gibt es den Unterordner `Runs` noch nicht, lege ihn an.
-5. Den Inhalt des mitgebrachten Ordners `Runs` in den Ordner `Runs` kopieren.
+5. Den Inhalt des mitgebrachten Ordners `Runs` samt Unterordner `Quests` in den Ordner `Runs` kopieren.
 6. Die mitgebrachte `GameSnapshot.json` ebenfalls **in den Ordner `Runs`** kopieren, am besten umbenannt, zum Beispiel in `Vom alten PC.json`. So überschreibt sie dort keinen laufenden Run.
 7. Spiel starten, **Einzelspieler**, **Alle Runs**. Alle übertragenen Runs stehen in der Liste.
 
@@ -52,18 +66,18 @@ Zwischen zwei Versionen auf demselben PC überträgt der Launcher alles mit „S
 
 ## Zusammen mit den anderen Mods
 
-- **Spielstand-Sicherung** ab 1.4.0 behält fünf Sicherungen je laufendem Run. Ältere Versionen behalten fünf für alle zusammen.
+- **Spielstand-Sicherung** ab 1.4.0 behält fünf Sicherungen je laufendem Run. Ältere Versionen behalten fünf für alle zusammen. Ab 1.4.1 überspringt sie Mehrspieler-Matches.
 - **Launcher:** Stellst du die Sicherung eines anderen Runs wieder her, wird der laufende geparkt.
 - **Spielstand-Schutz** und **Kartenverlauf** unterscheiden die Runs selbst.
 
 ## Installation
 
-`NineKingsRuns.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log steht dann `9 Kings Parallele Runs 1.0.1 geladen.`
+`NineKingsRuns.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log steht dann `9 Kings Parallele Runs 1.1.1 geladen.`
 
 ## Einstellungen
 
 Datei `BepInEx\config\nils.ninekings.runs.cfg`:
 
-- `HoechstzahlRuns`: wie viele Runs gleichzeitig laufen dürfen, Standard `5`, höchstens `20`
+- `HoechstzahlRuns`: wie viele Runs und wie viele Quests jeweils gleichzeitig laufen dürfen, Standard `5`, höchstens `20`
 - `GeloeschteBehalten`: wie viele gelöschte Runs im Papierkorb bleiben, Standard `5`, `0` = keine
 - `Schriftgroesse`: Schriftgröße der Liste, Standard `1`

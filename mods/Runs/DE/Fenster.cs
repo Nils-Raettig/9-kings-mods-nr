@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
+using Challenges;
 using Core;
 using Core.Entities;
 using Difficulty;
@@ -28,14 +30,18 @@ namespace NineKingsRuns
         private void OnGUI() { Liste.OnGUI(); }
     }
 
-    /// <summary>Der Knopf "Alle Runs" im Einzelspielermenü und die Liste, die er öffnet.</summary>
+    /// <summary>Die Knöpfe im Einzelspielermenü und auf der Questkarte und die Liste, die sie öffnen.</summary>
     internal sealed class Fenster
     {
         private const float Zeilenhoehe = 104f;
 
         private static MainMenuUI_Main.SingleplayerPanel _panel;
-        private static GameObject _knopf;
-        private static bool _knopfFehler, _offen;
+        private static ChallengeUI_NavigationUI _karte;
+        private static GameObject _knopf, _questKnopf;
+        private static bool _knopfFehler, _questKnopfFehler, _offen;
+        private static bool _quests;          // Die Liste zeigt Quests statt Runs.
+        private static bool _karteFrei, _karteBeweglich;
+        private static int _karteFreigeben = -1;
         private static List<Lauf> _laeufe = new List<Lauf>();
         private static string _meldung = "";
         private static Lauf _nachfrage;       // zum Löschen angeklickt, wartet auf die Bestätigung
@@ -76,19 +82,7 @@ namespace NineKingsRuns
             {
                 Button vorlage = _panel.newRunBtn;
                 if (vorlage == null) return;
-                GameObject go = UnityEngine.Object.Instantiate(vorlage.gameObject, vorlage.transform.parent);
-                go.name = "NineKingsRunsBtn";
-                // Übersetzungs-Komponenten entfernen, sonst überschreiben sie die Beschriftung.
-                foreach (Component c in go.GetComponentsInChildren<Component>(true))
-                {
-                    if (c == null) continue;
-                    string typ = c.GetIl2CppType().Name;
-                    if (typ.IndexOf("Locali", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                        typ.IndexOf("Translat", StringComparison.OrdinalIgnoreCase) >= 0) UnityEngine.Object.Destroy(c);
-                }
-                var knopf = go.GetComponent<Button>();
-                knopf.onClick = new Button.ButtonClickedEvent();
-                knopf.onClick.AddListener((UnityAction)new Action(() => Oeffnen(voll: false)));
+                GameObject go = Kopie(vorlage, "NineKingsRunsBtn", () => Oeffnen(voll: false, quests: false));
                 go.transform.SetSiblingIndex(vorlage.transform.GetSiblingIndex() + 1);
                 go.SetActive(true);
                 _knopf = go;
@@ -101,24 +95,112 @@ namespace NineKingsRuns
             }
         }
 
+        private static GameObject Kopie(Button vorlage, string name, Action tun)
+        {
+            GameObject go = UnityEngine.Object.Instantiate(vorlage.gameObject, vorlage.transform.parent);
+            go.name = name;
+            // Übersetzungs-Komponenten entfernen, sonst überschreiben sie die Beschriftung.
+            foreach (Component c in go.GetComponentsInChildren<Component>(true))
+            {
+                if (c == null) continue;
+                string typ = c.GetIl2CppType().Name;
+                if (typ.IndexOf("Locali", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    typ.IndexOf("Translat", StringComparison.OrdinalIgnoreCase) >= 0) UnityEngine.Object.Destroy(c);
+            }
+            var knopf = go.GetComponent<Button>();
+            knopf.onClick = new Button.ButtonClickedEvent();
+            knopf.onClick.AddListener((UnityAction)tun);
+            return go;
+        }
+
         internal static void KnopfAuffrischen()
         {
-            if (_knopf == null) return;
             try
             {
-                string text = T("Alle Runs", "All runs") + " (" + Plugin.Ablage.Alle().Count + "/" + Plugin.Hoechstzahl.Value + ")";
-                foreach (TMP_Text t in _knopf.GetComponentsInChildren<TMP_Text>(true)) if (t != null && t.text != text) t.text = text;
+                if (_knopf != null)
+                {
+                    int runs = Plugin.Ablage.Alle().Count;
+                    Beschriften(_knopf, T("Alle Runs", "All runs"), runs);
+                    if (_panel != null && _panel.newRunBtn != null) BelegungAnhaengen(_panel.newRunBtn.gameObject, runs);
+                }
+                if (_questKnopf != null) Beschriften(_questKnopf, T("Laufende Quests", "Quests in progress"), Plugin.Ablage.Quests().Count);
             }
             catch (Exception e) { Plugin.Logger.LogWarning("Knopf nicht beschriftet: " + e.Message); }
         }
 
+        private static void Beschriften(GameObject knopf, string name, int anzahl)
+        {
+            string text = name + Belegung(anzahl);
+            foreach (TMP_Text t in knopf.GetComponentsInChildren<TMP_Text>(true)) if (t != null && t.text != text) t.text = text;
+        }
+
+        private static string Belegung(int anzahl) { return " (" + anzahl + "/" + Plugin.Hoechstzahl.Value + ")"; }
+
+        /// <summary>Hängt die Zahl an die Beschriftung des Spiels an, damit sie in jeder Sprache stimmt. Eine frühere Zahl wird ersetzt.</summary>
+        private static void BelegungAnhaengen(GameObject knopf, int anzahl)
+        {
+            foreach (TMP_Text t in knopf.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (t == null || string.IsNullOrWhiteSpace(t.text)) continue;
+                string text = Regex.Replace(t.text, @"\s*\(\d+/\d+\)$", "") + Belegung(anzahl);
+                if (t.text == text) continue;
+                t.enableWordWrapping = false; // Der Knopf ist schmaler als der längere Text, rechts daneben ist Platz.
+                t.text = text;
+            }
+        }
+
+        // ------------------------------------------------------------------ Knopf auf der Questkarte
+
+        internal static void KarteOffen(ChallengeUI_NavigationUI karte)
+        {
+            _karte = karte;
+            if (_questKnopf == null && !_questKnopfFehler)
+            {
+                try
+                {
+                    // Kopie des Zurück-Knopfs oben links, rechts daneben und breiter.
+                    Button vorlage = karte._backBtn;
+                    GameObject go = Kopie(vorlage, "NineKingsQuestsBtn", () => Oeffnen(voll: false, quests: true));
+                    var alt = vorlage.GetComponent<RectTransform>();
+                    var neu = go.GetComponent<RectTransform>();
+                    float breite = alt.sizeDelta.x * 2f;
+                    neu.sizeDelta = new Vector2(breite, alt.sizeDelta.y);
+                    neu.anchoredPosition = alt.anchoredPosition + new Vector2((alt.sizeDelta.x + breite) / 2f + 20f, 0f);
+                    // Das Pfeilbild des Zurück-Knopfs gehört nicht dazu.
+                    Transform bild = go.transform.Find("Image");
+                    if (bild != null) bild.gameObject.SetActive(false);
+                    foreach (TMP_Text t in go.GetComponentsInChildren<TMP_Text>(true))
+                    {
+                        t.enableWordWrapping = false;
+                        t.enableAutoSizing = true;
+                        t.fontSizeMax = t.fontSize;
+                        t.fontSizeMin = t.fontSize * 0.5f;
+                    }
+                    go.SetActive(true);
+                    _questKnopf = go;
+                    Plugin.Logger.LogInfo("Knopf auf der Questkarte eingefügt.");
+                }
+                catch (Exception e)
+                {
+                    _questKnopfFehler = true;
+                    Plugin.Logger.LogError("Knopf auf der Questkarte nicht einfügbar: " + e);
+                }
+            }
+            KnopfAuffrischen();
+        }
+
         // ------------------------------------------------------------------ Öffnen, schließen, bedienen
 
-        internal static void Oeffnen(bool voll)
+        internal static void Oeffnen(bool voll, bool quests = false)
         {
+            if (_offen) return;
+            _quests = quests;
             _nachfrage = null;
             _rollen = 0f;
-            _meldung = voll
+            _meldung = voll && quests
+                ? T("Alle Plätze sind belegt. Spiel eine Quest zu Ende oder lösche eine, dann kannst du eine neue starten.",
+                    "All slots are taken. Finish or delete a quest to start a new one.")
+                : voll
                 ? T("Alle Plätze sind belegt. Spiel einen Run zu Ende oder lösche einen, dann kannst du einen neuen starten.",
                     "All slots are taken. Finish or delete a run to start a new one.")
                 : "";
@@ -137,7 +219,7 @@ namespace NineKingsRuns
 
         private static void Einlesen()
         {
-            try { _laeufe = Plugin.Ablage.Alle(); }
+            try { _laeufe = _quests ? Plugin.Ablage.Quests() : Plugin.Ablage.Alle(); }
             catch (Exception e)
             {
                 _laeufe = new List<Lauf>();
@@ -151,6 +233,7 @@ namespace NineKingsRuns
         {
             try
             {
+                if (_quests) { KarteSperren(an); return; }
                 if (_panel == null) return;
                 if (_panel._canvasGroup != null) _panel._canvasGroup.blocksRaycasts = !an;
                 CanvasGroup menue = _panel.controller == null ? null : _panel.controller._canvasGroup;
@@ -159,14 +242,52 @@ namespace NineKingsRuns
             catch (Exception e) { Plugin.Logger.LogWarning("Menü nicht gesperrt: " + e.Message); }
         }
 
+        private static void KarteSperren(bool an)
+        {
+            ChallengeUI karte = ChallengeUI.Instance;
+            if (karte == null) return;
+            if (!an)
+            {
+                // Nicht sofort: Die Taste Esc, die diese Liste schließt, führt auf der Karte sonst gleich ins Hauptmenü.
+                _karteFreigeben = Time.frameCount + 2;
+                return;
+            }
+            if (_karteFreigeben < 0)
+            {
+                _karteFrei = karte.m_InteractionEnabled;
+                _karteBeweglich = karte.movementController._controlsEnabled;
+            }
+            _karteFreigeben = -1;
+            karte.EnableInteraction(false);
+        }
+
+        private static void KarteFreigeben()
+        {
+            _karteFreigeben = -1;
+            try
+            {
+                ChallengeUI karte = ChallengeUI.Instance;
+                if (karte == null) return;
+                karte.EnableInteraction(_karteFrei);
+                karte.movementController._controlsEnabled = _karteBeweglich;
+            }
+            catch (Exception e) { Plugin.Logger.LogWarning("Questkarte nicht freigegeben: " + e.Message); }
+        }
+
         private static bool MenueSichtbar()
         {
+            if (_quests)
+            {
+                try { return _karte != null && ChallengeUI.Instance != null; }
+                catch { return false; }
+            }
             try { return _panel != null && _panel.newRunBtn != null && _panel.newRunBtn.gameObject.activeInHierarchy; }
             catch { return false; }
         }
 
         internal void Update()
         {
+            if (_karteFreigeben >= 0 && Time.frameCount >= _karteFreigeben) KarteFreigeben();
             if (!_offen) return;
             if (!MenueSichtbar()) { Schliessen(); return; }
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -190,6 +311,7 @@ namespace NineKingsRuns
 
         private static void Weiterspielen(Lauf lauf)
         {
+            if (_quests) { QuestWeiterspielen(lauf); return; }
             try
             {
                 if (!lauf.Aktiv)
@@ -218,6 +340,28 @@ namespace NineKingsRuns
             }
         }
 
+        private static void QuestWeiterspielen(Lauf lauf)
+        {
+            try
+            {
+                string grund = Quests.Fortsetzen(lauf);
+                if (grund == null)
+                {
+                    // Die Karte bleibt gesperrt, das Spiel blendet gerade zum Kampffeld über.
+                    _offen = false;
+                    return;
+                }
+                Plugin.Logger.LogWarning("Quest nicht ladbar: " + Path.GetFileName(lauf.Datei) + ". " + grund);
+                _meldung = T("Diese Spielversion kann die Quest nicht laden. Sie bleibt unverändert in der Liste. ",
+                             "This version of the game cannot load the quest. It stays in the list unchanged. ") + grund;
+            }
+            catch (Exception e)
+            {
+                Plugin.Logger.LogError("Quest nicht fortsetzbar: " + e);
+                _meldung = T("Das Laden hat nicht geklappt: ", "Loading failed: ") + e.Message;
+            }
+        }
+
         private static void Loeschen(Lauf lauf)
         {
             _nachfrage = null;
@@ -225,7 +369,7 @@ namespace NineKingsRuns
             {
                 Plugin.Ablage.Loeschen(lauf);
                 _meldung = "";
-                _panel.RefreshSnapshotNavigation();
+                if (!_quests) _panel.RefreshSnapshotNavigation();
             }
             catch (Exception e)
             {
@@ -277,7 +421,7 @@ namespace NineKingsRuns
             _klicks.Add(new KeyValuePair<Rect, Action>(r, delegate { }));
 
             Schreiben(new Rect(r.x + rand, r.y + 14f * f, innen, 48f * f),
-                T("Deine Runs", "Your runs") + "  " + _laeufe.Count + " / " + Plugin.Hoechstzahl.Value, _titel, Rand);
+                (_quests ? T("Laufende Quests", "Quests in progress") : T("Deine Runs", "Your runs")) + "  " + _laeufe.Count + " / " + Plugin.Hoechstzahl.Value, _titel, Rand);
             var groesser = new Rect(r.xMax - rand - 44f * f, r.y + 20f * f, 44f * f, 36f * f);
             Knopf(groesser, "A+", Gedimmt, () => Schrift.Aendern(1));
             Knopf(new Rect(groesser.x - 52f * f, groesser.y, groesser.width, groesser.height), "A−", Gedimmt, () => Schrift.Aendern(-1));
@@ -287,7 +431,7 @@ namespace NineKingsRuns
             _rollen = Mathf.Min(_rollen, _maxRollen);
             var liste = new Rect(r.x + rand, r.y + kopf + hMeldung, innen, platz);
             if (_laeufe.Count == 0)
-                Schreiben(liste, T("Noch keine Runs vorhanden.", "No runs yet."), _mitte, Gedimmt);
+                Schreiben(liste, _quests ? T("Noch keine Quest gespeichert.", "No quests saved yet.") : T("Noch keine Runs vorhanden.", "No runs yet."), _mitte, Gedimmt);
             GUI.BeginGroup(liste);
             for (int i = 0; i < _laeufe.Count; i++)
             {
@@ -298,9 +442,11 @@ namespace NineKingsRuns
 
             float yFuss = r.yMax - fuss;
             Schreiben(new Rect(r.x + rand, yFuss + 6f * f, innen, 28f * f),
-                T("Startest du einen neuen Run, bleibt der aktive in dieser Liste erhalten.", "When you start a new run, the active one stays in this list."), _text, Gedimmt);
+                _quests
+                ? T("Quests speichern ab jetzt nach jedem Jahr. Eine neue startest du auf der Karte.", "Quests are now saved after every year. Start a new one on the map.")
+                : T("Startest du einen neuen Run, bleibt der aktive in dieser Liste erhalten.", "When you start a new run, the active one stays in this list."), _text, Gedimmt);
             float bKnopf = 230f * f, hKnopf = 48f * f, yKnopf = r.yMax - rand - hKnopf;
-            Knopf(new Rect(r.x + rand, yKnopf, bKnopf, hKnopf), T("Neuer Run", "New run"), Hell, NeuerRun);
+            if (!_quests) Knopf(new Rect(r.x + rand, yKnopf, bKnopf, hKnopf), T("Neuer Run", "New run") + Belegung(_laeufe.Count), Hell, NeuerRun);
             Knopf(new Rect(r.xMax - rand - bKnopf, yKnopf, bKnopf, hKnopf), T("Zurück", "Back"), Hell, Schliessen);
         }
 
@@ -320,7 +466,7 @@ namespace NineKingsRuns
 
             float knopfB = 170f * f, knopfH = 38f * f, knoepfe = 2f * knopfB + 10f * f;
             float textB = r.xMax - 14f * f - knoepfe - 14f * f - x;
-            string titel = l.Lesbar ? Koenigsname(l.Koenig) + ", " + T("Jahr ", "year ") + l.Jahr : T("Nicht lesbarer Spielstand", "Unreadable save");
+            string titel = l.Lesbar ? (_quests ? OhneTags(Quests.Name(l)) : Koenigsname(l.Koenig)) + ", " + T("Jahr ", "year ") + l.Jahr : T("Nicht lesbarer Spielstand", "Unreadable save");
             Schreiben(new Rect(x, r.y + 8f * f, textB, 32f * f), titel + (l.Aktiv ? "   (" + T("aktiv", "active") + ")" : ""), _name, l.Aktiv ? Rand : Hell);
             Schreiben(new Rect(x, r.y + 40f * f, textB, 24f * f), l.Lesbar ? Einzelheiten(l) : Path.GetFileName(l.Datei), _text, Hell);
             Schreiben(new Rect(x, r.y + 64f * f, textB, 24f * f),
@@ -344,6 +490,7 @@ namespace NineKingsRuns
         private static string Einzelheiten(Lauf l)
         {
             var teile = new List<string>();
+            if (_quests) teile.Add(Koenigsname(l.Koenig));
             string s = Schwierigkeit(l.Schwierigkeit);
             if (s.Length > 0) teile.Add(s);
             if (l.Leben >= 0) teile.Add(l.Leben + " " + (l.Leben == 1 ? T("Leben", "life") : T("Leben", "lives")));
@@ -418,7 +565,8 @@ namespace NineKingsRuns
             _schriftGesucht = true;
             try
             {
-                TMP_Text t = _panel.newRunBtn.GetComponentInChildren<TMP_Text>(true);
+                Button vorlage = _quests ? _karte._backBtn : _panel.newRunBtn;
+                TMP_Text t = vorlage.GetComponentInChildren<TMP_Text>(true);
                 if (t != null && t.font != null) _schriftart = t.font.sourceFontFile;
             }
             catch (Exception e) { Plugin.Logger.LogWarning("Spielschrift nicht gefunden: " + e.Message); }

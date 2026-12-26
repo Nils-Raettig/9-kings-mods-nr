@@ -13,7 +13,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.4.0")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.4.1")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -48,7 +48,7 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Save Backup 1.4.0 loaded. Keeping " + _anzahl.Value +
+                Log.LogInfo("9 Kings Save Backup 1.4.1 loaded. Keeping " + _anzahl.Value +
                             " backups per run in " + ZielOrdner());
             }
             catch (Exception ex)
@@ -106,6 +106,9 @@ namespace NineKingsSicherung
                         Log.LogWarning("Save read incompletely, backup skipped.");
                         return;
                     }
+
+                    // Mehrspieler-Matches lassen sich nicht fortsetzen und zählen nicht als Durchgang.
+                    if (Wert(inhalt, "\"IsMultiplayer\":") == "true") return;
 
                     string ziel = ZielOrdner();
                     Directory.CreateDirectory(ziel);
