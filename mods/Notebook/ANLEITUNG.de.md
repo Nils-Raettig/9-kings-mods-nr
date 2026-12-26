@@ -26,7 +26,7 @@ Es gibt zwei Wege, Leistung zu sparen:
 | Auflösungsskala | 0.7 | 1.0 (aus) | Das Spielfeld wird mit 70 % der Auflösung berechnet und per FSR hochgerechnet. Das spart rund die Hälfte der Pixel, also das meiste, was eine Onboard-Grafik bremst. |
 | Kantenglättung aus | an | aus | MSAA und Kamera-Kantenglättung aus. |
 | HDR aus | an | aus | Spart Speicherbandbreite. Leuchteffekte wirken evtl. etwas flacher. |
-| Partikel | 50 % | 100 % | Nur noch etwa jeder zweite Partikeleffekt (Blut, Explosionen, Funken) wird gezeichnet. Hilft vor allem in großen Kämpfen. |
+| Partikel | 50 % | 100 % | Nur noch etwa jeder zweite Partikeleffekt (Blut, Explosionen, Funken) wird gezeichnet. Die Flamme des Flammenturms bleibt immer sichtbar. Hilft vor allem in großen Kämpfen. |
 | Bildrate im Hintergrund | 15 | 0 (aus) | Spart Akku und Hitze, wenn das Fenster nicht vorne ist. |
 | Bildraten-Obergrenze | 60 | 0 (aus) | Ein Notebook, das nicht am Anschlag läuft, wird weniger heiß und drosselt seltener seinen Takt. |
 | Supersampling | – | aus | Nur einzeln: Auflösungsskala über 100 % (bis 200 %). Das Bild wird größer berechnet und verkleinert, Kanten und Details werden deutlich sauberer. Kostet viel Leistung, nur für starke Rechner. |
@@ -72,7 +72,7 @@ Datei `BepInEx\config\nils.ninekings.notebook.cfg` (entsteht beim ersten Start, 
 
 - Auflösungsskala, Hochskalierung, MSAA, HDR: direkt am aktiven `UniversalRenderPipelineAsset` (URP, Unity 6000.3). Wechselt das Asset, wird es neu erfasst.
 - Kameras: `UniversalAdditionalCameraData.renderPostProcessing` / `antialiasing`, `Camera.allowMSAA`.
-- Partikel: Die Setter für `maxParticles` und die Emissionsrate hat das Spiel beim Bauen weggekürzt (IL2CPP-Stripping). Deshalb blendet die Mod stattdessen den `ParticleSystemRenderer` ganzer Effekte aus. Welcher Effekt sichtbar bleibt, entscheidet ein fester Hash der Objekt-ID des obersten Partikelsystems. Gesucht wird alle 3 Sekunden mit `FindObjectsByType`, inaktive Pool-Objekte eingeschlossen.
+- Partikel: Die Setter für `maxParticles` und die Emissionsrate hat das Spiel beim Bauen weggekürzt (IL2CPP-Stripping). Deshalb blendet die Mod stattdessen den `ParticleSystemRenderer` ganzer Effekte aus. Welcher Effekt sichtbar bleibt, entscheidet ein fester Hash der Objekt-ID des obersten Partikelsystems; Effekte unter einem `FlameTower` werden nie ausgeblendet. Gesucht wird alle 3 Sekunden mit `FindObjectsByType`, inaktive Pool-Objekte eingeschlossen.
 - Unschärfe-Effekte: `Volume.sharedProfile.components`, Typen DepthOfField, MotionBlur, ChromaticAberration, FilmGrain, LensDistortion werden auf `active = false` gesetzt und beim Ausschalten zurückgesetzt.
 - Texturschärfe: `Texture.mipMapBias` aller geladenen `Texture2D` mit Mipmaps (alle ~12 s nach neuen gesucht), `QualitySettings.anisotropicFiltering = ForceEnable`, `Texture.SetGlobalAnisotropicFilteringLimits`.
 - Supersampling: `renderScale` bis 2.0; die FSR-Schärfe greift dabei nicht.
