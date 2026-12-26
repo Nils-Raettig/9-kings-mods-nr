@@ -353,3 +353,7 @@
 359	Plugin.cs	Farbe des Sternenfelds ab der Hälfte der Höchststufe und bei Karten ohne Stufengrenze.
 360	Plugin.cs	StufeMaximal
 361	Plugin.cs	Farbe des Sternenfelds, wenn die Höchststufe erreicht ist.
+362	Plugin.cs	AugensymbolBeimErweitern
+363	Plugin.cs	true = im Erweiterungsmodus (neue Felder freischalten) gibt es unten in der Mitte ein Augensymbol. Ein Klick darauf zeigt die normale Feldansicht und markiert belegte, freie und gesperrte Felder, ein weiterer Klick führt zurück zum Freischalten.
+364	Plugin.cs	Belegt
+365	Plugin.cs	Farbe der Unterlegung für belegte Felder, wenn man im Erweiterungsmodus auf das Augensymbol klickt.
