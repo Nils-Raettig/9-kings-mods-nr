@@ -108,3 +108,7 @@ Die Beschreibung im Tooltip wird ohne Schatten gezeichnet. Farbig hervorgehobene
 ## Beschreibung im Infokasten des Spiels (neu in 1.12.2)
 
 Die Textfläche für die Beschreibung unten in der Mitte ist jetzt immer so breit wie der freie Platz zwischen den Feldern. Vorher schrumpfte sie zusammen, sobald keine Beschreibung zu sehen war. Bleibt die Beschreibung einer ausgewählten Fähigkeit trotzdem leer, trägt die Mod sie nach und schreibt das ins Log (`Leere Beschreibung nachgetragen: …`).
+
+## Fähigkeitsnamen in der Spielsprache (neu in 1.13.1)
+
+Die Namen unter den Symbolen und in den Tooltips stehen jetzt in der im Spiel eingestellten Sprache, zum Beispiel „Agil“ statt „Agile“. Vorher waren sie immer englisch.

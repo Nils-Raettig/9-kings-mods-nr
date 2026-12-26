@@ -25,7 +25,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.ablage";
     public const string Name = "9 Kings Perk Shelf";
-    public const string Version = "1.13.0";
+    public const string Version = "1.13.1";
 
     internal static ManualLogSource Logger;
     internal static AblageSettings Settings;
@@ -800,8 +800,22 @@ internal class AblageLogic
         return p.Name ?? "?";
     }
 
+    /// <summary>
+    /// Name der Fähigkeit in der Spielsprache, sonst der englische, sonst der interne Name.
+    /// GetTranslatedName() liefert immer den englischen Namen, deshalb direkt über den Begriff ("Perk_Agile" -> "Agil").
+    /// </summary>
     private static string PerkLabel(Perk p)
     {
+        try
+        {
+            var begriff = p.translationTerm;
+            if (!string.IsNullOrEmpty(begriff))
+            {
+                var t = I2.Loc.LocalizationManager.GetTranslation(begriff, true, 0, true, false, null, I2.Loc.LocalizationManager.mCurrentLanguage, true);
+                if (!string.IsNullOrWhiteSpace(t) && t != begriff) return t.Trim();
+            }
+        }
+        catch { }
         try
         {
             var n = p.GetTranslatedName();
@@ -835,7 +849,7 @@ internal class AblageLogic
     {
         try
         {
-            var name = p.GetTranslatedName();
+            var name = PerkLabel(p);
             if (!string.IsNullOrEmpty(name)) info.Title = name.ToUpper();
             bool rainbow = ((int)p.Owner & (int)MultipleCardOwnership.JackOfRainbow) != 0;
             info.TitleColor = rainbow ? Color.white : p.Theme;
