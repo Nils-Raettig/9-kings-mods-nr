@@ -5,10 +5,11 @@ using UnityEngine;
 namespace NineKingsFeldAnzeige;
 
 /// <summary>
-/// Tafel vor dem Kampf: gegen welchen König es geht, wie viele Truppen er hat sowie Leben und Schaden der
+/// Tafeln vor dem Kampf. Gegner: gegen welchen König es geht, wie viele Truppen er hat sowie Leben und Schaden der
 /// stärksten Einheit und aller Truppen zusammen. Das Spiel stellt das Heer schon auf, wenn die Kartenauswahl
 /// schließt (Wave.SpawnWave), also bevor man seine Karten legt. Die Tafel steht von da an rechts über dem
 /// Bild des Königs und verschwindet, sobald der Kampf beginnt (GameplayData.Running).
+/// Darüber steht zur selben Zeit dieselbe Tafel für die eigene Armee (siehe EigeneArmee). Beide sind einzeln schaltbar.
 /// </summary>
 internal static class Gegnervorschau
 {
@@ -21,15 +22,27 @@ internal static class Gegnervorschau
     private static bool _bereit;
     private static bool _fehlerGemeldet;
 
-    private static string _koenig = "";
-    private static string _anzahl = "", _leben = "", _schaden = "", _lebenSumme = "", _schadenSumme = "";
+    /// <summary>Fertige Texte einer Tafel.</summary>
+    internal sealed class Inhalt
+    {
+        public string Titel = "", Anzahl = "", Leben = "", Schaden = "", LebenSumme = "", SchadenSumme = "";
+    }
+
+    private static readonly Inhalt _gegner = new();
 
     private static GUIStyle _titel, _text, _wert, _schatten, _feld;
 
     private static FieldSettings S => Plugin.Settings;
 
-    /// <summary>true = die Tafel ist jetzt zu zeichnen.</summary>
-    public static bool Sichtbar { get; private set; }
+    /// <summary>true = mindestens eine der beiden Tafeln ist jetzt zu zeichnen.</summary>
+    public static bool Sichtbar => _zeigeGegner || _zeigeEigene;
+
+    private static bool _zeigeGegner, _zeigeEigene;
+
+    /// <summary>Oberkante der obersten Tafel (GUI-Koordinaten), ohne Tafel der untere Bildschirmrand.</summary>
+    public static float Oben => Sichtbar ? _oben : Screen.height;
+
+    private static float _oben;
 
     public static void Umschalten()
     {
@@ -43,16 +56,21 @@ internal static class Gegnervorschau
     /// <summary>Einmal pro Bild.</summary>
     public static void Tick()
     {
-        try { Sichtbar = VorKampf() && Zaehlen() && !Verdeckt(); }
+        try
+        {
+            bool frei = VorKampf() && !Verdeckt();
+            _zeigeGegner = frei && S.EnemyPreview.Value && Zaehlen();
+            _zeigeEigene = frei && S.OwnPreview.Value && EigeneArmee.Bereit();
+        }
         catch (Exception e)
         {
-            Sichtbar = false;
+            _zeigeGegner = _zeigeEigene = false;
             _bereit = false;
             _zaehler.Abbrechen();
             _wiederAb = Time.unscaledTime + 5f;
             if (_fehlerGemeldet) return;
             _fehlerGemeldet = true;
-            Plugin.Logger.LogWarning("Gegner vor dem Kampf: " + e.Message);
+            Plugin.Logger.LogWarning("Tafeln vor dem Kampf: " + e.Message);
         }
     }
 
@@ -81,7 +99,7 @@ internal static class Gegnervorschau
             _zaehler.Abbrechen();
             _wiederAb = 0f;
         }
-        return S.EnemyPreview.Value;
+        return true;
     }
 
     private static bool Gleich(Il2CppSystem.Collections.Generic.List<Core.Entities.Troop> a, Il2CppSystem.Collections.Generic.List<Core.Entities.Troop> b)
@@ -96,12 +114,12 @@ internal static class Gegnervorschau
         _wiederAb = Time.unscaledTime + Pause;
         _bereit = _zaehler.Anzahl > 0;
         if (!_bereit) return false;
-        _koenig = Koenig();
-        _anzahl = PercentMode.FormatNumber(_zaehler.Anzahl);
-        _leben = _zaehler.LebenText;
-        _schaden = _zaehler.SchadenText;
-        _lebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme);
-        _schadenSumme = Heereswerte.Zahl(_zaehler.SchadenSumme);
+        _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
+        _gegner.Anzahl = PercentMode.FormatNumber(_zaehler.Anzahl);
+        _gegner.Leben = _zaehler.LebenText;
+        _gegner.Schaden = _zaehler.SchadenText;
+        _gegner.LebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme);
+        _gegner.SchadenSumme = Heereswerte.Zahl(_zaehler.SchadenSumme);
         return true;
     }
 
@@ -128,6 +146,16 @@ internal static class Gegnervorschau
         if (Event.current.type != EventType.Repaint) return;
         if (_titel == null) StileAnlegen(schrift);
 
+        // PositionY = unterer Rand der unteren Tafel. Die eigene Armee steht über den Gegnern oder an deren Stelle.
+        float unten = Mathf.Clamp01(S.EnemyPreviewY.Value) * Screen.height;
+        _oben = unten;
+        if (_zeigeGegner) _oben = Tafel(_gegner, unten);
+        if (_zeigeEigene) _oben = Tafel(EigeneArmee.Werte, _zeigeGegner ? _oben - Mathf.Round(8f * Schrift.Aufloesung) : unten);
+    }
+
+    /// <summary>Eine Tafel zeichnen. Rückgabe: ihre Oberkante.</summary>
+    private static float Tafel(Inhalt t, float unten)
+    {
         float ui = Schrift.Aufloesung;
         int groesse = Mathf.RoundToInt(16f * ui);
         _titel.fontSize = Mathf.RoundToInt(20f * ui);
@@ -136,19 +164,19 @@ internal static class Gegnervorschau
         bool de = Spielsprache.Deutsch;
         string kopfLeben = de ? "Leben" : "Health", kopfSchaden = de ? "Schaden" : "Damage";
         string stark = de ? "Stärkste Einheit" : "Strongest unit", alle = de ? "Alle Truppen" : "All troops";
-        string truppen = (de ? "Truppen: " : "Troops: ") + _anzahl;
+        string truppen = (de ? "Truppen: " : "Troops: ") + t.Anzahl;
 
         float rand = Mathf.Round(10f * ui), luecke = Mathf.Round(16f * ui);
         float zeile = Mathf.Round(22f * ui), kopf = Mathf.Round(28f * ui);
         float s1 = Mathf.Max(Breite(_text, stark), Breite(_text, alle));
-        float s2 = Mathf.Max(Breite(_wert, kopfLeben), Mathf.Max(Breite(_wert, _leben), Breite(_wert, _lebenSumme)));
-        float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, _schaden), Breite(_wert, _schadenSumme)));
-        float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Mathf.Max(Breite(_titel, _koenig), Breite(_text, truppen)));
+        float s2 = Mathf.Max(Breite(_wert, kopfLeben), Mathf.Max(Breite(_wert, t.Leben), Breite(_wert, t.LebenSumme)));
+        float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme)));
+        float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Mathf.Max(Breite(_titel, t.Titel), Breite(_text, truppen)));
         float w = innen + 2f * rand, h = kopf + 4f * zeile + 2f * rand;
 
-        // PositionX = rechter Rand, PositionY = unterer Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
+        // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
-        float y = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewY.Value) * Screen.height - h), 0f, Mathf.Max(0f, Screen.height - h));
+        float y = Mathf.Clamp(Mathf.Round(unten - h), 0f, Mathf.Max(0f, Screen.height - h));
         var tafel = new Rect(x, y, w, h);
 
         // Unter der Maus fast durchsichtig, damit man die Einheiten dahinter sieht.
@@ -159,14 +187,15 @@ internal static class Gegnervorschau
 
         x += rand;
         y += rand;
-        Schreiben(new Rect(x, y, innen, kopf), _koenig, _titel);
+        Schreiben(new Rect(x, y, innen, kopf), t.Titel, _titel);
         y += kopf;
         Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
         float x3 = x + innen - s3, x2 = x3 - luecke - s2;
         Zeile("", kopfLeben, kopfSchaden);
-        Zeile(stark, _leben, _schaden);
-        Zeile(alle, _lebenSumme, _schadenSumme);
+        Zeile(stark, t.Leben, t.Schaden);
+        Zeile(alle, t.LebenSumme, t.SchadenSumme);
         GUI.color = farbe;
+        return tafel.y;
 
         void Zeile(string name, string leben, string schaden)
         {

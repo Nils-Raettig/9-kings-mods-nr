@@ -114,7 +114,8 @@ internal static class SiegInfo
 
     /// <summary>Aus OnGUI aufrufen, wenn Sichtbar gesetzt ist. Nimmt keine Mausklicks an.</summary>
     /// <param name="obenRechts">rechte obere Ecke des Hinweises (GUI-Koordinaten)</param>
-    public static void Zeichnen(Font schrift, Vector2 obenRechts)
+    /// <param name="daneben">Ersatz dafür, wenn der Hinweis sonst die Tafeln vor dem Kampf verdecken würde</param>
+    public static void Zeichnen(Font schrift, Vector2 obenRechts, Vector2 daneben)
     {
         if (Event.current.type != EventType.Repaint) return;
         if (_titel == null)
@@ -137,6 +138,7 @@ internal static class SiegInfo
         float rand = Mathf.Round(10f * ui), innen = Mathf.Round(270f * ui);
         float hTitel = Mathf.Ceil(_titel.CalcHeight(new GUIContent(titel), innen)), hText = Mathf.Ceil(_text.CalcHeight(new GUIContent(text), innen));
         float w = innen + 2f * rand, abstand = Mathf.Round(4f * ui);
+        if (obenRechts.y + hTitel + abstand + hText + 2f * rand > Gegnervorschau.Oben) obenRechts = daneben;
         var tafel = new Rect(Mathf.Max(0f, Mathf.Round(obenRechts.x - w)), Mathf.Round(obenRechts.y), w, hTitel + abstand + hText + 2f * rand);
 
         // Unter der Maus fast durchsichtig, damit man das Spiel dahinter sieht.

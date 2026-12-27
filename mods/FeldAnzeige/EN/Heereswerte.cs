@@ -76,7 +76,7 @@ internal sealed class Heereswerte
     public bool LebenAmEnde => Leben >= _grenzeLeben;
     public bool SchadenAmEnde => Schaden >= _grenzeSchaden;
 
-    private static string Hoechster(double v, double grenze)
+    internal static string Hoechster(double v, double grenze)
         => v >= grenze ? "Maximum (" + Zahl(grenze).Replace(",00 ", " ").Replace(".00 ", " ") + ")" : Zahl(v);
 
     /// <summary>Schreibweise wie beim Schaden (1.234 bzw. 40,1 Mio), kleine Werte mit einer Nachkommastelle.</summary>

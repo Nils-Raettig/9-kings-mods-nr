@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.48.0";
+    public const string Version = "3.49.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, VictoryInfo;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
@@ -151,6 +151,8 @@ internal class FieldSettings
             "Rechter Rand der Tafel mit den Gegnern vor dem Kampf (0 = links, 1 = rechts).");
         EnemyPreviewY = config.Bind("2 - Anzeige", "GegnerVorKampfY", 0.765f,
             "Unterer Rand der Tafel mit den Gegnern vor dem Kampf (0 = oben, 1 = unten).");
+        OwnPreview = config.Bind("2 - Anzeige", "EigeneArmeeVorKampfAnzeigen", true,
+            "true = vor dem Kampf zeigt eine zweite Tafel dieselben Angaben für die eigene Armee: König, Zahl der Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf \"Armee-Info\".");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
             "true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald sie mit den aktuellen Feldern praktisch nicht mehr zu verlieren sind (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf \"Sieg-Info\".");
         ShowInTerrainView = config.Bind("2 - Anzeige", "BeiAugenansichtSichtbar", true,
@@ -1647,7 +1649,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnEnemy, _btnVictory, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
+    private Rect _btnEnemy, _btnOwn, _btnVictory, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1749,6 +1751,7 @@ internal class BadgeLogic
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
         else if (_btnEnemy.Contains(p)) Gegnervorschau.Umschalten();
+        else if (_btnOwn.Contains(p)) EigeneArmee.Umschalten();
         else if (_btnVictory.Contains(p)) SiegInfo.Umschalten();
         else if (_btnLabels.Contains(p)) ToggleField(labels: true);
         else if (_btnToggle.Contains(p)) ToggleField(labels: false);
@@ -1940,8 +1943,10 @@ internal class BadgeLogic
         EnsureResources();
         var tempo = TempoSchalter.UntenRechts();
         if (TempoSchalter.ErklaerungOffen) return;
-        float oben = S.ShowButton.Value && _btnVictory.height > 0f ? _btnVictory.yMax : tempo.y;
-        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, oben + 8f * Schrift.Aufloesung));
+        float gap = 8f * Schrift.Aufloesung;
+        bool knoepfe = S.ShowButton.Value && _btnVictory.height > 0f;
+        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnVictory.yMax : tempo.y) + gap),
+            new Vector2(knoepfe ? _btnEnemy.x - gap : tempo.x, tempo.y + gap));
     }
 
     private void DrawToggleButton()
@@ -2054,16 +2059,25 @@ internal class BadgeLogic
                 GUI.Box(_btnRed, red ? (Spielsprache.Deutsch ? "Roteffekt: an" : "Red effect: on") : (Spielsprache.Deutsch ? "Roteffekt: aus" : "Red effect: off"), Hover(_btnRed) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
                 DrawDivider(x, _btnRed.yMax + sp, colW, ui);
             }
-            // Tafel mit den Gegnern und Hinweis auf sichere Siege: Die Knöpfe stehen oben rechts unter den Tempo-Schaltern.
+            // Tafeln vor dem Kampf und Hinweis auf sichere Siege: Die Knöpfe stehen oben rechts unter den Tempo-Schaltern.
             var tempo = TempoSchalter.UntenRechts();
-            _btnEnemy = _btnVictory = default;
+            _btnEnemy = _btnOwn = _btnVictory = default;
             if (!TempoSchalter.ErklaerungOffen)
             {
-                float ew = Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(de ? "Gegner-Info: aus" : "Victory info: off")).x + 2f * pad);
-                _btnEnemy = new Rect(Mathf.Round(tempo.x - ew), Mathf.Round(tempo.y + 8f * ui), ew, h);
-                GUI.Box(_btnEnemy, S.EnemyPreview.Value ? (de ? "Gegner-Info: an" : "Enemy info: on") : (de ? "Gegner-Info: aus" : "Enemy info: off"), Hover(_btnEnemy) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
-                _btnVictory = new Rect(_btnEnemy.x, _btnEnemy.yMax + Mathf.Round(6f * ui), ew, h);
-                GUI.Box(_btnVictory, S.VictoryInfo.Value ? (de ? "Sieg-Info: an" : "Victory info: on") : (de ? "Sieg-Info: aus" : "Victory info: off"), Hover(_btnVictory) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+                float ew = 0f, ey = Mathf.Round(tempo.y + 8f * ui);
+                foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info" } : new[] { "Enemy info", "Army info", "Victory info" })
+                    ew = Mathf.Max(ew, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(name + (de ? ": aus" : ": off"))).x + 2f * pad));
+                _btnEnemy = SwitchButton(de ? "Gegner-Info" : "Enemy info", S.EnemyPreview.Value);
+                _btnOwn = SwitchButton(de ? "Armee-Info" : "Army info", S.OwnPreview.Value);
+                _btnVictory = SwitchButton(de ? "Sieg-Info" : "Victory info", S.VictoryInfo.Value);
+
+                Rect SwitchButton(string name, bool on)
+                {
+                    var b = new Rect(Mathf.Round(tempo.x - ew), ey, ew, h);
+                    GUI.Box(b, name + (on ? (de ? ": an" : ": on") : (de ? ": aus" : ": off")), Hover(b) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+                    ey = b.yMax + Mathf.Round(6f * ui);
+                    return b;
+                }
             }
         }
         if (Event.current.type == EventType.Repaint)
