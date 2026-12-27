@@ -26,7 +26,7 @@ internal static class Gegnervorschau
     internal sealed class Inhalt
     {
         public string Titel = "", Anzahl = "", Leben = "", Schaden = "", LebenSumme = "", SchadenSumme = "";
-        public string Verzauberungen = "";
+        public string Verzauberungen = ""; // ganze Zeile
         public Zahlen Werte;
         public Vergleich Vergleich; // null = ohne Vergleich
         public int Tuerme; // Türme und Burg, die selbst angreifen
@@ -35,7 +35,8 @@ internal static class Gegnervorschau
 
     internal struct Zahlen
     {
-        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer, Verzauberungen;
+        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer;
+        public double Verzauberungen; // je Einheit
         public readonly double LebenJeZiel => Anzahl > 0 ? LebenSumme / Anzahl : 0;
         public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
 
@@ -143,12 +144,12 @@ internal static class Gegnervorschau
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
             Angriffe = _zaehler.Angriffe, SchadenJeTreffer = _zaehler.Angriffe > 0 ? _zaehler.AngriffeSchaden / _zaehler.Angriffe : 0,
-            Einheiten = _zaehler.Einheiten, Verzauberungen = _zaehler.Verzauberungen,
+            Einheiten = _zaehler.Einheiten, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
         };
         EigeneArmee.Auffrischen();
         _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
         _gegner.Anzahl = PercentMode.FormatNumber(_zaehler.Anzahl);
-        _gegner.Verzauberungen = PercentMode.FormatNumber(_zaehler.Verzauberungen);
+        _gegner.Verzauberungen = (Spielsprache.Deutsch ? "Verzauberungen je Einheit: " : "Enchantments per unit: ") + Heereswerte.Zahl(_gegner.Werte.Verzauberungen);
         _gegner.Leben = _zaehler.LebenText;
         _gegner.Schaden = _zaehler.SchadenText;
         _gegner.LebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme);
@@ -240,7 +241,7 @@ internal static class Gegnervorschau
         string kopfLeben = de ? "Leben" : "Health", kopfSchaden = de ? "Schaden" : "Damage";
         string stark = de ? "Stärkste Einheit" : "Strongest unit", alle = de ? "Alle Truppen" : "All troops";
         string truppen = (de ? "Truppen: " : "Troops: ") + t.Anzahl;
-        string verzaubert = (de ? "Verzauberungen: " : "Enchantments: ") + t.Verzauberungen;
+        string verzaubert = t.Verzauberungen;
 
         float rand = Mathf.Round(10f * ui), luecke = Mathf.Round(16f * ui);
         float zeile = Mathf.Round(21f * ui), kopf = Mathf.Round(26f * ui);
@@ -296,7 +297,7 @@ internal static class Gegnervorschau
             y += zeile;
             if (mitTuermen)
             {
-                Farbig(new Rect(x, y, innen, zeile), new Anteil(nurTruppen, 0), _text);
+                Farbig(new Rect(x, y, innen, zeile), new Anteil(nurTruppen), _text);
                 Farbig(new Rect(x, y, innen, zeile), v.StaerkeTruppen, _wert);
                 y += zeile;
             }
@@ -322,7 +323,7 @@ internal static class Gegnervorschau
         void Vergleichen(Anteil leben, Anteil schaden)
         {
             y += zeile;
-            Farbig(new Rect(x, y, s1, zeile), new Anteil(gegenueber, 0), _text);
+            Farbig(new Rect(x, y, s1, zeile), new Anteil(gegenueber), _text);
             Farbig(new Rect(x2, y, s2, zeile), leben, _wert);
             Farbig(new Rect(x3, y, s3, zeile), schaden, _wert);
         }
@@ -336,13 +337,11 @@ internal static class Gegnervorschau
         }
     }
 
-    private static readonly Color Besser = new(0.5f, 0.9f, 0.42f), Schlechter = new(1f, 0.47f, 0.4f), Neutral = new(0.72f, 0.78f, 0.78f);
-
     private static void Farbig(Rect r, Anteil a, GUIStyle stil)
     {
         if (a.Text.Length == 0) return;
         var vorher = stil.normal.textColor;
-        stil.normal.textColor = a.Richtung > 0 ? Besser : a.Richtung < 0 ? Schlechter : Neutral;
+        if (ColorUtility.TryParseHtmlString(a.Farbe, out var farbe)) stil.normal.textColor = farbe;
         Schreiben(r, a.Text, stil);
         stil.normal.textColor = vorher;
     }

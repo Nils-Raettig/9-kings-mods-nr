@@ -100,20 +100,20 @@ internal static class Truppenwerte
 
             Truppenzahl.Schreiben(_balken);
             bool de = Spielsprache.Deutsch;
-            string leben = de ? "Leben" : "Health", schaden = de ? "Schaden" : "Damage", verzauberungen = de ? "Verzauberungen" : "Enchantments";
-            double eigeneVerzauberungen = eigene.Verzauberungen + tuerme.Verzauberungen;
-            var mehrVerzauberungen = Anteil.Von(eigeneVerzauberungen, gegner.Verzauberungen);
+            string leben = de ? "Leben" : "Health", schaden = de ? "Schaden" : "Damage", verzauberungen = de ? "Verzauberungen je Einheit" : "Enchantments per unit";
+            double eigeneVerzauberungen = eigene.VerzauberungenJeEinheit;
+            var mehrVerzauberungen = Anteil.Von(eigeneVerzauberungen, gegner.VerzauberungenJeEinheit);
             Schreiben(ref _zeileGegner, _balken.m_EnemySliderKingName, _balken.m_EnemySlider,
                 Gegner(leben, gegner.Leben, grenzeLeben, gegner.LebenSumme, de) + "\n"
                 + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de) + "\n"
-                + verzauberungen + ": " + PercentMode.FormatNumber(gegner.Verzauberungen));
+                + verzauberungen + ": " + Heereswerte.Zahl(gegner.VerzauberungenJeEinheit));
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
                 "<size=120%>" + (de ? "Gesamtstärke zum Gegner: " : "Total strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "</size>"
                 + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "\n"
                 + (tuerme.Anzahl > 0 ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme) + "\n"
                 + (tuerme.Anzahl == 0 ? "" : (de ? "Türme und Burg: " : "Towers and castle: ") + Heereswerte.Zahl(tuerme.Treffer) + (de ? " Treffer/s | " : " hits/s | ")
                     + schaden + ": " + Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden) + " | ")
-                + verzauberungen + ": " + PercentMode.FormatNumber(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : "  " + Farbig(mehrVerzauberungen)));
+                + verzauberungen + ": " + Heereswerte.Zahl(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : "  " + Farbig(mehrVerzauberungen)));
         }
         catch (Exception e)
         {
@@ -130,15 +130,12 @@ internal static class Truppenwerte
     private static string Eigene(string titel, double summe, double gegner)
     {
         string text = $"{titel}: {Heereswerte.Zahl(summe)}";
-        var a = Anteil.Von(summe, gegner).Farblos;
+        var a = Anteil.Von(summe, gegner);
         return a.Text.Length == 0 ? text : text + "  " + Farbig(a);
     }
 
     private static string Farbig(Anteil a)
-    {
-        string farbe = a.Richtung > 0 ? "#80E66B" : a.Richtung < 0 ? "#FF7866" : "#B8C7C7"; // wie auf den Tafeln vor dem Kampf
-        return $"<color={farbe}>{a.Text}</color>";
-    }
+        => $"<color={a.Farbe}>{a.Text}</color>";
 
     private static void Schreiben(ref TMP_Text zeile, TMP_Text vorlage, UnityEngine.UI.Slider balken, string text)
     {

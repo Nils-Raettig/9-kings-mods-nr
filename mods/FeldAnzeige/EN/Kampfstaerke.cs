@@ -38,7 +38,7 @@ internal static class Kampfstaerke
     public static Anteil Vergleich(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar)
     {
         double wir = angriffe * haltbar, sie = gegnerAngriffe * gegnerHaltbar;
-        if (!(wir > 0) || !(sie > 0)) return new Anteil("", 0);
+        if (!(wir > 0) || !(sie > 0)) return new Anteil("");
         // Auf ganze Prozent, mehr gibt die Schätzung nicht her.
         return Anteil.Von(Math.Round(Math.Sqrt(wir / sie), 2), 1);
     }

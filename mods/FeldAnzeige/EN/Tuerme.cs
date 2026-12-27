@@ -16,8 +16,6 @@ internal struct Turmstand
     public double Schaden;
     /// <summary>Leben der Mauer, die der Mauerbauer im Kampf aufstellt.</summary>
     public double Mauer;
-    /// <summary>Stapel aller Verzauberungen dieser Gebäude zusammen (siehe Kampfzaehler.Stapel).</summary>
-    public double Verzauberungen;
 }
 
 /// <summary>
@@ -84,7 +82,6 @@ internal static class Tuerme
                 double treffer = takt * ziele, schaden = Math.Min(staerke, grenzeSchaden);
                 if (!(treffer > 0) || !(schaden > 0)) continue;
                 greiftAn = true;
-                stand.Verzauberungen += Kampfzaehler.Stapel(daten);
                 stand.Treffer += treffer;
                 stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier, grenzeSchaden, gegnerLeben);
                 stand.Schaden = Math.Max(stand.Schaden, schaden);

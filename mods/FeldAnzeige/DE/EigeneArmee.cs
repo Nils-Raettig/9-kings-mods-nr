@@ -42,6 +42,27 @@ internal static class EigeneArmee
         return _bereit;
     }
 
+    /// <summary>
+    /// Verzauberungen auf allen eigenen Feldern, so wie sie das Spiel dort anzeigt. Bücher (Schilde, Schwerter) zählt das
+    /// Spiel nicht dazu.
+    /// </summary>
+    private static long AufFeldern(Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppReferenceArray<KingdomArea> felder)
+    {
+        long summe = 0;
+        for (int i = 0; i < felder.Length; i++)
+        {
+            var feld = felder[i];
+            if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced) continue;
+            var karten = feld.CardEffects?.Cards;
+            for (int n = 0; karten != null && n < karten.Length; n++)
+            {
+                var karte = karten[n] == null ? null : karten[n].TryCast<Core.Itens.SpellSo>();
+                if (karte != null && !karte.ShowAsTome) summe += feld.CardEffects.UsedCount(karte);
+            }
+        }
+        return summe;
+    }
+
     private static bool Zaehlen()
     {
         var felder = KingdomAreaManager.areas;
@@ -82,8 +103,9 @@ internal static class EigeneArmee
         double angriffe = kampf.Angriffe + tuerme.Treffer;
         double schadenJeTreffer = angriffe > 0 ? (kampf.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
         double haltbar = kampf.Haltbar + (tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0);
-        double verzauberungen = kampf.Verzauberungen + tuerme.Verzauberungen;
-        Werte.Verzauberungen = PercentMode.FormatNumber(verzauberungen);
+        double jeEinheit = kampf.Verzauberungen / anzahl;
+        Werte.Verzauberungen = (Spielsprache.Deutsch ? "Verzauberungen: " : "Enchantments: ") + PercentMode.FormatNumber(AufFeldern(felder))
+            + (Spielsprache.Deutsch ? ", je Einheit " : ", per unit ") + Heereswerte.Zahl(jeEinheit);
         Werte.Tuerme = tuerme.Anzahl;
         Werte.TurmTreffer = Heereswerte.Zahl(tuerme.Treffer);
         Werte.TurmSchaden = Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden);
@@ -100,12 +122,11 @@ internal static class EigeneArmee
             ? new Vergleich
             {
                 Anzahl = Anteil.Von(anzahl, g.Anzahl),
-                Verzauberungen = Anteil.Von(verzauberungen, g.Verzauberungen),
+                Verzauberungen = Anteil.Von(jeEinheit, g.Verzauberungen),
                 Leben = Anteil.Von(leben, g.Leben),
                 Schaden = Anteil.Von(schaden, g.Schaden),
-                // Die Summen sagen wenig über den Ausgang (siehe Kampfstaerke), deshalb ohne die Farbe für besser und schlechter.
-                LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme).Farblos,
-                SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme).Farblos,
+                LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme),
+                SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme),
                 Staerke = Kampfstaerke.Vergleich(angriffe, haltbar, g.Angriffe, g.Haltbar(schadenJeTreffer)),
                 StaerkeTruppen = Kampfstaerke.Vergleich(kampf.Angriffe, kampf.Haltbar, g.Angriffe, g.Haltbar(kampf.SchadenJeTreffer)),
             }

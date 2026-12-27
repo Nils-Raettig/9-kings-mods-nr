@@ -25,6 +25,7 @@ internal struct Heeresstand
     /// <summary>Stapel aller Verzauberungen zusammen (siehe Kampfzaehler.Stapel).</summary>
     public double Verzauberungen;
 
+    public readonly double VerzauberungenJeEinheit => Lebend > 0 ? Verzauberungen / Lebend : 0;
     /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
     public readonly double SchadenJeTreffer => Angriffe > 0 ? AngriffeSchaden / Angriffe : 0;
     /// <summary>Durchschnittliches Leben eines Ziels.</summary>
@@ -162,7 +163,7 @@ internal static unsafe class Kampfzaehler
         return stand;
     }
 
-    /// <summary>Stapel aller Verzauberungen einer Einheit oder eines Turms zusammen.</summary>
+    /// <summary>Stapel aller Verzauberungen einer Einheit oder Gruppe zusammen.</summary>
     public static double Stapel(EntityData daten)
     {
         if (daten == null) return 0;
