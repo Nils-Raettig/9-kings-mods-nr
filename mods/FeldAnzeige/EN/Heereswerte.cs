@@ -26,6 +26,8 @@ internal sealed class Heereswerte
     /// <summary>Angriffe pro Sekunde aller Gegner und dieselben jeweils mal ihrem Schaden (siehe Kampfstaerke).</summary>
     public double Angriffe { get; private set; }
     public double AngriffeSchaden { get; private set; }
+    /// <summary>Stapel aller Verzauberungen zusammen (siehe Kampfzaehler.Stapel).</summary>
+    public double Verzauberungen { get; private set; }
     /// <summary>Leben und Stahlmantel jedes Gegners. Jeder Durchgang legt eine neue Liste an.</summary>
     public List<(double Leben, long Stahlmantel)> Einheiten { get; private set; }
 
@@ -51,7 +53,7 @@ internal sealed class Heereswerte
         // Entity.Damage kürzt jeden Treffer auf StrengthCap, auch die der Gegner. EnemyStrengthCap nutzt das Spiel dort nicht.
         _grenzeSchaden = regeln != null && regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
         Anzahl = 0;
-        Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = 0;
+        Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = Verzauberungen = 0;
         Einheiten = new(_gegner.Count);
         return true;
     }
@@ -71,6 +73,7 @@ internal sealed class Heereswerte
             SchadenSumme += schaden;
             var daten = t.GetPlayData(false);
             if (daten == null) continue;
+            Verzauberungen += Kampfzaehler.Stapel(daten);
             Einheiten.Add((leben, daten.steelCoatPower));
             if (!(schaden > 0)) continue;
             double angriffe = Kampfstaerke.Angriffe(daten.attackDelay);

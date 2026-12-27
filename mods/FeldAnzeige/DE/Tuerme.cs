@@ -16,6 +16,8 @@ internal struct Turmstand
     public double Schaden;
     /// <summary>Leben der Mauer, die der Mauerbauer im Kampf aufstellt.</summary>
     public double Mauer;
+    /// <summary>Stapel aller Verzauberungen dieser Gebäude zusammen (siehe Kampfzaehler.Stapel).</summary>
+    public double Verzauberungen;
 }
 
 /// <summary>
@@ -23,10 +25,12 @@ internal struct Turmstand
 /// Treffer pro Sekunde. Ein Geschoss zählt als ein Treffer. Wie viele Gegner ein Flächenangriff erfasst, hängt davon ab,
 /// wie dicht sie gerade stehen, deshalb zählt auch er nur als einer. Nur die Sanduhr trifft immer alle Gegner.
 /// Gebäude, die Truppen herbeirufen oder heilen, zählen hier nicht. Ihre Truppen zählen im Kampf, sobald es sie gibt.
+/// Die Wirkung einer Burg auf Truppen (Banner des Kriegsherrn, Heilung) steckt im Kampf in deren Werten. Vorher lässt sie
+/// sich nicht angeben, weil sie davon abhängt, wer gerade im Umkreis steht.
 /// </summary>
 internal static class Tuerme
 {
-    private enum Art { Keine, EinTreffer, Geschosse, Schmied, AlleGegner, Mauerbauer }
+    private enum Art { Keine, EinTreffer, Geschosse, Schmied, AlleGegner, Mauerbauer, Wiesen, Turmbauer }
 
     private static readonly Dictionary<IntPtr, Art> _arten = new(); // Klasse des Spiels -> Art
 
@@ -56,16 +60,31 @@ internal static class Tuerme
                     continue;
                 }
                 var daten = imKampf ? g.PlayData : g.GetPlayData(false);
-                if (daten == null || !(daten.attackStrength > 0)) continue;
+                if (daten == null) continue;
+                double takt = Kampfstaerke.Angriffe(daten.attackDelay), staerke = daten.attackStrength;
+                if (art == Art.Wiesen)
+                {
+                    // Jede Wiese schlägt in einem festen Takt zu, unabhängig vom Angriffstempo der Burg.
+                    var ent = g.Cast<Ent>();
+                    takt = Kampfstaerke.Angriffe(Core.Wave.Options?.EntGrassDelay ?? 0) * (imKampf ? ent.m_Grass?.Count ?? 0 : ent.Scriptable?.MaxSimultaneousAttacks ?? 0);
+                }
+                else if (art == Art.Turmbauer)
+                {
+                    // Die Burg selbst schießt nicht. Ihre Türme treffen je Angriff so viele Gegner, wie die Burg Stufen hat.
+                    int hoechstens = g.Cast<Stronghold>().Scriptable?.maxSpawnedTowers ?? 0;
+                    takt = g.GetAttackSpeed() * (imKampf ? Math.Min(hoechstens, Stehende(feld.Skeletons)) : hoechstens) * Math.Max(1, feld.Placed?.CardLevel ?? 1);
+                    staerke = g.GetAttackStrength();
+                }
                 double ziele = art switch
                 {
                     Art.Geschosse or Art.Schmied => g.GetProjectiles(0),
                     Art.AlleGegner => gegnerAnzahl,
                     _ => 1,
                 };
-                double treffer = Kampfstaerke.Angriffe(daten.attackDelay) * ziele, schaden = Math.Min(daten.attackStrength, grenzeSchaden);
-                if (!(treffer > 0)) continue;
+                double treffer = takt * ziele, schaden = Math.Min(staerke, grenzeSchaden);
+                if (!(treffer > 0) || !(schaden > 0)) continue;
                 greiftAn = true;
+                stand.Verzauberungen += Kampfzaehler.Stapel(daten);
                 stand.Treffer += treffer;
                 stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier, grenzeSchaden, gegnerLeben);
                 stand.Schaden = Math.Max(stand.Schaden, schaden);
@@ -80,6 +99,15 @@ internal static class Tuerme
         return stand;
     }
 
+    /// <summary>Im Kampf aufgestellte Gebäude eines Felds, die gerade stehen.</summary>
+    private static int Stehende(Il2CppSystem.Collections.Generic.List<Entity> liste)
+    {
+        int anzahl = 0;
+        for (int i = 0; liste != null && i < liste.Count; i++)
+            if (liste[i] != null) anzahl++;
+        return anzahl;
+    }
+
     private static Art ArtVon(Entity gebaeude)
     {
         IntPtr klasse = IL2CPP.il2cpp_object_get_class(gebaeude.Pointer);
@@ -89,8 +117,10 @@ internal static class Tuerme
             "ScoutTower" or "Trebuchet" or "Orchard" => Art.Geschosse,
             "Blacksmith" => Art.Schmied,
             "Hourglass" => Art.AlleGegner,
-            "Dispenser" or "Reflector" or "FlameTower" or "Doomstower" or "StrongholdTower" => Art.EinTreffer,
-            "Castle" or "Bastion" or "Citadel" or "Mothership" or "Wat" or "Ent" => Art.EinTreffer, // Burgen, die selbst angreifen
+            "Dispenser" or "Reflector" or "FlameTower" or "Doomstower" => Art.EinTreffer,
+            "Castle" or "Bastion" or "Citadel" or "Mothership" or "Wat" => Art.EinTreffer, // Burgen, die selbst angreifen
+            "Ent" => Art.Wiesen,
+            "Stronghold" => Art.Turmbauer,
             "WallMaker" => Art.Mauerbauer,
             _ => Art.Keine,
         };

@@ -22,6 +22,8 @@ internal struct Heeresstand
     public double HaltbarOhneTuerme;
     /// <summary>Einheiten bzw. Gruppen, also Ziele mit eigenem Leben.</summary>
     public long Ziele;
+    /// <summary>Stapel aller Verzauberungen zusammen (siehe Kampfzaehler.Stapel).</summary>
+    public double Verzauberungen;
 
     /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
     public readonly double SchadenJeTreffer => Angriffe > 0 ? AngriffeSchaden / Angriffe : 0;
@@ -44,6 +46,14 @@ internal static unsafe class Kampfzaehler
     private static bool _bereit;
     private static int _leben, _gruppe, _werte, _schaden, _pause, _stahlmantel, _kritChance, _kritFaktor, _merkmale;
 
+    /// <summary>Verzauberungen, die das Spiel in Stapeln zählt. Vampirismus und Verstärken sind dort Prozentwerte und fehlen deshalb.</summary>
+    private static readonly string[] StapelFelder =
+    {
+        "m_SmitePower", "m_VenomPower", "m_FreezePower", "m_ThunderPower", "m_SteelCoatPower", "m_ExplosionPower", "m_CombustionPower",
+        "m_MidasTouchPower", "m_AdrenalinePower",
+    };
+    private static readonly int[] _stapel = new int[StapelFelder.Length];
+
     private static void Vorbereiten()
     {
         if (_bereit) return;
@@ -57,6 +67,7 @@ internal static unsafe class Kampfzaehler
         _stahlmantel = Abstand(daten, "m_SteelCoatPower");
         _kritChance = Abstand(daten, "m_CriticalChance");
         _kritFaktor = Abstand(daten, "m_CritMultiplier");
+        for (int i = 0; i < StapelFelder.Length; i++) _stapel[i] = Abstand(daten, StapelFelder[i]);
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
         _merkmale = Abstand(einheit, "_data") + Abstand(Il2CppClassPointerStore<EntityJobData>.NativeClassPtr, "flags") - 0x10;
         _bereit = true;
@@ -92,6 +103,7 @@ internal static unsafe class Kampfzaehler
             stand.LebenSumme += leben;
             byte* werte = *(byte**)(e + _werte);
             if (werte == null) continue;
+            stand.Verzauberungen += Stapel(werte);
             long stahlmantel = *(long*)(werte + _stahlmantel);
             stand.Haltbar += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTreffer);
             stand.HaltbarOhneTuerme += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTrefferOhneTuerme);
@@ -120,8 +132,10 @@ internal static unsafe class Kampfzaehler
         Vorbereiten();
         double angriffe = 0, kritChance = 0, kritFaktor = 0;
         long stahlmantel = 0;
+        double stapel = 0; // gilt wie der Stahlmantel schon für die ganze Gruppe
         if (daten != null)
         {
+            stapel = Stapel(daten);
             angriffe = Kampfstaerke.Angriffe(daten.attackDelay);
             kritChance = daten.criticalChance;
             kritFaktor = daten.critMultiplier;
@@ -137,6 +151,7 @@ internal static unsafe class Kampfzaehler
             stand.Lebend += groesse;
             double lebenGruppe = Math.Min(leben * groesse, grenzeLeben), schadenGruppe = Math.Min(schaden * groesse, grenzeSchaden);
             stand.Ziele++;
+            stand.Verzauberungen += stapel;
             stand.LebenSumme += lebenGruppe;
             stand.SchadenSumme += schadenGruppe;
             stand.Haltbar += Kampfstaerke.Haltbar(lebenGruppe, stahlmantel, gegnerTreffer);
@@ -145,6 +160,21 @@ internal static unsafe class Kampfzaehler
             stand.AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schadenGruppe, kritChance, kritFaktor, grenzeSchaden, gegnerLeben);
         }
         return stand;
+    }
+
+    /// <summary>Stapel aller Verzauberungen einer Einheit oder eines Turms zusammen.</summary>
+    public static double Stapel(EntityData daten)
+    {
+        if (daten == null) return 0;
+        Vorbereiten();
+        return Stapel((byte*)daten.Pointer);
+    }
+
+    private static double Stapel(byte* werte)
+    {
+        double summe = 0;
+        foreach (int feld in _stapel) summe += Math.Max(0, *(long*)(werte + feld));
+        return summe;
     }
 
     private static byte** Einheiten(IntPtr liste, out long anzahl)

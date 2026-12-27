@@ -6,7 +6,7 @@ namespace NineKingsFeldAnzeige;
 /// <summary>Abstand der eigenen Armee zum Gegner für jeden Wert der Tafel.</summary>
 internal sealed class Vergleich
 {
-    public Anteil Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Staerke, StaerkeTruppen;
+    public Anteil Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Staerke, StaerkeTruppen, Verzauberungen;
 }
 
 /// <summary>Ein Abstand in Prozent. Richtung: 1 = höher als beim Gegner, -1 = niedriger, 0 = gleich.</summary>

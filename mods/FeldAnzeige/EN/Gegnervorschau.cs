@@ -26,6 +26,7 @@ internal static class Gegnervorschau
     internal sealed class Inhalt
     {
         public string Titel = "", Anzahl = "", Leben = "", Schaden = "", LebenSumme = "", SchadenSumme = "";
+        public string Verzauberungen = "";
         public Zahlen Werte;
         public Vergleich Vergleich; // null = ohne Vergleich
         public int Tuerme; // Türme und Burg, die selbst angreifen
@@ -34,7 +35,7 @@ internal static class Gegnervorschau
 
     internal struct Zahlen
     {
-        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer;
+        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer, Verzauberungen;
         public readonly double LebenJeZiel => Anzahl > 0 ? LebenSumme / Anzahl : 0;
         public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
 
@@ -142,11 +143,12 @@ internal static class Gegnervorschau
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
             Angriffe = _zaehler.Angriffe, SchadenJeTreffer = _zaehler.Angriffe > 0 ? _zaehler.AngriffeSchaden / _zaehler.Angriffe : 0,
-            Einheiten = _zaehler.Einheiten,
+            Einheiten = _zaehler.Einheiten, Verzauberungen = _zaehler.Verzauberungen,
         };
         EigeneArmee.Auffrischen();
         _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
         _gegner.Anzahl = PercentMode.FormatNumber(_zaehler.Anzahl);
+        _gegner.Verzauberungen = PercentMode.FormatNumber(_zaehler.Verzauberungen);
         _gegner.Leben = _zaehler.LebenText;
         _gegner.Schaden = _zaehler.SchadenText;
         _gegner.LebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme);
@@ -209,9 +211,10 @@ internal static class Gegnervorschau
         string kopfLeben = de ? "Leben" : "Health", kopfSchaden = de ? "Schaden" : "Damage";
         string stark = de ? "Stärkste Einheit" : "Strongest unit", alle = de ? "Alle Truppen" : "All troops";
         string truppen = (de ? "Truppen: " : "Troops: ") + t.Anzahl;
+        string verzaubert = (de ? "Verzauberungen: " : "Enchantments: ") + t.Verzauberungen;
 
         float rand = Mathf.Round(10f * ui), luecke = Mathf.Round(16f * ui);
-        float zeile = Mathf.Round(22f * ui), kopf = Mathf.Round(28f * ui);
+        float zeile = Mathf.Round(21f * ui), kopf = Mathf.Round(26f * ui);
         float s1 = Mathf.Max(Breite(_text, stark), Breite(_text, alle));
         float s2 = Mathf.Max(Breite(_wert, kopfLeben), Mathf.Max(Breite(_wert, t.Leben), Breite(_wert, t.LebenSumme)));
         float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme)));
@@ -221,7 +224,7 @@ internal static class Gegnervorschau
         string tuerme = (de ? "Türme und Burg: " : "Towers and castle: ") + (t.Tuerme > 0 ? PercentMode.FormatNumber(t.Tuerme) : de ? "keine" : "none");
         string kopfTreffer = de ? "Treffer/s" : "Hits/s", zusammen = de ? "Alle Türme" : "All towers";
         bool mitTuermen = t.Tuerme > 0;
-        float wTruppen = Breite(_text, truppen), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
+        float wTruppen = Breite(_text, truppen), wVerzaubert = Breite(_text, verzaubert), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
         if (v != null)
         {
             s1 = Mathf.Max(s1, Breite(_text, gegenueber));
@@ -236,8 +239,9 @@ internal static class Gegnervorschau
             innen = Mathf.Max(innen, Mathf.Max(s1, Breite(_text, tuerme)) + s2 + s3 + 2f * luecke);
         }
         innen = Mathf.Max(innen, wStaerke, Breite(_text, tuerme));
-        float trenner = Mathf.Round(6f * ui); // Abstand zwischen Truppen und Türmen
-        float zeilen = (v != null ? 7f : 4f) + (v != null && mitTuermen ? 1f : 0f) + (mitTuermen ? 2f : 1f);
+        innen = Mathf.Max(innen, wVerzaubert + (v != null ? luecke + Breite(_text, v.Verzauberungen.Text) : 0f));
+        float trenner = Mathf.Round(4f * ui); // Abstand zwischen Truppen und Türmen
+        float zeilen = (v != null ? 8f : 5f) + (v != null && mitTuermen ? 1f : 0f) + (mitTuermen ? 2f : 1f);
         float w = innen + 2f * rand, h = kopf + zeilen * zeile + trenner + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
@@ -269,6 +273,9 @@ internal static class Gegnervorschau
         }
         Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
         if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
+        y += zeile;
+        Schreiben(new Rect(x, y, innen, zeile), verzaubert, _text);
+        if (v != null) Farbig(new Rect(x + wVerzaubert + luecke, y, innen - wVerzaubert - luecke, zeile), v.Verzauberungen, _text);
         float x3 = x + innen - s3, x2 = x3 - luecke - s2;
         Zeile("", kopfLeben, kopfSchaden);
         Zeile(stark, t.Leben, t.Schaden);

@@ -100,16 +100,20 @@ internal static class Truppenwerte
 
             Truppenzahl.Schreiben(_balken);
             bool de = Spielsprache.Deutsch;
-            string leben = de ? "Leben" : "Health", schaden = de ? "Schaden" : "Damage";
+            string leben = de ? "Leben" : "Health", schaden = de ? "Schaden" : "Damage", verzauberungen = de ? "Verzauberungen" : "Enchantments";
+            double eigeneVerzauberungen = eigene.Verzauberungen + tuerme.Verzauberungen;
+            var mehrVerzauberungen = Anteil.Von(eigeneVerzauberungen, gegner.Verzauberungen);
             Schreiben(ref _zeileGegner, _balken.m_EnemySliderKingName, _balken.m_EnemySlider,
                 Gegner(leben, gegner.Leben, grenzeLeben, gegner.LebenSumme, de) + "\n"
-                + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de));
+                + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de) + "\n"
+                + verzauberungen + ": " + PercentMode.FormatNumber(gegner.Verzauberungen));
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
                 "<size=120%>" + (de ? "Gesamtstärke zum Gegner: " : "Total strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "</size>"
                 + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "\n"
-                + (tuerme.Anzahl > 0 ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme)
-                + (tuerme.Anzahl == 0 ? "" : (de ? "\nTürme und Burg: " : "\nTowers and castle: ") + Heereswerte.Zahl(tuerme.Treffer) + (de ? " Treffer/s | " : " hits/s | ")
-                    + schaden + ": " + Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden)));
+                + (tuerme.Anzahl > 0 ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme) + "\n"
+                + (tuerme.Anzahl == 0 ? "" : (de ? "Türme und Burg: " : "Towers and castle: ") + Heereswerte.Zahl(tuerme.Treffer) + (de ? " Treffer/s | " : " hits/s | ")
+                    + schaden + ": " + Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden) + " | ")
+                + verzauberungen + ": " + PercentMode.FormatNumber(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : "  " + Farbig(mehrVerzauberungen)));
         }
         catch (Exception e)
         {

@@ -72,6 +72,7 @@ internal static class EigeneArmee
             kampf.AngriffeSchaden += stand.AngriffeSchaden;
             kampf.Haltbar += stand.Haltbar;
             kampf.Ziele += stand.Ziele;
+            kampf.Verzauberungen += stand.Verzauberungen;
         }
         if (anzahl == 0) return false;
         kampf.LebenSumme = lebenSumme;
@@ -81,6 +82,8 @@ internal static class EigeneArmee
         double angriffe = kampf.Angriffe + tuerme.Treffer;
         double schadenJeTreffer = angriffe > 0 ? (kampf.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
         double haltbar = kampf.Haltbar + (tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0);
+        double verzauberungen = kampf.Verzauberungen + tuerme.Verzauberungen;
+        Werte.Verzauberungen = PercentMode.FormatNumber(verzauberungen);
         Werte.Tuerme = tuerme.Anzahl;
         Werte.TurmTreffer = Heereswerte.Zahl(tuerme.Treffer);
         Werte.TurmSchaden = Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden);
@@ -97,6 +100,7 @@ internal static class EigeneArmee
             ? new Vergleich
             {
                 Anzahl = Anteil.Von(anzahl, g.Anzahl),
+                Verzauberungen = Anteil.Von(verzauberungen, g.Verzauberungen),
                 Leben = Anteil.Von(leben, g.Leben),
                 Schaden = Anteil.Von(schaden, g.Schaden),
                 // Die Summen sagen wenig über den Ausgang (siehe Kampfstaerke), deshalb ohne die Farbe für besser und schlechter.
