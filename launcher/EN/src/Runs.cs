@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -112,15 +113,29 @@ namespace NineKingsLauncher
         // Wie viele Runs die Mod in dieser Spielversion zulässt (Einstellung HoechstzahlRuns, Standard 5)
         public static int Hoechstzahl(string spiel)
         {
+            return Math.Max(1, Math.Min(20, Einstellung(spiel, "HoechstzahlRuns")));
+        }
+
+        // Wie viele gelöschte Runs im Papierkorb bleiben (Einstellung GeloeschteBehalten, Standard 5, 0 = keine)
+        public static int PapierkorbPlaetze(string spiel)
+        {
+            return Math.Min(50, Einstellung(spiel, "GeloeschteBehalten"));
+        }
+
+        private static int Einstellung(string spiel, string name)
+        {
+            const int standard = 5;
             try
             {
+                if (string.IsNullOrEmpty(spiel)) return standard;
                 string cfg = Path.Combine(spiel, @"BepInEx\config\nils.ninekings.runs.cfg");
-                if (!File.Exists(cfg)) return 5;
-                Match m = Regex.Match(File.ReadAllText(cfg), @"^\s*HoechstzahlRuns\s*=\s*(\d+)", RegexOptions.Multiline);
-                return m.Success ? Math.Max(1, Math.Min(20, int.Parse(m.Groups[1].Value))) : 5;
+                if (!File.Exists(cfg)) return standard;
+                Match m = Regex.Match(File.ReadAllText(cfg), @"^\s*" + name + @"\s*=\s*(\d+)", RegexOptions.Multiline);
+                int wert;
+                return m.Success && int.TryParse(m.Groups[1].Value, out wert) ? wert : standard;
             }
-            catch (IOException) { return 5; }
-            catch (UnauthorizedAccessException) { return 5; }
+            catch (IOException) { return standard; }
+            catch (UnauthorizedAccessException) { return standard; }
         }
 
         // ---------- Runs in einem Spielstand-Ordner ----------
@@ -245,6 +260,52 @@ namespace NineKingsLauncher
             return n;
         }
 
+        // ---------- Löschen ----------
+
+        public static string Papierkorb(string stand) { return Path.Combine(Ordner(stand), "Papierkorb"); }
+
+        // Liegt an der Stelle noch derselbe Stand wie beim Einlesen der Liste? Inzwischen kann das Spiel gespeichert oder gewechselt haben.
+        public static bool Unveraendert(RunGruppe g)
+        {
+            if (!File.Exists(g.Stand.Datei)) return false;
+            var jetzt = Spielstand.Lesen(g.Stand.Ordner, g.Stand.Datei);
+            return jetzt.Kennung == g.Stand.Kennung && jetzt.Jahr == g.Stand.Jahr && jetzt.Leben == g.Stand.Leben && jetzt.Mehrspieler == g.Stand.Mehrspieler;
+        }
+
+        // Löscht einen Run. Sein letzter Stand kommt wie bei der Mod in "Runs\Papierkorb", dort bleiben die <behalten> neuesten.
+        // Bei früheren Runs sind die Sicherungen der Run selbst, sie werden immer mit gelöscht.
+        public static void Loeschen(string stand, RunGruppe g, bool sicherungen, int behalten)
+        {
+            string letzter = g.Stand.Datei;
+            if (g.Art == RunArt.Frueher)
+            {
+                // Lieber einen Stand ohne Nullwerte aufheben
+                var gesund = g.Sicherungen.FirstOrDefault(s => !s.Defekt);
+                if (gesund != null) letzter = gesund.Datei;
+            }
+            if (behalten > 0)
+            {
+                Directory.CreateDirectory(Papierkorb(stand));
+                string name = "Run_" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + (g.Stand.Jahr >= 0 ? "_Jahr" + g.Stand.Jahr : "_unlesbar");
+                File.Move(letzter, FreierName(Papierkorb(stand), name));
+            }
+            else File.Delete(letzter);
+
+            if (g.Art == RunArt.Aktiv)
+            {
+                // Sonst hält der Launcher die Zweitschrift des Spiels für den aktiven Run.
+                File.Delete(Path.Combine(stand, "GameSnapshot.json"));
+                File.Delete(Path.Combine(stand, "GameSnapshot.backup.json"));
+            }
+            if (g.Art == RunArt.Quest) File.Delete(Path.ChangeExtension(g.Stand.Datei, ".anfang"));
+            if (sicherungen || g.Art == RunArt.Frueher)
+                foreach (var s in g.Sicherungen) if (Directory.Exists(s.Ordner)) Directory.Delete(s.Ordner, true);
+
+            if (!Directory.Exists(Papierkorb(stand))) return;
+            foreach (string alt in Directory.GetFiles(Papierkorb(stand), "Run_*.json").OrderByDescending(x => x, StringComparer.Ordinal).Skip(behalten))
+                File.Delete(alt);
+        }
+
         // ---------- Übersicht ----------
 
         // Aktiver Run, geparkte Runs, Quests und danach frühere Runs, von denen es nur noch Sicherungen gibt
@@ -280,6 +341,117 @@ namespace NineKingsLauncher
                 alle.Insert(0, eigener = new Installation { Quelle = Quelle, Ordner = _spiel });
             return "“Parallel Runs” mod: " + string.Join(", ",
                 alle.Select(i => (i == eigener ? "chosen folder" : i.Name) + " " + RunAblage.ZustandText(RunAblage.Zustand(i.Ordner))).ToArray());
+        }
+
+        // Löscht den Run, zu dem die gewählte Zeile gehört, nach einer Nachfrage.
+        private void RunLoeschen()
+        {
+            RunGruppe g = null;
+            if (_standListe.SelectedItems.Count > 0) _standGruppen.TryGetValue(_standListe.SelectedItems[0], out g);
+            if (g == null)
+            {
+                MessageBox.Show(this, "Please select a run in the list first.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (g.Art == RunArt.Match)
+            {
+                MessageBox.Show(this, "An interrupted multiplayer match can't be deleted here. The game settles it as soon as you open multiplayer there.",
+                    Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            if (LaeuftWarnung()) return;
+            string stand = SpielstandOrdner();
+            int behalten = RunAblage.PapierkorbPlaetze(AktuellerSpielordner);
+            bool sicherungen;
+            if (!LoeschenFragen(g, behalten, out sicherungen) || LaeuftWarnung()) return;
+            if (!RunAblage.Unveraendert(g))
+            {
+                SpielstaendeLaden();
+                MessageBox.Show(this, "This run has changed in the meantime. The list has been reloaded, nothing was deleted.", Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            string fehler = null;
+            try { RunAblage.Loeschen(stand, g, sicherungen, behalten); }
+            catch (Exception ex) { fehler = ex.Message; }
+            SpielstaendeLaden();
+            if (fehler != null) MessageBox.Show(this, "The run could not be deleted completely:\n\n" + fehler, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private bool LoeschenFragen(RunGruppe g, int behalten, out bool sicherungen)
+        {
+            var o = _o;
+            Func<int, int> s = v => (int)Math.Round(v * o.Faktor);
+            int n = g.Sicherungen.Count;
+            string anzahl = n == 1 ? "1 backup" : n + " backups";
+            string folge = g.Art == RunArt.Aktiv ? "There will be no active run afterwards. Parked runs are kept."
+                : g.Art == RunArt.Frueher ? "All that is left of this run: " + anzahl + ". Afterwards it no longer appears in the list."
+                : "All other runs are kept.";
+            folge += "\n\n" + (behalten > 0
+                ? "Its last state stays in the folder “Runs\\Papierkorb” until newer deleted runs push it out (slots: " + behalten + ")."
+                : "The recycle folder for runs is turned off. Deleting cannot be undone.");
+
+            using (var f = new Form())
+            {
+                f.Text = "Delete run";
+                f.FormBorderStyle = FormBorderStyle.FixedDialog;
+                f.MaximizeBox = false;
+                f.MinimizeBox = false;
+                f.StartPosition = FormStartPosition.CenterParent;
+                f.ShowInTaskbar = false;
+                f.BackColor = o.Hintergrund;
+                f.ForeColor = o.Text;
+                f.Font = o.Basis;
+                try { f.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
+                int breite = s(560);
+                var titel = new Label { Text = "Really delete this run?", Font = o.Ueberschrift, ForeColor = o.Spiel ? o.Akzent : o.Text,
+                    Location = new Point(s(18), s(16)), MaximumSize = new Size(breite, 0), AutoSize = true };
+                f.Controls.Add(titel);
+                var welcher = new Label { Text = g.ArtText + ": " + g.Stand.Kurz(), Location = new Point(s(18), titel.Bottom + s(12)),
+                    MaximumSize = new Size(breite, 0), AutoSize = true };
+                f.Controls.Add(welcher);
+                var info = new Label { Text = folge, Location = new Point(s(18), welcher.Bottom + s(12)), Size = new Size(breite, TextHoehe(folge, o.Basis, breite) + s(6)),
+                    ForeColor = o.TextGedimmt };
+                f.Controls.Add(info);
+                int y = info.Bottom + s(8);
+
+                HakenKasten haken = null;
+                if (n > 0 && g.Art != RunArt.Frueher)
+                {
+                    haken = new HakenKasten { Text = "Also delete " + anzahl + " of this run (otherwise it stays in the list as “Earlier run”)",
+                        Checked = true, Font = o.Basis, ForeColor = o.Text, BackColor = o.Hintergrund,
+                        KastenFarbe = o.Flaeche, KastenRand = o.Rand, KastenAnFarbe = o.Flaeche, HakenFarbe = o.Spiel ? o.Akzent : o.Text };
+                    haken.Bounds = new Rectangle(new Point(s(18), y), new Size(breite, haken.GetPreferredSize(new Size(breite, 0)).Height));
+                    f.Controls.Add(haken);
+                    y = haken.Bottom + s(14);
+                }
+                var ja = new Button { Text = "Delete run", Font = o.Knopf, DialogResult = DialogResult.OK };
+                var nein = new Button { Text = "Cancel", Font = o.Knopf, DialogResult = DialogResult.Cancel };
+                int x = s(18) + breite;
+                foreach (var b in new[] { nein, ja })
+                {
+                    if (o.Spiel)
+                    {
+                        b.FlatStyle = FlatStyle.Flat;
+                        b.BackColor = o.Flaeche;
+                        b.ForeColor = o.Text;
+                        b.FlatAppearance.BorderColor = o.Rand;
+                        b.FlatAppearance.MouseOverBackColor = o.FlaecheHell;
+                        b.Cursor = Cursors.Hand;
+                    }
+                    b.Size = KnopfMass(b);
+                    x -= b.Width;
+                    b.Location = new Point(x, y);
+                    x -= s(8);
+                    f.Controls.Add(b);
+                }
+                f.CancelButton = nein;
+                f.ActiveControl = nein; // Enter löscht nicht aus Versehen
+                f.ClientSize = new Size(breite + s(36), nein.Bottom + s(16));
+                bool ok = f.ShowDialog(this) == DialogResult.OK;
+                sicherungen = haken != null && haken.Checked;
+                return ok;
+            }
         }
 
         // Liegen in diesem Spielstand geparkte Runs oder Quests und fehlt die Mod in der geladenen Version, bietet der Launcher sie an.
