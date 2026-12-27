@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.40.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.41.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -14,7 +14,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Units**: on troop tiles the unit count follows, e.g. `★★★☆☆ 3/5  ×12`. Buildings and the castle have no unit count, they only show the level.
 - **Isometric view**: with the button **"Iso view"** the fields follow the perspective of the game: name and type run along the left edge of the tile, the stars along the right edge. Size, position and all other settings work in both views; each view remembers its own offset from the arrow buttons.
 - **Bar instead of stars**: cards with a very high maximum level (above 10) get a proportionally filled bar. Cards without a level limit show a single star with e.g. `Lv. 12`.
-- **Cards in front**: when the game enlarges a hand card or you drag it, the displays that would cover it or its stats window are hidden. Coloured tile highlights are cut off behind the hand cards.
+- **Cards in front**: when the game enlarges a hand card or you drag it, the displays that would cover it or its stats window are hidden. Coloured tile highlights stop at the hand cards and at the info window of the card under the mouse, so all their details stay readable.
 - The displays follow the camera when it moves or zooms. A display is at most twice as wide as the tile (`MaxBreite`).
 - **Readable damage numbers**: the damage number the game shows on the tiles is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1 M`, `2.15 B`, `1.23 T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
 - **Extra info on hover**: with the mouse over certain tiles, a small field below the game's info window shows more. From the game's own records: the fallen allies of the demon's altar, the permanently lost units of the ziggurat and the champion of the great hall. Switch it with the button **"Hover info"** or `GebaeudewerteAnzeigen`.
@@ -26,7 +26,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Eye view**: when you look at your tiles via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
 - **Tile highlights while dragging**: while you drag a card from your hand, locked tiles are highlighted red, free tiles blue and tiles holding the same card bright green with a solid outline, matching the diamond shape of the tiles. In expansion mode (unlocking new tiles) the tiles you can unlock are blue. Hovering is enough for the green highlight: with the mouse over a tile or a card in your hand, all other tiles holding the same card turn green.
 - **Eye icon while unlocking tiles**: in expansion mode, including when the game opens it by itself in certain years, there is an eye icon at the bottom centre. Clicking it shows the normal tile view with occupied tiles yellow, free tiles blue and locked tiles red, plus the number of each. While the overview is on, clicking a tile does not unlock anything. Click the eye again to return to unlocking. Turn off with `AugensymbolBeimErweitern = false`, colour of occupied tiles `Belegt`.
-- **Turquoise blessing highlight**: after you choose a blessing, everything it affects stays highlighted in turquoise until it takes effect. Usually these are tiles. If the blessing changes your gold, the coin in the gold display turns turquoise; if it is about sacrificed cards, the well (both in their own shape); and if it duplicates hand cards, the affected cards in your hand. The extra blessing from the Grace decree is highlighted the same way. Turn off with `SegenMarkieren = false`, colour `Segen`.
+- **Turquoise blessing highlight**: after you choose a blessing, everything it affects stays highlighted in turquoise until it takes effect. Usually these are tiles. If the blessing changes your gold, the coin in the gold display turns turquoise; if it is about sacrificed cards, the well (both in their own shape); and if it duplicates hand cards, the affected cards in your hand (as a frame around the outside of the card). The extra blessing from the Grace decree is highlighted the same way. Turn off with `SegenMarkieren = false`, colour `Segen`.
 
 | Key / button | Effect |
 |---|---|
@@ -51,7 +51,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.40.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.41.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -92,7 +92,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.40.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.41.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
