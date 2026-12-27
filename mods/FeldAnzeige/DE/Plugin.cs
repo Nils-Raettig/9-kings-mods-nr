@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.64.0";
+    public const string Version = "3.65.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -478,6 +478,7 @@ internal class BadgeLogic
             _textStyle = null;
             Gegnervorschau.StileVerwerfen();
             SiegInfo.StileVerwerfen();
+            Feldvergleich.StileVerwerfen();
             _nextRefresh = 0f;
             Plugin.Logger.LogInfo("Konfiguration neu geladen.");
             LogSizes();
