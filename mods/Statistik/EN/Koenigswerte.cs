@@ -32,7 +32,7 @@ internal class Koenigswerte
         public long Gold;
     }
 
-    private const int MaxLaeufe = 40;
+    private const int MaxLaeufe = 2000; // großzügig, denn ein geparkter Run zählt doppelt, sobald er hier herausfällt
 
     private readonly string _pfad;
     private readonly Action<string> _warnung;
