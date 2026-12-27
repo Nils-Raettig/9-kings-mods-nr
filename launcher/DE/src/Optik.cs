@@ -338,6 +338,23 @@ namespace NineKingsLauncher
 
         private int TitelLinks { get { return _o.Spiel && _logo.Image != null ? S(14) + S(52) + S(12) : S(14); } }
 
+        // Minimiert ist das Fenster 0 Pixel breit. Würde es dabei neu angeordnet, bekäme der Fuß eine viel zu große Höhe.
+        // Außerdem verwirft WinForms Höhenänderungen, die Anordnen() mitten im Layout des Fensters vornimmt: Der Fuß läge
+        // dann an der alten Stelle hinter der Liste und alle Schaltflächen darin wären verdeckt. Deshalb hier nachlegen.
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            if (WindowState == FormWindowState.Minimized || ClientSize.Width <= 0 || ClientSize.Height <= 0) return;
+            base.OnLayout(e);
+            for (int runde = 0; runde < 3 && !BereicheLueckenlos(); runde++) base.OnLayout(e);
+        }
+
+        // Kopf, Reiter, Inhalt und Fuß müssen genau aneinander anschließen
+        private bool BereicheLueckenlos()
+        {
+            return _kopf.Top == 0 && _tabLeiste.Top == _kopf.Bottom && _tabs.Top == _tabLeiste.Bottom
+                && _fuss.Top == _tabs.Bottom && _fuss.Bottom == ClientSize.Height;
+        }
+
         private bool _ordnet, _nochmalOrdnen;
         private int _reiterMinBreite;
 
