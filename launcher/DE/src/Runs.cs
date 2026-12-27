@@ -275,10 +275,11 @@ namespace NineKingsLauncher
         private string RunsModZeile()
         {
             var alle = Installation.Finden();
+            Installation eigener = null; // von Hand gewählter Ordner, nicht mit der gefundenen Version verwechseln
             if (!string.IsNullOrEmpty(_spiel) && !alle.Any(i => string.Equals(i.Ordner, _spiel, StringComparison.OrdinalIgnoreCase)))
-                alle.Insert(0, new Installation { Quelle = Quelle, Ordner = _spiel });
+                alle.Insert(0, eigener = new Installation { Quelle = Quelle, Ordner = _spiel });
             return "Mod „Parallele Runs“: " + string.Join(", ",
-                alle.Select(i => i.Name + " " + RunAblage.ZustandText(RunAblage.Zustand(i.Ordner))).ToArray());
+                alle.Select(i => (i == eigener ? "gewählter Ordner" : i.Name) + " " + RunAblage.ZustandText(RunAblage.Zustand(i.Ordner))).ToArray());
         }
 
         // Liegen in diesem Spielstand geparkte Runs oder Quests und fehlt die Mod in der geladenen Version, bietet der Launcher sie an.

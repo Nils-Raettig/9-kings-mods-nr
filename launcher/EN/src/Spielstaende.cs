@@ -77,7 +77,7 @@ namespace NineKingsLauncher
                 if (m.Success)
                 {
                     var namen = Regex.Matches(m.Groups[1].Value, "\"([^\"]+)\"").Cast<Match>()
-                        .Select(x => KoenigName(x.Groups[1].Value).Replace("King ", "")).ToArray();
+                        .Select(x => KoenigName(x.Groups[1].Value).Replace("King of ", "").Replace("King ", "")).ToArray();
                     s.Gegner = string.Join(", ", namen);
                 }
                 s.Lesbar = m.Success || s.Jahr >= 0;
