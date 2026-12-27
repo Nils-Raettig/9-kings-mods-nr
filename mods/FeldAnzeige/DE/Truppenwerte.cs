@@ -8,7 +8,8 @@ namespace NineKingsFeldAnzeige;
 /// <summary>
 /// Zwei Zeilen unter dem gegnerischen Balken der Kampfanzeige: Leben und Schaden der noch lebenden Gegner,
 /// jeweils der höchste Wert eines einzelnen Gegners und die Summe aller (siehe Heereswerte).
-/// Ab 999 Gegnern stellt das Spiel nicht mehr Truppen auf, sondern stärkere.
+/// Zu Beginn stellt das Spiel höchstens 999 Gegner auf (WaveOptionsSo.MaxUnits, das ganze Heer zusammen), dazu kommen
+/// Bosse. Im Kampf herbeigerufene Gegner (Warper, Kobolde der Bosse) zählen zusätzlich, es können also mehr werden.
 /// </summary>
 internal static class Truppenwerte
 {

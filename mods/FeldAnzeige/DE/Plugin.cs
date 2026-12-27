@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.51.0";
+    public const string Version = "3.51.1";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -1993,7 +1993,7 @@ internal class BadgeLogic
         float x = Mathf.Round(Mathf.Clamp01(S.ButtonX.Value) * Screen.width);
         float y = Mathf.Round(Mathf.Clamp01(S.ButtonY.Value) * Screen.height);
         float erlasse = Erlassspalte.Rechts;
-        if (erlasse > 0f) x = Mathf.Max(x, Mathf.Round(erlasse + 10f * ui)); // auch die Stapelzahl am Erlass bleibt frei
+        if (erlasse > 0f) x = Mathf.Max(x, Mathf.Round(erlasse + 45f * ui)); // auch die Stapelzahl am Erlass bleibt frei
         x = Mathf.Min(x, Screen.width - w); y = Mathf.Min(y, Screen.height - h);
         if (Erlassspalte.MausDarauf && _smallButtonStyle != null)
         {
