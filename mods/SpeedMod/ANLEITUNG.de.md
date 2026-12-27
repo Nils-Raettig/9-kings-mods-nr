@@ -56,7 +56,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.14.1 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.15.0 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 
@@ -84,6 +84,8 @@ Unter `[4 - Darstellung]` lässt sich die Optik anpassen:
 - `VerlangsamenAnzeigen = false` blendet die Reihe „Kampf langsamer“ aus
 - `ErklaerungenAnzeigen = false` schaltet die Erklärungen beim Darüberfahren aus
 - `Beschriftung` in Abschnitt 1, 2 und 5 ändert die Titel der Reihen (die Standardtitel folgen der Spielsprache, ein eigener Text gilt immer)
+
+Die Leiste wächst mit der Bildschirmauflösung mit, genau wie die Oberfläche des Spiels. Auf schmalen Bildschirmen (3:2, 4:3, 5:4) wird sie von selbst etwas kleiner, damit sie das Spielfeld frei lässt. Ist dir die Schrift zu klein, stell sie mit **A+** größer.
 
 Auch die Tasten lassen sich dort ändern (Namen wie `F6`, `K`, `Alpha1`, `Keypad5`). Die Datei `nils.ninekings.speedmod.cfg.beispiel` zeigt den Inhalt vorab.
 

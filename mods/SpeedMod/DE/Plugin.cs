@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.14.1";
+    public const string Version = "1.15.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -819,6 +819,39 @@ internal class SpeedPanel
             bounds.xMax + _platePadding + Plugin.Settings.OffsetX.Value, // die Zahlen enden bündig mit den Knöpfen des Spiels
             bounds.yMin - gap + Plugin.Settings.OffsetY.Value,
             0f);
+        FitScreen(rt);
+    }
+
+    /// <summary>
+    /// Verkleinert die Leiste auf schmalen Bildschirmen (3:2, 4:3, 5:4), damit sie nicht über das Spielfeld ragt.
+    /// Die Oberfläche des Spiels richtet sich nur nach der Bildhöhe, auf schmalen Bildschirmen rückt die Leiste
+    /// deshalb näher an die Mitte.
+    /// </summary>
+    private void FitScreen(RectTransform rt)
+    {
+        var canvas = _root.GetComponentInParent<Canvas>();
+        if (canvas == null) return;
+        var area = canvas.rootCanvas.GetComponent<RectTransform>();
+        float width = rt.rect.width, height = rt.rect.height, unit = rt.parent.lossyScale.x / area.lossyScale.x;
+        if (width < 1f || height < 1f || !(unit > 0f)) return; // Layout noch nicht berechnet
+        // Lage in Anteilen der Bildhöhe, gemessen von der Bildmitte bzw. vom oberen Rand.
+        float h = area.rect.height;
+        var corner = area.InverseTransformPoint(rt.position);
+        float scale = PanelScale((corner.x - area.rect.center.x) / h, (area.rect.yMax - corner.y) / h,
+            width * unit / h, height * unit / h, area.rect.width / h, Schrift.Nutzer * Mathf.Clamp(Plugin.Settings.ButtonScale.Value, 0.3f, 4f));
+        if (Mathf.Abs(rt.localScale.x - scale) > 0.005f) rt.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    /// <summary>Alle Längen in Bildhöhen. right: rechter Rand ab Bildmitte, top: oberer Rand ab Bildoberkante, own: eigene Schriftstufe.</summary>
+    internal static float PanelScale(float right, float top, float width, float height, float screenWidth, float own)
+    {
+        // Rechte obere Kante des Spielfelds: von der oberen Spitze (0,12 unter dem Bildrand) schräg nach rechts unten.
+        const float tip = 0.12f, slope = 0.528f;
+        float scale = (tip + slope * right - top) / ((height + slope * width) / own);
+        // Kleiner als 0,7 wäre nicht mehr lesbar. Eine selbst gewählte Schriftgröße bleibt im Verhältnis erhalten.
+        scale = scale > 0.97f ? 1f : Mathf.Max(scale, 0.7f);
+        // Auch mit sehr großer eigener Schrift nie mehr als die halbe Bildbreite.
+        return Mathf.Min(scale, 0.5f * screenWidth / width);
     }
 
     private static void Deselect()

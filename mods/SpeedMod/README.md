@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.14.1)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.15.0)
 
 Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
@@ -52,7 +52,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.14.1 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.15.0 loaded.`
 
 ## Changing the steps
 
@@ -70,6 +70,8 @@ Save and press **F9** in the game. The button rows are rebuilt with the new step
 `OhneAblauf` in section `[1 - Tiles (effects and upgrades)]` and `Ueberspringen` in section `[2 - Battle]` hold the state of the two switches. With `OhneAblaufTaste` and `UeberspringenTaste` you can assign keys to them (default: none).
 
 `PauseTaste` (key), `PauseVonSelbst` (switch) and `PauseNachSekunden` (default 2), plus `FruehePause` and `FruehePauseNachSekunden` (default 1) for the early pause, in section `[2 - Battle]` belong to pausing the battle.
+
+The panel scales with the screen resolution, just like the game's own interface. On narrow screens (3:2, 4:3, 5:4) it shrinks a little by itself so that it does not cover the battlefield. If the text is too small for you, use **A+**.
 
 Under `[4 - Display]` you can adjust the look:
 - `Groesse`: 1 = matching the game's speed buttons, e.g. 1.3 for larger
