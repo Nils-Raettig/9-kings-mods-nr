@@ -45,6 +45,12 @@ PauseVonSelbst = false
 ## Kampfzeit in Sekunden bis zu dieser Pause, gerechnet bei normalem Tempo ab Beginn des Kampfs. Erlaubt: 0.1 bis 600.
 PauseNachSekunden = 2
 
+## true = jeder Kampf hält schon nach einer Sekunde von selbst an. Unabhängig von PauseVonSelbst: Sind beide an, hält der Kampf zweimal an.
+FruehePause = false
+
+## Kampfzeit in Sekunden bis zur frühen Pause, gerechnet wie bei PauseNachSekunden. Erlaubt: 0.1 bis 600.
+FruehePauseNachSekunden = 1
+
 [3 - Allgemein]
 
 ## Setzt beide Schalter auf ihre erste Stufe zurück.

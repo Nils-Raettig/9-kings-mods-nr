@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.11.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.12.0)
 
 Three speed rows, right in the game below the speed buttons at the top right:
 
@@ -8,7 +8,7 @@ Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Rest of game  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Instant effects  off on
     Skip battle  off on
-   Pause battle  now  after 2 s
+   Pause battle  now  after 1 s  after 2 s
 ```
 
 Click a number to set the step. The rows sit on a dark panel so they stand out from the battlefield. The selected step is yellow on its own green field, the others are light gray. The title of the row that currently applies is yellow too. The text uses the game's pixel font, and the buttons show and hide together with the game's speed display.
@@ -30,7 +30,7 @@ Two switches below the rows save even more time. They work independently of each
 | **Instant effects** | Effects before and after a battle and blessings are applied at once instead of being shown one after another. The order and the result stay the same. |
 | **Skip battle** | The battle is calculated by the game as usual but not played out. Victory, defeat, losses, rewards and statistics come from the real battle. A note at the top shows that a battle took place and how it ended. |
 
-**Pause battle:** `now` pauses the current battle and then reads `resume`, the **Pause** key does the same. Unlike in the pause menu everything stays visible, e.g. to read the strength of the enemy army. With `after 2 s` switched on, every battle pauses by itself after two seconds of battle time. This counts game time at normal speed, so the battle stops at the same point at any speed step and also with Skip battle on. After `resume` skipping continues. Not available in multiplayer.
+**Pause battle:** `now` pauses the current battle and then reads `resume`, the **Pause** key does the same. Unlike in the pause menu everything stays visible, e.g. to read the strength of the enemy army. With `after 1 s` and `after 2 s` every battle pauses by itself after one or two seconds of battle time. If both are on, it pauses twice. This counts game time at normal speed, so the battle stops at the same point at any speed step and also with Skip battle on. After `resume` skipping continues. Not available in multiplayer.
 
 **Blessing highlight:** while the game is sped up, the highlight on tiles affected by a blessing stays visible as long as at normal speed (at most 4 real seconds).
 
@@ -50,7 +50,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.11.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.12.0 loaded.`
 
 ## Changing the steps
 
@@ -67,7 +67,7 @@ Save and press **F9** in the game. The button rows are rebuilt with the new step
 
 `OhneAblauf` in section `[1 - Tiles (effects and upgrades)]` and `Ueberspringen` in section `[2 - Battle]` hold the state of the two switches. With `OhneAblaufTaste` and `UeberspringenTaste` you can assign keys to them (default: none).
 
-`PauseTaste` (key), `PauseVonSelbst` (switch) and `PauseNachSekunden` (default 2) in section `[2 - Battle]` belong to pausing the battle.
+`PauseTaste` (key), `PauseVonSelbst` (switch) and `PauseNachSekunden` (default 2), plus `FruehePause` and `FruehePauseNachSekunden` (default 1) for the early pause, in section `[2 - Battle]` belong to pausing the battle.
 
 Under `[4 - Display]` you can adjust the look:
 - `Groesse`: 1 = matching the game's speed buttons, e.g. 1.3 for larger

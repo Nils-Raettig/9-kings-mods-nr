@@ -8,7 +8,7 @@ using UnityEngine;
 namespace NineKingsSpeedMod;
 
 /// <summary>
-/// Hält den Kampf an, auf Knopfdruck oder von selbst nach zwei Sekunden Kampfzeit. Anders als im Pausemenü bleibt
+/// Hält den Kampf an, auf Knopfdruck oder von selbst nach einer und/oder zwei Sekunden Kampfzeit. Anders als im Pausemenü bleibt
 /// alles sichtbar, damit man z. B. die Stärke der gegnerischen Armee in Ruhe ablesen kann.
 ///
 /// Gezählt wird die Spielzeit ab dem Moment, in dem die Truppen losschlagen. Bei jeder Tempostufe und auch beim
@@ -19,13 +19,16 @@ internal static class KampfPause
     private static bool _pausiert;
     private static bool _hinweisSteht;
     private static bool _imKampf;
-    private static bool _erledigt;      // die selbsttätige Pause dieses Kampfs ist vorbei
+    private static readonly bool[] _erledigt = new bool[2]; // dieser Haltepunkt ist im laufenden Kampf vorbei
     private static float _kampfbeginn;
     private static float _normaleGrenze = -1f;
     private static bool _fehlerGemeldet;
 
     private static SpeedSettings S => Plugin.Settings;
-    private static float Dauer => Mathf.Clamp(S.AutoPauseSeconds.Value, 0.1f, 600f);
+
+    // Zwei unabhängige Haltepunkte: 0 = der frühe (nach 1 s), 1 = der späte (nach 2 s).
+    private static bool An(int i) => (i == 0 ? S.EarlyPause : S.AutoPause).Value;
+    private static float Dauer(int i) => Mathf.Clamp((i == 0 ? S.EarlyPauseSeconds : S.AutoPauseSeconds).Value, 0.1f, 600f);
 
     /// <summary>true = der Kampf ist angehalten.</summary>
     public static bool Pausiert => _pausiert;
@@ -74,18 +77,21 @@ internal static class KampfPause
         if (!_imKampf)
         {
             _imKampf = true;
-            _erledigt = false;
+            _erledigt[0] = _erledigt[1] = false;
             _kampfbeginn = Time.time;
         }
-        if (_erledigt || Rest > 0.001f) return;
-        _erledigt = true;
-        if (S.AutoPause.Value && !_pausiert) Anhalten("Kampf nach " + Sekunden + " s angehalten.");
+        for (int i = 0; i < _erledigt.Length; i++)
+        {
+            if (_erledigt[i] || Rest(i) > 0.001f) continue;
+            _erledigt[i] = true;
+            if (An(i) && !_pausiert) Anhalten("Kampf nach " + Sekunden(i) + " s angehalten.");
+        }
     }
 
-    private static float Rest => _kampfbeginn + Dauer - Time.time;
+    private static float Rest(int i) => _kampfbeginn + Dauer(i) - Time.time;
 
     /// <summary>Eingestellte Dauer als Text, z. B. "2".</summary>
-    public static string Sekunden => Dauer.ToString("0.#", CultureInfo.InvariantCulture).Replace(".", Spielsprache.Deutsch ? "," : ".");
+    public static string Sekunden(int i) => Dauer(i).ToString("0.#", CultureInfo.InvariantCulture).Replace(".", Spielsprache.Deutsch ? "," : ".");
 
     private static void Anhalten(string meldung)
     {
@@ -131,9 +137,11 @@ internal static class KampfPause
     /// </summary>
     public static void GrenzeSetzen()
     {
-        if (!_imKampf || _erledigt || _pausiert || !S.AutoPause.Value) return;
+        if (!_imKampf || _pausiert) return;
         float normal = Time.maximumDeltaTime;
-        float grenze = Mathf.Max(Rest, Time.fixedDeltaTime);
+        float grenze = normal;
+        for (int i = 0; i < _erledigt.Length; i++)
+            if (An(i) && !_erledigt[i]) grenze = Mathf.Min(grenze, Mathf.Max(Rest(i), Time.fixedDeltaTime));
         if (grenze >= normal) return;
         _normaleGrenze = normal;
         Time.maximumDeltaTime = grenze;

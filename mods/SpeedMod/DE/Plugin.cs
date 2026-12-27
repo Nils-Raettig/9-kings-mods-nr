@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.11.0";
+    public const string Version = "1.12.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -56,6 +56,8 @@ internal class SpeedSettings
     public ConfigEntry<bool> CombatSkip;
     public ConfigEntry<KeyCode> CombatSkipKey;
     public ConfigEntry<KeyCode> PauseKey;
+    public ConfigEntry<bool> EarlyPause;
+    public ConfigEntry<float> EarlyPauseSeconds;
     public ConfigEntry<bool> AutoPause;
     public ConfigEntry<float> AutoPauseSeconds;
     public ConfigEntry<KeyCode> GameKey;
@@ -101,6 +103,10 @@ internal class SpeedSettings
             "Taste zum Umschalten von Kampf überspringen. None = keine Taste.");
         PauseKey = config.Bind("2 - Kampf", "PauseTaste", KeyCode.Pause,
             "Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.");
+        EarlyPause = config.Bind("2 - Kampf", "FruehePause", false,
+            "true = jeder Kampf hält schon nach einer Sekunde von selbst an. Unabhängig von PauseVonSelbst: Sind beide an, hält der Kampf zweimal an. Lässt sich im Spiel umschalten.");
+        EarlyPauseSeconds = config.Bind("2 - Kampf", "FruehePauseNachSekunden", 1f,
+            "Kampfzeit in Sekunden bis zur frühen Pause, gerechnet wie bei PauseNachSekunden. Erlaubt: 0.1 bis 600.");
         AutoPause = config.Bind("2 - Kampf", "PauseVonSelbst", false,
             "true = jeder Kampf hält nach kurzer Zeit von selbst an, z. B. um die Stärke der gegnerischen Armee abzulesen. Lässt sich im Spiel umschalten.");
         AutoPauseSeconds = config.Bind("2 - Kampf", "PauseNachSekunden", 2f,
@@ -231,6 +237,7 @@ public class SpeedController : MonoBehaviour
     internal void SetGameIndex(int i) { _gameIndex = Mathf.Clamp(i, 0, S.GameLevels.Count - 1); Announce(); }
 
     internal void SetEffectsInstant(bool an) { S.EffectsInstant.Value = an; AnnounceSwitches(); }
+    internal void SetEarlyPause(bool an) { S.EarlyPause.Value = an; AnnounceSwitches(); }
     internal void SetAutoPause(bool an) { S.AutoPause.Value = an; AnnounceSwitches(); }
     internal void SetCombatSkip(bool an) { S.CombatSkip.Value = an; AnnounceSwitches(); }
 
@@ -435,7 +442,7 @@ public class SpeedController : MonoBehaviour
 
     private void AnnounceSwitches()
     {
-        Plugin.Logger.LogInfo($"Effekte ohne Ablauf: {(S.EffectsInstant.Value ? "an" : "aus")}  |  Kampf überspringen: {(S.CombatSkip.Value ? "an" : "aus")}  |  Pause nach {KampfPause.Sekunden} s: {(S.AutoPause.Value ? "an" : "aus")}");
+        Plugin.Logger.LogInfo($"Effekte ohne Ablauf: {(S.EffectsInstant.Value ? "an" : "aus")}  |  Kampf überspringen: {(S.CombatSkip.Value ? "an" : "aus")}  |  Pause nach {KampfPause.Sekunden(0)} s: {(S.EarlyPause.Value ? "an" : "aus")}  |  nach {KampfPause.Sekunden(1)} s: {(S.AutoPause.Value ? "an" : "aus")}");
     }
 
     internal static string Fmt(float f) => f.ToString("0.##", CultureInfo.InvariantCulture) + "x";
@@ -483,7 +490,7 @@ internal class SpeedPanel
     private readonly List<SpeedButton> _skipButtons = new();
     private TMP_Text _instantLabel;
     private TMP_Text _skipLabel;
-    private readonly List<SpeedButton> _pauseButtons = new(); // jetzt/weiter, nach 2 s
+    private readonly List<SpeedButton> _pauseButtons = new(); // jetzt/weiter, nach 1 s, nach 2 s
     private TMP_Text _pauseLabel;
 
     /// <summary>Text des Spiels, dessen Schrift die Mod übernimmt.</summary>
@@ -620,8 +627,13 @@ internal class SpeedPanel
         _skipLabel = BuildRow(root, de ? "Kampf überspringen" : "Skip battle", switchTexts, _skipButtons,
             i => ctrl.SetCombatSkip(i == 1), reference, fontSize);
         _pauseLabel = BuildRow(root, de ? "Kampf pausieren" : "Pause battle",
-            new[] { PauseText(), (de ? "nach " : "after ") + KampfPause.Sekunden + " s" }, _pauseButtons,
-            i => { if (i == 0) KampfPause.Umschalten(); else ctrl.SetAutoPause(!Plugin.Settings.AutoPause.Value); }, reference, fontSize);
+            new[] { PauseText(), PauseText(0), PauseText(1) }, _pauseButtons,
+            i =>
+            {
+                if (i == 0) KampfPause.Umschalten();
+                else if (i == 1) ctrl.SetEarlyPause(!Plugin.Settings.EarlyPause.Value);
+                else ctrl.SetAutoPause(!Plugin.Settings.AutoPause.Value);
+            }, reference, fontSize);
         if (Plugin.Settings.FontButtons.Value) BuildFontRow(root, reference, fontSize);
 
         if (Plugin.Settings.Tooltips.Value) BuildTip(root, reference, fontSize);
@@ -662,15 +674,18 @@ internal class SpeedPanel
         }
     }
 
-    /// <summary>Zwei unabhängige Knöpfe: der erste hält an oder lässt weiterlaufen, der zweite schaltet die selbsttätige Pause.</summary>
+    /// <summary>Drei unabhängige Knöpfe: der erste hält an oder lässt weiterlaufen, die anderen schalten die selbsttätigen Pausen.</summary>
     private void MarkPause()
     {
         MarkButton(_pauseButtons[0], KampfPause.Pausiert, KampfPause.Moeglich ? InactiveColor : UnavailableColor);
-        MarkButton(_pauseButtons[1], Plugin.Settings.AutoPause.Value, InactiveColor);
+        MarkButton(_pauseButtons[1], Plugin.Settings.EarlyPause.Value, InactiveColor);
+        MarkButton(_pauseButtons[2], Plugin.Settings.AutoPause.Value, InactiveColor);
         string text = PauseText();
         if (_pauseButtons[0].Text.text != text) _pauseButtons[0].Text.text = text;
         SetColor(_pauseLabel, KampfPause.Pausiert ? LabelActiveColor : LabelInactiveColor);
     }
+
+    private static string PauseText(int i) => (Spielsprache.Deutsch ? "nach " : "after ") + KampfPause.Sekunden(i) + " s";
 
     private static string PauseText()
     {
@@ -769,8 +784,8 @@ internal class SpeedPanel
                 ? "An: Der Kampf wird ganz normal berechnet, aber nicht gezeigt. Danach steht oben kurz, ob du gewonnen hast."
                 : "On: the battle is calculated as usual but not shown. Afterwards a short note at the top says whether you won.",
             SpeedRow.Pause => de
-                ? $"\"jetzt\" hält den laufenden Kampf an, \"weiter\" setzt ihn fort. Mit \"nach {KampfPause.Sekunden} s\" hält jeder Kampf von selbst an, auch wenn er übersprungen wird."
-                : $"\"now\" pauses the current battle, \"resume\" continues it. With \"after {KampfPause.Sekunden} s\" every battle pauses by itself, even if it is skipped.",
+                ? $"\"jetzt\" hält den laufenden Kampf an, \"weiter\" setzt ihn fort. Mit \"{PauseText(0)}\" und \"{PauseText(1)}\" hält jeder Kampf von selbst an, auch wenn er übersprungen wird. Sind beide an, hält er zweimal an."
+                : $"\"now\" pauses the current battle, \"resume\" continues it. With \"{PauseText(0)}\" and \"{PauseText(1)}\" every battle pauses by itself, even if it is skipped. If both are on, it pauses twice.",
             _ => "",
         };
     }
