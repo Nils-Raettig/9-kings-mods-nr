@@ -20,6 +20,9 @@ internal static class EigeneArmee
 
     public static Gegnervorschau.Inhalt Werte { get; } = new();
 
+    /// <summary>Durchschnittliches Leben einer eigenen Einheit bzw. Gruppe, 0 = noch nicht gezählt.</summary>
+    public static double LebenJeZiel { get; private set; }
+
     public static void Umschalten()
     {
         S.OwnPreview.Value = !S.OwnPreview.Value;
@@ -54,12 +57,11 @@ internal static class EigeneArmee
         for (int i = 0; i < felder.Length; i++)
         {
             var feld = felder[i];
-            if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced || feld.IsCastle || !feld.IsTroop) continue;
+            if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced || !feld.IsTroop) continue;
             var einheit = feld.GetFirstAlive();
             if (einheit == null) continue;
-            var daten = einheit.GetPlayData(false); // damit zieht die Einheit in den Kampf
             var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden,
-                daten == null ? 0 : Kampfstaerke.Angriffe(daten.attackDelay), daten == null ? 0 : daten.steelCoatPower, gegner?.SchadenJeTreffer ?? 0);
+                einheit.GetPlayData(false), gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0);
             if (stand.Lebend == 0) continue;
             anzahl += stand.Lebend;
             leben = Math.Max(leben, stand.Leben);
@@ -69,8 +71,19 @@ internal static class EigeneArmee
             kampf.Angriffe += stand.Angriffe;
             kampf.AngriffeSchaden += stand.AngriffeSchaden;
             kampf.Haltbar += stand.Haltbar;
+            kampf.Ziele += stand.Ziele;
         }
         if (anzahl == 0) return false;
+        kampf.LebenSumme = lebenSumme;
+        LebenJeZiel = kampf.LebenJeZiel;
+
+        var tuerme = Tuerme.Zaehlen(false, grenzeLeben, grenzeSchaden, gegner?.LebenJeZiel ?? 0, gegner?.Anzahl ?? 0);
+        double angriffe = kampf.Angriffe + tuerme.Treffer;
+        double schadenJeTreffer = angriffe > 0 ? (kampf.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
+        double haltbar = kampf.Haltbar + (tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0);
+        Werte.Tuerme = tuerme.Anzahl;
+        Werte.TurmTreffer = Heereswerte.Zahl(tuerme.Treffer);
+        Werte.TurmSchaden = Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden);
 
         bool de = Spielsprache.Deutsch;
         var koenig = Core.Wave.PlayerKing?.Scriptable;
@@ -89,7 +102,8 @@ internal static class EigeneArmee
                 // Die Summen sagen wenig über den Ausgang (siehe Kampfstaerke), deshalb ohne die Farbe für besser und schlechter.
                 LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme).Farblos,
                 SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme).Farblos,
-                Staerke = Kampfstaerke.Vergleich(kampf, new Heeresstand { Angriffe = g.Angriffe, Haltbar = g.Haltbar(kampf.SchadenJeTreffer) }),
+                Staerke = Kampfstaerke.Vergleich(angriffe, haltbar, g.Angriffe, g.Haltbar(schadenJeTreffer)),
+                StaerkeTruppen = Kampfstaerke.Vergleich(kampf.Angriffe, kampf.Haltbar, g.Angriffe, g.Haltbar(kampf.SchadenJeTreffer)),
             }
             : null;
         return true;

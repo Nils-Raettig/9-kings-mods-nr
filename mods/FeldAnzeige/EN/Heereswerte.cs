@@ -75,7 +75,7 @@ internal sealed class Heereswerte
             if (!(schaden > 0)) continue;
             double angriffe = Kampfstaerke.Angriffe(daten.attackDelay);
             Angriffe += angriffe;
-            AngriffeSchaden += angriffe * schaden;
+            AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier, _grenzeSchaden, EigeneArmee.LebenJeZiel);
         }
         if (_naechster >= 0) return false;
         _gegner.Clear();

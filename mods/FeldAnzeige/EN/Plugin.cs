@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.54.0";
+    public const string Version = "3.55.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -157,7 +157,7 @@ internal class FieldSettings
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
             "true = between battles, a note at the top right tells you once they practically can't be lost anymore with your current tiles (single player only). Can be toggled in the game with the \"Victory info\" button.");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
-            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated strength and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
+            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated total strength (troops, towers and castle) and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
         ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
             "true = the displays are visible during card selection when you look at your own tiles via the eye icon.");
         MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
@@ -2140,8 +2140,8 @@ internal class BadgeLogic
         float ui = Schrift.Aufloesung;
         _hintStyle.fontSize = Mathf.RoundToInt(15f * ui);
         string text = Spielsprache.Deutsch
-            ? "Zeigt im Kampf laufend Leben, Schaden und Kampfstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
-            : "Keeps health, damage and strength up to date below the bars during a battle.\nOn slow PCs, switching the live info off can be better for performance.";
+            ? "Zeigt im Kampf laufend Leben, Schaden und Gesamtstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
+            : "Keeps health, damage and total strength up to date below the bars during a battle.\nOn slow PCs, switching the live info off can be better for performance.";
         float rand = Mathf.Round(10f * ui), innen = Mathf.Round(300f * ui);
         float h = Mathf.Ceil(_hintStyle.CalcHeight(new GUIContent(text), innen));
         var tafel = new Rect(Mathf.Max(0f, _btnBattle.xMax - innen - 2f * rand), _btnBattle.yMax + Mathf.Round(6f * ui), innen + 2f * rand, h + 2f * rand);

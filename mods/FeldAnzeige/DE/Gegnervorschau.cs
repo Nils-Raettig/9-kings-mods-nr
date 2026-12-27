@@ -28,11 +28,14 @@ internal static class Gegnervorschau
         public string Titel = "", Anzahl = "", Leben = "", Schaden = "", LebenSumme = "", SchadenSumme = "";
         public Zahlen Werte;
         public Vergleich Vergleich; // null = ohne Vergleich
+        public int Tuerme; // Türme und Burg, die selbst angreifen
+        public string TurmTreffer = "", TurmSchaden = "";
     }
 
     internal struct Zahlen
     {
         public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer;
+        public readonly double LebenJeZiel => Anzahl > 0 ? LebenSumme / Anzahl : 0;
         public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
 
         /// <summary>Treffer, die alle Gegner zusammen aushalten, wenn jeder so viel Schaden macht.</summary>
@@ -214,7 +217,10 @@ internal static class Gegnervorschau
         float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme)));
         var v = t.Vergleich;
         string gegenueber = de ? "zum Gegner" : "vs. enemy";
-        string staerke = de ? "Kampfstärke zum Gegner (ca.)" : "Strength vs. enemy (approx.)";
+        string staerke = de ? "Gesamtstärke zum Gegner (ca.)" : "Total strength vs. enemy (approx.)", nurTruppen = de ? "davon nur Truppen" : "troops only";
+        string tuerme = (de ? "Türme und Burg: " : "Towers and castle: ") + (t.Tuerme > 0 ? PercentMode.FormatNumber(t.Tuerme) : de ? "keine" : "none");
+        string kopfTreffer = de ? "Treffer/s" : "Hits/s", zusammen = de ? "Alle Türme" : "All towers";
+        bool mitTuermen = t.Tuerme > 0;
         float wTruppen = Breite(_text, truppen), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
         if (v != null)
         {
@@ -223,8 +229,16 @@ internal static class Gegnervorschau
             s3 = Mathf.Max(s3, Breite(_wert, v.Schaden.Text), Breite(_wert, v.SchadenSumme.Text));
         }
         float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Breite(_titel, t.Titel), wTruppen + (v != null ? luecke + Breite(_text, v.Anzahl.Text) : 0f));
-        innen = Mathf.Max(innen, wStaerke);
-        float w = innen + 2f * rand, h = kopf + (v != null ? 7f : 4f) * zeile + 2f * rand;
+        if (mitTuermen)
+        {
+            s2 = Mathf.Max(s2, Breite(_wert, kopfTreffer), Breite(_wert, t.TurmTreffer));
+            s3 = Mathf.Max(s3, Breite(_wert, t.TurmSchaden));
+            innen = Mathf.Max(innen, Mathf.Max(s1, Breite(_text, tuerme)) + s2 + s3 + 2f * luecke);
+        }
+        innen = Mathf.Max(innen, wStaerke, Breite(_text, tuerme));
+        float trenner = Mathf.Round(6f * ui); // Abstand zwischen Truppen und Türmen
+        float zeilen = (v != null ? 7f : 4f) + (v != null && mitTuermen ? 1f : 0f) + (mitTuermen ? 2f : 1f);
+        float w = innen + 2f * rand, h = kopf + zeilen * zeile + trenner + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
@@ -241,20 +255,29 @@ internal static class Gegnervorschau
         y += rand;
         Schreiben(new Rect(x, y, innen, kopf), t.Titel, _titel);
         y += kopf;
-        Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
-        if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
         if (v != null)
         {
-            y += zeile;
             Schreiben(new Rect(x, y, innen, zeile), staerke, _text);
             Farbig(new Rect(x, y, innen, zeile), v.Staerke, _wert);
+            y += zeile;
+            if (mitTuermen)
+            {
+                Farbig(new Rect(x, y, innen, zeile), new Anteil(nurTruppen, 0), _text);
+                Farbig(new Rect(x, y, innen, zeile), v.StaerkeTruppen, _wert);
+                y += zeile;
+            }
         }
+        Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
+        if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
         float x3 = x + innen - s3, x2 = x3 - luecke - s2;
         Zeile("", kopfLeben, kopfSchaden);
         Zeile(stark, t.Leben, t.Schaden);
         if (v != null) Vergleichen(v.Leben, v.Schaden);
         Zeile(alle, t.LebenSumme, t.SchadenSumme);
         if (v != null) Vergleichen(v.LebenSumme, v.SchadenSumme);
+        y += trenner;
+        Zeile(tuerme, mitTuermen ? kopfTreffer : "", mitTuermen ? kopfSchaden : "");
+        if (mitTuermen) Zeile(zusammen, t.TurmTreffer, t.TurmSchaden);
         GUI.color = farbe;
         return tafel.y;
 
@@ -270,7 +293,7 @@ internal static class Gegnervorschau
         void Zeile(string name, string leben, string schaden)
         {
             y += zeile;
-            if (name.Length > 0) Schreiben(new Rect(x, y, s1, zeile), name, _text);
+            if (name.Length > 0) Schreiben(new Rect(x, y, innen, zeile), name, _text);
             Schreiben(new Rect(x2, y, s2, zeile), leben, _wert);
             Schreiben(new Rect(x3, y, s3, zeile), schaden, _wert);
         }

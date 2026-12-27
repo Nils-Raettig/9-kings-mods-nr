@@ -7,7 +7,7 @@ using UnityEngine;
 namespace NineKingsFeldAnzeige;
 
 /// <summary>
-/// Zwei Zeilen unter beiden Balken der Kampfanzeige mit dem augenblicklichen Stand (siehe Kampfzaehler): verbleibendes
+/// Zeilen unter beiden Balken der Kampfanzeige mit dem augenblicklichen Stand (siehe Kampfzaehler): verbleibendes
 /// Leben und Schaden der noch lebenden Einheiten. Beim Gegner steht zusätzlich der höchste Wert eines einzelnen, bei
 /// der eigenen Armee die geschätzte Kampfstärke (siehe Kampfstaerke) und der Abstand zum Gegner in Prozent.
 /// Zu Beginn stellt das Spiel höchstens 999 Gegner auf (WaveOptionsSo.MaxUnits, das ganze Heer zusammen), dazu kommen
@@ -23,7 +23,8 @@ internal static class Truppenwerte
     private static TMP_Text _zeileGegner, _zeileEigene;
     private static readonly Stopwatch _uhr = new();
     private static float _wiederAb;
-    private static double _trefferGegner, _trefferEigene; // Schaden je Treffer aus der vorigen Zählung, 0 = noch keine
+    // Aus der vorigen Zählung, 0 = noch keine: Schaden je Treffer und Leben je Ziel beider Seiten
+    private static double _trefferGegner, _trefferEigene, _trefferTruppen, _lebenGegner, _lebenEigene;
     private static bool _fehlerGemeldet;
 
     /// <summary>Das Spiel hat den Balken neu beschriftet.</summary>
@@ -66,7 +67,7 @@ internal static class Truppenwerte
             _wiederAb = Time.unscaledTime + Pause;
             if (_balken == null || !_balken.gameObject.activeInHierarchy)
             {
-                _trefferGegner = _trefferEigene = 0;
+                _trefferGegner = _trefferEigene = _trefferTruppen = _lebenGegner = _lebenEigene = 0;
                 return;
             }
             var regeln = Core.Wave.Options;
@@ -76,15 +77,26 @@ internal static class Truppenwerte
             double grenzeLeben = regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
             double grenzeSchaden = regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
             _uhr.Restart();
-            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene);
-            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner);
+            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene, _trefferTruppen, _lebenEigene);
+            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner, _trefferGegner, _lebenGegner, Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero);
+            var tuerme = Tuerme.Zaehlen(true, grenzeLeben, grenzeSchaden, gegner.LebenJeZiel, gegner.Ziele);
             _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
             if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
 
             // Die Haltbarkeit hängt vom Schaden der anderen Seite ab. Der steht erst nach der ersten Zählung fest.
-            var staerke = _trefferGegner > 0 && _trefferEigene > 0 ? Kampfstaerke.Vergleich(eigene, gegner) : default;
+            double angriffe = eigene.Angriffe + tuerme.Treffer;
+            Anteil staerke = default, nurTruppen = default;
+            if (_trefferGegner > 0 && _trefferEigene > 0)
+            {
+                double mauer = tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, _trefferGegner) : 0;
+                staerke = Kampfstaerke.Vergleich(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar);
+                if (tuerme.Anzahl > 0) nurTruppen = Kampfstaerke.Vergleich(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme);
+            }
             _trefferGegner = gegner.SchadenJeTreffer;
-            _trefferEigene = eigene.SchadenJeTreffer;
+            _trefferEigene = angriffe > 0 ? (eigene.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
+            _trefferTruppen = eigene.SchadenJeTreffer;
+            _lebenGegner = gegner.LebenJeZiel;
+            _lebenEigene = eigene.LebenJeZiel;
 
             Truppenzahl.Schreiben(_balken);
             bool de = Spielsprache.Deutsch;
@@ -93,8 +105,11 @@ internal static class Truppenwerte
                 Gegner(leben, gegner.Leben, grenzeLeben, gegner.LebenSumme, de) + "\n"
                 + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de));
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
-                (de ? "Kampfstärke zum Gegner: " : "Strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "\n"
-                + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme));
+                "<size=120%>" + (de ? "Gesamtstärke zum Gegner: " : "Total strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "</size>"
+                + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "\n"
+                + (tuerme.Anzahl > 0 ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme)
+                + (tuerme.Anzahl == 0 ? "" : (de ? "\nTürme und Burg: " : "\nTowers and castle: ") + Heereswerte.Zahl(tuerme.Treffer) + (de ? " Treffer/s | " : " hits/s | ")
+                    + schaden + ": " + Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden)));
         }
         catch (Exception e)
         {
@@ -141,7 +156,7 @@ internal static class Truppenwerte
         r.anchorMax = new Vector2(1f, 0f);
         r.pivot = new Vector2(0.5f, 1f);
         r.anchoredPosition = new Vector2(0f, 12f);
-        r.sizeDelta = new Vector2(80f, 56f);
+        r.sizeDelta = new Vector2(80f, 60f);
         r.localScale = Vector3.one;
 
         var t = go.GetComponent<TMP_Text>();
