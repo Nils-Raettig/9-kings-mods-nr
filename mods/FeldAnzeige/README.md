@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.63.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.64.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -20,6 +20,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 - **Limit for health and damage**: the game applies at most 1 billion health and 1 billion damage per hit, but stores and shows higher values. From that limit on, its hover window, the preview of the next value and the window of a dragged card show `1B (MAX)`. Only the display changes, the stored values stay as they are. The damage number on the plots is the total dealt in battle and has no such limit.
 - **Extra info on hover**: with the mouse over certain plots, a small field below the game's info window shows more. From the game's own records: the fallen allies of the demon's altar, the permanently lost units of the ziggurat and the champion of the great hall. Switch it with the button **"Hover info"** or `GebaeudewerteAnzeigen`.
 - **Effects of support buildings**: with the mouse over any support building, the same field always shows two things. **Now** is the effect it applies at the moment, how often per year and on how many plots, e.g. `Now: Damage +20%, 3 times per year on 4 plots`. **So far** is what the mod has counted, e.g. `So far: 24 times on 5 plots` and `Damage per plot: +60% to +410%`, or `not applied yet`. Buildings that work permanently (cauldron, warehouse) show their effect and the number of plots. Boosts multiply in the game, therefore the gain is given per plot and not as a sum of percentages. Counting starts with version 3.36.0, continues while the display is off, and is stored in the save. It ends when the building is removed.
+- **Health and damage comparison**: with the button **"Compare health and damage"**, every plot shows how much health and damage it has as a percentage of the strongest plot in each, e.g. `Health 100%` and `Damage 45%`. Plots with only one of the two values show just that one. Values count up to the game's limit of 1 billion. The lines sit directly below the damage number the game shows after a battle. Off by default.
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the plots and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100% = the plot with the highest value in that category**, so `Damage: 42%` means 42% of the damage of your strongest plot. Health and damage count only up to the game's limit of 1B, so every plot at that limit shows 100%. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
 - **Damage above 2.15 billion**: the game counts damage per plot only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4B` or `1.23T`, also for the percentage view. After loading a save, the last battle shows at most the game's own value again.
 - **Real troop counts in battle**: both bars at the bottom show how many units are alive right now and how many there have been, including units summoned during the battle, e.g. `999 | 999` instead of `+999 | +999`. Behind your own number you see in percent how much higher or lower it is than the enemy's. At most 4,999 units of each of your plots take part in a battle. The game adds the rest to its bar and estimates how many of them are left, the mod shows only units that really exist. From 1,000 on they are written like the damage (`1,234`, `40.1M`). In single player an army starts with at most 999 troops, plus one boss in boss battles. Enemies summoned during the battle (by Warpers, or imps summoned by some bosses) come on top, so the number can go above 999.
@@ -44,6 +45,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 | button **"Levels: on/off"** | star field with level and unit count on/off |
 | button **"Iso view: on/off"** | switch between flat and isometric view |
 | button **"Hover info: on/off"** | extra info on hover (building values and effects of support buildings) on/off |
+| button **"Compare health and damage: on/off"** | health and damage of every plot as a percentage of the strongest plot, on/off (`VergleichAnzeigen`, default: off) |
 | button **"Hover descriptions: on/off"** | short description of every button of this mod while the mouse is on it, on/off (`KnopfBeschreibungenAnzeigen`) |
 | **Stars − / +** and **Text − / +** next to the button | make the stars or the text smaller or larger in steps (25% to 300%), applied immediately and saved in the config |
 | **Position** arrows | move the displays on the plots; **Default** resets |
@@ -63,7 +65,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.63.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.64.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -105,7 +107,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.63.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.64.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

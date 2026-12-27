@@ -36,6 +36,7 @@ internal static class PercentMode
     private static readonly string[] StatNames = { "Gesundheit", "Schaden", "Angriffe/Sek.", "Betäubung", "Zweitangriff/Sek.", "Bew.-Tempo" };
     private static readonly double[] _statMax = new double[StatCount];
     private static float _statMaxAt = -10f;
+    private static readonly Dictionary<IntPtr, (double Health, double Attack)> _feldwerte = new(); // NaN = das Feld hat diesen Wert nicht
     private static double _damageMax;
     private static int _damageMaxFrame = -1;
     private static float _nextFieldRefresh;
@@ -269,10 +270,22 @@ internal static class PercentMode
         try { return TerrainPopup.GetDisplayedAttackSpeed(raw); } catch { return raw; }
     }
 
+    /// <summary>Gesundheit und Schaden eines Felds als Anteil am stärksten Feld (1 = das stärkste), NaN = das Feld hat diesen Wert nicht.</summary>
+    public static void Feldanteile(KingdomArea area, out double gesundheit, out double schaden)
+    {
+        gesundheit = schaden = double.NaN;
+        if (area == null || _tryGetPopupData == IntPtr.Zero || _popupDataBroken) return;
+        if (Time.realtimeSinceStartup - _statMaxAt > 0.5f) RefreshStatMax();
+        if (!_feldwerte.TryGetValue(area.Pointer, out var w)) return;
+        if (_statMax[Health] > 0) gesundheit = Anrechenbar(Health, w.Health) / _statMax[Health];
+        if (_statMax[Attack] > 0) schaden = Anrechenbar(Attack, w.Attack) / _statMax[Attack];
+    }
+
     private static void RefreshStatMax()
     {
         _statMaxAt = Time.realtimeSinceStartup;
         for (int i = 0; i < StatCount; i++) _statMax[i] = 0;
+        _feldwerte.Clear();
         var areas = KingdomAreaManager.areas;
         if (areas == null) return;
         for (int i = 0; i < areas.Length; i++)
@@ -280,6 +293,7 @@ internal static class PercentMode
             var a = areas[i];
             if (a == null || !a.Unlocked || !a.HasPlaced) continue;
             if (!ReadStats(a, out var args, out var vis)) continue;
+            _feldwerte[a.Pointer] = (vis.ShowHealth ? args.health : double.NaN, vis.ShowAttack ? args.attackStrength : double.NaN);
             if (vis.ShowHealth) Max(Health, args.health);
             if (vis.ShowAttack) Max(Attack, args.attackStrength);
             if (vis.ShowAttackSpeed) Max(AttackSpeed, ShownAttackSpeed(args.attackSpeed));

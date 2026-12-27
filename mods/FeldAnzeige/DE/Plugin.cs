@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.63.0";
+    public const string Version = "3.64.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -159,6 +159,8 @@ internal class FieldSettings
             "true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald sie mit den aktuellen Feldern praktisch nicht mehr zu verlieren sind (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf \"Sieg-Info\".");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
             "true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit geschätzter Gesamtstärke (Truppen, Türme und Basis) und Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf \"Live Kampf-Info\", auch im Kampf.");
+        Comparison = config.Bind("2 - Anzeige", "VergleichAnzeigen", false,
+            "true = auf jedem Feld mit Gesundheit oder Schaden steht unter der Schadenszahl des Spiels, wie viel Prozent vom stärksten Feld es dabei erreicht (100 % = stärkstes Feld, Werte zählen bis zur Grenze des Spiels von 1 Mrd). Im Spiel umschaltbar mit dem Knopf \"Vergleich Gesundheit und Schaden\".");
         ButtonHints = config.Bind("2 - Anzeige", "KnopfBeschreibungenAnzeigen", true,
             "true = steht die Maus auf einem Knopf dieser Mod, erklärt ein kurzer Text seine Wirkung. Im Spiel umschaltbar mit dem Knopf \"Maus-Over-Beschreibung\".");
         ShowInTerrainView = config.Bind("2 - Anzeige", "BeiAugenansichtSichtbar", true,
@@ -1515,6 +1517,7 @@ internal class BadgeLogic
             {
                 var hidden = HiddenAreas(hovered);
                 _popupRectsActive = false;
+                Feldvergleich.NeuesBild();
                 if (hovered != null && S.HideOnHover.Value == HoverMode.Ueberdeckt)
                 {
                     ScanPopups(cam);
@@ -1527,6 +1530,7 @@ internal class BadgeLogic
                     if (!TryGetScreenRect(cam, b, out var plot)) continue;
                     DrawBadge(plot, b);
                 }
+                if (ComparisonOn) DrawComparison(cam, hidden);
                 badgesDone:;
             }
             if (S.ShowBuildingValues.Value && _dragName == null) DrawBuildingValues(cam);
@@ -1662,7 +1666,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnEnemy, _btnOwn, _btnVictory, _btnBattle, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
+    private Rect _btnEnemy, _btnOwn, _btnVictory, _btnBattle, _btnPercent, _btnCompare, _btnRed, _btnLabels, _btnIso, _btnInfo;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks, _btnHints; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1720,13 +1724,14 @@ internal class BadgeLogic
     // _visible ist der Hauptschalter (F10) für alles samt Feldmarkierungen, darunter lassen sich Namens- und Sternenfeld einzeln schalten.
     private bool LabelsOn => _visible && S.ShowLabels.Value;
     private bool StarsOn => _visible && S.ShowStars.Value;
+    private bool ComparisonOn => _visible && S.Comparison.Value;
 
     /// <summary>F10: alles ausblenden bzw. wieder einblenden. Sind beide Felder einzeln abgeschaltet, kommen beide zurück.</summary>
     private void ToggleAll()
     {
-        if (LabelsOn || StarsOn) { _visible = false; return; }
+        if (LabelsOn || StarsOn || ComparisonOn) { _visible = false; return; }
         _visible = true;
-        if (S.ShowLabels.Value || S.ShowStars.Value) return;
+        if (S.ShowLabels.Value || S.ShowStars.Value || S.Comparison.Value) return;
         S.ShowLabels.Value = true;
         S.ShowStars.Value = true;
     }
@@ -1740,12 +1745,29 @@ internal class BadgeLogic
             _visible = true;
             S.ShowLabels.Value = labels;
             S.ShowStars.Value = !labels;
+            S.Comparison.Value = false;
         }
         else if (labels) S.ShowLabels.Value = !S.ShowLabels.Value;
         else S.ShowStars.Value = !S.ShowStars.Value;
         _nextRefresh = 0f;
         _lastMenu = "-";
         Plugin.Logger.LogInfo($"Name/Typ: {(LabelsOn ? "an" : "aus")}, Stufen: {(StarsOn ? "an" : "aus")} (Schaltfläche)");
+    }
+
+    /// <summary>Knopf "Vergleich Gesundheit und Schaden".</summary>
+    private void ToggleComparison()
+    {
+        if (!_visible)
+        {
+            // Wie bei den anderen Knöpfen: War alles per F10 aus, erscheint nur das Angeklickte.
+            _visible = true;
+            S.ShowLabels.Value = S.ShowStars.Value = false;
+            S.Comparison.Value = true;
+        }
+        else S.Comparison.Value = !S.Comparison.Value;
+        _nextRefresh = 0f;
+        _lastMenu = "-";
+        Plugin.Logger.LogInfo("Vergleich Gesundheit und Schaden: " + (ComparisonOn ? "an" : "aus"));
     }
 
     /// <summary>Mausklick auf die Schaltflächen auswerten (aus Update aufgerufen).</summary>
@@ -1764,6 +1786,7 @@ internal class BadgeLogic
         if (Time.realtimeSinceStartup - _battleButtonSeenAt <= 0.5f && _btnBattle.Contains(p)) { Truppenwerte.Umschalten(); return; } // auch im Kampf
         if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
+        else if (_btnCompare.Contains(p)) ToggleComparison();
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
         else if (_btnHints.Contains(p))
         {
@@ -1970,7 +1993,7 @@ internal class BadgeLogic
 
     private float _leftSize = 1f; // Größe der Schalter links, kleiner als 1 nur, wenn sie sonst Felder verdecken
 
-    /// <summary>Größte lesbare Größe suchen, bei der die Schalter links kein Feld verdecken. Sie gilt ab dem nächsten Bild.</summary>
+    /// <summary>Größte lesbare Größe suchen, bei der die Schalter links kein Feld verdecken und nicht unten aus dem Bild ragen. Sie gilt ab dem nächsten Bild.</summary>
     private void FitLeftButtons()
     {
         if (Event.current.type != EventType.Repaint) return;
@@ -1979,10 +2002,10 @@ internal class BadgeLogic
         {
             if (!Spielfeld.Lesbar(g, 16f * 0.85f * Schrift.Aufloesung)) break;
             size = g;
-            if (Free(_btnLabels) && Free(_btnToggle) && Free(_btnIso) && Free(_btnInfo) && Free(_btnStarPlus) && Free(_btnTextPlus) && Free(_btnRight) && Free(_btnPercent) && Free(_btnColors) && Free(_btnMarks) && Free(_btnRed) && Free(_btnHints)) break;
+            if (Free(_btnLabels) && Free(_btnToggle) && Free(_btnIso) && Free(_btnInfo) && Free(_btnStarPlus) && Free(_btnTextPlus) && Free(_btnRight) && Free(_btnPercent) && Free(_btnCompare) && Free(_btnColors) && Free(_btnMarks) && Free(_btnRed) && Free(_btnHints)) break;
 
             // Die Spalte wächst und schrumpft von der linken oberen Ecke aus.
-            bool Free(Rect r) => r.width <= 0f || Spielfeld.Frei(new Rect(_btnLabels.x + (r.x - _btnLabels.x) * g / drawn, _btnLabels.y + (r.y - _btnLabels.y) * g / drawn, r.width * g / drawn, r.height * g / drawn));
+            bool Free(Rect r) => r.width <= 0f || _btnLabels.y + (r.yMax - _btnLabels.y) * g / drawn <= Screen.height && Spielfeld.Frei(new Rect(_btnLabels.x + (r.x - _btnLabels.x) * g / drawn, _btnLabels.y + (r.y - _btnLabels.y) * g / drawn, r.width * g / drawn, r.height * g / drawn));
         }
         _leftSize = size;
     }
@@ -2089,8 +2112,13 @@ internal class BadgeLogic
         {
             float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal"))).x + 2f * pad));
             bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colors by type: off"))).x + 2f * pad));
-            DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
-            float by = _btnPercent.yMax + 2f * sp;
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Vergleich Gesundheit" : "Compare health"))).x + 2f * pad));
+            // Zweizeilig, damit die Spalte nicht breiter wird
+            _btnCompare = new Rect(x, _btnPercent.yMax + Mathf.Round(6f * ui), bw, Mathf.Round(h * 1.55f));
+            GUI.Box(_btnCompare, (Spielsprache.Deutsch ? "Vergleich Gesundheit\nund Schaden: " : "Compare health\nand damage: ") + (ComparisonOn ? (Spielsprache.Deutsch ? "an" : "on") : (Spielsprache.Deutsch ? "aus" : "off")),
+                Hover(_btnCompare) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            DrawDivider(x, _btnCompare.yMax + sp, colW, ui);
+            float by = _btnCompare.yMax + 2f * sp;
             _btnColors = new Rect(x, by, bw, h);
             GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colors by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colors by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colors by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);
@@ -2223,6 +2251,9 @@ internal class BadgeLogic
         if (Hover(_btnPercent)) return (_btnPercent, de
             ? "Zeigt den Schaden auf den Feldern und die Werte im Info-Fenster als Zahl oder in Prozent vom besten Feld."
             : "Shows the damage on the plots and the values in the info window as numbers or as a percentage of the best plot.", true);
+        if (Hover(_btnCompare)) return (_btnCompare, de
+            ? "Zeigt auf den Feldern, wie viel Prozent Gesundheit und Schaden sie im Vergleich zum jeweils stärksten Feld haben."
+            : "Shows on the plots how much health and damage they have as a percentage of the strongest plot in each.", true);
         if (Hover(_btnColors)) return (_btnColors, de
             ? "Färbt die Anzeigen nach der Art der Karte, z.B. Truppe, Turm oder Gebäude.\n\"alt.\" nutzt Farben, die sich besser von den Feldmarkierungen abheben."
             : "Colors the displays by card type, e.g. troop, tower or building.\n\"alt.\" uses colors that stand out better from the plot highlights.", true);
@@ -2695,6 +2726,18 @@ internal class BadgeLogic
         public float Pad, LineHeight, Width, Height;
     }
 
+    /// <summary>Gesundheit und Schaden im Vergleich zum stärksten Feld, erst nach allen Anzeigen, damit deren Flächen frei bleiben.</summary>
+    private void DrawComparison(Camera cam, HashSet<IntPtr> hidden)
+    {
+        foreach (var b in _badges)
+            if (TryGetScreenRect(cam, b, out var plot)) Feldvergleich.SchadenszahlFreihalten(cam, plot, b.Area);
+        foreach (var b in _badges)
+        {
+            if (hidden != null && b.Area != null && hidden.Contains(b.Area.Pointer)) continue;
+            if (TryGetScreenRect(cam, b, out var plot)) Feldvergleich.Zeichnen(cam, plot, b.Area, _gameFont, TextScaleEff(), CoversForeground);
+        }
+    }
+
     private void DrawBadge(Rect plot, FieldBadge b)
     {
         bool stars = StarsOn, label = LabelsOn && b.Label != null;
@@ -2725,6 +2768,7 @@ internal class BadgeLogic
         float width = Mathf.Max(sf.Width, nf.Width);
         if (CoversForeground(new Rect(cx - width / 2f, top, width, height))) return;
 
+        Feldvergleich.Belegen(new Rect(cx - width / 2f, top, width, height));
         bool starsFirst = S.Place.Value == Position.Oben;
         if (stars) DrawStarField(sf, cx - sf.Width / 2f, starsFirst ? top : top + nf.Height);
         if (label) DrawNameField(nf, cx - nf.Width / 2f, starsFirst ? top + sf.Height : top, b.Kind);
@@ -2767,6 +2811,8 @@ internal class BadgeLogic
         if (label && CoversForeground(ShearedBounds(nameRect, nameSlope, cx))) return;
         if (stars && CoversForeground(ShearedBounds(starRect, -nameSlope, cx))) return;
 
+        if (label) Feldvergleich.Belegen(nameRect, nameSlope, cx);
+        if (stars) Feldvergleich.Belegen(starRect, -nameSlope, cx);
         var old = GUI.matrix;
         try
         {

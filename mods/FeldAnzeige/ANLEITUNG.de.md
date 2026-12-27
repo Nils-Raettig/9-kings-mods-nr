@@ -20,6 +20,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Grenze bei Leben und Schaden**: Das Spiel wendet höchstens 1 Mrd Leben und 1 Mrd Schaden pro Treffer an, speichert und zeigt aber auch höhere Werte. Ab dieser Grenze steht in seinem Info-Fenster, in der Vorschau auf den nächsten Wert und im Fenster einer gezogenen Karte `1 Mrd (MAX)`. Das ändert nur die Anzeige, die gespeicherten Werte bleiben. Die Schadenszahl auf den Feldern ist der gesamte im Kampf verursachte Schaden und hat keine solche Grenze.
 - **Zusätzliche Infos beim Mausover**: Steht die Maus über bestimmten Feldern, zeigt ein kleines Feld unter dem Info-Fenster des Spiels mehr. Aus dem Spielstand kommen die gefallenen Verbündeten des Dämonenaltars, die dauerhaft verlorenen Einheiten der Zikkurat und den Champion der Großen Halle. Umschalten mit dem Knopf **„Maus-Info“** oder `GebaeudewerteAnzeigen`.
 - **Wirkung der Unterstützungsgebäude**: Steht die Maus über einem Unterstützungsgebäude, nennt dasselbe Feld immer zweierlei. **Aktuell** ist der Effekt, den es zurzeit anwendet, wie oft pro Jahr und auf wie vielen Feldern, z.B. `Aktuell: Schaden +20 %, 3-mal pro Jahr auf 4 Feldern`. **Bisher** ist das, was die Mod mitgezählt hat, z.B. `Bisher: 24-mal auf 5 Feldern` und `Schaden je Feld: +60 % bis +410 %`, oder `noch nicht angewendet`. Gebäude mit Dauereffekt (Kessel, Lagerhaus) zeigen ihren Effekt und die Zahl der Felder. Verstärkungen multiplizieren sich im Spiel, deshalb steht der Zuwachs je Feld da und keine Summe der Prozente. Gezählt wird ab Version 3.36.0, auch solange die Anzeige aus ist. Der Stand liegt im Spielstand und endet, wenn das Gebäude entfernt wird.
+- **Vergleich Gesundheit und Schaden**: Mit der Schaltfläche **„Vergleich Gesundheit und Schaden“** steht auf jedem Feld, wie viel Prozent Gesundheit und Schaden es im Vergleich zum jeweils stärksten Feld hat, z.B. `Gesundheit 100 %` und `Schaden 45 %`. Hat ein Feld nur einen der beiden Werte, steht nur dieser da. Werte zählen bis zur Grenze des Spiels von 1 Mrd. Die Zeilen stehen direkt unter der Schadenszahl, die das Spiel nach einem Kampf anzeigt. Standardmäßig aus.
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Leben und Schaden zählen dabei nur bis zur Grenze des Spiels von 1 Mrd, alle Felder an dieser Grenze stehen also bei 100 %. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
 - **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
 - **Wirkliche Truppenzahl im Kampf**: Beide Balken unten zeigen, wie viele Einheiten gerade leben und wie viele es insgesamt waren, einschließlich der im Kampf herbeigerufenen, z.B. `999 | 999` statt `+999 | +999`. Hinter deiner Zahl steht in Prozent, wie viel höher oder niedriger sie ist als beim Gegner. Von jedem deiner Felder kämpfen höchstens 4.999 Einheiten. Das Spiel rechnet die übrigen in seinen Balken hinein und schätzt, wie viele davon noch leben, die Mod zeigt nur Einheiten, die es wirklich gibt. Ab 1.000 stehen sie wie der Schaden da (`1.234`, `40,1 Mio`). Im Einzelspieler beginnt ein Heer mit höchstens 999 Truppen, bei Bosskämpfen kommt ein Boss dazu. Im Kampf herbeigerufene Gegner (durch Warper oder als Kobolde mancher Bosse) kommen obendrauf, die Zahl kann also über 999 steigen.
@@ -46,6 +47,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **Schaltfläche „Stufen: an/aus“** | Sternenfeld mit Stufe und Einheitenzahl ein/aus |
 | **Schaltfläche „Iso-Ansicht: an/aus“** | Zwischen flacher und isometrischer Ansicht wechseln |
 | **Schaltfläche „Maus-Info: an/aus“** | Zusätzliche Infos beim Mausover (Gebäudewerte und Wirkung der Unterstützungsgebäude) ein/aus |
+| **Schaltfläche „Vergleich Gesundheit und Schaden: an/aus“** | Gesundheit und Schaden jedes Felds in Prozent vom stärksten Feld ein/aus (`VergleichAnzeigen`, Standard: aus) |
 | **Schaltfläche „Maus-Over-Beschreibung: an/aus“** | Kurze Beschreibung zu jeder Schaltfläche der Feldanzeige, solange die Maus darauf steht, ein/aus (`KnopfBeschreibungenAnzeigen`) |
 | **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (25 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
 | **Pfeile „Lage“** | Anzeigen auf den Feldern verschieben; **Standard** setzt zurück |
@@ -71,7 +73,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.63.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.64.0 geladen.`
 
 ## Einstellungen
 
@@ -110,7 +112,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.63.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.64.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

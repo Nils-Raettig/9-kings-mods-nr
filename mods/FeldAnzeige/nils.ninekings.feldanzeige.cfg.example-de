@@ -60,6 +60,11 @@ SiegInfoAnzeigen = true
 # Default value: true
 KampfInfoAnzeigen = true
 
+## true = auf jedem Feld mit Gesundheit oder Schaden steht unter der Schadenszahl des Spiels, wie viel Prozent vom stärksten Feld es dabei erreicht (100 % = stärkstes Feld, Werte zählen bis zur Grenze des Spiels von 1 Mrd). Im Spiel umschaltbar mit dem Knopf "Vergleich Gesundheit und Schaden".
+# Setting type: Boolean
+# Default value: false
+VergleichAnzeigen = false
+
 ## true = steht die Maus auf einem Knopf dieser Mod, erklärt ein kurzer Text seine Wirkung. Im Spiel umschaltbar mit dem Knopf "Maus-Over-Beschreibung".
 # Setting type: Boolean
 # Default value: true
