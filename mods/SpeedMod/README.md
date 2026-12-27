@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.8.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.10.0)
 
 Three speed rows, right in the game below the speed buttons at the top right:
 
@@ -6,6 +6,8 @@ Three speed rows, right in the game below the speed buttons at the top right:
 Effect speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Rest of game  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Instant effects  off on
+    Skip battle  off on
 ```
 
 Click a number to set the step. The rows sit on a dark panel so they stand out from the battlefield. The selected step is yellow on its own green field, the others are light gray. The title of the row that currently applies is yellow too. The text uses the game's pixel font, and the buttons show and hide together with the game's speed display.
@@ -19,6 +21,13 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 | **Rest of game** | only while no effects are being applied and no battle is taking place, e.g. while placing cards or when the units cheer after a victory |
 
 At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
+
+Two switches below the rows save even more time. They work independently of each other and are remembered:
+
+| Switch | What it does |
+|---|---|
+| **Instant effects** | Effects before and after a battle and blessings are applied at once instead of being shown one after another. The order and the result stay the same. |
+| **Skip battle** | The battle is calculated by the game as usual but not played out. Victory, defeat, losses, rewards and statistics come from the real battle. A note at the top shows that a battle took place and how it ended. |
 
 **Blessing highlight:** while the game is sped up, the highlight on tiles affected by a blessing stays visible as long as at normal speed (at most 4 real seconds).
 
@@ -37,7 +46,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.8.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.10.0 loaded.`
 
 ## Changing the steps
 
@@ -51,6 +60,8 @@ Stufen = 1, 4, 8, 20
 ```
 
 Save and press **F9** in the game. The button rows are rebuilt with the new steps.
+
+`OhneAblauf` in section `[1 - Tiles (effects and upgrades)]` and `Ueberspringen` in section `[2 - Battle]` hold the state of the two switches. With `OhneAblaufTaste` and `UeberspringenTaste` you can assign keys to them (default: none).
 
 Under `[4 - Display]` you can adjust the look:
 - `Groesse`: 1 = matching the game's speed buttons, e.g. 1.3 for larger
@@ -74,6 +85,8 @@ Delete `NineKingsSpeedMod.dll` from `BepInEx\plugins`.
 - Every frame the mod reads the speed the game wants (`Core.Game.GetGameSpeed()`) and sets `Time.timeScale` = game speed × active step.
 - Battle speed applies while `Core.Wave.Data.CombatOn` is set. It already ends when all enemies are defeated (`Wave.m_EndBatleTime`), before the units start cheering.
 - The effects before battle are detected by reading along with the game's own sequence (`WaveEffectProcessor.ProcessStartEffects()`, via Harmony). If a different game version lacks this sequence, effect speed only starts when the troops line up, and the log says so.
+- Instant effects: the mod steps through the game's own effect coroutines (`ProcessStartEffects`, `ProcessEndEffects`, `ProcessCataclismEffects`) itself and leaves out their `WaitForSeconds` pauses. It still waits for everything the game really waits for (shop or chest open, level-ups, new units).
+- Skip battle: the game's normal battle simulation runs as fast as the computer can calculate it, without a frame rate limit and with only about ten rendered pictures per second. Each step covers 0.05 s of game time, up to 0.25 s with very large armies.
 - If `Time.timeScale` is 0 (pause), the mod doesn't interfere.
 - The buttons are normal uGUI objects (TextMeshPro text + button), attached as children of `Core.GameplayUI_ChangeSpeedView` and placed below its buttons. Font and font material are taken from an existing HUD text.
 - Blessing highlight: Harmony intercepts `Cataclysm.ShowTerrains()` and `HideTerrains()` (also for Cornucopia and Reclamation). If the highlight was only visible briefly (under 2 s, i.e. played automatically), hiding is delayed by the missing time: visible time × current step. Longer displays (e.g. preview with the mouse) stay unchanged. Nothing applies in battle or at 1x.

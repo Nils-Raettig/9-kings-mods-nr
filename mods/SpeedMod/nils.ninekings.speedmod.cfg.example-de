@@ -13,6 +13,12 @@ Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 ## Text vor der Knopfreihe im Spiel.
 Beschriftung = Effekttempo
 
+## true = Effekte (Karten, Gebäude, Segen usw.) werden sofort angewendet, ohne sie nacheinander vorzuführen. Lässt sich im Spiel umschalten.
+OhneAblauf = false
+
+## Taste zum Umschalten von Effekte ohne Ablauf. None = keine Taste.
+OhneAblaufTaste = None
+
 [2 - Kampf]
 
 ## Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
@@ -23,6 +29,12 @@ Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 
 ## Text vor der Knopfreihe im Spiel.
 Beschriftung = Kampftempo
+
+## true = der Kampf wird normal berechnet, aber nicht vorgeführt: Er läuft so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.
+Ueberspringen = false
+
+## Taste zum Umschalten von Kampf überspringen. None = keine Taste.
+UeberspringenTaste = None
 
 [3 - Allgemein]
 

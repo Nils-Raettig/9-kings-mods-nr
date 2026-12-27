@@ -188,6 +188,8 @@ namespace NineKingsLauncher
                     "• The mod multiplies the game's speed: if the game is set to \"Fast\" and the mod to 5x, it runs 5x as fast as \"Fast\". Pause stays pause.\n" +
                     "• Keys: F6 effect speed, F7 battle speed, F1 rest of game one step up, with Shift one step down, F8 all to the first step, F9 reload config.\n" +
                     "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
+                    "• Instant effects switch: applies all effects at once instead of showing them one after another.\n" +
+                    "• Skip battle switch: calculates the battle as usual but does not show it. Afterwards a short note at the top says how it ended.\n" +
                     "• Below that the TEXT row with A- and A+: makes the text of the speed buttons smaller or larger.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.speedmod.cfg (own steps, labels, size, position, keys).")
             },

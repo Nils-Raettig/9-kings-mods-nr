@@ -188,6 +188,8 @@ namespace NineKingsLauncher
                     "• Die Mod multipliziert das Tempo des Spiels: Steht das Spiel auf \"Schnell\" und die Mod auf 5x, läuft es 5x so schnell wie \"Schnell\". Pause bleibt Pause.\n" +
                     "• Tasten: F6 Effekttempo, F7 Kampftempo, F1 Sonstiges Spiel eine Stufe hoch, mit Shift jeweils runter, F8 alle auf die erste Stufe, F9 Konfig neu einlesen.\n" +
                     "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
+                    "• Schalter Effekte ohne Ablauf: wendet alle Effekte sofort an, statt sie nacheinander zu zeigen.\n" +
+                    "• Schalter Kampf überspringen: berechnet den Kampf ganz normal, zeigt ihn aber nicht. Danach steht oben kurz, wie er ausging.\n" +
                     "• Darunter die Zeile SCHRIFT mit A- und A+: macht die Schrift der Tempo-Knöpfe kleiner oder größer.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.speedmod.cfg (eigene Stufen, Beschriftung, Größe, Position, Tasten).")
             },

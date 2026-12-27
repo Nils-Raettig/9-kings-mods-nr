@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using Core.Controllers;
+using Core.Kingdoms;
+using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes;
+using UnityEngine;
+using Ablauf = Il2CppSystem.Collections.IEnumerator;
+using Segen = Core.Controllers.WaveEffectProcessor.__c__DisplayClass6_0.ObjectCompilerGeneratedNPrivateSealedIEnumerator1ObjectIEnumeratorIDisposableInObCaCaObObUnique;
+using VorKampf = Core.Controllers.WaveEffectProcessor.__c__DisplayClass7_0.ObjectCompilerGeneratedNPrivateSealedIEnumerator1ObjectIEnumeratorIDisposableInObBoEn1KiKiObObUnique;
+using NachKampf = Core.Controllers.WaveEffectProcessor.__c__DisplayClass8_0.ObjectCompilerGeneratedNPrivateSealedIEnumerator1ObjectIEnumeratorIDisposableInObEn1KiKiObObUnique;
+
+namespace NineKingsSpeedMod;
+
+/// <summary>
+/// Schalter "Effekte ohne Ablauf": wendet alle Effekte an, ohne sie nacheinander vorzuführen.
+///
+/// Das Spiel arbeitet die Effekte in drei Coroutinen ab (vor dem Kampf, nach dem Kampf, Segen). Jede ruft
+/// verschachtelte Abläufe auf, die nach jedem Effekt mit WaitForSeconds eine Pause für das Auge machen.
+/// Ist der Schalter an, führt die Mod diese verschachtelten Abläufe selbst aus: dieselben Schritte in derselben
+/// Reihenfolge, nur ohne die Pausen. Auf alles, worauf das Spiel wirklich wartet (Laden oder Truhe geschlossen,
+/// Stufenaufstiege, neue Einheiten), wartet auch die Mod.
+/// </summary>
+internal static class OhneAblauf
+{
+    // So lange darf ein Bild höchstens mit Effekten beschäftigt sein, danach geht es im nächsten Bild weiter.
+    private const long BudgetMs = 25;
+
+    private static readonly Dictionary<IntPtr, Stack<Ablauf>> _offen = new();
+    private static IntPtr _innen;
+    private static int _letztesBild = -10;
+
+    private static bool An => Plugin.Settings.EffectsInstant.Value;
+
+    /// <summary>true = die Mod wendet gerade Effekte ohne Ablauf an oder wartet dabei auf das Spiel.</summary>
+    public static bool Laeuft => _offen.Count > 0 && Time.frameCount - _letztesBild <= 2;
+
+    /// <summary>true = der Aufruf kommt aus einem Effekt, der gerade ohne Ablauf angewendet wird.</summary>
+    internal static bool WendetAn { get; private set; }
+
+    public static void Patchen(string harmonyId)
+    {
+        var h = new Harmony(harmonyId + ".ohneablauf");
+        Versuche("Effekte vor dem Kampf", () => VorKampfPatchen(h));
+        Versuche("Effekte nach dem Kampf", () => NachKampfPatchen(h));
+        Versuche("Segen", () => SegenPatchen(h));
+        Versuche("Texte über den Feldern", () => AnzeigePatchen(h));
+    }
+
+    private static void Versuche(string was, Action patchen)
+    {
+        try { patchen(); }
+        catch (Exception e) { Plugin.Logger.LogWarning($"Effekte ohne Ablauf: {was} nicht verfügbar (andere Spielversion?). {e.Message}"); }
+    }
+
+    private static HarmonyMethod Eigene(string name) => new(typeof(OhneAblauf), name);
+
+    // Eigene Methoden: Fehlt eine Klasse in einer anderen Spielversion, fängt Versuche() den Fehler ab.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void VorKampfPatchen(Harmony h)
+    {
+        h.Patch(AccessTools.Method(typeof(WaveEffectProcessor), "StopEffects"), postfix: Eigene(nameof(Gestoppt)));
+        h.Patch(AccessTools.Method(typeof(VorKampf), "MoveNext"), prefix: Eigene(nameof(SchrittVorKampf)));
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void NachKampfPatchen(Harmony h) =>
+        h.Patch(AccessTools.Method(typeof(NachKampf), "MoveNext"), prefix: Eigene(nameof(SchrittNachKampf)));
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void SegenPatchen(Harmony h) =>
+        h.Patch(AccessTools.Method(typeof(Segen), "MoveNext"), prefix: Eigene(nameof(SchrittSegen)));
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void AnzeigePatchen(Harmony h)
+    {
+        h.Patch(AccessTools.Method(typeof(KingdomArea), nameof(KingdomArea.RequestAreaPopup)), prefix: Eigene(nameof(NurMitAblauf)));
+        h.Patch(AccessTools.Method(typeof(KingdomArea), nameof(KingdomArea.Blink)), prefix: Eigene(nameof(NurMitAblauf)));
+    }
+
+    /// <summary>Texte und Aufblinken der Felder gehören zum sichtbaren Ablauf und entfallen mit ihm.</summary>
+    private static bool NurMitAblauf() => !WendetAn;
+
+    private static void Gestoppt() => _offen.Clear();
+
+    private static bool SchrittVorKampf(VorKampf __instance, ref bool __result) =>
+        Schritt(__instance, __instance.__1__state == 0, () => __instance.MoveNext(), () => __instance.__2__current, o => __instance.__2__current = o, ref __result);
+
+    private static bool SchrittNachKampf(NachKampf __instance, ref bool __result) =>
+        Schritt(__instance, __instance.__1__state == 0, () => __instance.MoveNext(), () => __instance.__2__current, o => __instance.__2__current = o, ref __result);
+
+    private static bool SchrittSegen(Segen __instance, ref bool __result) =>
+        Schritt(__instance, __instance.__1__state == 0, () => __instance.MoveNext(), () => __instance.__2__current, o => __instance.__2__current = o, ref __result);
+
+    /// <returns>true = das Spiel soll den Schritt selbst machen (Schalter aus oder eigener Aufruf der Mod).</returns>
+    private static bool Schritt(Il2CppObjectBase coroutine, bool neu, Func<bool> weiter, Func<Il2CppSystem.Object> worauf,
+        Action<Il2CppSystem.Object> warteAuf, ref bool ergebnis)
+    {
+        var id = coroutine.Pointer;
+        if (_innen == id) return true;
+
+        // Ausgeschaltet mitten in einem Effekt: Den angefangenen Ablauf noch zu Ende führen, dann mit den üblichen Pausen.
+        if (!_offen.TryGetValue(id, out var stapel) || (neu && stapel.Count > 0))
+        {
+            _offen.Remove(id);
+            if (!An) return true;
+            stapel = new Stack<Ablauf>();
+            _offen[id] = stapel;
+            _letztesBild = Time.frameCount;
+            if (neu)
+            {
+                // Erst im nächsten Bild anfangen: Das Spiel startet die Effekte mitten in anderen Vorbereitungen
+                // und rechnet nicht damit, dass sie schon fertig sind, bevor es damit durch ist.
+                warteAuf(null);
+                ergebnis = true;
+                return false;
+            }
+        }
+
+        _letztesBild = Time.frameCount;
+        var uhr = Stopwatch.StartNew();
+        while (true)
+        {
+            bool lebt;
+            Il2CppSystem.Object wunsch = null;
+            var innerer = stapel.Count > 0 ? stapel.Peek() : null;
+            WendetAn = An;
+            var vorher = _innen;
+            _innen = id;
+            try
+            {
+                lebt = innerer != null ? innerer.MoveNext() : weiter();
+                if (lebt) wunsch = innerer != null ? innerer.Current : worauf();
+            }
+            catch (Exception e)
+            {
+                if (innerer == null) { _offen.Remove(id); throw; }
+                // Ein einzelner fehlerhafter Effekt soll nicht alle folgenden verhindern.
+                Plugin.Logger.LogWarning("Effekte ohne Ablauf: Effekt abgebrochen. " + e.Message);
+                lebt = false;
+            }
+            finally
+            {
+                _innen = vorher;
+                WendetAn = false;
+            }
+
+            if (lebt && !_offen.ContainsKey(id))
+            {
+                // Das Spiel hat die Effekte mittendrin abgebrochen (StopEffects), z. B. beim Verlassen des Durchlaufs.
+                warteAuf(null);
+                ergebnis = true;
+                return false;
+            }
+
+            if (!lebt)
+            {
+                if (innerer != null) { stapel.Pop(); continue; }
+                _offen.Remove(id);
+                ergebnis = false;
+                return false;
+            }
+
+            if (wunsch != null)
+            {
+                bool pause = wunsch.TryCast<WaitForSeconds>() != null || wunsch.TryCast<WaitForSecondsRealtime>() != null;
+                if (!pause)
+                {
+                    var tiefer = wunsch.TryCast<Ablauf>();
+                    if (tiefer != null) { stapel.Push(tiefer); continue; }
+                }
+                else if (An)
+                {
+                    if (uhr.ElapsedMilliseconds < BudgetMs) continue;
+                    wunsch = null; // Zeit für dieses Bild ist um
+                }
+            }
+
+            // Hier wartet das Spiel wirklich auf etwas (oder der Schalter wurde ausgeschaltet).
+            warteAuf(wunsch);
+            ergebnis = true;
+            // Zurückgegeben an eine eigene Pause: Unity ruft die Coroutine erst danach wieder auf.
+            if (!An && stapel.Count == 0) _offen.Remove(id);
+            return false;
+        }
+    }
+}
