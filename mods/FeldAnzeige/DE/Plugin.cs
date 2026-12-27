@@ -2172,14 +2172,33 @@ internal class BadgeLogic
     {
         _obstacles.Clear();
         _obstacles.AddRange(_cards.Karten);
-        if (_blessing.Fields.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _used.Count == 0 && _same.Count == 0) return;
-        // Das Info-Fenster gehört zur Karte auf dem Feld unter der Maus. Nach dem Verlassen weiter prüfen, bis es zu ist.
-        if (!AnyFieldHovered() && _popupVisible.Count == 0) return;
+        // Das Info-Fenster gehört zur Karte auf dem Feld unter der Maus und erscheint auch beim Ziehen einer Karte über
+        // ein Feld. Nach dem Verlassen weiter prüfen, bis es zu ist.
+        if (!PopupOpen() && !AnyFieldHovered() && _popupVisible.Count == 0) return;
         ScanPopups(cam);
         _obstacles.AddRange(_popupVisible);
     }
 
-    private bool _anyHoverBroken;
+    private bool _anyHoverBroken, _popupOpenBroken;
+
+    /// <summary>Zeigt das Spiel gerade sein Info-Fenster an?</summary>
+    private bool PopupOpen()
+    {
+        if (_popupOpenBroken) return false;
+        try
+        {
+            var p = Core.Popups.TerrainPopup.Instance;
+            if (p == null || !p.isActiveAndEnabled) return false;
+            var group = p.m_CanvasGroup;
+            return group == null || group.alpha > 0.01f;
+        }
+        catch (Exception e)
+        {
+            _popupOpenBroken = true;
+            Plugin.Logger.LogWarning("Zustand des Info-Fensters nicht lesbar, es wird nur beim Überfahren von Feldern gesucht: " + e.Message);
+            return false;
+        }
+    }
 
     /// <summary>Steht die Maus über irgendeinem Feld? Unabhängig von den Einstellungen und auch bei leeren Feldern.</summary>
     private bool AnyFieldHovered()
@@ -2347,6 +2366,9 @@ internal class BadgeLogic
     private bool CoversForeground(Rect r)
     {
         foreach (var c in _cards.Hervorgehoben) if (c.Overlaps(r)) return true;
+        // Auch ohne Feld unter der Maus kann das Info-Fenster offen sein, etwa beim Ziehen einer Karte.
+        if (S.HideOnHover.Value == HoverMode.Ueberdeckt)
+            foreach (var p in _popupVisible) if (p.Overlaps(r)) return true;
         if (!_popupRectsActive) return false;
         for (int i = 0; i < _popupRects.Count; i++) if (_popupRects[i].Overlaps(r)) return true;
         return false;

@@ -116,12 +116,16 @@ internal class Vordergrundkarten
     private Rect GanzeKarte(HandCard karte, Rect rahmen, Camera cam)
     {
         var ganz = rahmen;
+        var fenster = karte.Popup == null ? null : karte.Popup.Popup; // wird getrennt erfasst
         var bilder = karte.GetComponentsInChildren<Graphic>(false);
         for (int i = 0; i < bilder.Length; i++)
         {
+            var bild = bilder[i];
+            if (bild == null || bild.canvasRenderer.GetInheritedAlpha() <= 0.01f) continue;
+            if (fenster != null && bild.transform.IsChildOf(fenster.transform)) continue;
             bool gefunden = false;
             Rect r = default;
-            Dazu(bilder[i], cam, ref r, ref gefunden);
+            Dazu(bild, cam, ref r, ref gefunden);
             if (!gefunden || !r.Overlaps(rahmen) || r.width > rahmen.width * 1.3f || r.height > rahmen.height * 1.3f) continue;
             ganz = Rect.MinMaxRect(Mathf.Min(ganz.xMin, r.xMin), Mathf.Min(ganz.yMin, r.yMin), Mathf.Max(ganz.xMax, r.xMax), Mathf.Max(ganz.yMax, r.yMax));
         }
