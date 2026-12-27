@@ -46,7 +46,7 @@ internal static class KampfPause
     /// <summary>true = gerade läuft ein Kampf, den man anhalten kann.</summary>
     public static bool Moeglich { get; private set; }
 
-    /// <summary>true = die letzte Karte ist gespielt und der Kampf wartet auf "weiter".</summary>
+    /// <summary>true = die letzte Karte ist gespielt und der Kampf wartet auf "weiter". Die Feldanzeige liest diese Eigenschaft per Reflection: Namen nicht ändern.</summary>
     public static bool VorKampf => _wartet != IntPtr.Zero;
 
     public static void Patchen(string harmonyId)
