@@ -39,7 +39,7 @@ internal static class Wirkung
                     gebaeude, jahr, Ziele(feld, gebaeude));
             case nameof(Temple):
                 return T("Zufälliger Wert ", "Random stat ") + Staerke(feld, gebaeude) + ", " + Oft(gebaeude) + jahr
-                       + T(" auf einem zufälligen Feld", " on a random tile");
+                       + T(" auf einem zufälligen Feld", " on a random plot");
             case nameof(Workshop):
                 return T("Stufe +1, ", "Level +1, ") + Oft(gebaeude) + jahr + T(" bei einem zufälligen Gebäude, Kosten ", " for a random building, cost ")
                        + PercentMode.FormatNumber(Kosten(gebaeude.Cast<Workshop>())) + T(" Gold", " gold");
@@ -52,11 +52,11 @@ internal static class Wirkung
                 int alle = Ziele(feld, gebaeude);
                 long je = System.Math.Min(gebaeude.GetEffectStacks(0), alle);
                 return T("gibt jede Verstärkung und Stufe weiter", "passes on every boost and level")
-                       + (alle == 0 ? Keins() : T($" an {je} von {alle} Feldern", $" to {je} of {alle} tiles"));
+                       + (alle == 0 ? Keins() : T($" an {je} von {alle} Feldern", $" to {je} of {alle} plots"));
             }
 
             // Dauereffekte: gelten in jedem Kampf, solange das Gebäude steht
-            case nameof(Cauldron): return Dauerhaft(T("Gift +", "Poison +") + PercentMode.FormatNumber(gebaeude.GetEffectStacks(0)), Ziele(feld, gebaeude));
+            case nameof(Cauldron): return Dauerhaft(T("Gift +", "Venom +") + PercentMode.FormatNumber(gebaeude.GetEffectStacks(0)), Ziele(feld, gebaeude));
             case nameof(Warehouse):
                 return Dauerhaft(T("Auslösungen +", "Triggers +") + PercentMode.FormatNumber(gebaeude.GetEffectStacks(0)), Ziele(feld, gebaeude));
             default: return null;
@@ -106,12 +106,12 @@ internal static class Wirkung
     // Jede Auslösung trifft ein zufälliges der passenden Felder
     private static string Eines(string wirkung, Entity gebaeude, string takt, int felder)
         => wirkung + ", " + Oft(gebaeude) + takt
-           + (felder == 0 ? Keins() : felder == 1 ? Wirkungszaehler.AufFeldern(1) : T($" auf je 1 von {felder} Feldern", $" on 1 of {felder} tiles each"));
+           + (felder == 0 ? Keins() : felder == 1 ? Wirkungszaehler.AufFeldern(1) : T($" auf je 1 von {felder} Feldern", $" on 1 of {felder} plots each"));
 
     private static string Dauerhaft(string wirkung, int felder)
         => wirkung + T(", dauerhaft", ", permanent") + (felder == 0 ? Keins() : Wirkungszaehler.AufFeldern(felder));
 
-    private static string Keins() => T(", zurzeit kein passendes Feld", ", no matching tile right now");
+    private static string Keins() => T(", zurzeit kein passendes Feld", ", no matching plot right now");
 
     private static string Oft(Entity gebaeude) => Wirkungszaehler.Mal(gebaeude.GetEffectStacks(0));
 
@@ -121,7 +121,7 @@ internal static class Wirkung
     private static string Staerke(KingdomArea feld, Entity gebaeude)
     {
         string t = gebaeude.PreProcessDescription(feld.Placed, "{VAR1}") ?? "";
-        return t.Replace("\u00A0", " ").Replace(" %", "%").Replace("%", " %"); // einheitlich wie die übrigen Prozentwerte
+        return t.Replace("\u00A0", " ").Replace(" %", "%").Replace("%", PercentMode.Einheit("%")); // einheitlich wie die übrigen Prozentwerte
     }
 
     private static string T(string de, string en) => Spielsprache.Deutsch ? de : en;

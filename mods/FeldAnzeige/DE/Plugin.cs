@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.59.0";
+    public const string Version = "3.60.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -1678,7 +1678,7 @@ internal class BadgeLogic
         GUI.Box(minus, "-", Hover(minus) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
 
         _textStyle.alignment = TextAnchor.MiddleCenter;
-        string pct = Mathf.RoundToInt(value * 100) + " %";
+        string pct = Mathf.RoundToInt(value * 100) + PercentMode.Einheit("%");
         float pw = Mathf.Round(_textStyle.CalcSize(new GUIContent("300 %")).x + 2f * gap);
         var pr = new Rect(minus.xMax, y, pw, h);
         SharpLabel(new Rect(pr.x + 1f, pr.y + 1f, pr.width, pr.height), pct, ShadowStyle());
@@ -2051,7 +2051,7 @@ internal class BadgeLogic
         // Trennbalken zwischen den Gruppen: Statusanzeige | Werte | Felder
         float sp = Mathf.Round(9f * ui);
         float colW = Mathf.Max(w, Mathf.Max(_btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax) - x);
-        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
+        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal"))).x + 2f * pad));
         DrawDivider(x, sy + sp, colW, ui);
         _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 3f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
         GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
@@ -2061,15 +2061,15 @@ internal class BadgeLogic
 
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
-            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
-            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off"))).x + 2f * pad));
+            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal"))).x + 2f * pad));
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colors by type: off"))).x + 2f * pad));
             DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
             float by = _btnPercent.yMax + 2f * sp;
             _btnColors = new Rect(x, by, bw, h);
-            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colours by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colours by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colors by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colors by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colors by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);
             _btnMarks = new Rect(x, by, bw, h);
-            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Tiles: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Tiles: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Plots: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Plots: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
             // Eigene Gruppe: rote Färbung im Endlosmodus, dieselbe Einstellung wie in den Optionen des Spiels
             _btnRed = default;
@@ -2141,7 +2141,7 @@ internal class BadgeLogic
         _hintStyle.fontSize = Mathf.RoundToInt(15f * ui);
         string text = Spielsprache.Deutsch
             ? "Zeigt im Kampf laufend Leben, Schaden und Gesamtstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
-            : "Keeps health, damage and total strength up to date below the bars during a battle.\nOn slow PCs, switching the live info off can be better for performance.";
+            : "Keeps health, damage and total strength up to date below the bars during a battle.\nOn slow PCs, turning the live info off can improve performance.";
         float rand = Mathf.Round(10f * ui), innen = Mathf.Round(300f * ui);
         float h = Mathf.Ceil(_hintStyle.CalcHeight(new GUIContent(text), innen));
         var tafel = new Rect(Mathf.Max(0f, _btnBattle.xMax - innen - 2f * rand), _btnBattle.yMax + Mathf.Round(6f * ui), innen + 2f * rand, h + 2f * rand);

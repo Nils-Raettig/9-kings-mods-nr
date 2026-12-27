@@ -85,12 +85,15 @@ internal sealed class Heereswerte
         return true;
     }
 
-    /// <summary>Höchster Wert einer einzelnen Einheit. An der Grenze des Spiels: „Maximum (1 Mrd)“.</summary>
+    /// <summary>Höchster Wert einer einzelnen Einheit. An der Grenze des Spiels: „1 Mrd (MAX)“.</summary>
     public string LebenText => Hoechster(Leben, _grenzeLeben);
     public string SchadenText => Hoechster(Schaden, _grenzeSchaden);
 
     internal static string Hoechster(double v, double grenze)
-        => v >= grenze ? "Maximum (" + Zahl(grenze).Replace(",00 ", " ").Replace(".00 ", " ") + ")" : Zahl(v);
+        => v >= grenze ? Maximal(grenze) : Zahl(v);
+
+    /// <summary>„1 Mrd (MAX)“, auf Englisch „1B (MAX)“.</summary>
+    internal static string Maximal(double grenze) => Zahl(grenze).Replace(Spielsprache.Deutsch ? ",00" : ".00", "") + " (MAX)";
 
     /// <summary>Schreibweise wie beim Schaden (1.234 bzw. 40,1 Mio), kleine Werte mit einer Nachkommastelle.</summary>
     public static string Zahl(double v) => PercentMode.FormatNumber(v, v < 100);

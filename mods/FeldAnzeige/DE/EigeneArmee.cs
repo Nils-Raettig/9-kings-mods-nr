@@ -106,7 +106,7 @@ internal static class EigeneArmee
         double haltbar = kampf.Haltbar + (tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0);
         double jeEinheit = kampf.Verzauberungen / anzahl;
         Werte.Verzauberungen = (Spielsprache.Deutsch ? "Verzauberungen: " : "Enchantments: ") + PercentMode.FormatNumber(AufFeldern(felder))
-            + (Spielsprache.Deutsch ? ", je Einheit " : ", per unit ") + Heereswerte.Zahl(jeEinheit);
+            + (Spielsprache.Deutsch ? ", je Einheit " + Heereswerte.Zahl(jeEinheit) : " (" + Heereswerte.Zahl(jeEinheit) + " per unit)");
         Werte.Tuerme = tuerme.Anzahl;
         Werte.TurmTreffer = Heereswerte.Zahl(tuerme.Treffer);
         Werte.TurmSchaden = Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden);
@@ -115,7 +115,7 @@ internal static class EigeneArmee
         var koenig = Core.Wave.PlayerKing?.Scriptable;
         Werte.Titel = koenig == null ? (de ? "Deine Armee" : "Your army") : (de ? "Deine Armee: " : "Your army: ") + koenig.name;
         Werte.Anzahl = PercentMode.FormatNumber(alle);
-        Werte.InSchlacht = (de ? "In Schlacht berechenbare Truppen: " : "Troops that count in battle: ") + PercentMode.FormatNumber(anzahl);
+        Werte.InSchlacht = (de ? "In Schlacht berechenbare Truppen: " : "Troops able to fight in battle: ") + PercentMode.FormatNumber(anzahl);
         Werte.Leben = Heereswerte.Hoechster(leben, grenzeLeben);
         Werte.Schaden = Heereswerte.Hoechster(schaden, grenzeSchaden);
         Werte.LebenSumme = Heereswerte.Zahl(lebenSumme);

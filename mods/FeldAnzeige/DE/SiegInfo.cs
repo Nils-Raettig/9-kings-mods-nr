@@ -129,10 +129,10 @@ internal static class SiegInfo
         _text.fontSize = Mathf.RoundToInt(14f * ui);
 
         bool de = Spielsprache.Deutsch;
-        string titel = de ? "Kämpfe praktisch nicht mehr verlierbar" : "Battles practically can't be lost anymore";
-        string text = de ? "Gilt für deine aktuellen Felder, ist aber keine Garantie." : "Applies to your current tiles, but is no guarantee.";
+        string titel = de ? "Kämpfe praktisch nicht mehr verlierbar" : "You can hardly lose a battle anymore";
+        string text = de ? "Gilt für deine aktuellen Felder, ist aber keine Garantie." : "Based on your current plots, but not a guarantee.";
         if (_endgueltig)
-            text += de ? "\nAchtung: Eine Niederlage in diesem Jahr beendet den Durchgang sofort." : "\nWarning: a defeat this year ends the run at once.";
+            text += de ? "\nAchtung: Eine Niederlage in diesem Jahr beendet den Durchgang sofort." : "\nWarning: a defeat this year ends the run immediately.";
 
         // Schmal genug, um rechts neben der Ecke des Spielfelds Platz zu haben
         float rand = Mathf.Round(8f * ui), innen = Mathf.Round(210f * ui);

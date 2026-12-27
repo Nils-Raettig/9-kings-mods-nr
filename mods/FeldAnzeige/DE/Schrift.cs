@@ -4,27 +4,27 @@ using UnityEngine;
 namespace NineKingsFeldAnzeige;
 
 /// <summary>
-/// Gemeinsame SchriftgrÃ¶ÃŸen-Regel der 9-Kings-Mods (gleiche Datei in jeder Mod).
-/// SchriftgrÃ¶ÃŸe = GrundgrÃ¶ÃŸe bei 1080p Ã— AuflÃ¶sungsfaktor Ã— eigene Stufe (Schalter Aâˆ’ / A+).
-/// Der AuflÃ¶sungsfaktor folgt der BildschirmhÃ¶he (1440p = 1,33, 2160p = 2). Unter 1080p schrumpft die
+/// Gemeinsame Schriftgrößen-Regel der 9-Kings-Mods (gleiche Datei in jeder Mod).
+/// Schriftgröße = Grundgröße bei 1080p × Auflösungsfaktor × eigene Stufe (Schalter A− / A+).
+/// Der Auflösungsfaktor folgt der Bildschirmhöhe (1440p = 1,33, 2160p = 2). Unter 1080p schrumpft die
 /// Schrift nur mit der Wurzel mit (720p = 0,82 statt 0,67), damit sie auf kleinen Bildschirmen lesbar bleibt.
 /// Keine Schrift wird kleiner als 14 px bei 1080p gezeichnet.
 /// </summary>
 internal static class Schrift
 {
     public const float Kleinste = 0.6f, Groesste = 2.5f, Schrittweite = 0.1f;
-    public const float MinGrund = 14f;           // kleinste GrundgrÃ¶ÃŸe (px bei 1080p)
+    public const float MinGrund = 14f;           // kleinste Grundgröße (px bei 1080p)
     public static ConfigEntry<float> Stufe;
 
     public static void Binden(ConfigFile cfg, string abschnitt)
     {
         Stufe = cfg.Bind(abschnitt, "Schriftgroesse", 1f, new ConfigDescription(
-            "Eigene SchriftgrÃ¶ÃŸe dieser Mod (1 = Standard, 1.2 = 20 % grÃ¶ÃŸer). Grundlage ist immer die aktuelle BildschirmauflÃ¶sung. " +
-            "LÃ¤sst sich im Spiel mit den Schaltern Aâˆ’ und A+ Ã¤ndern.",
+            "Eigene Schriftgröße dieser Mod (1 = Standard, 1.2 = 20 % größer). Grundlage ist immer die aktuelle Bildschirmauflösung. " +
+            "Lässt sich im Spiel mit den Schaltern A− und A+ ändern.",
             new AcceptableValueRange<float>(Kleinste, Groesste)));
     }
 
-    /// <summary>Faktor allein aus der BildschirmauflÃ¶sung (Bezug 1080p).</summary>
+    /// <summary>Faktor allein aus der Bildschirmauflösung (Bezug 1080p).</summary>
     public static float Aufloesung
     {
         get
@@ -38,16 +38,16 @@ internal static class Schrift
     /// <summary>Eigene Stufe des Spielers (1 = Standard).</summary>
     public static float Nutzer => Stufe == null ? 1f : Mathf.Clamp(Stufe.Value, Kleinste, Groesste);
 
-    /// <summary>Gesamtfaktor fÃ¼r Schrift: AuflÃ¶sung Ã— eigene Stufe.</summary>
+    /// <summary>Gesamtfaktor für Schrift: Auflösung × eigene Stufe.</summary>
     public static float Faktor => Aufloesung * Nutzer;
 
-    /// <summary>SchriftgrÃ¶ÃŸe in Bildschirmpixeln fÃ¼r eine GrundgrÃ¶ÃŸe bei 1080p.</summary>
+    /// <summary>Schriftgröße in Bildschirmpixeln für eine Grundgröße bei 1080p.</summary>
     public static int Px(float grund1080) => Mathf.Max(10, Mathf.RoundToInt(Mathf.Max(grund1080, MinGrund) * Faktor));
 
-    /// <summary>Wie Px, aber fÃ¼r eine OberflÃ¤che, die schon mit 'skala' gezeichnet wird (GUI.matrix).</summary>
+    /// <summary>Wie Px, aber für eine Oberfläche, die schon mit 'skala' gezeichnet wird (GUI.matrix).</summary>
     public static int PxIn(float grund1080, float skala) => Mathf.Max(1, Mathf.RoundToInt(Mathf.Max(grund1080, MinGrund) * Nutzer * Mathf.Max(skala, 0.01f)));
 
-    /// <summary>Eine Stufe kleiner (-1) oder grÃ¶ÃŸer (+1). Gibt true zurÃ¼ck, wenn sich etwas geÃ¤ndert hat.</summary>
+    /// <summary>Eine Stufe kleiner (-1) oder größer (+1). Gibt true zurück, wenn sich etwas geändert hat.</summary>
     public static bool Aendern(int richtung)
     {
         if (Stufe == null) return false;

@@ -81,7 +81,7 @@ internal static class Wirkungszaehler
         new("Angriffstempo", "Attack speed", Rechnung.Tempo),
         new("Zweites Angriffstempo", "Secondary attack speed", Rechnung.MalPlusEins),
         new("Betäubungsdauer", "Stun duration", Rechnung.MalPlusEins),
-        new("Lauftempo", "Walk speed", Rechnung.Mal),
+        new("Lauftempo", "Movement speed", Rechnung.Mal),
         new("Lebensraub", "Life steal", Rechnung.Anteil),
         new("Kritischer Schaden", "Critical damage", Rechnung.Mal),
         new("Kritische Trefferchance", "Critical chance", Rechnung.Anteil),
@@ -92,7 +92,7 @@ internal static class Wirkungszaehler
         new("Explosion", "Explosion", Rechnung.Anzahl, true),
         new("Stahlmantel", "Steel coat", Rechnung.Anzahl, true),
         new("Gift", "Venom", Rechnung.Anzahl, true),
-        new("Midas", "Midas touch", Rechnung.Anzahl, true),
+        new("Midas", "Midas Touch", Rechnung.Anzahl, true),
         new("Adrenalin", "Adrenaline", Rechnung.Anzahl, true),
         new("Reinforce", "Reinforce", Rechnung.Anteil),
         new("Frostradius", "Freeze range", Rechnung.Mal),
@@ -554,9 +554,9 @@ internal static class Wirkungszaehler
                     if (s.Erfolge > 0) zeilen.Add(anfang + Zahl(s.Erfolge) + (s.Erfolge == 1 ? T(" Karte", " card") : T(" Karten", " cards")));
                     break;
                 case Art.Verstaerker:
-                    Verstaerkungen(s, anfang + T("Verstärkung ", "boosts "), "", zeilen);
+                    Verstaerkungen(s, anfang + T("Verstärkung ", "boosted "), "", zeilen);
                     if (s.Erfolge > 0)
-                        zeilen.Add(anfang + T("Stufen ", "levels ") + Mal(s.Erfolge) + AufGezaehlten(s.Ziele.Values.Count(z => z.Truppen > 0)));
+                        zeilen.Add(anfang + T("Stufen ", "leveled up ") + Mal(s.Erfolge) + AufGezaehlten(s.Ziele.Values.Count(z => z.Truppen > 0)));
                     break;
                 default:
                     double gefressen = -s.Ziele.Values.Sum(z => (double)Math.Min(0, z.Truppen));
@@ -583,7 +583,7 @@ internal static class Wirkungszaehler
             var summen = ziele.Where(z => z.Summe.ContainsKey(w)).Select(z => z.Summe[w]).ToList();
             if (summen.Count == 0) continue;
             string von = Zuwachs(w, summen.Min()), bis = Zuwachs(w, summen.Max());
-            zeilen.Add(T(Werte[w].De, Werte[w].En) + (ziele.Count > 1 ? T(" je Feld: ", " per tile: ") : ": ")
+            zeilen.Add(T(Werte[w].De, Werte[w].En) + (ziele.Count > 1 ? T(" je Feld: ", " per plot: ") : ": ")
                        + (von == bis ? von : von + T(" bis ", " to ") + bis));
         }
     }
@@ -602,7 +602,7 @@ internal static class Wirkungszaehler
     private static string T(string de, string en) => Spielsprache.Deutsch ? de : en;
     private static string Zahl(double v) => PercentMode.FormatNumber(v);
     internal static string Mal(long n) => Zahl(n) + T("-mal", n == 1 ? " time" : " times");
-    internal static string AufFeldern(int n) => T(n == 1 ? " auf 1 Feld" : $" auf {n} Feldern", n == 1 ? " on 1 tile" : $" on {n} tiles");
+    internal static string AufFeldern(int n) => T(n == 1 ? " auf 1 Feld" : $" auf {n} Feldern", n == 1 ? " on 1 plot" : $" on {n} plots");
     // Stände aus 3.36 und 3.37 kennen hier noch keine Felder
     private static string AufGezaehlten(int n) => n > 0 ? AufFeldern(n) : "";
     private static string Einheiten(double n) => Zahl(n) + (n == 1 ? T(" Einheit", " unit") : T(" Einheiten", " units"));
