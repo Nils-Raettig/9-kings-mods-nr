@@ -58,5 +58,5 @@ internal static class Schrift
         return true;
     }
 
-    public static string Prozent => Mathf.RoundToInt(Nutzer * 100f) + " %";
+    public static string Prozent => Mathf.RoundToInt(Nutzer * 100f) + (Spielsprache.Deutsch ? " %" : "%");
 }

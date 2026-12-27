@@ -128,7 +128,7 @@ internal static class KampfPause
         string text = de ? "Kampf pausiert" : "Battle paused";
         var taste = S.PauseKey.Value;
         if (taste == KeyCode.None) return text;
-        return text + (de ? " (weiter mit Taste " + (taste == KeyCode.Pause ? "Pause" : taste.ToString()) + ")" : " (press " + taste + " to resume)");
+        return text + (de ? " (weiter mit Taste " + (taste == KeyCode.Pause ? "Pause" : taste.ToString()) + ")" : " (press the " + taste + " key to resume)");
     }
 
     /// <summary>

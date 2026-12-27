@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.14.0";
+    public const string Version = "1.14.1";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -659,7 +659,7 @@ internal class SpeedPanel
         _combatLabel = BuildRow(root, Title(Plugin.Settings.CombatLabel.Value, "Kampftempo", "Battle speed", "KAMPF", "BATTLE"), Steps(Plugin.Settings.CombatLevels), _combatButtons,
             i => ctrl.SetCombatIndex(i), reference, fontSize);
         _combatSlowLabel = BuildSlowRow(ctrl, root, reference, fontSize);
-        _gameLabel = BuildRow(root, Title(Plugin.Settings.GameLabel.Value, "Sonstiges Spiel", "Rest of game", "Spieltempo", "Game speed"), Steps(Plugin.Settings.GameLevels), _gameButtons,
+        _gameLabel = BuildRow(root, Title(Plugin.Settings.GameLabel.Value, "Sonstiges Spiel", "Everything else", "Spieltempo", "Game speed", "Rest of game"), Steps(Plugin.Settings.GameLevels), _gameButtons,
             i => ctrl.SetGameIndex(i), reference, fontSize);
         bool de = Spielsprache.Deutsch;
         string[] switchTexts = de ? new[] { "aus", "an" } : new[] { "off", "on" };
@@ -736,8 +736,8 @@ internal class SpeedPanel
         if (slow.Count == 0) return null;
         // Ein eigener Titel aus der Konfiguration bleibt erhalten.
         string title = _combatLabel.text;
-        string text = title == "Kampftempo" ? "Kampf langsamer" : title == "Battle speed" ? "Battle slower" : title + (Spielsprache.Deutsch ? " langsamer" : " slower");
-        string minus = MinusFor(reference);
+        string text = title == "Kampftempo" ? "Kampf langsamer" : title == "Battle speed" ? "Slow battle" : title + (Spielsprache.Deutsch ? " langsamer" : " (slow)");
+        string minus = Minus();
         // Etwas kleinere Zahlen: Mit den Minuszeichen würde diese Reihe sonst die ganze Leiste verbreitern.
         // Ein Klick auf die gewählte Stufe stellt wieder das normale Tempo ein.
         return BuildRow(root, text, slow.ConvertAll(v => minus + SpeedController.Fmt(v)).ToArray(), _combatSlowButtons,
@@ -745,9 +745,9 @@ internal class SpeedPanel
     }
 
     /// <summary>Der Halbgeviertstrich ist breiter und besser zu erkennen als der Bindestrich, fehlt aber evtl. in der Schrift.</summary>
-    private static string MinusFor(TMP_Text reference)
+    private static string Minus()
     {
-        try { return reference != null && reference.font != null && reference.font.HasCharacter('\u2013', false, true) ? "\u2013" : "-"; }
+        try { return _schriftart != null && _schriftart.HasCharacter('\u2013', false, true) ? "\u2013" : "-"; }
         catch { return "-"; }
     }
 
@@ -845,25 +845,25 @@ internal class SpeedPanel
         {
             SpeedRow.Effect => de
                 ? "Wie schnell Effekte angewendet werden. Wirkt vom ersten Effekt an, bis die Truppen aufgestellt sind."
-                : "How fast effects are applied. Works from the first effect until the troops are in position.",
+                : "How fast effects are applied. Used from the first effect until the troops are in position.",
             SpeedRow.Combat => de
                 ? "Wie schnell der Kampf abläuft. Wirkt nur während des Kampfes."
-                : "How fast the battle runs. Only works during the battle.",
+                : "How fast the battle runs. Only used during a battle.",
             SpeedRow.Game => de
                 ? "Wie schnell das übrige Spiel läuft. Wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet."
-                : "How fast the rest of the game runs. Only works while no effects are being applied and no battle is taking place.",
+                : "How fast everything else runs, e.g. placing cards. Only used while no effects are being applied and no battle is taking place.",
             SpeedRow.CombatSlow => de
-                ? "Verlangsamt den Kampf: 2x mit Minus heißt halb so schnell. Ein Klick auf die gewählte Stufe stellt wieder normales Tempo ein. Ein übersprungener Kampf wird nicht verlangsamt."
-                : "Slows the battle down: 2x with a minus means half as fast. Click the selected step again for normal speed. A skipped battle is not slowed down.",
+                ? $"Verlangsamt den Kampf: {Minus()}2x heißt halb so schnell. Ein Klick auf die gewählte Stufe stellt wieder normales Tempo ein. Ein übersprungener Kampf wird nicht verlangsamt."
+                : $"Slows the battle down: {Minus()}2x means half speed. Click the selected step again to return to normal speed. Skipped battles are not slowed down.",
             SpeedRow.EffectsInstant => de
                 ? "An: Effekte werden sofort angewendet, ohne sie nacheinander zu zeigen. An ihrer Wirkung ändert sich nichts."
-                : "On: effects are applied at once instead of being shown one after another. What they do stays the same.",
+                : "On: all effects are applied at once instead of being shown one by one. The result is the same.",
             SpeedRow.CombatSkip => de
                 ? "An: Der Kampf wird ganz normal berechnet, aber nicht gezeigt. Danach steht oben kurz, ob du gewonnen hast."
-                : "On: the battle is calculated as usual but not shown. Afterwards a short note at the top says whether you won.",
+                : "On: the battle is fully calculated but not shown. A short message at the top then tells you whether you won.",
             SpeedRow.Pause => de
                 ? $"\"jetzt\" hält den laufenden Kampf an, \"weiter\" setzt ihn fort. Mit \"{PauseText(0)}\" und \"{PauseText(1)}\" hält jeder Kampf von selbst an, auch wenn er übersprungen wird. Sind beide an, hält er zweimal an."
-                : $"\"now\" pauses the current battle, \"resume\" continues it. With \"{PauseText(0)}\" and \"{PauseText(1)}\" every battle pauses by itself, even if it is skipped. If both are on, it pauses twice.",
+                : $"\"now\" pauses the current battle, \"resume\" continues it. With \"{PauseText(0)}\" and \"{PauseText(1)}\" every battle pauses automatically, even if it is skipped. If both are on, it pauses twice.",
             _ => "",
         };
     }
@@ -1038,7 +1038,7 @@ internal class SpeedPanel
         hlg.childForceExpandWidth = false;
         hlg.childForceExpandHeight = false;
 
-        var label = CreateText(row, "Label", (Spielsprache.Deutsch ? "SCHRIFT" : "TEXT"), reference, fontSize * 0.8f, raycast: false);
+        var label = CreateText(row, "Label", (Spielsprache.Deutsch ? "SCHRIFT" : "TEXT SIZE"), reference, fontSize * 0.8f, raycast: false);
         label.color = LabelInactiveColor;
         label.margin = new Vector4(0f, 0f, fontSize * 0.3f, 0f);
         foreach (var (txt, dir) in new[] { ("A-", -1), (Schrift.Prozent, 0), ("A+", 1) })

@@ -1,12 +1,12 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.14.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.14.1)
 
 Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
 ```
  Effect speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
  Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
-Battle slower  –2x –3x –5x –10x –15x –20x –30x –50x
- Rest of game  1x 2x 3x 5x 10x 15x 20x 30x 50x
+  Slow battle  –2x –3x –5x –10x –15x –20x –30x –50x
+Everything else  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Instant effects  off on    Skip battle  off on
 Pause battle  now  after 1 s  after 2 s
 ```
@@ -19,9 +19,9 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 |---|---|
 | **Effect speed** | from the moment effects are applied before a battle until the troops have taken their positions |
 | **Battle speed** | only while the battle takes place, until all enemies are defeated |
-| **Rest of game** | only while no effects are being applied and no battle is taking place, e.g. while placing cards or when the units cheer after a victory |
+| **Everything else** | only while no effects are being applied and no battle is taking place, e.g. while placing cards or when the units cheer after a victory |
 
-**Battle slower:** this row slows the battle down by the same degree as `Battle speed` speeds it up. –2x is half speed, –10x a tenth. Its steps are light blue. Only one step applies, faster or slower. Click the selected slow step again, or 1x, for normal speed. A skipped battle is not slowed down. The automatic pause counts battle time: at –10x `after 1 s` comes after ten real seconds, but at the same point of the battle.
+**Slow battle:** this row slows the battle down by the same degree as `Battle speed` speeds it up. –2x is half speed, –10x a tenth. Its steps are light blue. Only one step applies, faster or slower. Click the selected slow step again, or 1x, for normal speed. A skipped battle is not slowed down. The automatic pause counts battle time: at –10x `after 1 s` comes after ten real seconds, but at the same point of the battle.
 
 At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
 
@@ -43,7 +43,7 @@ The keyboard works too:
 | **F6** | effect speed one step up |
 | **F7** | battle speed one step up |
 | **Pause** | pause or resume the battle |
-| **F1** | rest of game one step up |
+| **F1** | everything else one step up |
 | **Shift + F6 / F7 / F1** | one step down, for battle speed (F7) also slower than 1x |
 | **F8** | all three back to the first step |
 | **F9** | reload the config file without restarting |
@@ -52,7 +52,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.14.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.14.1 loaded.`
 
 ## Changing the steps
 
