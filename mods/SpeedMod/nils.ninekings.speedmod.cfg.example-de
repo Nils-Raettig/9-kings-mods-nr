@@ -73,7 +73,7 @@ VerschiebungX = 0
 ## Verschiebt die Knöpfe nach oben (positiv) oder unten (negativ), in Spiel-Pixeln.
 VerschiebungY = 0
 
-## true = unter jeder Tempo-Reihe steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo.
+## true = unter der Reihe Kampftempo steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo. false = der Kampf lässt sich nicht verlangsamen.
 VerlangsamenAnzeigen = true
 
 [5 - Spieltempo]

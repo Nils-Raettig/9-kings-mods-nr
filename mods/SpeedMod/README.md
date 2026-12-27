@@ -1,17 +1,14 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.13.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.14.0)
 
-Three rows to speed the game up, each with a second one to slow it down, right in the game below the speed buttons at the top right:
+Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
 ```
-  Effect speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
-Effects slower  –2x –3x –5x –10x –15x –20x –30x –50x
-  Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
- Battle slower  –2x –3x –5x –10x –15x –20x –30x –50x
-  Rest of game  1x 2x 3x 5x 10x 15x 20x 30x 50x
-   Rest slower  –2x –3x –5x –10x –15x –20x –30x –50x
-Instant effects  off on
-    Skip battle  off on
-   Pause battle  now  after 1 s  after 2 s
+ Effect speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
+ Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Battle slower  –2x –3x –5x –10x –15x –20x –30x –50x
+ Rest of game  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Instant effects  off on    Skip battle  off on
+Pause battle  now  after 1 s  after 2 s
 ```
 
 Click a number to set the step. The rows sit on a dark panel so they stand out from the battlefield. The selected step is yellow on its own green field, the others are light gray. The title of the row that currently applies is yellow too. The text uses the game's pixel font, and the buttons show and hide together with the game's speed display.
@@ -24,7 +21,7 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 | **Battle speed** | only while the battle takes place, until all enemies are defeated |
 | **Rest of game** | only while no effects are being applied and no battle is taking place, e.g. while placing cards or when the units cheer after a victory |
 
-**Slowing down:** the rows with the minus sign slow the game down by the same degree as the row above speeds it up. –2x is half speed, –10x a tenth. Their steps are light blue. Only one step applies per area, faster or slower. Click the selected slow step again, or 1x, for normal speed. A skipped battle and instant effects are not slowed down. The automatic pause counts battle time: at –10x `after 1 s` comes after ten real seconds, but at the same point of the battle.
+**Battle slower:** this row slows the battle down by the same degree as `Battle speed` speeds it up. –2x is half speed, –10x a tenth. Its steps are light blue. Only one step applies, faster or slower. Click the selected slow step again, or 1x, for normal speed. A skipped battle is not slowed down. The automatic pause counts battle time: at –10x `after 1 s` comes after ten real seconds, but at the same point of the battle.
 
 At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
 
@@ -47,7 +44,7 @@ The keyboard works too:
 | **F7** | battle speed one step up |
 | **Pause** | pause or resume the battle |
 | **F1** | rest of game one step up |
-| **Shift + F6 / F7 / F1** | one step down, below 1x the game slows down |
+| **Shift + F6 / F7 / F1** | one step down, for battle speed (F7) also slower than 1x |
 | **F8** | all three back to the first step |
 | **F9** | reload the config file without restarting |
 
@@ -55,7 +52,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.13.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.14.0 loaded.`
 
 ## Changing the steps
 
@@ -68,7 +65,7 @@ Open it with a text editor and change e.g.:
 Stufen = 1, 4, 8, 20
 ```
 
-Save and press **F9** in the game. The button rows are rebuilt with the new steps. The rows for slowing down use all steps above 1.
+Save and press **F9** in the game. The button rows are rebuilt with the new steps. The row for slowing down uses all steps above 1 from the battle section.
 
 `OhneAblauf` in section `[1 - Tiles (effects and upgrades)]` and `Ueberspringen` in section `[2 - Battle]` hold the state of the two switches. With `OhneAblaufTaste` and `UeberspringenTaste` you can assign keys to them (default: none).
 
@@ -77,7 +74,7 @@ Save and press **F9** in the game. The button rows are rebuilt with the new step
 Under `[4 - Display]` you can adjust the look:
 - `Groesse`: 1 = matching the game's speed buttons, e.g. 1.3 for larger
 - `VerschiebungX` / `VerschiebungY`: fine-tune the position (in game pixels, positive Y = up)
-- `VerlangsamenAnzeigen = false` hides the three rows for slowing down
+- `VerlangsamenAnzeigen = false` hides the row for slowing the battle down
 - `KnoepfeAnzeigen = false` hides the buttons (keys still work)
 - `SchriftSchalterAnzeigen = true` adds a TEXT row with A- and A+ below the speed rows to change the text size of the buttons (saved as `Schriftgroesse`)
 - `SegenMarkierungVerlaengern` turns the longer blessing highlight on or off, `SegenMarkierungMaxSekunden` limits how long it stays (default 4)

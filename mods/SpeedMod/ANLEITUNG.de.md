@@ -1,17 +1,14 @@
 # 9 Kings Speed Mod
 
-Drei Tempo-Reihen zum Beschleunigen, jeweils mit einer zweiten zum Verlangsamen, direkt im Spiel unter den Tempo-Knöpfen oben rechts:
+Drei Tempo-Reihen zum Beschleunigen und eine zum Verlangsamen des Kampfs, direkt im Spiel unter den Tempo-Knöpfen oben rechts:
 
 ```
-        Effekttempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
-  Effekte langsamer  –2x –3x –5x –10x –15x –20x –30x –50x
-         Kampftempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
-    Kampf langsamer  –2x –3x –5x –10x –15x –20x –30x –50x
-    Sonstiges Spiel  1x 2x 3x 5x 10x 15x 20x 30x 50x
-Sonstiges langsamer  –2x –3x –5x –10x –15x –20x –30x –50x
-Effekte ohne Ablauf  aus an
- Kampf überspringen  aus an
-    Kampf pausieren  jetzt  nach 1 s  nach 2 s
+    Effekttempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+     Kampftempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Kampf langsamer  –2x –3x –5x –10x –15x –20x –30x –50x
+Sonstiges Spiel  1x 2x 3x 5x 10x 15x 20x 30x 50x
+Effekte ohne Ablauf  aus an    Kampf überspringen  aus an
+Kampf pausieren  jetzt  nach 1 s  nach 2 s
 ```
 
 Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunklen Fläche, damit sie sich vom Spielfeld abheben. Die gewählte Stufe ist gelb auf einem eigenen grünen Feld, die anderen sind hellgrau. Der Titel der Reihe, die gerade wirkt, ist ebenfalls gelb. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
@@ -22,7 +19,7 @@ Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunkle
 | **Kampftempo** | nur während des Kampfs, bis alle Gegner besiegt sind |
 | **Sonstiges Spiel** | nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet, z.B. beim Ausspielen der Karten oder beim Jubel nach dem Sieg |
 
-**Verlangsamen:** Die Reihen mit dem Minuszeichen bremsen das Spiel im gleichen Maß, wie die Reihe darüber es beschleunigt. –2x ist halbes Tempo, –10x ein Zehntel. Ihre Stufen sind hellblau. Je Bereich gilt immer nur eine Stufe, schneller oder langsamer. Ein Klick auf die gewählte langsame Stufe oder auf 1x stellt wieder das normale Tempo ein. Ein übersprungener Kampf und Effekte ohne Ablauf werden nicht verlangsamt. Die automatische Pause zählt in Kampfzeit: Bei –10x kommt „nach 1 s“ also erst nach zehn echten Sekunden, aber an derselben Stelle des Kampfs.
+**Kampf langsamer:** Diese Reihe bremst den Kampf im gleichen Maß, wie „Kampftempo“ ihn beschleunigt. –2x ist halbes Tempo, –10x ein Zehntel. Ihre Stufen sind hellblau. Es gilt immer nur eine Stufe, schneller oder langsamer. Ein Klick auf die gewählte langsame Stufe oder auf 1x stellt wieder das normale Tempo ein. Ein übersprungener Kampf wird nicht verlangsamt. Die automatische Pause zählt in Kampfzeit: Bei –10x kommt „nach 1 s“ also erst nach zehn echten Sekunden, aber an derselben Stelle des Kampfs.
 
 Bei 1x lässt eine Reihe das normale Tempo des Spiels unverändert. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
 
@@ -43,7 +40,7 @@ Tastatur geht weiterhin:
 | **F7** | Kampftempo eine Stufe hoch |
 | **Pause** | Kampf anhalten oder weiterlaufen lassen |
 | **F1** | Sonstiges Spiel eine Stufe hoch |
-| **Shift + F6 / F7 / F1** | eine Stufe runter, unter 1x wird verlangsamt |
+| **Shift + F6 / F7 / F1** | eine Stufe runter, beim Kampftempo (F7) unter 1x auch langsamer |
 | **F8** | alle drei zurück auf die erste Stufe |
 | **F9** | Konfigdatei neu einlesen, ohne Neustart |
 
@@ -59,7 +56,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.13.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.14.0 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 
@@ -74,7 +71,7 @@ Mit einem Texteditor öffnen und z.B. ändern:
 Stufen = 1, 4, 8, 20
 ```
 
-Speichern, im Spiel **F9** drücken, fertig. Die Knopfreihen werden dabei mit den neuen Stufen neu gebaut. Die Reihen zum Verlangsamen übernehmen alle Stufen über 1.
+Speichern, im Spiel **F9** drücken, fertig. Die Knopfreihen werden dabei mit den neuen Stufen neu gebaut. Die Reihe zum Verlangsamen übernimmt alle Stufen über 1 aus dem Abschnitt Kampf.
 
 `OhneAblauf` in Abschnitt 1 und `Ueberspringen` in Abschnitt 2 enthalten den Stand der beiden Schalter. Mit `OhneAblaufTaste` und `UeberspringenTaste` lassen sich Tasten dafür festlegen (Standard: keine).
 
@@ -84,7 +81,7 @@ Unter `[4 - Darstellung]` lässt sich die Optik anpassen:
 - `Groesse`: 1 = passend zu den Tempo-Knöpfen des Spiels, z.B. 1.3 für größer
 - `VerschiebungX` / `VerschiebungY`: Position feinjustieren (in Spiel-Pixeln, Y positiv = nach oben)
 - `KnoepfeAnzeigen = false` blendet die Knöpfe aus (Tasten gehen weiter)
-- `VerlangsamenAnzeigen = false` blendet die drei Reihen zum Verlangsamen aus
+- `VerlangsamenAnzeigen = false` blendet die Reihe „Kampf langsamer“ aus
 - `ErklaerungenAnzeigen = false` schaltet die Erklärungen beim Darüberfahren aus
 - `Beschriftung` in Abschnitt 1, 2 und 5 ändert die Titel der Reihen (die Standardtitel folgen der Spielsprache, ein eigener Text gilt immer)
 
