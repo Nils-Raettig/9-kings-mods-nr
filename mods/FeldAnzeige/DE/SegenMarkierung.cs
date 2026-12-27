@@ -184,10 +184,10 @@ internal class BlessingMarks
     private bool _rectErrorLogged;
 
     /// <summary>Rechtecke der betroffenen Handkarten im aktuellen Bild.</summary>
-    public List<Rect> HandRects(Camera cam)
+    public List<Rect> HandRects(Camera cam, Dictionary<IntPtr, Rect> umriss)
     {
         _rects.Clear();
-        if (Hand) Try(() => AddHand(cam));
+        if (Hand) Try(() => AddHand(cam, umriss));
         return _rects;
     }
 
@@ -202,7 +202,7 @@ internal class BlessingMarks
         }
     }
 
-    private void AddHand(Camera cam)
+    private void AddHand(Camera cam, Dictionary<IntPtr, Rect> umriss)
     {
         var hand = GameplayUI.HandCards;
         var deck = Core.Wave.PlayerDeck;
@@ -214,6 +214,8 @@ internal class BlessingMarks
             var c = cards[i];
             // Dieselbe Auswahl wie im Spiel: nur Karten aus dem eigenen Deck werden verdoppelt.
             if (c == null || c.Card == null || !c.gameObject.activeInHierarchy || !deck.ContainsCard(c.Card)) continue;
+            // Hervorgehobene Karte: Rahmen um die ganze Karte herum, damit er nichts auf ihr verdeckt.
+            if (umriss.TryGetValue(c.Pointer, out var ganz)) { Add(ganz, 0f); continue; }
             var frame = c.Frame != null && c.Frame.gameObject.activeInHierarchy ? c.Frame.rectTransform : c.transform.TryCast<RectTransform>();
             if (frame != null) Add(UiRect(frame, cam), 0.02f);
         }

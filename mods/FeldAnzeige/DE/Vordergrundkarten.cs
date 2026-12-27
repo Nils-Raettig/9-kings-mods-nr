@@ -20,6 +20,9 @@ internal class Vordergrundkarten
     /// <summary>Hervorgehobene oder gezogene Karten samt ihrem Werte-Fenster: Hier werden keine Infofelder gezeichnet.</summary>
     public readonly List<Rect> Hervorgehoben = new();
 
+    /// <summary>Gesamte Fläche je hervorgehobener Handkarte (Zeiger der Karte), samt allem, was über den Rahmen ragt.</summary>
+    public readonly Dictionary<IntPtr, Rect> Umriss = new();
+
     private const float Rand = 3f;
     private Il2CppStructArray<Vector3> _ecken;
     private bool _handDefekt, _ziehenDefekt;
@@ -29,6 +32,7 @@ internal class Vordergrundkarten
     {
         Karten.Clear();
         Hervorgehoben.Clear();
+        Umriss.Clear();
         if (!_handDefekt)
         {
             try { Hand(cam, maus); }
@@ -59,10 +63,10 @@ internal class Vordergrundkarten
             var karte = karten[i];
             if (karte == null || !karte.gameObject.activeInHierarchy) continue;
             if (!Flaeche(karte, cam, out var r)) continue;
-            Karten.Add(r);
             var fenster = karte.Popup;
             bool offen = fenster != null && fenster.Showing;
-            if (offen || karte.Selected || r.Contains(maus)) Hervorheben(r, offen ? fenster : null, cam);
+            if (offen || karte.Selected || r.Contains(maus)) Hervorheben(karte, r, offen ? fenster : null, cam);
+            else Karten.Add(r);
         }
     }
 
@@ -72,14 +76,16 @@ internal class Vordergrundkarten
         if (ansicht == null || !ansicht.IsDragging) return;
         var karte = ansicht.m_HandCard;
         if (karte == null || !karte.gameObject.activeInHierarchy || !Flaeche(karte, cam, out var r)) return;
-        Karten.Add(r);
         var fenster = karte.Popup;
-        Hervorheben(r, fenster != null && fenster.Showing ? fenster : null, cam);
+        Hervorheben(karte, r, fenster != null && fenster.Showing ? fenster : null, cam);
     }
 
-    private void Hervorheben(Rect karte, CardPopup fenster, Camera cam)
+    private void Hervorheben(HandCard karte, Rect rahmen, CardPopup fenster, Camera cam)
     {
-        Hervorgehoben.Add(karte);
+        var ganz = GanzeKarte(karte, rahmen, cam);
+        Karten.Add(ganz);
+        Hervorgehoben.Add(ganz);
+        Umriss[karte.Pointer] = ganz;
         var flaeche = fenster == null ? null : fenster.Popup;
         if (flaeche == null || !flaeche.gameObject.activeInHierarchy) return;
         var bilder = flaeche.GetComponentsInChildren<Graphic>(false);
@@ -101,6 +107,25 @@ internal class Vordergrundkarten
         if (!gefunden) return false;
         r = Rect.MinMaxRect(r.xMin - Rand, r.yMin - Rand, r.xMax + Rand, r.yMax + Rand);
         return Brauchbar(r);
+    }
+
+    /// <summary>
+    /// Rahmen der Karte, erweitert um alles, was über ihn hinausragt (Kosten, Stufe, Symbole). Elemente, die viel
+    /// größer als die Karte sind, zählen nicht mit: Das sind Schatten, Leuchten oder Klickflächen.
+    /// </summary>
+    private Rect GanzeKarte(HandCard karte, Rect rahmen, Camera cam)
+    {
+        var ganz = rahmen;
+        var bilder = karte.GetComponentsInChildren<Graphic>(false);
+        for (int i = 0; i < bilder.Length; i++)
+        {
+            bool gefunden = false;
+            Rect r = default;
+            Dazu(bilder[i], cam, ref r, ref gefunden);
+            if (!gefunden || !r.Overlaps(rahmen) || r.width > rahmen.width * 1.3f || r.height > rahmen.height * 1.3f) continue;
+            ganz = Rect.MinMaxRect(Mathf.Min(ganz.xMin, r.xMin), Mathf.Min(ganz.yMin, r.yMin), Mathf.Max(ganz.xMax, r.xMax), Mathf.Max(ganz.yMax, r.yMax));
+        }
+        return Brauchbar(ganz) ? ganz : rahmen;
     }
 
     private static bool Brauchbar(Rect r)

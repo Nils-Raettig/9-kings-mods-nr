@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.40.0";
+    public const string Version = "3.41.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -1413,12 +1413,13 @@ internal class BadgeLogic
         try
         {
             _cards.Erfassen(cam, MouseGui());
+            CollectObstacles(cam);
             foreach (var b in _blessing.Fields)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
                 DrawBlocked(plot, _cBlessing, 1f, 0.6f);
             }
-            foreach (var r in _blessing.HandRects(cam)) DrawFrame(r, _cBlessing);
+            foreach (var r in _blessing.HandRects(cam, _cards.Umriss)) DrawFrame(r, _cBlessing);
             foreach (var b in _blocked)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
@@ -2162,22 +2163,55 @@ internal class BadgeLogic
     /// Zeichnet eine Feldmarkierung so, als läge sie hinter den Handkarten: Die Kartenflächen werden ausgespart.
     /// Der Zuschnitt läuft über GUI.BeginClip (GUI.DrawTextureWithTexCoords lässt das Spiel abstürzen).
     /// </summary>
-    private void DrawBehindCards(Rect r, Texture2D tex) => DrawPart(r, r, tex, 0);
+    private void DrawBehindCards(Rect r, Texture2D tex) => DrawPart(r, r, tex, _obstacles, 0);
 
-    private void DrawPart(Rect part, Rect r, Texture2D tex, int from)
+    // Handkarten und Info-Fenster des Spiels in diesem Bild: Hier endet jede Feldmarkierung.
+    private readonly List<Rect> _obstacles = new();
+
+    private void CollectObstacles(Camera cam)
+    {
+        _obstacles.Clear();
+        _obstacles.AddRange(_cards.Karten);
+        if (_blessing.Fields.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _used.Count == 0 && _same.Count == 0) return;
+        // Das Info-Fenster gehört zur Karte auf dem Feld unter der Maus. Nach dem Verlassen weiter prüfen, bis es zu ist.
+        if (!AnyFieldHovered() && _popupVisible.Count == 0) return;
+        ScanPopups(cam);
+        _obstacles.AddRange(_popupVisible);
+    }
+
+    private bool _anyHoverBroken;
+
+    /// <summary>Steht die Maus über irgendeinem Feld? Unabhängig von den Einstellungen und auch bei leeren Feldern.</summary>
+    private bool AnyFieldHovered()
+    {
+        if (_anyHoverBroken) return false;
+        try
+        {
+            var areas = KingdomAreaManager.areas;
+            for (int i = 0; areas != null && i < areas.Length; i++)
+                if (areas[i] != null && areas[i].m_IsMouseOver) return true;
+        }
+        catch (Exception e)
+        {
+            _anyHoverBroken = true;
+            Plugin.Logger.LogWarning("Mausposition über den Feldern nicht lesbar, Feldmarkierungen können das Info-Fenster überdecken: " + e.Message);
+        }
+        return false;
+    }
+
+    private void DrawPart(Rect part, Rect r, Texture2D tex, List<Rect> cards, int from)
     {
         if (part.width <= 0f || part.height <= 0f) return;
-        var cards = _cards.Karten;
         for (int i = from; i < cards.Count; i++)
         {
             var c = cards[i];
             if (!c.Overlaps(part)) continue;
             // Rest um die Karte herum: oben, unten, links, rechts. Jeder Teil wird gegen die übrigen Karten geprüft.
             float top = Mathf.Max(part.yMin, c.yMin), bottom = Mathf.Min(part.yMax, c.yMax);
-            DrawPart(Rect.MinMaxRect(part.xMin, part.yMin, part.xMax, top), r, tex, i + 1);
-            DrawPart(Rect.MinMaxRect(part.xMin, bottom, part.xMax, part.yMax), r, tex, i + 1);
-            DrawPart(Rect.MinMaxRect(part.xMin, top, c.xMin, bottom), r, tex, i + 1);
-            DrawPart(Rect.MinMaxRect(c.xMax, top, part.xMax, bottom), r, tex, i + 1);
+            DrawPart(Rect.MinMaxRect(part.xMin, part.yMin, part.xMax, top), r, tex, cards, i + 1);
+            DrawPart(Rect.MinMaxRect(part.xMin, bottom, part.xMax, part.yMax), r, tex, cards, i + 1);
+            DrawPart(Rect.MinMaxRect(part.xMin, top, c.xMin, bottom), r, tex, cards, i + 1);
+            DrawPart(Rect.MinMaxRect(c.xMax, top, part.xMax, bottom), r, tex, cards, i + 1);
             return;
         }
         if (part == r) { GUI.DrawTexture(r, tex); return; }
@@ -2203,21 +2237,24 @@ internal class BadgeLogic
     /// <summary>Auf Feldern mit ausstehendem Segen kleiner zeichnen, damit der türkise Rand sichtbar bleibt.</summary>
     private float MarkSize(FieldBadge b) => _blessing.Contains(b.Area) ? 0.55f : 1f;
 
-    /// <summary>Rahmen mit leichter Füllung für Handkarten, die ein Segen betrifft.</summary>
+    /// <summary>
+    /// Rahmen um eine Handkarte, die ein Segen betrifft. Er liegt außen an der Karte und ist nicht gefüllt, damit alle
+    /// Angaben auf ihr frei bleiben. Vor hervorgehobenen Karten und ihren Werte-Fenstern endet er.
+    /// </summary>
     private void DrawFrame(Rect r, Color c)
     {
         r = Snap(r);
         float t = Mathf.Max(2f, Mathf.Round(Screen.height / 360f));
         var tex = Texture2D.whiteTexture;
-        GUI.color = new Color(c.r, c.g, c.b, 0.2f);
-        GUI.DrawTexture(r, tex);
         GUI.color = new Color(c.r, c.g, c.b, 0.95f);
-        GUI.DrawTexture(new Rect(r.x, r.y, r.width, t), tex);
-        GUI.DrawTexture(new Rect(r.x, r.yMax - t, r.width, t), tex);
-        GUI.DrawTexture(new Rect(r.x, r.y + t, t, r.height - 2f * t), tex);
-        GUI.DrawTexture(new Rect(r.xMax - t, r.y + t, t, r.height - 2f * t), tex);
+        FramePart(new Rect(r.x - t, r.y - t, r.width + 2f * t, t), tex);
+        FramePart(new Rect(r.x - t, r.yMax, r.width + 2f * t, t), tex);
+        FramePart(new Rect(r.x - t, r.y, t, r.height), tex);
+        FramePart(new Rect(r.xMax, r.y, t, r.height), tex);
         GUI.color = Color.white;
     }
+
+    private void FramePart(Rect part, Texture2D tex) => DrawPart(part, part, tex, _cards.Hervorgehoben, 0);
 
     private Texture2D _diamond, _diamondEdge;
 
@@ -2227,27 +2264,42 @@ internal class BadgeLogic
     // ---------- Info-Fenster des Spiels (TerrainPopup) ----------
 
     private readonly List<Rect> _popupRects = new();   // GUI-Koordinaten (y nach unten)
+    private readonly List<Rect> _popupVisible = new(); // davon die nicht vollständig durchsichtigen
+    private readonly List<Core.Popups.TerrainPopup> _popups = new();
+    private int _popupFrame = -1;
     private bool _popupRectsActive, _popupBroken, _popupLogged;
     private float _popupNextScan;
 
     /// <summary>
     /// Sucht die sichtbaren Info-Fenster des Spiels (Core.Popups.TerrainPopup) und bestimmt ihre Fläche
-    /// auf dem Bildschirm aus den sichtbaren Bild- und Textelementen. Höchstens zehnmal pro Sekunde.
+    /// auf dem Bildschirm aus den sichtbaren Bild- und Textelementen. Gesucht wird höchstens zehnmal pro Sekunde, gemessen in jedem Bild,
+    /// weil die Fenster beim Aufgehen wachsen.
     /// </summary>
     private void ScanPopups(Camera cam)
     {
-        if (_popupBroken) { _popupRects.Clear(); return; }
-        if (Time.realtimeSinceStartup < _popupNextScan) return;
-        _popupNextScan = Time.realtimeSinceStartup + 0.1f;
+        if (_popupBroken) { _popupRects.Clear(); _popupVisible.Clear(); return; }
+        if (_popupFrame == Time.frameCount) return;
+        _popupFrame = Time.frameCount;
         _popupRects.Clear();
+        _popupVisible.Clear();
         try
         {
-            var objs = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Core.Popups.TerrainPopup>());
-            if (objs == null) return;
-            var corners = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
-            for (int i = 0; i < objs.Length; i++)
+            if (Time.realtimeSinceStartup >= _popupNextScan)
             {
-                var pop = objs[i]?.TryCast<Core.Popups.TerrainPopup>();
+                _popupNextScan = Time.realtimeSinceStartup + 0.1f;
+                _popups.Clear();
+                var objs = UnityEngine.Object.FindObjectsOfType(Il2CppInterop.Runtime.Il2CppType.Of<Core.Popups.TerrainPopup>());
+                for (int i = 0; objs != null && i < objs.Length; i++)
+                {
+                    var found = objs[i]?.TryCast<Core.Popups.TerrainPopup>();
+                    if (found != null) _popups.Add(found);
+                }
+            }
+            if (_popups.Count == 0) return;
+            var corners = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
+            for (int i = 0; i < _popups.Count; i++)
+            {
+                var pop = _popups[i];
                 if (pop == null || !pop.isActiveAndEnabled || !pop.gameObject.activeInHierarchy) continue;
                 var canvas = pop.GetComponentInParent<Canvas>();
                 bool overlay = canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay;
@@ -2255,10 +2307,12 @@ internal class BadgeLogic
                 var graphics = pop.GetComponentsInChildren<UnityEngine.UI.Graphic>(false);
                 float minX = float.MaxValue, minY = float.MaxValue, maxX = float.MinValue, maxY = float.MinValue;
                 int n = graphics == null ? 0 : graphics.Length;
+                bool visible = false;
                 for (int g = 0; g < n; g++)
                 {
                     var gr = graphics[g];
                     if (gr == null || !gr.enabled || gr.color.a <= 0.01f) continue;
+                    if (!visible && gr.canvasRenderer.GetInheritedAlpha() > 0.01f) visible = true;
                     gr.rectTransform.GetWorldCorners(corners);
                     for (int k = 0; k < 4; k++)
                     {
@@ -2272,6 +2326,7 @@ internal class BadgeLogic
                 if (maxX <= minX || maxY <= minY) continue;
                 var rect = Rect.MinMaxRect(minX, minY, maxX, maxY);
                 _popupRects.Add(rect);
+                if (visible) _popupVisible.Add(rect);
                 if (!_popupLogged)
                 {
                     _popupLogged = true;
@@ -2283,6 +2338,7 @@ internal class BadgeLogic
         {
             _popupBroken = true;
             _popupRects.Clear();
+            _popupVisible.Clear();
             Plugin.Logger.LogWarning("Info-Fenster des Spiels nicht lesbar, beim Überfahren werden alle Anzeigen ausgeblendet: " + e.Message);
         }
     }

@@ -14,7 +14,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Einheiten**: Auf Truppenfeldern steht dahinter die Zahl der Einheiten, z.B. `★★★☆☆ 3/5  ×12`. Gebäude und Burg haben keine Einheitenzahl, dort steht nur die Stufe.
 - **Isometrische Ansicht**: Mit dem Knopf **„Iso-Ansicht“** folgen die Felder der Perspektive des Spiels: Name und Art verlaufen an der linken Kante des Feldes, die Sterne an der rechten. Größe, Position und alle anderen Einstellungen wirken in beiden Ansichten. Die mit den Pfeilen eingestellte Lage merkt sich jede Ansicht für sich.
 - **Balken statt Sterne**: Bei Karten mit sehr hoher Höchststufe (über 10) gibt es einen anteilig gefüllten Balken. Bei Karten ohne Stufengrenze steht ein einzelner Stern mit z.B. `St. 12`.
-- **Karten im Vordergrund**: Hebt das Spiel eine Handkarte groß hervor oder ziehst du sie, verschwinden die Infofelder, die sie oder ihr Werte-Fenster überdecken würden. Farbige Feldmarkierungen werden hinter den Handkarten abgeschnitten.
+- **Karten im Vordergrund**: Hebt das Spiel eine Handkarte groß hervor oder ziehst du sie, verschwinden die Infofelder, die sie oder ihr Werte-Fenster überdecken würden. Farbige Feldmarkierungen enden an den Handkarten und am Info-Fenster der Karte unter der Maus, damit alle Angaben lesbar bleiben.
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
 - **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
 - **Zusätzliche Infos beim Mausover**: Steht die Maus über bestimmten Feldern, zeigt ein kleines Feld unter dem Info-Fenster des Spiels mehr. Aus dem Spielstand kommen die gefallenen Verbündeten des Dämonenaltars, die dauerhaft verlorenen Einheiten der Zikkurat und den Champion der Großen Halle. Umschalten mit dem Knopf **„Maus-Info“** oder `GebaeudewerteAnzeigen`.
@@ -26,7 +26,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
 - **Rote Felder beim Ziehen**: Solange du eine Karte mit gedrückter linker Maustaste aus der Hand ziehst, sind alle noch nicht freigeschalteten Felder rot unterlegt, passend zur Rautenform der Felder. Abschalten mit `NichtBelegbarMarkieren = false`, Farbe über `NichtBelegbar`.
 - **Gleiche Karte grün**: Fährst du mit der Maus über ein belegtes Feld oder eine Karte in deiner Hand, leuchten alle anderen Felder mit derselben Karte knallgrün mit kräftigem Rand. Beim Ziehen einer Karte gilt das ebenso. Die Stufe spielt keine Rolle. Abschalten mit `GleicheKarteMarkieren = false`, Farbe über `GleicheKarte`.
-- **Türkise Segen-Markierung**: Hast du einen Segen gewählt, ist alles, was er betrifft, durchgehend türkis hervorgehoben, bis er eintrifft. Meist sind das Felder. Verändert der Segen dein Gold, ist die Münze der Goldanzeige türkis, geht es um geopferte Karten, der Brunnen (beide in ihrer eigenen Form), und verdoppelt er Handkarten, die betroffenen Karten in deiner Hand. Der zusätzliche Segen durch den Erlass „Gnade“ wird genauso markiert. Abschalten mit `SegenMarkieren = false`, Farbe über `Segen`.
+- **Türkise Segen-Markierung**: Hast du einen Segen gewählt, ist alles, was er betrifft, durchgehend türkis hervorgehoben, bis er eintrifft. Meist sind das Felder. Verändert der Segen dein Gold, ist die Münze der Goldanzeige türkis, geht es um geopferte Karten, der Brunnen (beide in ihrer eigenen Form), und verdoppelt er Handkarten, die betroffenen Karten in deiner Hand (als Rahmen außen um die Karte). Der zusätzliche Segen durch den Erlass „Gnade“ wird genauso markiert. Abschalten mit `SegenMarkieren = false`, Farbe über `Segen`.
 - **Blaue Felder beim Erweitern**: Im Erweiterungsmodus (neue Felder freischalten) sind alle noch nicht freigeschalteten Felder blau unterlegt. Abschalten mit `ErweiterungMarkieren = false`, Farbe über `Erweiterung`.
 - **Augensymbol beim Freischalten**: Im Erweiterungsmodus, auch wenn ihn das Spiel in bestimmten Jahren von selbst öffnet, gibt es unten in der Mitte ein Augensymbol. Ein Klick zeigt die normale Feldansicht: belegte Felder gelb, freie blau, gesperrte rot, über dem Auge steht jeweils die Anzahl. Solange der Überblick an ist, schaltet ein Klick auf ein Feld nichts frei. Ein weiterer Klick auf das Auge führt zurück zum Freischalten. Abschalten mit `AugensymbolBeimErweitern = false`, Farbe der belegten Felder über `Belegt`.
 
@@ -59,7 +59,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.40.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.41.0 geladen.`
 
 ## Einstellungen
 
@@ -97,7 +97,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.40.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.41.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
