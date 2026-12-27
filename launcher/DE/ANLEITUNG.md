@@ -65,7 +65,7 @@ Der Ordner kann irgendwo liegen. Der Launcher sucht das Spiel selbst (eigener Or
 Braucht nur das .NET Framework 4, das in Windows steckt:
 
 ```
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /codepage:65001 /target:winexe /optimize+ /out:"9-Kings-Mod-Launcher.exe" /win32icon:src\spiel.ico /win32manifest:src\app.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll src\Launcher.cs src\Beschreibungen.cs src\Optik.cs src\Spielstaende.cs src\Plattform.cs src\Installieren.cs src\Spielstandwahl.cs src\Spielstandknoepfe.cs src\ErsterStart.cs src\Fortschritt.cs src\Runs.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /codepage:65001 /target:winexe /optimize+ /out:"9-Kings-Mod-Launcher.exe" /win32icon:src\spiel.ico /win32manifest:src\app.manifest /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll src\Launcher.cs src\Beschreibungen.cs src\Optik.cs src\Spielstaende.cs src\Plattform.cs src\Installieren.cs src\Spielstandwahl.cs src\Spielstandknoepfe.cs src\ErsterStart.cs src\Fortschritt.cs src\Runs.cs src\Bildlaufleiste.cs
 ```
 
 Dasselbe erledigt `launcher\DE\build.cmd` im Repository. Das Symbol (`src\spiel.ico`) gehört zum Spiel und liegt nicht bei. Ohne die Datei lässt du `/win32icon` weg.

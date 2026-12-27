@@ -773,6 +773,7 @@ namespace NineKingsLauncher
             _alle.Padding = new Padding(0);
 
             SpielstaendeOptik();
+            LeistenOptik();
             _tip.OwnerDraw = spiel;
             _tip.BackColor = spiel ? _o.Flaeche : SystemColors.Info;
             _tip.ForeColor = spiel ? _o.Text : SystemColors.InfoText;
