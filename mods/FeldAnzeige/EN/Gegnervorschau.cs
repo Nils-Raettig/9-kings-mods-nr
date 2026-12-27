@@ -120,7 +120,7 @@ internal static class Gegnervorschau
     private static bool Zaehlen()
     {
         if (!_zaehler.Laeuft && (Time.unscaledTime < _wiederAb || !_zaehler.Beginnen())) return _bereit;
-        if (!_zaehler.Weiter(nurLebende: false)) return _bereit;
+        if (!_zaehler.Weiter()) return _bereit;
 
         _wiederAb = Time.unscaledTime + Pause;
         _bereit = _zaehler.Anzahl > 0;

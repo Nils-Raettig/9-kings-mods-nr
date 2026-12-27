@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using GameplayInterface;
 using TMPro;
 using UnityEngine;
@@ -6,53 +7,59 @@ using UnityEngine;
 namespace NineKingsFeldAnzeige;
 
 /// <summary>
-/// Zwei Zeilen unter dem gegnerischen Balken der Kampfanzeige: Leben und Schaden der noch lebenden Gegner,
-/// jeweils der höchste Wert eines einzelnen Gegners und die Summe aller (siehe Heereswerte).
+/// Zwei Zeilen unter beiden Balken der Kampfanzeige mit dem augenblicklichen Stand (siehe Kampfzaehler): verbleibendes
+/// Leben und Schaden der noch lebenden Einheiten. Beim Gegner steht zusätzlich der höchste Wert eines einzelnen, bei
+/// der eigenen Armee der Abstand zum Gegner in Prozent.
 /// Zu Beginn stellt das Spiel höchstens 999 Gegner auf (WaveOptionsSo.MaxUnits, das ganze Heer zusammen), dazu kommen
 /// Bosse. Im Kampf herbeigerufene Gegner (Warper, Kobolde der Bosse) zählen zusätzlich, es können also mehr werden.
 /// </summary>
 internal static class Truppenwerte
 {
     private const string ZeilenName = "NineKingsTruppenwerte";
-    private const float Pause = 0.5f;    // Sekunden zwischen zwei Durchgängen
+    private const float Pause = 0.25f;   // Sekunden zwischen zwei Zählungen
+    private const float HoechsteLast = 0.01f; // höchster Anteil der Rechenzeit; dauert eine Zählung lange, folgt die nächste später
 
     private static GameplayUI_BattleBar _balken;
-    private static TMP_Text _zeile;
-    private static readonly Heereswerte _zaehler = new();
+    private static TMP_Text _zeileGegner, _zeileEigene;
+    private static readonly Stopwatch _uhr = new();
     private static float _wiederAb;
-    private static bool _warVoll;
-    private static int _gesamt;
     private static bool _fehlerGemeldet;
 
-    /// <summary>Das Spiel hat den Balken neu beschriftet. Bei vollzähligem Heer beginnt ein neuer Kampf: sofort zählen.</summary>
-    public static void Balken(GameplayUI_BattleBar balken)
-    {
-        _balken = balken;
-        int gesamt = Core.Wave.TotalEnemies;
-        bool voll = Core.Wave.EnemiesAlive >= gesamt;
-        bool neu = voll && (!_warVoll || gesamt != _gesamt); // nicht bei jeder Beschriftung, sonst endet kein Durchgang
-        _warVoll = voll;
-        _gesamt = gesamt;
-        if (!neu) return;
-        _zaehler.Abbrechen();
-        _wiederAb = 0f;
-    }
+    /// <summary>Das Spiel hat den Balken neu beschriftet.</summary>
+    public static void Balken(GameplayUI_BattleBar balken) => _balken = balken;
 
-    /// <summary>Einmal pro Bild.</summary>
+    /// <summary>Einmal pro Bild. Hängt nicht an der Spielgeschwindigkeit, gilt also auch in der Pause.</summary>
     public static void Tick()
     {
         try
         {
-            if (_balken == null || !_balken.gameObject.activeInHierarchy) { _zaehler.Abbrechen(); return; }
-            if (!_zaehler.Laeuft && (Time.unscaledTime < _wiederAb || !_zaehler.Beginnen())) return;
-            if (!_zaehler.Weiter(nurLebende: true)) return;
-
+            if (Time.unscaledTime < _wiederAb) return;
             _wiederAb = Time.unscaledTime + Pause;
-            if (_zaehler.Leben > 0) Schreiben(); // sonst lebt keiner mehr: letzte Werte stehen lassen
+            if (_balken == null || !_balken.gameObject.activeInHierarchy) return;
+            var regeln = Core.Wave.Options;
+            if (regeln == null) return;
+
+            // Entity.Damage kürzt jeden Treffer auf StrengthCap, auch die der Gegner. Das Leben kürzt das Spiel selbst.
+            double grenzeLeben = regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
+            double grenzeSchaden = regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
+            _uhr.Restart();
+            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden);
+            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden);
+            _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
+            if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
+
+            Truppenzahl.Schreiben(_balken);
+            bool de = Spielsprache.Deutsch;
+            string leben = de ? "Leben" : "Health", schaden = de ? "Schaden" : "Damage";
+            Schreiben(ref _zeileGegner, _balken.m_EnemySliderKingName, _balken.m_EnemySlider,
+                Gegner(leben, gegner.Leben, grenzeLeben, gegner.LebenSumme, de) + "\n"
+                + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de));
+            Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
+                Eigene(leben, eigene.LebenSumme, gegner.LebenSumme, de) + "\n"
+                + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme, de));
         }
         catch (Exception e)
         {
-            _zaehler.Abbrechen();
             _wiederAb = Time.unscaledTime + 5f;
             if (_fehlerGemeldet) return;
             _fehlerGemeldet = true;
@@ -60,24 +67,27 @@ internal static class Truppenwerte
         }
     }
 
-    private static void Schreiben()
+    private static string Gegner(string titel, double hoechster, double grenze, double summe, bool de)
+        => $"{titel}: {(hoechster >= grenze ? "" : "max. ")}{Heereswerte.Hoechster(hoechster, grenze)} | {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
+
+    private static string Eigene(string titel, double summe, double gegner, bool de)
     {
-        if (_zeile == null) _zeile = Anlegen();
-        if (_zeile == null) return;
-        bool de = Spielsprache.Deutsch;
-        string text = Zeile(de ? "Leben" : "Health", _zaehler.LebenAmEnde, _zaehler.LebenText, _zaehler.LebenSumme, de) + "\n"
-            + Zeile(de ? "Schaden" : "Damage", _zaehler.SchadenAmEnde, _zaehler.SchadenText, _zaehler.SchadenSumme, de);
-        if (_zeile.text != text) _zeile.text = text;
+        string text = $"{titel}: {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
+        var a = Anteil.Von(summe, gegner);
+        if (a.Text.Length == 0) return text;
+        string farbe = a.Richtung > 0 ? "#80E66B" : a.Richtung < 0 ? "#FF7866" : "#B8C7C7"; // wie auf den Tafeln vor dem Kampf
+        return $"{text}  <color={farbe}>{a.Text}</color>";
     }
 
-    private static string Zeile(string titel, bool amEnde, string hoechster, double summe, bool de)
-        => $"{titel}: {(amEnde ? "" : "max. ")}{hoechster} | {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
+    private static void Schreiben(ref TMP_Text zeile, TMP_Text vorlage, UnityEngine.UI.Slider balken, string text)
+    {
+        if (zeile == null) zeile = Anlegen(vorlage, balken);
+        if (zeile != null && zeile.text != text) zeile.text = text;
+    }
 
     /// <summary>Kopie des Königsnamens über dem Balken: gleiche Schrift und Kontur, passt sich der Spielsprache an.</summary>
-    private static TMP_Text Anlegen()
+    private static TMP_Text Anlegen(TMP_Text vorlage, UnityEngine.UI.Slider balken)
     {
-        var vorlage = _balken.m_EnemySliderKingName;
-        var balken = _balken.m_EnemySlider;
         if (vorlage == null || balken == null) return null;
 
         var go = UnityEngine.Object.Instantiate(vorlage.gameObject, balken.transform);
@@ -93,6 +103,7 @@ internal static class Truppenwerte
 
         var t = go.GetComponent<TMP_Text>();
         t.color = Color.white;
+        t.richText = true;
         t.alignment = TextAlignmentOptions.Center;
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Overflow;

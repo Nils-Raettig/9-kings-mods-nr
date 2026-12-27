@@ -6,7 +6,8 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// Werte der eigenen Armee für die Tafel vor dem Kampf, zusammengezählt aus allen Truppenfeldern. Die Einheiten eines
-/// Felds haben dieselben Werte, deshalb genügt je Feld eine Einheit mal Anzahl (wie im Info-Fenster des Spiels).
+/// Felds haben dieselben Werte, deshalb genügt es, die einer einzigen zu lesen (wie im Info-Fenster des Spiels).
+/// Von jedem Feld ziehen höchstens KingdomAreaPhysicalTroopCap (4.999) Einheiten in den Kampf, nur diese zählen.
 /// </summary>
 internal static class EigeneArmee
 {
@@ -52,16 +53,15 @@ internal static class EigeneArmee
         {
             var feld = felder[i];
             if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced || feld.IsCastle || !feld.IsTroop) continue;
-            int truppen = feld.GetTroopCount();
-            if (truppen <= 0) continue;
             var einheit = feld.GetFirstAlive();
             if (einheit == null) continue;
-            double l = Math.Min(einheit.GetMaxHP(), grenzeLeben), s = Math.Min(einheit.GetAttackStrength(), grenzeSchaden);
-            anzahl += truppen;
-            leben = Math.Max(leben, l);
-            schaden = Math.Max(schaden, s);
-            lebenSumme += l * truppen;
-            schadenSumme += s * truppen;
+            var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden);
+            if (stand.Lebend == 0) continue;
+            anzahl += stand.Lebend;
+            leben = Math.Max(leben, stand.Leben);
+            schaden = Math.Max(schaden, stand.Schaden);
+            lebenSumme += stand.LebenSumme;
+            schadenSumme += stand.SchadenSumme;
         }
         if (anzahl == 0) return false;
 
