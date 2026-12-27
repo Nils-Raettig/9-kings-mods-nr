@@ -313,7 +313,7 @@ internal static class PercentMode
     private const double Obergrenze = 1e300;
 
     /// <summary>true = genau an der Rechengrenze. Summen mehrerer Werte können darüber liegen und bleiben Zahlen.</summary>
-    public static bool AnObergrenze(double v) => Math.Abs(v / Obergrenze - 1) < 1e-9;
+    private static bool AnObergrenze(double v) => Math.Abs(v / Obergrenze - 1) < 1e-9;
 
     private static string[] Units => Spielsprache.Deutsch ? UnitsDe : UnitsEn;
 

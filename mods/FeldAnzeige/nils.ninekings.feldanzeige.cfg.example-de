@@ -45,6 +45,11 @@ GegnerVorKampfX = 0.988
 # Default value: 0.765
 GegnerVorKampfY = 0.765
 
+## true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald sie mit den aktuellen Feldern praktisch nicht mehr zu verlieren sind (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf "Sieg-Info".
+# Setting type: Boolean
+# Default value: true
+SiegInfoAnzeigen = true
+
 ## true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
 # Setting type: Boolean
 # Default value: true

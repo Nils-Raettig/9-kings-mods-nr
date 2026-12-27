@@ -22,8 +22,9 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
 - **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
 - **Genaue Zahl gegnerischer Truppen**: Der gegnerische Balken im Kampf zeigt die echten Zahlen, z.B. `999 | 999` statt `+999 | +999`. Ab 1.000 stehen sie wie der Schaden da (`1.234`, `40,1 Mio`). Mehr als 999 Gegner stellt das Spiel nie gleichzeitig auf (im Mehrspielermodus 599).
-- **Leben und Schaden der Gegner**: Unter dem gegnerischen Balken stehen der höchste Wert eines einzelnen Gegners und die Summe aller noch lebenden Gegner, z.B. `Leben: max. 407.359 | gesamt 40,1 Mio`. Mehr als 1 Mrd Leben hat im Einzelspieler keine Einheit im Kampf, das Spiel kürzt höhere Werte. Der Schaden gilt pro Treffer ohne kritische Treffer.
+- **Leben und Schaden der Gegner**: Unter dem gegnerischen Balken stehen der höchste Wert eines einzelnen Gegners und die Summe aller noch lebenden Gegner, z.B. `Leben: max. 407.359 | gesamt 40,1 Mio`. Mehr als 1 Mrd Leben hat im Einzelspieler keine Einheit im Kampf, und mehr als 1 Mrd Schaden rechnet das Spiel pro Treffer nicht an. An dieser Grenze steht `Maximum (1 Mrd)`. Der Schaden gilt pro Treffer ohne kritische Treffer.
 - **Gegner vor dem Kampf**: Sobald die Kartenauswahl schließt, zeigt eine Tafel rechts über dem Bild des Königs, gegen welchen König es geht, wie viele Truppen er hat sowie Leben und Schaden der stärksten Einheit (jeweils der höchste Wert) und aller Truppen zusammen. Sie bleibt bis zum Beginn des Kampfs stehen und wird unter der Maus durchsichtig. Umschalten mit der Schaltfläche **„Gegner-Info: an/aus“** oben rechts unter den Tempo-Schaltern oder `GegnerVorKampfAnzeigen`, verschieben mit `GegnerVorKampfX` / `GegnerVorKampfY`. F10 wirkt nicht auf die Tafel.
+- **Sieg-Info**: Zwischen den Kämpfen steht oben rechts „Kämpfe praktisch nicht mehr verlierbar“, wenn alle drei Bedingungen gelten: Es ist mindestens Jahr 105 (ab dann werden die Gegner rechnerisch nicht mehr stärker), mindestens ein Truppenfeld hat 999 Einheiten mit Leben, Schaden und Angriffstempo an der Grenze des Spiels, und die letzten 20 Kämpfe wurden gewonnen, ohne alle Truppen zu verlieren. Der Hinweis gilt für die aktuellen Felder und wird jede Sekunde neu geprüft. Eine Garantie ist er nicht. In Jahren, in denen eine Niederlage den Durchgang sofort beendet (alle 33 Jahre), steht das dabei. Nur im Einzelspieler. Umschalten mit der Schaltfläche **„Sieg-Info: an/aus“** oder `SiegInfoAnzeigen`.
 - **Nur auf der normalen Karte**: Sobald vor dem Kampf die Effekte angewendet werden, blenden sich die Anzeigen von selbst aus. Nach dem Kampf und der Kartenauswahl sind sie wieder da. Hast du sie von Hand ausgeschaltet, bleiben sie aus.
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da. Verlässt du den Durchgang (Speichern und beenden, Durchgang beenden, schneller Neustart), verschwinden sie sofort und nicht erst, wenn der Bildschirm ausgeblendet ist.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
@@ -49,6 +50,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **Schaltfläche „Felder“** | Feldmarkierungen normal / immer / aus (siehe `Feldmarkierungen`) |
 | **Schaltfläche „Roteffekt: an/aus“** | Rote Färbung im Endlosmodus ein/aus (dieselbe Einstellung wie „Endlos-Rot deaktivieren“ in den Optionen des Spiels) |
 | **Schaltfläche „Gegner-Info: an/aus“** (oben rechts unter den Tempo-Schaltern) | Tafel mit gegnerischem König und Truppen vor dem Kampf ein/aus |
+| **Schaltfläche „Sieg-Info: an/aus“** (darunter) | Hinweis auf praktisch nicht mehr verlierbare Kämpfe ein/aus |
 | **Shift + F10** | Zustand aller Spielmenüs und die Stufenwerte aller Felder ins Log schreiben (für die Fehlersuche) |
 | **F11** | Konfigdatei neu einlesen, ohne Neustart |
 
@@ -64,7 +66,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.47.1 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.48.0 geladen.`
 
 ## Einstellungen
 
@@ -103,7 +105,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.47.1 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.48.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

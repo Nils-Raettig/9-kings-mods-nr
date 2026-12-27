@@ -38,7 +38,7 @@ internal static class Gegnervorschau
     }
 
     /// <summary>Schrift und Farben neu anlegen (Konfiguration neu geladen).</summary>
-    public static void StileVerwerfen() => _titel = null;
+    public static void StileVerwerfen() => _titel = _schatten = null;
 
     /// <summary>Einmal pro Bild.</summary>
     public static void Tick()
@@ -98,8 +98,8 @@ internal static class Gegnervorschau
         if (!_bereit) return false;
         _koenig = Koenig();
         _anzahl = PercentMode.FormatNumber(_zaehler.Anzahl);
-        _leben = Heereswerte.Zahl(_zaehler.Leben);
-        _schaden = Heereswerte.Zahl(_zaehler.Schaden);
+        _leben = _zaehler.LebenText;
+        _schaden = _zaehler.SchadenText;
         _lebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme);
         _schadenSumme = Heereswerte.Zahl(_zaehler.SchadenSumme);
         return true;
@@ -155,7 +155,7 @@ internal static class Gegnervorschau
         var maus = Input.mousePosition;
         var farbe = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, tafel.Contains(new Vector2(maus.x, Screen.height - maus.y)) ? 0.2f : 1f);
-        GUI.Box(tafel, "", _feld);
+        GUI.Box(tafel, "", Feld);
 
         x += rand;
         y += rand;
@@ -179,12 +179,28 @@ internal static class Gegnervorschau
 
     private static float Breite(GUIStyle stil, string text) => Mathf.Ceil(stil.CalcSize(new GUIContent(text)).x) + 1f;
 
-    private static void Schreiben(Rect r, string text, GUIStyle stil)
+    public static void Schreiben(Rect r, string text, GUIStyle stil)
     {
+        _schatten ??= Stil(stil.font, new Color(0f, 0f, 0f, 0.8f), stil.alignment);
         _schatten.fontSize = stil.fontSize;
         _schatten.alignment = stil.alignment;
+        _schatten.wordWrap = stil.wordWrap;
         GUI.Label(new Rect(r.x + 1f, r.y + 1f, r.width, r.height), text, _schatten);
         GUI.Label(r, text, stil);
+    }
+
+    /// <summary>Hintergrund der Tafeln.</summary>
+    public static GUIStyle Feld
+    {
+        get
+        {
+            if (_feld == null)
+            {
+                _feld = new GUIStyle(GUI.skin.box) { border = new RectOffset(4, 4, 4, 4) };
+                _feld.normal.background = PanelTexture.Create(new Color32(18, 46, 48, 235), new Color32(70, 150, 140, 255), new Color32(8, 22, 24, 255));
+            }
+            return _feld;
+        }
     }
 
     private static void StileAnlegen(Font schrift)
@@ -192,15 +208,10 @@ internal static class Gegnervorschau
         _text = Stil(schrift, Color.white, TextAnchor.MiddleLeft);
         _wert = Stil(schrift, Color.white, TextAnchor.MiddleRight);
         _schatten = Stil(schrift, new Color(0f, 0f, 0f, 0.8f), TextAnchor.MiddleLeft);
-        if (_feld == null)
-        {
-            _feld = new GUIStyle(GUI.skin.box) { border = new RectOffset(4, 4, 4, 4) };
-            _feld.normal.background = PanelTexture.Create(new Color32(18, 46, 48, 235), new Color32(70, 150, 140, 255), new Color32(8, 22, 24, 255));
-        }
         _titel = Stil(schrift, new Color(0.95f, 0.76f, 0.19f), TextAnchor.MiddleLeft);
     }
 
-    private static GUIStyle Stil(Font schrift, Color farbe, TextAnchor lage)
+    public static GUIStyle Stil(Font schrift, Color farbe, TextAnchor lage)
     {
         var s = new GUIStyle(GUI.skin.label) { alignment = lage, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
         s.normal.textColor = farbe;

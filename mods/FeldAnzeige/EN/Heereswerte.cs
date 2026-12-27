@@ -6,7 +6,8 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// Zählt das gegnerische Heer aus Core.Wave.Enemies: Anzahl, höchster Einzelwert und Summe von Leben und Schaden.
-/// Leben = Troop.GetMaxHP(), aber höchstens der Wert, den das Spiel im Kampf zulässt (1 Mrd im Einzelspieler). Schaden = Troop.GetAttackStrength() (pro Treffer, ohne kritische Treffer).
+/// Leben = Troop.GetMaxHP(), aber höchstens der Wert, den das Spiel im Kampf zulässt (1 Mrd im Einzelspieler). Schaden = Troop.GetAttackStrength(), ebenso auf den Wert begrenzt, den
+/// das Spiel bei einem Treffer anrechnet (pro Treffer, ohne kritische Treffer).
 /// Ein Durchgang verteilt sich auf mehrere Bilder, damit 999 Gegner kein Ruckeln verursachen.
 /// </summary>
 internal sealed class Heereswerte
@@ -15,7 +16,7 @@ internal sealed class Heereswerte
 
     private readonly List<Troop> _gegner = new(); // Heer zu Beginn des Durchgangs, damit keiner doppelt zählt
     private int _naechster = -1;
-    private double _grenzeLeben;
+    private double _grenzeLeben, _grenzeSchaden;
 
     public int Anzahl { get; private set; }
     public double Leben { get; private set; }
@@ -42,6 +43,8 @@ internal sealed class Heereswerte
         _naechster = _gegner.Count - 1;
         var regeln = Core.Wave.Options;
         _grenzeLeben = regeln != null && regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
+        // Entity.Damage kürzt jeden Treffer auf StrengthCap, auch die der Gegner. EnemyStrengthCap nutzt das Spiel dort nicht.
+        _grenzeSchaden = regeln != null && regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
         Anzahl = 0;
         Leben = Schaden = LebenSumme = SchadenSumme = 0;
         return true;
@@ -54,7 +57,7 @@ internal sealed class Heereswerte
         {
             var t = _gegner[_naechster];
             if (t == null || (nurLebende && !(t.CurrentHP > 0))) continue;
-            double leben = Math.Min(t.GetMaxHP(), _grenzeLeben), schaden = t.GetAttackStrength();
+            double leben = Math.Min(t.GetMaxHP(), _grenzeLeben), schaden = Math.Min(t.GetAttackStrength(), _grenzeSchaden);
             Anzahl++;
             Leben = Math.Max(Leben, leben);
             Schaden = Math.Max(Schaden, schaden);
@@ -65,6 +68,16 @@ internal sealed class Heereswerte
         _gegner.Clear();
         return true;
     }
+
+    /// <summary>Höchster Wert einer einzelnen Einheit. An der Grenze des Spiels: „Maximum (1 Mrd)“.</summary>
+    public string LebenText => Hoechster(Leben, _grenzeLeben);
+    public string SchadenText => Hoechster(Schaden, _grenzeSchaden);
+
+    public bool LebenAmEnde => Leben >= _grenzeLeben;
+    public bool SchadenAmEnde => Schaden >= _grenzeSchaden;
+
+    private static string Hoechster(double v, double grenze)
+        => v >= grenze ? "Maximum (" + Zahl(grenze).Replace(",00 ", " ").Replace(".00 ", " ") + ")" : Zahl(v);
 
     /// <summary>Schreibweise wie beim Schaden (1.234 bzw. 40,1 Mio), kleine Werte mit einer Nachkommastelle.</summary>
     public static string Zahl(double v) => PercentMode.FormatNumber(v, v < 100);
