@@ -127,6 +127,7 @@ namespace NineKingsLauncher
         private readonly ListView _standListe = new GlattListe();
         private readonly FlowLayoutPanel _standKnoepfe = new FlowLayoutPanel();
         private readonly Button _standWiederherstellen = new Button();
+        private readonly Button _standLoeschen = new Button();
         private readonly ImageList _standZeilen = new ImageList();
         private readonly Dictionary<ListViewItem, RunGruppe> _standGruppen = new Dictionary<ListViewItem, RunGruppe>();
         private Font _standFett;    // Kopfzeilen der Runs in der schlichten Optik
@@ -170,7 +171,14 @@ namespace NineKingsLauncher
             _standListe.DrawColumnHeader += delegate(object s, DrawListViewColumnHeaderEventArgs e) { e.DrawDefault = true; };
             _standListe.DrawItem += delegate { };
             _standListe.DrawSubItem += StandSpalteZeichnen;
-            _standListe.SelectedIndexChanged += delegate { StandKnopfFaerben(); _standListe.Invalidate(); };
+            _standListe.SelectedIndexChanged += delegate
+            {
+                // Die Leerzeilen zwischen den Runs lassen sich nicht auswählen.
+                if (_standListe.SelectedItems.Count > 0 && _standListe.SelectedItems[0].Tag == null) { _standListe.SelectedItems[0].Selected = false; return; }
+                StandKnopfFaerben();
+                _standListe.Invalidate();
+            };
+            _standListe.KeyDown += delegate(object s, KeyEventArgs e) { if (e.KeyCode == Keys.Delete) { e.Handled = true; RunLoeschen(); } };
             _standListe.DoubleClick += delegate { Wiederherstellen(); };
             _standListe.ColumnWidthChanged += delegate { _standKopf.Invalidate(); };
             _standListe.Resize += delegate { StandLetzteSpalte(); };
@@ -185,6 +193,9 @@ namespace NineKingsLauncher
             _standWiederherstellen.Text = "Wiederherstellen";
             _standWiederherstellen.AutoSize = true;
             _standWiederherstellen.Click += delegate { Wiederherstellen(); };
+            _standLoeschen.Text = "Run löschen …";
+            _standLoeschen.AutoSize = true;
+            _standLoeschen.Click += delegate { RunLoeschen(); };
             var neu = new Button { Text = "Neu einlesen", AutoSize = true };
             neu.Click += delegate { SpielstaendeLaden(); };
             var ordner = new Button { Text = "Sicherungsordner öffnen", AutoSize = true };
@@ -201,8 +212,8 @@ namespace NineKingsLauncher
             };
             var wahl = new Button { Text = "Gemeinsam oder eigener Spielstand …", AutoSize = true };
             wahl.Click += delegate { SpielstandWahl(null); };
-            _standKnoepfe.Controls.AddRange(new Control[] { _standWiederherstellen, neu, ordner, vorher, wahl });
-            _alleKnoepfe.AddRange(new[] { _standWiederherstellen, neu, ordner, vorher, wahl });
+            _standKnoepfe.Controls.AddRange(new Control[] { _standWiederherstellen, _standLoeschen, neu, ordner, vorher, wahl });
+            _alleKnoepfe.AddRange(new[] { _standWiederherstellen, _standLoeschen, neu, ordner, vorher, wahl });
 
             _standTab.Resize += delegate { if (_o != null) SpielstaendeAnordnen(); };
             _standAktuell.TextChanged += delegate { if (_o != null) SpielstaendeAnordnen(); };
@@ -271,13 +282,18 @@ namespace NineKingsLauncher
         private void StandKnopfFaerben()
         {
             if (_o == null) return;
-            bool gewaehlt = GewaehlteSicherung() != null;
-            if (!_o.Spiel) { _standWiederherstellen.Enabled = gewaehlt; return; }
-            _standWiederherstellen.Enabled = true;
-            _standWiederherstellen.ForeColor = gewaehlt ? _o.Akzent : _o.TextGedimmt;
-            _standWiederherstellen.BackColor = gewaehlt ? _o.FlaecheHell : _o.Flaeche;
-            _standWiederherstellen.FlatAppearance.BorderColor = gewaehlt ? _o.Akzent : Color.FromArgb(70, 100, 95);
-            _standWiederherstellen.FlatAppearance.BorderSize = gewaehlt ? 2 : 1;
+            StandKnopfFaerben(_standWiederherstellen, GewaehlteSicherung() != null);
+            StandKnopfFaerben(_standLoeschen, _standListe.SelectedItems.Count > 0 && _standListe.SelectedItems[0].Tag != null);
+        }
+
+        private void StandKnopfFaerben(Button b, bool nutzbar)
+        {
+            if (!_o.Spiel) { b.Enabled = nutzbar; return; }
+            b.Enabled = true;
+            b.ForeColor = nutzbar ? _o.Akzent : _o.TextGedimmt;
+            b.BackColor = nutzbar ? _o.FlaecheHell : _o.Flaeche;
+            b.FlatAppearance.BorderColor = nutzbar ? _o.Akzent : Color.FromArgb(70, 100, 95);
+            b.FlatAppearance.BorderSize = nutzbar ? 2 : 1;
         }
 
         private void SpielstaendeLaden()
@@ -310,6 +326,7 @@ namespace NineKingsLauncher
             }
             foreach (var g in RunAblage.Gruppieren(stand, liste))
             {
+                if (_standListe.Items.Count > 0) _standListe.Items.Add(new ListViewItem(new string[_standListe.Columns.Count].Select(x => "").ToArray())); // Leerzeile zwischen den Runs
                 // Kopfzeile: der Run mit seinem jetzigen Stand, darunter eingerückt seine Sicherungen
                 var kopf = StandZeile(g.ArtText, g.Stand);
                 kopf.Tag = g;
@@ -429,6 +446,11 @@ namespace NineKingsLauncher
 
         private void StandSpalteZeichnen(object sender, DrawListViewSubItemEventArgs e)
         {
+            if (e.Item.Tag == null)
+            {
+                using (var b = new SolidBrush(_o.Hintergrund)) e.Graphics.FillRectangle(b, e.Bounds);
+                return;
+            }
             bool gewaehlt = e.Item.Selected;
             RunGruppe g;
             _standGruppen.TryGetValue(e.Item, out g);
