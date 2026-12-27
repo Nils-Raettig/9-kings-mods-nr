@@ -40,10 +40,10 @@ GegnerVorKampfAnzeigen = true
 # Default value: 0.988
 GegnerVorKampfX = 0.988
 
-## Unterer Rand der Tafel mit den Gegnern vor dem Kampf (0 = oben, 1 = unten).
+## Unterer Rand der Tafeln vor dem Kampf (0 = oben, 1 = unten).
 # Setting type: Single
-# Default value: 0.765
-GegnerVorKampfY = 0.765
+# Default value: 0.83
+GegnerVorKampfY = 0.83
 
 ## true = vor dem Kampf zeigt eine zweite Tafel dieselben Angaben für die eigene Armee: König, Zahl der Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf "Armee-Info".
 # Setting type: Boolean

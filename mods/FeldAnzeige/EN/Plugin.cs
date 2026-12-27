@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.49.0";
+    public const string Version = "3.50.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -149,8 +149,9 @@ internal class FieldSettings
             "true = before a battle, a panel on the right shows the enemy king, the number of their troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Enemy info\" button.");
         EnemyPreviewX = config.Bind("2 - Display", "GegnerVorKampfX", 0.988f,
             "Right edge of the panel showing the enemies before a battle (0 = left, 1 = right).");
-        EnemyPreviewY = config.Bind("2 - Display", "GegnerVorKampfY", 0.765f,
-            "Bottom edge of the panel showing the enemies before a battle (0 = top, 1 = bottom).");
+        EnemyPreviewY = config.Bind("2 - Display", "GegnerVorKampfY", 0.83f,
+            "Lower edge of the panels before a battle (0 = top, 1 = bottom).");
+        if (Mathf.Abs(EnemyPreviewY.Value - 0.765f) < 0.0005f) EnemyPreviewY.Value = 0.83f; // Standard bis 3.49.0 lag höher
         OwnPreview = config.Bind("2 - Anzeige", "EigeneArmeeVorKampfAnzeigen", true,
             "true = before a battle, a second panel shows the same details for your own army: king, number of troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Army info\" button.");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,

@@ -26,9 +26,19 @@ internal static class Gegnervorschau
     internal sealed class Inhalt
     {
         public string Titel = "", Anzahl = "", Leben = "", Schaden = "", LebenSumme = "", SchadenSumme = "";
+        public Zahlen Werte;
+        public Vergleich Vergleich; // null = ohne Vergleich
+    }
+
+    internal struct Zahlen
+    {
+        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme;
     }
 
     private static readonly Inhalt _gegner = new();
+
+    /// <summary>Werte des anstehenden Gegners für den Vergleich, null solange sie noch nicht feststehen.</summary>
+    public static Zahlen? Gegner => _bereit ? _gegner.Werte : null;
 
     private static GUIStyle _titel, _text, _wert, _schatten, _feld;
 
@@ -59,7 +69,8 @@ internal static class Gegnervorschau
         try
         {
             bool frei = VorKampf() && !Verdeckt();
-            _zeigeGegner = frei && S.EnemyPreview.Value && Zaehlen();
+            bool gegner = frei && (S.EnemyPreview.Value || S.OwnPreview.Value) && Zaehlen(); // die eigene Tafel vergleicht damit
+            _zeigeGegner = gegner && S.EnemyPreview.Value;
             _zeigeEigene = frei && S.OwnPreview.Value && EigeneArmee.Bereit();
         }
         catch (Exception e)
@@ -114,6 +125,12 @@ internal static class Gegnervorschau
         _wiederAb = Time.unscaledTime + Pause;
         _bereit = _zaehler.Anzahl > 0;
         if (!_bereit) return false;
+        _gegner.Werte = new Zahlen
+        {
+            Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
+            LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
+        };
+        EigeneArmee.Auffrischen();
         _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
         _gegner.Anzahl = PercentMode.FormatNumber(_zaehler.Anzahl);
         _gegner.Leben = _zaehler.LebenText;
@@ -147,10 +164,23 @@ internal static class Gegnervorschau
         if (_titel == null) StileAnlegen(schrift);
 
         // PositionY = unterer Rand der unteren Tafel. Die eigene Armee steht über den Gegnern oder an deren Stelle.
-        float unten = Mathf.Clamp01(S.EnemyPreviewY.Value) * Screen.height;
+        float unten = Mathf.Clamp01(KoenigTauschSichtbar() ? Mathf.Min(S.EnemyPreviewY.Value, UeberTausch) : S.EnemyPreviewY.Value) * Screen.height;
         _oben = unten;
         if (_zeigeGegner) _oben = Tafel(_gegner, unten);
         if (_zeigeEigene) _oben = Tafel(EigeneArmee.Werte, _zeigeGegner ? _oben - Mathf.Round(8f * Schrift.Aufloesung) : unten);
+    }
+
+    private const float UeberTausch = 0.772f; // Oberkante des Tauschknopfs über dem Bild des Königs: 0,776
+
+    /// <summary>Mit der Maus am Bild des Königs blendet das Spiel darüber den Knopf zum Austauschen ein. Dann weichen die Tafeln nach oben aus.</summary>
+    private static bool KoenigTauschSichtbar()
+    {
+        try
+        {
+            var ansicht = GameplayUI.PlacingView;
+            return ansicht != null && ansicht.IsKingRerollVisible;
+        }
+        catch { return false; }
     }
 
     /// <summary>Eine Tafel zeichnen. Rückgabe: ihre Oberkante.</summary>
@@ -171,8 +201,17 @@ internal static class Gegnervorschau
         float s1 = Mathf.Max(Breite(_text, stark), Breite(_text, alle));
         float s2 = Mathf.Max(Breite(_wert, kopfLeben), Mathf.Max(Breite(_wert, t.Leben), Breite(_wert, t.LebenSumme)));
         float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme)));
-        float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Mathf.Max(Breite(_titel, t.Titel), Breite(_text, truppen)));
-        float w = innen + 2f * rand, h = kopf + 4f * zeile + 2f * rand;
+        var v = t.Vergleich;
+        string gegenueber = de ? "zum Gegner" : "vs. enemy";
+        float wTruppen = Breite(_text, truppen);
+        if (v != null)
+        {
+            s1 = Mathf.Max(s1, Breite(_text, gegenueber));
+            s2 = Mathf.Max(s2, Breite(_wert, v.Leben.Text), Breite(_wert, v.LebenSumme.Text));
+            s3 = Mathf.Max(s3, Breite(_wert, v.Schaden.Text), Breite(_wert, v.SchadenSumme.Text));
+        }
+        float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Breite(_titel, t.Titel), wTruppen + (v != null ? luecke + Breite(_text, v.Anzahl.Text) : 0f));
+        float w = innen + 2f * rand, h = kopf + (v != null ? 6f : 4f) * zeile + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
@@ -190,12 +229,24 @@ internal static class Gegnervorschau
         Schreiben(new Rect(x, y, innen, kopf), t.Titel, _titel);
         y += kopf;
         Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
+        if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
         float x3 = x + innen - s3, x2 = x3 - luecke - s2;
         Zeile("", kopfLeben, kopfSchaden);
         Zeile(stark, t.Leben, t.Schaden);
+        if (v != null) Vergleichen(v.Leben, v.Schaden);
         Zeile(alle, t.LebenSumme, t.SchadenSumme);
+        if (v != null) Vergleichen(v.LebenSumme, v.SchadenSumme);
         GUI.color = farbe;
         return tafel.y;
+
+        // Zweite Zeile unter den eigenen Werten: Abstand zum Gegner in Prozent
+        void Vergleichen(Anteil leben, Anteil schaden)
+        {
+            y += zeile;
+            Farbig(new Rect(x, y, s1, zeile), new Anteil(gegenueber, 0), _text);
+            Farbig(new Rect(x2, y, s2, zeile), leben, _wert);
+            Farbig(new Rect(x3, y, s3, zeile), schaden, _wert);
+        }
 
         void Zeile(string name, string leben, string schaden)
         {
@@ -204,6 +255,17 @@ internal static class Gegnervorschau
             Schreiben(new Rect(x2, y, s2, zeile), leben, _wert);
             Schreiben(new Rect(x3, y, s3, zeile), schaden, _wert);
         }
+    }
+
+    private static readonly Color Besser = new(0.5f, 0.9f, 0.42f), Schlechter = new(1f, 0.47f, 0.4f), Neutral = new(0.72f, 0.78f, 0.78f);
+
+    private static void Farbig(Rect r, Anteil a, GUIStyle stil)
+    {
+        if (a.Text.Length == 0) return;
+        var vorher = stil.normal.textColor;
+        stil.normal.textColor = a.Richtung > 0 ? Besser : a.Richtung < 0 ? Schlechter : Neutral;
+        Schreiben(r, a.Text, stil);
+        stil.normal.textColor = vorher;
     }
 
     private static float Breite(GUIStyle stil, string text) => Mathf.Ceil(stil.CalcSize(new GUIContent(text)).x) + 1f;

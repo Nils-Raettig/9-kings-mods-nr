@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.49.0";
+    public const string Version = "3.50.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -149,8 +149,9 @@ internal class FieldSettings
             "true = vor dem Kampf zeigt eine Tafel rechts den gegnerischen König, die Zahl seiner Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf \"Gegner-Info\".");
         EnemyPreviewX = config.Bind("2 - Anzeige", "GegnerVorKampfX", 0.988f,
             "Rechter Rand der Tafel mit den Gegnern vor dem Kampf (0 = links, 1 = rechts).");
-        EnemyPreviewY = config.Bind("2 - Anzeige", "GegnerVorKampfY", 0.765f,
-            "Unterer Rand der Tafel mit den Gegnern vor dem Kampf (0 = oben, 1 = unten).");
+        EnemyPreviewY = config.Bind("2 - Anzeige", "GegnerVorKampfY", 0.83f,
+            "Unterer Rand der Tafeln vor dem Kampf (0 = oben, 1 = unten).");
+        if (Mathf.Abs(EnemyPreviewY.Value - 0.765f) < 0.0005f) EnemyPreviewY.Value = 0.83f; // Standard bis 3.49.0 lag höher
         OwnPreview = config.Bind("2 - Anzeige", "EigeneArmeeVorKampfAnzeigen", true,
             "true = vor dem Kampf zeigt eine zweite Tafel dieselben Angaben für die eigene Armee: König, Zahl der Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf \"Armee-Info\".");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,

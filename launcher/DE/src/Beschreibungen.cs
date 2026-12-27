@@ -60,7 +60,7 @@ namespace NineKingsLauncher
                     "• Schaden über 2,15 Mrd: Der Zähler des Spiels bleibt dort stehen, die Mod zählt weiter.\n" +
                     "• Gegnerische Truppen: Der Balken im Kampf zeigt die genaue Zahl statt +999, darunter Leben und Schaden (Höchstwert und Summe).\n" +
                     "• Gegner vor dem Kampf: Eine Tafel rechts zeigt König, Truppenzahl sowie Leben und Schaden der stärksten Einheit und aller Truppen. Ein- und ausschalten mit \"Gegner-Info\" oben rechts unter den Tempo-Schaltern.\n" +
-                    "• Eigene Armee vor dem Kampf: Dieselbe Tafel gibt es für deine Truppen. Ein- und ausschalten mit \"Armee-Info\".\n" +
+                    "• Eigene Armee vor dem Kampf: Dieselbe Tafel gibt es für deine Truppen, mit Vergleich zum Gegner in Prozent. Ein- und ausschalten mit \"Armee-Info\".\n" +
                     "• Sieg-Info: Ein Hinweis zeigt, wenn Kämpfe mit deinen aktuellen Feldern praktisch nicht mehr zu verlieren sind. Ein- und ausschalten mit \"Sieg-Info\" darunter.\n" +
                     "• Roteffekt: Die rote Färbung im Endlosmodus lässt sich mit \"Roteffekt\" direkt im Spiel ein- und ausschalten.\n" +
                     "• Zusätzliche Infos beim Mausover: Bei Unterstützungsgebäuden steht unter dem Info-Fenster immer, welchen Effekt sie zurzeit anwenden, wie oft und auf wie vielen Feldern, " +

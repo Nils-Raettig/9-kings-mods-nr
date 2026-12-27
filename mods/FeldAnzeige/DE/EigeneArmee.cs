@@ -26,6 +26,9 @@ internal static class EigeneArmee
         Plugin.Logger.LogInfo("Eigene Armee vor dem Kampf: " + (S.OwnPreview.Value ? "an" : "aus"));
     }
 
+    /// <summary>Beim nächsten Aufruf neu zählen (die Werte des Gegners haben sich geändert).</summary>
+    public static void Auffrischen() => _wiederAb = 0f;
+
     /// <summary>Werte bei Bedarf auffrischen. true = es gibt eigene Truppen.</summary>
     public static bool Bereit()
     {
@@ -70,6 +73,16 @@ internal static class EigeneArmee
         Werte.Schaden = Heereswerte.Hoechster(schaden, grenzeSchaden);
         Werte.LebenSumme = Heereswerte.Zahl(lebenSumme);
         Werte.SchadenSumme = Heereswerte.Zahl(schadenSumme);
+        Werte.Vergleich = Gegnervorschau.Gegner is { } g
+            ? new Vergleich
+            {
+                Anzahl = Anteil.Von(anzahl, g.Anzahl),
+                Leben = Anteil.Von(leben, g.Leben),
+                Schaden = Anteil.Von(schaden, g.Schaden),
+                LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme),
+                SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme),
+            }
+            : null;
         return true;
     }
 }
