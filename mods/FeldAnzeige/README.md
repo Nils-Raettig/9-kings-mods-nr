@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.62.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.63.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -44,6 +44,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 | button **"Levels: on/off"** | star field with level and unit count on/off |
 | button **"Iso view: on/off"** | switch between flat and isometric view |
 | button **"Hover info: on/off"** | extra info on hover (building values and effects of support buildings) on/off |
+| button **"Hover descriptions: on/off"** | short description of every button of this mod while the mouse is on it, on/off (`KnopfBeschreibungenAnzeigen`) |
 | **Stars − / +** and **Text − / +** next to the button | make the stars or the text smaller or larger in steps (25% to 300%), applied immediately and saved in the config |
 | **Position** arrows | move the displays on the plots; **Default** resets |
 | button **"Colors by type"** | off / on / alt. (see `FarbenNachTyp`) |
@@ -62,7 +63,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.62.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.63.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -104,7 +105,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.62.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.63.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

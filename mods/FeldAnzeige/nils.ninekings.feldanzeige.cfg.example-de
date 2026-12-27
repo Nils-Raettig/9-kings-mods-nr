@@ -60,6 +60,11 @@ SiegInfoAnzeigen = true
 # Default value: true
 KampfInfoAnzeigen = true
 
+## true = steht die Maus auf einem Knopf dieser Mod, erklärt ein kurzer Text seine Wirkung. Im Spiel umschaltbar mit dem Knopf "Maus-Over-Beschreibung".
+# Setting type: Boolean
+# Default value: true
+KnopfBeschreibungenAnzeigen = true
+
 ## true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
 # Setting type: Boolean
 # Default value: true

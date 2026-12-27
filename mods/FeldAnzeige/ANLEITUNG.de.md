@@ -46,6 +46,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **Schaltfläche „Stufen: an/aus“** | Sternenfeld mit Stufe und Einheitenzahl ein/aus |
 | **Schaltfläche „Iso-Ansicht: an/aus“** | Zwischen flacher und isometrischer Ansicht wechseln |
 | **Schaltfläche „Maus-Info: an/aus“** | Zusätzliche Infos beim Mausover (Gebäudewerte und Wirkung der Unterstützungsgebäude) ein/aus |
+| **Schaltfläche „Maus-Over-Beschreibung: an/aus“** | Kurze Beschreibung zu jeder Schaltfläche der Feldanzeige, solange die Maus darauf steht, ein/aus (`KnopfBeschreibungenAnzeigen`) |
 | **Sterne − / +** und **Schrift − / +** neben der Schaltfläche | Sterne bzw. Schrift getrennt in Stufen verkleinern/vergrößern (25 % bis 300 %), wirkt sofort und wird in der Konfig gespeichert |
 | **Pfeile „Lage“** | Anzeigen auf den Feldern verschieben; **Standard** setzt zurück |
 | **Schaltfläche „Farben nach Typ“** | aus / an / alt. (siehe `FarbenNachTyp`) |
@@ -70,7 +71,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.62.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.63.0 geladen.`
 
 ## Einstellungen
 
@@ -109,7 +110,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.62.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.63.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

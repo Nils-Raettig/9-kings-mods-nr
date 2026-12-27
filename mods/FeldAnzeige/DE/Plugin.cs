@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.62.0";
+    public const string Version = "3.63.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -159,6 +159,8 @@ internal class FieldSettings
             "true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald sie mit den aktuellen Feldern praktisch nicht mehr zu verlieren sind (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf \"Sieg-Info\".");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
             "true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit geschätzter Gesamtstärke (Truppen, Türme und Basis) und Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf \"Live Kampf-Info\", auch im Kampf.");
+        ButtonHints = config.Bind("2 - Anzeige", "KnopfBeschreibungenAnzeigen", true,
+            "true = steht die Maus auf einem Knopf dieser Mod, erklärt ein kurzer Text seine Wirkung. Im Spiel umschaltbar mit dem Knopf \"Maus-Over-Beschreibung\".");
         ShowInTerrainView = config.Bind("2 - Anzeige", "BeiAugenansichtSichtbar", true,
             "true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.");
         MarkBlocked = config.Bind("2 - Anzeige", "NichtBelegbarMarkieren", true,
@@ -1450,7 +1452,7 @@ internal class BadgeLogic
         if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f, S.ShowButton.Value && _btnBattle.height > 0f ? _btnBattle.yMax : TempoSchalter.UntenRechts().y); } // unabhängig von F10
         if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
         DrawMain();
-        DrawBattleButtonHint(); // zuletzt, damit nichts darüber liegt
+        DrawButtonHint(); // zuletzt, damit nichts darüber liegt
     }
 
     private void DrawMain()
@@ -1661,7 +1663,7 @@ internal class BadgeLogic
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
     private Rect _btnEnemy, _btnOwn, _btnVictory, _btnBattle, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
-    private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
+    private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks, _btnHints; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
     {
@@ -1763,6 +1765,11 @@ internal class BadgeLogic
         if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
+        else if (_btnHints.Contains(p))
+        {
+            S.ButtonHints.Value = !S.ButtonHints.Value;
+            Plugin.Logger.LogInfo("Maus-Over-Beschreibung: " + (S.ButtonHints.Value ? "an" : "aus"));
+        }
         else if (_btnEnemy.Contains(p)) Gegnervorschau.Umschalten();
         else if (_btnOwn.Contains(p)) EigeneArmee.Umschalten();
         else if (_btnVictory.Contains(p)) SiegInfo.Umschalten();
@@ -1972,7 +1979,7 @@ internal class BadgeLogic
         {
             if (!Spielfeld.Lesbar(g, 16f * 0.85f * Schrift.Aufloesung)) break;
             size = g;
-            if (Free(_btnLabels) && Free(_btnToggle) && Free(_btnIso) && Free(_btnInfo) && Free(_btnStarPlus) && Free(_btnTextPlus) && Free(_btnRight) && Free(_btnPercent) && Free(_btnColors) && Free(_btnMarks) && Free(_btnRed)) break;
+            if (Free(_btnLabels) && Free(_btnToggle) && Free(_btnIso) && Free(_btnInfo) && Free(_btnStarPlus) && Free(_btnTextPlus) && Free(_btnRight) && Free(_btnPercent) && Free(_btnColors) && Free(_btnMarks) && Free(_btnRed) && Free(_btnHints)) break;
 
             // Die Spalte wächst und schrumpft von der linken oberen Ecke aus.
             bool Free(Rect r) => r.width <= 0f || Spielfeld.Frei(new Rect(_btnLabels.x + (r.x - _btnLabels.x) * g / drawn, _btnLabels.y + (r.y - _btnLabels.y) * g / drawn, r.width * g / drawn, r.height * g / drawn));
@@ -2098,6 +2105,11 @@ internal class BadgeLogic
                 GUI.Box(_btnRed, red ? (Spielsprache.Deutsch ? "Roteffekt: an" : "Red effect: on") : (Spielsprache.Deutsch ? "Roteffekt: aus" : "Red effect: off"), Hover(_btnRed) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
                 DrawDivider(x, _btnRed.yMax + sp, colW, ui);
             }
+            // Zweizeilig, damit die Spalte nicht breiter wird. Bewusst ohne eigene Beschreibung.
+            float hy = (_btnRed.height > 0f ? _btnRed : _btnMarks).yMax + 2f * sp;
+            _btnHints = new Rect(x, hy, bw, Mathf.Round(h * 1.55f));
+            GUI.Box(_btnHints, (Spielsprache.Deutsch ? "Maus-Over-\nBeschreibung: " : "Hover\ndescriptions: ") + (S.ButtonHints.Value ? (Spielsprache.Deutsch ? "an" : "on") : (Spielsprache.Deutsch ? "aus" : "off")),
+                Hover(_btnHints) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
         }
         if (Event.current.type == EventType.Repaint)
         {
@@ -2147,10 +2159,18 @@ internal class BadgeLogic
 
     private GUIStyle _hintStyle;
 
-    /// <summary>Erklärung unter dem Knopf "Live Kampf-Info", solange die Maus darauf steht. Auch im Kampf.</summary>
-    private void DrawBattleButtonHint()
+    /// <summary>Kurze Beschreibung zu dem Knopf unter der Maus: links rechts daneben, oben rechts darunter.</summary>
+    private void DrawButtonHint()
     {
-        if (Event.current.type != EventType.Repaint || Time.realtimeSinceStartup - _battleButtonSeenAt > 0.1f || !Hover(_btnBattle)) return;
+        if (Event.current.type != EventType.Repaint || !S.ShowButton.Value || !S.ButtonHints.Value) return;
+        string text = null;
+        Rect button = default;
+        bool left = false;
+        float now = Time.realtimeSinceStartup;
+        if (now - _battleButtonSeenAt <= 0.1f && Hover(_btnBattle)) (button, text) = (_btnBattle, BattleHint()); // auch im Kampf
+        else if (now - _buttonsSeenAt <= 0.1f) (button, text, left) = HintUnderMouse();
+        if (text == null) return;
+
         EnsureResources();
         if (_hintStyle == null)
         {
@@ -2159,14 +2179,69 @@ internal class BadgeLogic
         }
         float ui = Schrift.Aufloesung;
         _hintStyle.fontSize = Mathf.RoundToInt(15f * ui);
-        string text = Spielsprache.Deutsch
-            ? "Zeigt im Kampf laufend Leben, Schaden und Gesamtstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
-            : "Keeps health, damage and total strength up to date below the bars during a battle.\nOn slow PCs, turning the live info off can improve performance.";
-        float rand = Mathf.Round(10f * ui), innen = Mathf.Round(300f * ui);
-        float h = Mathf.Ceil(_hintStyle.CalcHeight(new GUIContent(text), innen));
-        var tafel = new Rect(Mathf.Max(0f, _btnBattle.xMax - innen - 2f * rand), _btnBattle.yMax + Mathf.Round(6f * ui), innen + 2f * rand, h + 2f * rand);
+        float rand = Mathf.Round(10f * ui), innen = Mathf.Round(300f * ui), abstand = Mathf.Round(6f * ui);
+        float h = Mathf.Ceil(_hintStyle.CalcHeight(new GUIContent(text), innen)), w = innen + 2f * rand;
+        float x = left ? button.xMax + abstand : button.xMax - w, y = left ? button.y : button.yMax + abstand;
+        h += 2f * rand;
+        var tafel = new Rect(Mathf.Clamp(x, 0f, Mathf.Max(0f, Screen.width - w)), Mathf.Clamp(y, 0f, Mathf.Max(0f, Screen.height - h)), w, h);
         GUI.Box(tafel, "", Gegnervorschau.Feld);
-        Gegnervorschau.Schreiben(new Rect(tafel.x + rand, tafel.y + rand, innen, h), text, _hintStyle);
+        Gegnervorschau.Schreiben(new Rect(tafel.x + rand, tafel.y + rand, innen, h - 2f * rand), text, _hintStyle);
+    }
+
+    private static string BattleHint() => Spielsprache.Deutsch
+        ? "Zeigt im Kampf laufend Leben, Schaden und Gesamtstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
+        : "Keeps health, damage and total strength up to date below the bars during a battle.\nOn slow PCs, turning the live info off can improve performance.";
+
+    /// <summary>Knopf unter der Maus mit seiner Beschreibung, null = keiner. Left = Knopf in der linken Spalte.</summary>
+    private (Rect Button, string Text, bool Left) HintUnderMouse()
+    {
+        bool de = Spielsprache.Deutsch;
+        if (Hover(_btnLabels)) return (_btnLabels, de
+            ? "Zeigt auf jedem belegten Feld den Namen und die Art der Karte."
+            : "Shows the name and type of the card on every occupied plot.", true);
+        if (Hover(_btnToggle)) return (_btnToggle, de
+            ? "Zeigt auf jedem belegten Feld die Stufe als Sterne, bei Truppen auch die Zahl der Einheiten."
+            : "Shows the level as stars on every occupied plot, for troops also the number of units.", true);
+        if (Hover(_btnIso)) return (_btnIso, de
+            ? "An: Name und Sterne laufen schräg an den Kanten der Felder entlang.\nAus: Sie stehen waagerecht auf den Feldern."
+            : "On: name and stars run along the slanted edges of the plots.\nOff: they sit horizontally on the plots.", true);
+        if (Hover(_btnInfo)) return (_btnInfo, de
+            ? "Zeigt Zusatzinfos, wenn die Maus auf bestimmten Gebäuden steht, z.B. was ein Gebäude bewirkt und bisher bewirkt hat."
+            : "Shows extra info while the mouse is over certain buildings, e.g. what a building does and has done so far.", true);
+        if (Hover(_btnStarMinus) || Hover(_btnStarPlus)) return (_btnStarPlus, de
+            ? "Macht die Sterne auf den Feldern kleiner oder größer."
+            : "Makes the stars on the plots smaller or larger.", true);
+        if (Hover(_btnTextMinus) || Hover(_btnTextPlus)) return (_btnTextPlus, de
+            ? "Macht Name und Art auf den Feldern kleiner oder größer."
+            : "Makes name and type on the plots smaller or larger.", true);
+        if (Hover(_btnUp) || Hover(_btnLeft) || Hover(_btnDown) || Hover(_btnRight)) return (_btnRight, de
+            ? "Verschiebt die Anzeigen auf den Feldern."
+            : "Moves the displays on the plots.", true);
+        if (Hover(_btnCenter)) return (_btnCenter, de
+            ? "Setzt die verschobenen Anzeigen auf ihre normale Lage zurück."
+            : "Moves the displays back to their normal position.", true);
+        if (Hover(_btnPercent)) return (_btnPercent, de
+            ? "Zeigt den Schaden auf den Feldern und die Werte im Info-Fenster als Zahl oder in Prozent vom besten Feld."
+            : "Shows the damage on the plots and the values in the info window as numbers or as a percentage of the best plot.", true);
+        if (Hover(_btnColors)) return (_btnColors, de
+            ? "Färbt die Anzeigen nach der Art der Karte, z.B. Truppe, Turm oder Gebäude.\n\"alt.\" nutzt Farben, die sich besser von den Feldmarkierungen abheben."
+            : "Colors the displays by card type, e.g. troop, tower or building.\n\"alt.\" uses colors that stand out better from the plot highlights.", true);
+        if (Hover(_btnMarks)) return (_btnMarks, de
+            ? "Markiert gesperrte Felder rot und freie Felder blau.\nNormal: nur, wenn es gerade hilft, z.B. beim Ziehen einer Karte."
+            : "Highlights locked plots in red and free plots in blue.\nNormal: only when it helps, e.g. while dragging a card.", true);
+        if (Hover(_btnRed)) return (_btnRed, de
+            ? "Schaltet die rote Färbung des Bildes im Endlosmodus ein oder aus. Dieselbe Einstellung steht in den Optionen des Spiels."
+            : "Turns the red tint of the picture in endless mode on or off. The same setting is in the game's options.", true);
+        if (Hover(_btnEnemy)) return (_btnEnemy, de
+            ? "Zeigt vor dem Kampf den gegnerischen König mit Zahl, Leben und Schaden seiner Truppen."
+            : "Shows the enemy king before a battle, with the number, health and damage of their troops.", false);
+        if (Hover(_btnOwn)) return (_btnOwn, de
+            ? "Zeigt vor dem Kampf die Werte deiner Armee und den Vergleich mit dem Gegner."
+            : "Shows your army's values before a battle, compared with the enemy.", false);
+        if (Hover(_btnVictory)) return (_btnVictory, de
+            ? "Zeigt einen Hinweis, sobald Kämpfe mit deinen aktuellen Feldern praktisch nicht mehr verlierbar sind."
+            : "Shows a note once you can hardly lose a battle anymore with your current plots.", false);
+        return default;
     }
 
     /// <summary>Zeichen links in einem Knopf (gelb = an, grau = aus).</summary>
