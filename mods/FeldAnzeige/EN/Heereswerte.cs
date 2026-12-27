@@ -12,7 +12,7 @@ namespace NineKingsFeldAnzeige;
 /// </summary>
 internal sealed class Heereswerte
 {
-    private const int ProBild = 100;
+    private const int ProBild = 60;
 
     private readonly List<Troop> _gegner = new(); // Heer zu Beginn des Durchgangs, damit keiner doppelt zählt
     private int _naechster = -1;
@@ -23,6 +23,11 @@ internal sealed class Heereswerte
     public double Schaden { get; private set; }
     public double LebenSumme { get; private set; }
     public double SchadenSumme { get; private set; }
+    /// <summary>Angriffe pro Sekunde aller Gegner und dieselben jeweils mal ihrem Schaden (siehe Kampfstaerke).</summary>
+    public double Angriffe { get; private set; }
+    public double AngriffeSchaden { get; private set; }
+    /// <summary>Leben und Stahlmantel jedes Gegners. Jeder Durchgang legt eine neue Liste an.</summary>
+    public List<(double Leben, long Stahlmantel)> Einheiten { get; private set; }
 
     /// <summary>true = ein Durchgang ist begonnen und noch nicht fertig.</summary>
     public bool Laeuft => _naechster >= 0;
@@ -46,7 +51,8 @@ internal sealed class Heereswerte
         // Entity.Damage kürzt jeden Treffer auf StrengthCap, auch die der Gegner. EnemyStrengthCap nutzt das Spiel dort nicht.
         _grenzeSchaden = regeln != null && regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
         Anzahl = 0;
-        Leben = Schaden = LebenSumme = SchadenSumme = 0;
+        Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = 0;
+        Einheiten = new(_gegner.Count);
         return true;
     }
 
@@ -63,6 +69,13 @@ internal sealed class Heereswerte
             Schaden = Math.Max(Schaden, schaden);
             LebenSumme += leben;
             SchadenSumme += schaden;
+            var daten = t.GetPlayData(false);
+            if (daten == null) continue;
+            Einheiten.Add((leben, daten.steelCoatPower));
+            if (!(schaden > 0)) continue;
+            double angriffe = Kampfstaerke.Angriffe(daten.attackDelay);
+            Angriffe += angriffe;
+            AngriffeSchaden += angriffe * schaden;
         }
         if (_naechster >= 0) return false;
         _gegner.Clear();

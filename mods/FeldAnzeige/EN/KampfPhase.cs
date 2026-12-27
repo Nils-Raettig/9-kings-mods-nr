@@ -58,11 +58,11 @@ internal static class KampfPhase
         try
         {
             AblaufPatchen(new Harmony(harmonyId + ".kampfphase"));
-            Plugin.Logger.LogInfo("Period from applying the effects to the end of battle is detected.");
+            Plugin.Logger.LogInfo("Zeitraum vom Anwenden der Effekte bis zum Kampfende wird erkannt.");
         }
         catch (Exception e)
         {
-            Plugin.Logger.LogWarning("Applying of effects cannot be detected (different game version?). The period only starts with the battle. " + e.Message);
+            Plugin.Logger.LogWarning("Anwenden der Effekte nicht erkennbar (andere Spielversion?). Der Zeitraum beginnt erst mit dem Kampf. " + e.Message);
         }
     }
 
@@ -110,7 +110,7 @@ internal static class KampfPhase
             Beenden();
             if (_fehlerGemeldet) return;
             _fehlerGemeldet = true;
-            Plugin.Logger.LogWarning("Battle period cannot be read: " + e.Message);
+            Plugin.Logger.LogWarning("Kampfzeitraum nicht lesbar: " + e.Message);
         }
     }
 
@@ -160,7 +160,7 @@ internal static class KampfPhase
         else Aktiv = !fenster;
 
         bool wartet = (!_gekaempft && _effekteLaufen) || data.WaitingToOpenUI || fenster || Time.timeScale <= 0.0001f;
-        _leerlauf = wartet ? 0f : _leerlauf + Time.unscaledDeltaTime;
+        _leerlauf = wartet ? 0f : _leerlauf + Time.unscaledDeltaTime * Mathf.Min(1f, Time.timeScale);
         if (_leerlauf > Abbruch) Beenden();
     }
 

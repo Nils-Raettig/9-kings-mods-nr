@@ -160,7 +160,7 @@ internal static class KampfPhase
         else Aktiv = !fenster;
 
         bool wartet = (!_gekaempft && _effekteLaufen) || data.WaitingToOpenUI || fenster || Time.timeScale <= 0.0001f;
-        _leerlauf = wartet ? 0f : _leerlauf + Time.unscaledDeltaTime;
+        _leerlauf = wartet ? 0f : _leerlauf + Time.unscaledDeltaTime * Mathf.Min(1f, Time.timeScale);
         if (_leerlauf > Abbruch) Beenden();
     }
 

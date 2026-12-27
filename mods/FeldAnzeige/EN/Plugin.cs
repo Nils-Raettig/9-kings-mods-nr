@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.53.0";
+    public const string Version = "3.54.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -157,7 +157,7 @@ internal class FieldSettings
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
             "true = between battles, a note at the top right tells you once they practically can't be lost anymore with your current tiles (single player only). Can be toggled in the game with the \"Victory info\" button.");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
-            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Battle info\" button, also during a battle.");
+            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated strength and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
         ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
             "true = the displays are visible during card selection when you look at your own tiles via the eye icon.");
         MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
@@ -1448,6 +1448,12 @@ internal class BadgeLogic
         if (_broken || Event.current == null || Verlassen.Laeuft) return;
         if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont); } // unabhängig von F10
         if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
+        DrawMain();
+        DrawBattleButtonHint(); // zuletzt, damit nichts darüber liegt
+    }
+
+    private void DrawMain()
+    {
         if (_inCombat || _menuOpen) return;
 
         if (S.ShowButton.Value) DrawToggleButton();
@@ -2097,24 +2103,50 @@ internal class BadgeLogic
         _btnEnemy = _btnOwn = _btnVictory = _btnBattle = default;
         if (!TempoSchalter.ErklaerungOffen)
         {
-            float ew = 0f, ey = Mathf.Round(tempo.y + 8f * ui);
-            foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info", "Kampf-Info" } : new[] { "Enemy info", "Army info", "Victory info", "Battle info" })
+            float ew = 0f, ey = Mathf.Round(tempo.y + 8f * ui), abstand = Mathf.Round(6f * ui);
+            bool links = true;
+            foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info", "Live Kampf-Info" } : new[] { "Enemy info", "Army info", "Victory info", "Live battle info" })
                 ew = Mathf.Max(ew, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(name + (de ? ": aus" : ": off"))).x + 2f * pad));
             _btnEnemy = SwitchButton(de ? "Gegner-Info" : "Enemy info", S.EnemyPreview.Value);
             _btnOwn = SwitchButton(de ? "Armee-Info" : "Army info", S.OwnPreview.Value);
             _btnVictory = SwitchButton(de ? "Sieg-Info" : "Victory info", S.VictoryInfo.Value);
-            _btnBattle = SwitchButton(de ? "Kampf-Info" : "Battle info", S.BattleInfo.Value, imKampf: true);
+            _btnBattle = SwitchButton(de ? "Live Kampf-Info" : "Live battle info", S.BattleInfo.Value, imKampf: true);
             if (Event.current.type == EventType.Repaint) _battleButtonSeenAt = Time.realtimeSinceStartup;
 
-            // Im Kampf bleibt nur der Knopf dafür stehen, an derselben Stelle wie sonst.
+            // Zwei Spalten zu je zwei Knöpfen. Im Kampf bleibt nur der Knopf dafür stehen, an derselben Stelle wie sonst.
             Rect SwitchButton(string name, bool on, bool imKampf = false)
             {
-                var b = new Rect(Mathf.Round(tempo.x - ew), ey, ew, h);
+                var b = new Rect(Mathf.Round(tempo.x - ew) - (links ? ew + abstand : 0f), ey, ew, h);
                 if (!nurKampf || imKampf) GUI.Box(b, name + (on ? (de ? ": an" : ": on") : (de ? ": aus" : ": off")), Hover(b) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
-                ey = b.yMax + Mathf.Round(6f * ui);
+                if (!links) ey = b.yMax + abstand;
+                links = !links;
                 return b;
             }
         }
+    }
+
+    private GUIStyle _hintStyle;
+
+    /// <summary>Erklärung unter dem Knopf "Live Kampf-Info", solange die Maus darauf steht. Auch im Kampf.</summary>
+    private void DrawBattleButtonHint()
+    {
+        if (Event.current.type != EventType.Repaint || Time.realtimeSinceStartup - _battleButtonSeenAt > 0.1f || !Hover(_btnBattle)) return;
+        EnsureResources();
+        if (_hintStyle == null)
+        {
+            _hintStyle = Gegnervorschau.Stil(_gameFont, Color.white, TextAnchor.UpperLeft);
+            _hintStyle.wordWrap = true;
+        }
+        float ui = Schrift.Aufloesung;
+        _hintStyle.fontSize = Mathf.RoundToInt(15f * ui);
+        string text = Spielsprache.Deutsch
+            ? "Zeigt im Kampf laufend Leben, Schaden und Kampfstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
+            : "Keeps health, damage and strength up to date below the bars during a battle.\nOn slow PCs, switching the live info off can be better for performance.";
+        float rand = Mathf.Round(10f * ui), innen = Mathf.Round(300f * ui);
+        float h = Mathf.Ceil(_hintStyle.CalcHeight(new GUIContent(text), innen));
+        var tafel = new Rect(Mathf.Max(0f, _btnBattle.xMax - innen - 2f * rand), _btnBattle.yMax + Mathf.Round(6f * ui), innen + 2f * rand, h + 2f * rand);
+        GUI.Box(tafel, "", Gegnervorschau.Feld);
+        Gegnervorschau.Schreiben(new Rect(tafel.x + rand, tafel.y + rand, innen, h), text, _hintStyle);
     }
 
     /// <summary>Zeichen links in einem Knopf (gelb = an, grau = aus).</summary>

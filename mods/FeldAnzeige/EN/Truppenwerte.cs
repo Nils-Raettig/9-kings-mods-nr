@@ -9,7 +9,7 @@ namespace NineKingsFeldAnzeige;
 /// <summary>
 /// Zwei Zeilen unter beiden Balken der Kampfanzeige mit dem augenblicklichen Stand (siehe Kampfzaehler): verbleibendes
 /// Leben und Schaden der noch lebenden Einheiten. Beim Gegner steht zusätzlich der höchste Wert eines einzelnen, bei
-/// der eigenen Armee der Abstand zum Gegner in Prozent.
+/// der eigenen Armee die geschätzte Kampfstärke (siehe Kampfstaerke) und der Abstand zum Gegner in Prozent.
 /// Zu Beginn stellt das Spiel höchstens 999 Gegner auf (WaveOptionsSo.MaxUnits, das ganze Heer zusammen), dazu kommen
 /// Bosse. Im Kampf herbeigerufene Gegner (Warper, Kobolde der Bosse) zählen zusätzlich, es können also mehr werden.
 /// </summary>
@@ -23,6 +23,7 @@ internal static class Truppenwerte
     private static TMP_Text _zeileGegner, _zeileEigene;
     private static readonly Stopwatch _uhr = new();
     private static float _wiederAb;
+    private static double _trefferGegner, _trefferEigene; // Schaden je Treffer aus der vorigen Zählung, 0 = noch keine
     private static bool _fehlerGemeldet;
 
     /// <summary>Das Spiel hat den Balken neu beschriftet.</summary>
@@ -39,7 +40,7 @@ internal static class Truppenwerte
             Zeigen(_zeileEigene, false);
         }
         if (_balken != null) Truppenzahl.Schreiben(_balken);
-        Plugin.Logger.LogInfo("Kampf-Info: " + (an.Value ? "an" : "aus"));
+        Plugin.Logger.LogInfo("Live Kampf-Info: " + (an.Value ? "an" : "aus"));
     }
 
     private static void Zeigen(TMP_Text zeile, bool an)
@@ -63,7 +64,11 @@ internal static class Truppenwerte
             }
             if (Time.unscaledTime < _wiederAb) return;
             _wiederAb = Time.unscaledTime + Pause;
-            if (_balken == null || !_balken.gameObject.activeInHierarchy) return;
+            if (_balken == null || !_balken.gameObject.activeInHierarchy)
+            {
+                _trefferGegner = _trefferEigene = 0;
+                return;
+            }
             var regeln = Core.Wave.Options;
             if (regeln == null) return;
 
@@ -71,10 +76,15 @@ internal static class Truppenwerte
             double grenzeLeben = regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
             double grenzeSchaden = regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
             _uhr.Restart();
-            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden);
-            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden);
+            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene);
+            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner);
             _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
             if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
+
+            // Die Haltbarkeit hängt vom Schaden der anderen Seite ab. Der steht erst nach der ersten Zählung fest.
+            var staerke = _trefferGegner > 0 && _trefferEigene > 0 ? Kampfstaerke.Vergleich(eigene, gegner) : default;
+            _trefferGegner = gegner.SchadenJeTreffer;
+            _trefferEigene = eigene.SchadenJeTreffer;
 
             Truppenzahl.Schreiben(_balken);
             bool de = Spielsprache.Deutsch;
@@ -83,8 +93,8 @@ internal static class Truppenwerte
                 Gegner(leben, gegner.Leben, grenzeLeben, gegner.LebenSumme, de) + "\n"
                 + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de));
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
-                Eigene(leben, eigene.LebenSumme, gegner.LebenSumme, de) + "\n"
-                + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme, de));
+                (de ? "Kampfstärke zum Gegner: " : "Strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "\n"
+                + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme));
         }
         catch (Exception e)
         {
@@ -98,13 +108,17 @@ internal static class Truppenwerte
     private static string Gegner(string titel, double hoechster, double grenze, double summe, bool de)
         => $"{titel}: {(hoechster >= grenze ? "" : "max. ")}{Heereswerte.Hoechster(hoechster, grenze)} | {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
 
-    private static string Eigene(string titel, double summe, double gegner, bool de)
+    private static string Eigene(string titel, double summe, double gegner)
     {
-        string text = $"{titel}: {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
-        var a = Anteil.Von(summe, gegner);
-        if (a.Text.Length == 0) return text;
+        string text = $"{titel}: {Heereswerte.Zahl(summe)}";
+        var a = Anteil.Von(summe, gegner).Farblos;
+        return a.Text.Length == 0 ? text : text + "  " + Farbig(a);
+    }
+
+    private static string Farbig(Anteil a)
+    {
         string farbe = a.Richtung > 0 ? "#80E66B" : a.Richtung < 0 ? "#FF7866" : "#B8C7C7"; // wie auf den Tafeln vor dem Kampf
-        return $"{text}  <color={farbe}>{a.Text}</color>";
+        return $"<color={farbe}>{a.Text}</color>";
     }
 
     private static void Schreiben(ref TMP_Text zeile, TMP_Text vorlage, UnityEngine.UI.Slider balken, string text)

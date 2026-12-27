@@ -49,19 +49,26 @@ internal static class EigeneArmee
         double grenzeLeben = regeln.HPCap, grenzeSchaden = regeln.StrengthCap;
         double leben = 0, schaden = 0, lebenSumme = 0, schadenSumme = 0;
         long anzahl = 0;
+        var kampf = new Heeresstand(); // nur die Werte für die Kampfstärke
+        var gegner = Gegnervorschau.Gegner;
         for (int i = 0; i < felder.Length; i++)
         {
             var feld = felder[i];
             if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced || feld.IsCastle || !feld.IsTroop) continue;
             var einheit = feld.GetFirstAlive();
             if (einheit == null) continue;
-            var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden);
+            var daten = einheit.GetPlayData(false); // damit zieht die Einheit in den Kampf
+            var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden,
+                daten == null ? 0 : Kampfstaerke.Angriffe(daten.attackDelay), daten == null ? 0 : daten.steelCoatPower, gegner?.SchadenJeTreffer ?? 0);
             if (stand.Lebend == 0) continue;
             anzahl += stand.Lebend;
             leben = Math.Max(leben, stand.Leben);
             schaden = Math.Max(schaden, stand.Schaden);
             lebenSumme += stand.LebenSumme;
             schadenSumme += stand.SchadenSumme;
+            kampf.Angriffe += stand.Angriffe;
+            kampf.AngriffeSchaden += stand.AngriffeSchaden;
+            kampf.Haltbar += stand.Haltbar;
         }
         if (anzahl == 0) return false;
 
@@ -73,14 +80,16 @@ internal static class EigeneArmee
         Werte.Schaden = Heereswerte.Hoechster(schaden, grenzeSchaden);
         Werte.LebenSumme = Heereswerte.Zahl(lebenSumme);
         Werte.SchadenSumme = Heereswerte.Zahl(schadenSumme);
-        Werte.Vergleich = Gegnervorschau.Gegner is { } g
+        Werte.Vergleich = gegner is { } g
             ? new Vergleich
             {
                 Anzahl = Anteil.Von(anzahl, g.Anzahl),
                 Leben = Anteil.Von(leben, g.Leben),
                 Schaden = Anteil.Von(schaden, g.Schaden),
-                LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme),
-                SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme),
+                // Die Summen sagen wenig über den Ausgang (siehe Kampfstaerke), deshalb ohne die Farbe für besser und schlechter.
+                LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme).Farblos,
+                SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme).Farblos,
+                Staerke = Kampfstaerke.Vergleich(kampf, new Heeresstand { Angriffe = g.Angriffe, Haltbar = g.Haltbar(kampf.SchadenJeTreffer) }),
             }
             : null;
         return true;

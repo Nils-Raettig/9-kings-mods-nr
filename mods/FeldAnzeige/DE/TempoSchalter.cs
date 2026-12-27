@@ -69,7 +69,7 @@ internal static class TempoSchalter
                 if (knopf != null && knopf.gameObject.activeInHierarchy) Umfassen(knopf.transform, cam, ref rechts, ref unten);
         }
         // Beim Laden stehen die Schalter kurz außerhalb des Bildschirms.
-        if (rechts > Screen.width * 0.5f && rechts <= Screen.width * 1.05f && unten > 0f && unten < Screen.height * 0.6f)
+        if (rechts > Screen.width * 0.5f && rechts <= Screen.width * 1.05f && unten > 0f && unten < Screen.height * 0.85f)
             _unten = new Vector2(Mathf.Min(rechts, Screen.width), unten);
     }
 

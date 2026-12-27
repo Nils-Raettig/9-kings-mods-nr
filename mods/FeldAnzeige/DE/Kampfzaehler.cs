@@ -14,6 +14,13 @@ internal struct Heeresstand
     public double Leben, LebenSumme;
     /// <summary>Schaden pro Treffer mit allen Verstärkungen im Kampf, begrenzt auf das, was das Spiel anrechnet.</summary>
     public double Schaden, SchadenSumme;
+    /// <summary>Angriffe pro Sekunde aller Einheiten bzw. Gruppen, und dieselben jeweils mal ihrem Schaden.</summary>
+    public double Angriffe, AngriffeSchaden;
+    /// <summary>Treffer des Gegners, die alle Einheiten bzw. Gruppen zusammen aushalten (siehe Kampfstaerke).</summary>
+    public double Haltbar;
+
+    /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
+    public readonly double SchadenJeTreffer => Angriffe > 0 ? AngriffeSchaden / Angriffe : 0;
 }
 
 /// <summary>
@@ -29,7 +36,7 @@ internal static unsafe class Kampfzaehler
     private const int ListeInhalt = 0x10, ListeAnzahl = 0x18, FeldAnzahl = 0x18, FeldErstes = 0x20;
 
     private static bool _bereit;
-    private static int _leben, _gruppe, _werte, _schaden, _merkmale;
+    private static int _leben, _gruppe, _werte, _schaden, _pause, _stahlmantel, _merkmale;
 
     private static void Vorbereiten()
     {
@@ -38,7 +45,10 @@ internal static unsafe class Kampfzaehler
         _leben = Abstand(einheit, "CurrentHP");
         _gruppe = Abstand(einheit, "clusterSize");
         _werte = Abstand(einheit, "PlayData");
-        _schaden = Abstand(Il2CppClassPointerStore<EntityData>.NativeClassPtr, "m_AttackStrength");
+        IntPtr daten = Il2CppClassPointerStore<EntityData>.NativeClassPtr;
+        _schaden = Abstand(daten, "m_AttackStrength");
+        _pause = Abstand(daten, "m_AttackDelay");
+        _stahlmantel = Abstand(daten, "m_SteelCoatPower");
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
         _merkmale = Abstand(einheit, "_data") + Abstand(Il2CppClassPointerStore<EntityJobData>.NativeClassPtr, "flags") - 0x10;
         _bereit = true;
@@ -51,7 +61,8 @@ internal static unsafe class Kampfzaehler
         return abstand >= 0x10 ? abstand : throw new MissingFieldException(feld);
     }
 
-    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden)
+    /// <param name="gegnerTreffer">Durchschnittlicher Schaden eines Treffers der anderen Seite, für die Haltbarkeit.</param>
+    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer)
     {
         var stand = new Heeresstand();
         if (liste == null) return stand;
@@ -69,11 +80,15 @@ internal static unsafe class Kampfzaehler
             stand.LebenSumme += leben;
             byte* werte = *(byte**)(e + _werte);
             if (werte == null) continue;
+            stand.Haltbar += Kampfstaerke.Haltbar(leben, *(long*)(werte + _stahlmantel), gegnerTreffer);
             double schaden = *(double*)(werte + _schaden);
             if (!(schaden > 0)) continue;
             schaden = Math.Min(schaden, grenzeSchaden);
             stand.Schaden = Math.Max(stand.Schaden, schaden);
             stand.SchadenSumme += schaden;
+            double angriffe = Kampfstaerke.Angriffe(*(double*)(werte + _pause));
+            stand.Angriffe += angriffe;
+            stand.AngriffeSchaden += angriffe * schaden;
         }
         return stand;
     }
@@ -82,7 +97,10 @@ internal static unsafe class Kampfzaehler
     /// Dasselbe vor dem Kampf für ein eigenes Feld, dessen Einheiten alle dieselben Werte haben. Die Grenzen des Spiels
     /// gelten für eine Gruppe als Ganzes.
     /// </summary>
-    public static Heeresstand Feld(Il2CppSystem.Collections.Generic.List<Entity> liste, double leben, double schaden, double grenzeLeben, double grenzeSchaden)
+    /// <param name="angriffe">Angriffe pro Sekunde einer Einheit. Eine Gruppe greift genauso oft an.</param>
+    /// <param name="stahlmantel">Stapel Stahlmantel einer Einheit bzw. Gruppe.</param>
+    public static Heeresstand Feld(Il2CppSystem.Collections.Generic.List<Entity> liste, double leben, double schaden, double grenzeLeben, double grenzeSchaden,
+        double angriffe, long stahlmantel, double gegnerTreffer)
     {
         var stand = new Heeresstand { Leben = Math.Min(leben, grenzeLeben), Schaden = Math.Min(schaden, grenzeSchaden) };
         if (liste == null) return stand;
@@ -95,8 +113,13 @@ internal static unsafe class Kampfzaehler
             if (e == null || Entfernt(e)) continue;
             int groesse = Groesse(e);
             stand.Lebend += groesse;
-            stand.LebenSumme += Math.Min(leben * groesse, grenzeLeben);
-            stand.SchadenSumme += Math.Min(schaden * groesse, grenzeSchaden);
+            double lebenGruppe = Math.Min(leben * groesse, grenzeLeben), schadenGruppe = Math.Min(schaden * groesse, grenzeSchaden);
+            stand.LebenSumme += lebenGruppe;
+            stand.SchadenSumme += schadenGruppe;
+            stand.Haltbar += Kampfstaerke.Haltbar(lebenGruppe, stahlmantel, gegnerTreffer);
+            if (!(schadenGruppe > 0)) continue;
+            stand.Angriffe += angriffe;
+            stand.AngriffeSchaden += angriffe * schadenGruppe;
         }
         return stand;
     }

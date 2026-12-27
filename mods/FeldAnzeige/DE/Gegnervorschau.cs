@@ -32,7 +32,16 @@ internal static class Gegnervorschau
 
     internal struct Zahlen
     {
-        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme;
+        public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer;
+        public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
+
+        /// <summary>Treffer, die alle Gegner zusammen aushalten, wenn jeder so viel Schaden macht.</summary>
+        public readonly double Haltbar(double schadenJeTreffer)
+        {
+            double summe = 0;
+            foreach (var e in Einheiten) summe += Kampfstaerke.Haltbar(e.Leben, e.Stahlmantel, schadenJeTreffer);
+            return summe;
+        }
     }
 
     private static readonly Inhalt _gegner = new();
@@ -129,6 +138,8 @@ internal static class Gegnervorschau
         {
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
+            Angriffe = _zaehler.Angriffe, SchadenJeTreffer = _zaehler.Angriffe > 0 ? _zaehler.AngriffeSchaden / _zaehler.Angriffe : 0,
+            Einheiten = _zaehler.Einheiten,
         };
         EigeneArmee.Auffrischen();
         _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
@@ -203,7 +214,8 @@ internal static class Gegnervorschau
         float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme)));
         var v = t.Vergleich;
         string gegenueber = de ? "zum Gegner" : "vs. enemy";
-        float wTruppen = Breite(_text, truppen);
+        string staerke = de ? "Kampfstärke zum Gegner (ca.)" : "Strength vs. enemy (approx.)";
+        float wTruppen = Breite(_text, truppen), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
         if (v != null)
         {
             s1 = Mathf.Max(s1, Breite(_text, gegenueber));
@@ -211,7 +223,8 @@ internal static class Gegnervorschau
             s3 = Mathf.Max(s3, Breite(_wert, v.Schaden.Text), Breite(_wert, v.SchadenSumme.Text));
         }
         float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Breite(_titel, t.Titel), wTruppen + (v != null ? luecke + Breite(_text, v.Anzahl.Text) : 0f));
-        float w = innen + 2f * rand, h = kopf + (v != null ? 6f : 4f) * zeile + 2f * rand;
+        innen = Mathf.Max(innen, wStaerke);
+        float w = innen + 2f * rand, h = kopf + (v != null ? 7f : 4f) * zeile + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
@@ -230,6 +243,12 @@ internal static class Gegnervorschau
         y += kopf;
         Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
         if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
+        if (v != null)
+        {
+            y += zeile;
+            Schreiben(new Rect(x, y, innen, zeile), staerke, _text);
+            Farbig(new Rect(x, y, innen, zeile), v.Staerke, _wert);
+        }
         float x3 = x + innen - s3, x2 = x3 - luecke - s2;
         Zeile("", kopfLeben, kopfSchaden);
         Zeile(stark, t.Leben, t.Schaden);

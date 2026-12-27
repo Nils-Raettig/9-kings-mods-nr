@@ -6,7 +6,7 @@ namespace NineKingsFeldAnzeige;
 /// <summary>Abstand der eigenen Armee zum Gegner für jeden Wert der Tafel.</summary>
 internal sealed class Vergleich
 {
-    public Anteil Anzahl, Leben, Schaden, LebenSumme, SchadenSumme;
+    public Anteil Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Staerke;
 }
 
 /// <summary>Ein Abstand in Prozent. Richtung: 1 = höher als beim Gegner, -1 = niedriger, 0 = gleich.</summary>
@@ -20,6 +20,8 @@ internal readonly struct Anteil
         Text = text;
         Richtung = richtung;
     }
+
+    public Anteil Farblos => new(Text, 0);
 
     public static Anteil Von(double eigener, double gegner)
     {
