@@ -40,7 +40,7 @@ GegnerVorKampfAnzeigen = true
 # Default value: 0.988
 GegnerVorKampfX = 0.988
 
-## Unterer Rand der Tafeln vor dem Kampf (0 = oben, 1 = unten).
+## Unterer Rand der Tafeln vor dem Kampf (0 = oben, 1 = unten). Mit dem Standardwert 0.83 stehen sie ganz unten rechts und weichen nur dem Bild des Königs und den Handkarten auf diese Höhe aus. Jeder andere Wert gilt fest.
 # Setting type: Single
 # Default value: 0.83
 GegnerVorKampfY = 0.83

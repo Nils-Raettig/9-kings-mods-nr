@@ -7,8 +7,8 @@ namespace NineKingsFeldAnzeige;
 /// <summary>
 /// Tafeln vor dem Kampf. Gegner: gegen welchen König es geht, wie viele Truppen er hat sowie Leben und Schaden der
 /// stärksten Einheit und aller Truppen zusammen. Das Spiel stellt das Heer schon auf, wenn die Kartenauswahl
-/// schließt (Wave.SpawnWave), also bevor man seine Karten legt. Die Tafel steht von da an rechts über dem
-/// Bild des Königs und verschwindet, sobald der Kampf beginnt (GameplayData.Running).
+/// schließt (Wave.SpawnWave), also bevor man seine Karten legt. Die Tafel steht von da an rechts unten neben dem
+/// Spielfeld, weicht dem Bild des Königs aus und verschwindet, sobald der Kampf beginnt (GameplayData.Running).
 /// Darüber steht zur selben Zeit dieselbe Tafel für die eigene Armee (siehe EigeneArmee). Beide sind einzeln schaltbar.
 /// </summary>
 internal static class Gegnervorschau
@@ -174,16 +174,45 @@ internal static class Gegnervorschau
     }
 
     /// <summary>Aus OnGUI aufrufen, wenn Sichtbar gesetzt ist. Nimmt keine Mausklicks an.</summary>
-    public static void Zeichnen(Font schrift)
+    /// <param name="kartenRechts">Rechter Rand der Handkarten. Reichen sie bis unter die Tafeln, bleiben diese weiter oben.</param>
+    public static void Zeichnen(Font schrift, float kartenRechts)
     {
         if (Event.current.type != EventType.Repaint) return;
         if (_titel == null) StileAnlegen(schrift);
 
-        // PositionY = unterer Rand der unteren Tafel. Die eigene Armee steht über den Gegnern oder an deren Stelle.
-        float unten = Mathf.Clamp01(KoenigTauschSichtbar() ? Mathf.Min(S.EnemyPreviewY.Value, UeberTausch) : S.EnemyPreviewY.Value) * Screen.height;
+        // Die eigene Armee steht über den Gegnern oder an deren Stelle.
+        float unten = Mathf.Clamp01(Unterkante(kartenRechts)) * Screen.height;
         _oben = unten;
+        _links = Screen.width;
         if (_zeigeGegner) _oben = Tafel(_gegner, unten);
         if (_zeigeEigene) _oben = Tafel(EigeneArmee.Werte, _zeigeGegner ? _oben - Mathf.Round(8f * Schrift.Aufloesung) : unten);
+    }
+
+    private static float _links; // linker Rand der Tafeln, bleibt bis zum nächsten Bild stehen
+
+    /// <summary>
+    /// Unterer Rand der unteren Tafel (0 = oben, 1 = unten). Ganz unten verdecken die Tafeln am wenigsten vom Spielfeld.
+    /// Eine selbst eingestellte Höhe gilt immer.
+    /// </summary>
+    private static float Unterkante(float kartenRechts)
+    {
+        float hoehe = S.EnemyPreviewY.Value;
+        if (KoenigTauschSichtbar()) return Mathf.Min(hoehe, UeberTausch);
+        bool standard = Mathf.Abs(hoehe - FieldSettings.EnemyPreviewYDefault) < 0.0005f;
+        return !standard || KoenigSichtbar() || kartenRechts > _links ? hoehe : GanzUnten;
+    }
+
+    private const float GanzUnten = 0.985f;
+
+    /// <summary>Das Spiel zeigt das Bild des Königs nur kurz zu Beginn und solange die Maus unten rechts steht.</summary>
+    private static bool KoenigSichtbar()
+    {
+        try
+        {
+            var ansicht = GameplayUI.PlacingView;
+            return ansicht != null && ansicht._showingKingFace;
+        }
+        catch { return true; }
     }
 
     private const float UeberTausch = 0.772f; // Oberkante des Tauschknopfs über dem Bild des Königs: 0,776
@@ -248,6 +277,7 @@ internal static class Gegnervorschau
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
         float y = Mathf.Clamp(Mathf.Round(unten - h), 0f, Mathf.Max(0f, Screen.height - h));
         var tafel = new Rect(x, y, w, h);
+        _links = Mathf.Min(_links, x);
 
         // Unter der Maus fast durchsichtig, damit man die Einheiten dahinter sieht.
         var maus = Input.mousePosition;

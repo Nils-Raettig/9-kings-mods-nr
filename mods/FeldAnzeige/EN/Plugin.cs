@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.56.0";
+    public const string Version = "3.57.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -82,6 +82,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowInCombat;
     public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
+    public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
     public ConfigEntry<bool> MarkWildcard;
@@ -149,9 +150,9 @@ internal class FieldSettings
             "true = before a battle, a panel on the right shows the enemy king, the number of their troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Enemy info\" button.");
         EnemyPreviewX = config.Bind("2 - Display", "GegnerVorKampfX", 0.988f,
             "Right edge of the panel showing the enemies before a battle (0 = left, 1 = right).");
-        EnemyPreviewY = config.Bind("2 - Display", "GegnerVorKampfY", 0.83f,
-            "Lower edge of the panels before a battle (0 = top, 1 = bottom).");
-        if (Mathf.Abs(EnemyPreviewY.Value - 0.765f) < 0.0005f) EnemyPreviewY.Value = 0.83f; // Standard bis 3.49.0 lag höher
+        EnemyPreviewY = config.Bind("2 - Display", "GegnerVorKampfY", EnemyPreviewYDefault,
+            "Lower edge of the panels before a battle (0 = top, 1 = bottom). With the default 0.83 they sit at the very bottom right and only move up to this height to make way for the king's picture and your hand cards. Any other value is fixed.");
+        if (Mathf.Abs(EnemyPreviewY.Value - 0.765f) < 0.0005f) EnemyPreviewY.Value = EnemyPreviewYDefault; // Standard bis 3.49.0 lag höher
         OwnPreview = config.Bind("2 - Anzeige", "EigeneArmeeVorKampfAnzeigen", true,
             "true = before a battle, a second panel shows the same details for your own army: king, number of troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Army info\" button.");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
@@ -1446,7 +1447,7 @@ internal class BadgeLogic
     public void OnGUI()
     {
         if (_broken || Event.current == null || Verlassen.Laeuft) return;
-        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont); } // unabhängig von F10
+        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f); } // unabhängig von F10
         if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
         DrawMain();
         DrawBattleButtonHint(); // zuletzt, damit nichts darüber liegt
@@ -1957,8 +1958,7 @@ internal class BadgeLogic
         if (TempoSchalter.ErklaerungOffen) return;
         float gap = 8f * Schrift.Aufloesung;
         bool knoepfe = S.ShowButton.Value && _btnBattle.height > 0f;
-        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnBattle.yMax : tempo.y) + gap),
-            new Vector2(knoepfe ? _btnEnemy.x - gap : tempo.x, tempo.y + gap));
+        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnBattle.yMax : tempo.y) + gap));
     }
 
     private void DrawToggleButton()
