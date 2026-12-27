@@ -123,12 +123,16 @@ namespace NineKingsLauncher
             string name = eigen ?? SpielstandAblage.Vorschlag(q);
             string ziel = Path.Combine(SpielstandAblage.Basis, name);
 
+            string gemeinsameRuns = RunAblage.RunsText(Path.Combine(SpielstandAblage.Basis, SpielstandAblage.Gemeinsam));
+            string bisherigeRuns = RunAblage.RunsText(ziel);
             string warnung = (eigen == null
                     ? "Damit bekommt " + Nominativ(q) + " einen eigenen Spielstand (Ordner „" + name + "“).\n\n"
                     : "Damit wird der eigene Spielstand " + Anzeige(q) + " (Ordner „" + name + "“) zurückgesetzt.\n\n")
-                + "Achtung: Du fängst dann wieder bei null an. Fortschritt, Stufen der Könige, Statistik und ein laufender Durchgang "
+                + "Achtung: Du fängst dann wieder bei null an. Fortschritt, Stufen der Könige, Statistik und alle Runs, auch geparkte, "
                 + "sind in dieser Version danach leer.\n\n"
-                + (eigen == null ? "Der gemeinsame Spielstand der anderen Versionen bleibt unverändert." : "Der bisherige Stand wird vorher gesichert.")
+                + (eigen == null ? "Der gemeinsame Spielstand der anderen Versionen bleibt unverändert" + Enthaelt(gemeinsameRuns) + "."
+                        + (SpielstandAblage.HatDaten(ziel) ? " In „" + name + "“ liegt noch ein früherer eigener Stand" + Enthaelt(bisherigeRuns) + ", er wird vorher gesichert." : "")
+                    : "Der bisherige Stand" + Enthaelt(bisherigeRuns) + " wird vorher gesichert.")
                 + "\n\nFortfahren?";
             if (MessageBox.Show(this, warnung, "Spielstand " + (eigen == null ? "erstellen" : "zurücksetzen"),
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
@@ -196,12 +200,14 @@ namespace NineKingsLauncher
                 else wer = n;
                 string art = n == SpielstandAblage.Gemeinsam ? "gemeinsamer Spielstand" : "eigener Spielstand";
                 var st = Spielstand.Lesen(o, Spielstand.SpielstandDatei(o));
-                string stand = st != null && st.Jahr >= 0 ? "laufender Durchgang: " + st.Kurz() : "kein laufender Durchgang";
+                string stand = st.Mehrspieler ? "unterbrochenes Mehrspieler-Match" : st.Jahr >= 0 ? "aktiver Run: " + st.Kurz() : "kein aktiver Run";
+                string geparkt = RunAblage.GeparktText(o);
                 DateTime zeit = Directory.GetFiles(o, "*.json").Select(File.GetLastWriteTime).DefaultIfEmpty(DateTime.MinValue).Max();
                 liste.Add(new StandQuelle
                 {
                     Ordner = o,
-                    Titel = wer + " (" + art + ")\nzuletzt gespeichert " + zeit.ToString("dd.MM.yyyy HH:mm") + ", " + stand
+                    Titel = wer + " (" + art + ")\nzuletzt gespeichert " + zeit.ToString("dd.MM.yyyy HH:mm") + "\n" + stand
+                        + "\n" + (geparkt == "" ? "keine geparkten Runs" : "dazu " + geparkt)
                 });
             }
             return liste;
@@ -224,6 +230,8 @@ namespace NineKingsLauncher
             var o = _o;
             Func<int, int> s = v => (int)Math.Round(v * o.Faktor);
             StandQuelle wahl = null;
+            string eigeneRuns = RunAblage.RunsText(ziel);
+            bool behalten = false;
             using (var f = new Form())
             {
                 f.Text = "Spielstand übernehmen";
@@ -242,7 +250,8 @@ namespace NineKingsLauncher
                 f.Controls.Add(titel);
                 var info = new Label { Text = "Der gewählte Spielstand ersetzt den jetzigen Stand " + Anzeige(q) + " (Ordner „" + Path.GetFileName(ziel)
                     + "“). Der jetzige Stand wird vorher gesichert. Die Quelle bleibt unverändert."
-                    + (SpielstandAblage.EigenerName(_spiel) == null ? " Achtung: Diese Version nutzt den gemeinsamen Spielstand, die Übernahme gilt also für alle Versionen, die ihn nutzen." : ""),
+                    + (SpielstandAblage.EigenerName(_spiel) == null ? " Achtung: Diese Version nutzt den gemeinsamen Spielstand, die Übernahme gilt also für alle Versionen, die ihn nutzen." : "")
+                    + "\n\n" + RunsModZeile() + ".",
                     Location = new Point(s(18), titel.Bottom + s(10)), MaximumSize = new Size(breite, 0), AutoSize = true };
                 f.Controls.Add(info);
                 int y = info.Bottom + s(14);
@@ -250,7 +259,7 @@ namespace NineKingsLauncher
                 {
                     var k = qu;
                     var b = new Button { Text = k.Titel, TextAlign = ContentAlignment.MiddleLeft, Location = new Point(s(18), y),
-                        Size = new Size(breite, s(64)), Padding = new Padding(s(10), 0, 0, 0), Font = o.Knopf };
+                        Size = new Size(breite, s(104)), Padding = new Padding(s(10), 0, 0, 0), Font = o.Knopf };
                     if (o.Spiel)
                     {
                         b.FlatStyle = FlatStyle.Flat;
@@ -264,15 +273,29 @@ namespace NineKingsLauncher
                     f.Controls.Add(b);
                     y = b.Bottom + s(10);
                 }
+                HakenKasten haken = null;
+                if (eigeneRuns != "")
+                {
+                    haken = new HakenKasten { Text = "Die Runs " + Anzeige(q) + " behalten und zusätzlich parken (" + eigeneRuns + ")",
+                        Checked = RunAblage.Zustand(_spiel) == ModZustand.Aktiv, Font = o.Basis, ForeColor = o.Text, BackColor = o.Hintergrund,
+                        KastenFarbe = o.Flaeche, KastenRand = o.Rand, KastenAnFarbe = o.Flaeche, HakenFarbe = o.Spiel ? o.Akzent : o.Text };
+                    haken.Bounds = new Rectangle(new Point(s(18), y + s(2)), new Size(breite, haken.GetPreferredSize(new Size(breite, 0)).Height));
+                    f.Controls.Add(haken);
+                    y = haken.Bottom + s(10);
+                }
                 f.ClientSize = new Size(breite + s(36), y + s(8));
                 if (f.ShowDialog(this) != DialogResult.OK || wahl == null) return;
+                behalten = haken != null && haken.Checked;
             }
 
             if (MessageBox.Show(this, "Spielstand übernehmen?\n\nVon: " + wahl.Titel.Split('\n')[0] + "\nNach: " + Nominativ(q)
-                + " (Ordner „" + Path.GetFileName(ziel) + "“)\n\nDer jetzige Stand wird vorher gesichert.", Text,
+                + " (Ordner „" + Path.GetFileName(ziel) + "“)\n\nDer jetzige Stand wird vorher gesichert."
+                + (eigeneRuns == "" ? "" : behalten ? " Seine Runs bleiben zusätzlich als geparkte erhalten."
+                    : " Seine Runs (" + eigeneRuns + ") sind danach nur noch in dieser Sicherung."), Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             string gesichert;
+            int behaltene = 0, doppelt = 0;
             try
             {
                 gesichert = StandSichern(ziel, "vor_Uebernahme");
@@ -285,6 +308,7 @@ namespace NineKingsLauncher
                     if (n.StartsWith("Sicherungen", StringComparison.OrdinalIgnoreCase)) continue; // jede Version behält ihre eigenen Sicherungen
                     SpielstandAblage.OrdnerKopieren(u, Path.Combine(ziel, n));
                 }
+                if (behalten && gesichert != null) behaltene = RunAblage.Mitnehmen(gesichert, ziel, out doppelt);
             }
             catch (Exception ex)
             {
@@ -293,8 +317,16 @@ namespace NineKingsLauncher
             }
             Neuladen();
             SpielstaendeLaden();
-            MessageBox.Show(this, "Spielstand übernommen." + (gesichert != null ? "\n\nDer vorherige Stand ist gesichert unter:\n" + gesichert : ""), Text,
+            string runs = "";
+            if (behaltene > 0) runs += "\n\n" + (behaltene == 1 ? "Ein bisheriger Run ist" : behaltene + " bisherige Runs sind") + " zusätzlich geparkt.";
+            if (doppelt > 0) runs += "\n\n" + (doppelt == 1 ? "Einen Run gab es in beiden Spielständen. Es gilt der übernommene Stand, der bisherige liegt in der Sicherung."
+                : doppelt + " Runs gab es in beiden Spielständen. Es gelten die übernommenen Stände, die bisherigen liegen in der Sicherung.");
+            var neuAktiv = RunAblage.Aktiver(ziel);
+            int belegt = RunAblage.Geparkte(ziel).Count + (neuAktiv != null && !neuAktiv.Mehrspieler ? 1 : 0), plaetze = RunAblage.Hoechstzahl(_spiel);
+            if (belegt > plaetze) runs += "\n\nDamit sind " + belegt + " von " + plaetze + " Plätzen belegt. Alle Runs lassen sich fortsetzen, ein neuer startet erst wieder, wenn ein Platz frei ist.";
+            MessageBox.Show(this, "Spielstand übernommen." + runs + (gesichert != null ? "\n\nDer vorherige Stand ist gesichert unter:\n" + gesichert : ""), Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
+            RunsModAnbieten(ziel);
         }
     }
 }

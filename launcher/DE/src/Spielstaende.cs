@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
@@ -14,6 +15,10 @@ namespace NineKingsLauncher
     internal sealed class Spielstand
     {
         public string Ordner;
+        public string Datei;
+        public string Kennung;      // WaveData.Seed, in allen Ständen eines Runs gleich. null = nicht lesbar
+        public bool Mehrspieler;    // Match, kein Run
+        public bool TaeglicheQuest;
         public bool Defekt;         // von der Mod Spielstand-Sicherung markiert: Truppenwerte stehen auf 0
         public DateTime Zeit;
         public string Koenig = "?";
@@ -50,13 +55,17 @@ namespace NineKingsLauncher
 
         public static Spielstand Lesen(string ordner, string datei)
         {
-            var s = new Spielstand { Ordner = ordner, Defekt = ordner.EndsWith("_DEFEKT", StringComparison.OrdinalIgnoreCase) };
+            var s = new Spielstand { Ordner = ordner, Datei = datei, Defekt = ordner.EndsWith("_DEFEKT", StringComparison.OrdinalIgnoreCase) };
             if (datei == null) return s;
             s.Zeit = File.GetLastWriteTime(datei);
             try
             {
-                string t = File.ReadAllText(datei);
-                var m = Regex.Match(t, "\"PlayerKing\"\\s*:\\s*\"([^\"]*)\"");
+                string t = KopfLesen(datei);
+                var m = Regex.Match(t, "\"Seed\"\\s*:\\s*(-?\\d+)");
+                if (m.Success) s.Kennung = m.Groups[1].Value;
+                s.Mehrspieler = Regex.IsMatch(t, "\"IsMultiplayer\"\\s*:\\s*true");
+                s.TaeglicheQuest = Regex.IsMatch(t, "\"IsDailyChallenge\"\\s*:\\s*true");
+                m = Regex.Match(t, "\"PlayerKing\"\\s*:\\s*\"([^\"]*)\"");
                 if (m.Success) s.Koenig = KoenigName(m.Groups[1].Value);
                 m = Regex.Match(t, "\"WaveNumber\"\\s*:\\s*(-?\\d+)");
                 if (m.Success) s.Jahr = int.Parse(m.Groups[1].Value);
@@ -75,6 +84,25 @@ namespace NineKingsLauncher
             }
             catch { }
             return s;
+        }
+
+        // Alle Angaben stehen vor den Feldern ("Areas"). Der große Rest der Datei wird nicht gebraucht.
+        private static string KopfLesen(string datei)
+        {
+            using (var fs = new FileStream(datei, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var sr = new StreamReader(fs))
+            {
+                var sb = new StringBuilder();
+                var puffer = new char[32768];
+                int n;
+                while ((n = sr.Read(puffer, 0, puffer.Length)) > 0)
+                {
+                    int ab = Math.Max(0, sb.Length - 8);
+                    sb.Append(puffer, 0, n);
+                    if (sb.ToString(ab, sb.Length - ab).IndexOf("\"Areas\"", StringComparison.Ordinal) >= 0) break;
+                }
+                return sb.ToString();
+            }
         }
 
         public string Kurz()
@@ -100,6 +128,8 @@ namespace NineKingsLauncher
         private readonly FlowLayoutPanel _standKnoepfe = new FlowLayoutPanel();
         private readonly Button _standWiederherstellen = new Button();
         private readonly ImageList _standZeilen = new ImageList();
+        private readonly Dictionary<ListViewItem, RunGruppe> _standGruppen = new Dictionary<ListViewItem, RunGruppe>();
+        private Font _standFett;    // Kopfzeilen der Runs in der schlichten Optik
 
         internal static string SpielstandVorgabe;
         internal static string AktuellerSpielordner;
@@ -131,7 +161,7 @@ namespace NineKingsLauncher
             _standListe.MultiSelect = false;
             _standListe.HideSelection = false;
             _standListe.HeaderStyle = ColumnHeaderStyle.Nonclickable;
-            _standListe.Columns.Add("Gesichert am", 190);
+            _standListe.Columns.Add("Run / gesichert am", 200);
             _standListe.Columns.Add("König", 230);
             _standListe.Columns.Add("Jahr", 70);
             _standListe.Columns.Add("Leben", 75);
@@ -213,12 +243,14 @@ namespace NineKingsLauncher
             _standListe.BackColor = _o.Flaeche;
             _standListe.ForeColor = _o.Text;
             _standListe.Font = _o.Basis;
+            _standFett = new Font(_o.Basis, FontStyle.Bold);
+            foreach (ListViewItem it in _standListe.Items) if (it.Tag is RunGruppe) it.Font = _standFett;
             _standListe.BorderStyle = spiel ? BorderStyle.None : BorderStyle.Fixed3D;
             _standRahmen.BackColor = spiel ? _o.Rand : _o.Hintergrund;
             _standRahmen.Padding = new Padding(spiel ? 1 : 0);
             _standZeilen.ImageSize = new Size(1, Math.Min(255, (int)(_o.Basis.GetHeight() * 1.75f)));
             _standListe.SmallImageList = _standZeilen;
-            int[] breiten = { 190, 210, 65, 75, 140 };
+            int[] breiten = { 200, 210, 65, 75, 140 };
             for (int i = 0; i < breiten.Length && i < _standListe.Columns.Count; i++) _standListe.Columns[i].Width = S(breiten[i]);
             SpielstaendeAnordnen();
             StandLetzteSpalte();
@@ -239,7 +271,7 @@ namespace NineKingsLauncher
         private void StandKnopfFaerben()
         {
             if (_o == null) return;
-            bool gewaehlt = _standListe.SelectedItems.Count > 0;
+            bool gewaehlt = GewaehlteSicherung() != null;
             if (!_o.Spiel) { _standWiederherstellen.Enabled = gewaehlt; return; }
             _standWiederherstellen.Enabled = true;
             _standWiederherstellen.ForeColor = gewaehlt ? _o.Akzent : _o.TextGedimmt;
@@ -250,13 +282,17 @@ namespace NineKingsLauncher
 
         private void SpielstaendeLaden()
         {
-            var aktuell = Spielstand.Lesen(SpielstandOrdner(), Spielstand.SpielstandDatei(SpielstandOrdner()));
-            _standAktuell.Text = aktuell.Lesbar
-                ? "Aktueller Spielstand: " + aktuell.Kurz()
-                : "Aktuell gibt es keinen laufenden Spielstand.";
+            string stand = SpielstandOrdner();
+            var aktuell = RunAblage.Aktiver(stand);
+            string geparkt = RunAblage.GeparktText(stand);
+            _standAktuell.Text = (aktuell == null ? "Aktuell gibt es keinen aktiven Run"
+                    : aktuell.Mehrspieler ? "Aktuell liegt hier ein unterbrochenes Mehrspieler-Match"
+                    : "Aktiver Run: " + aktuell.Kurz())
+                + (geparkt != "" ? "  |  dazu " + geparkt : "");
 
             _standListe.BeginUpdate();
             _standListe.Items.Clear();
+            _standGruppen.Clear();
             var liste = new List<Spielstand>();
             if (Directory.Exists(SicherungsOrdner()))
             {
@@ -272,48 +308,88 @@ namespace NineKingsLauncher
                     liste.Add(s);
                 }
             }
-            foreach (var s in liste.OrderByDescending(x => x.Zeit))
+            foreach (var g in RunAblage.Gruppieren(stand, liste))
             {
-                var it = new ListViewItem(s.Zeit.ToString("dd.MM.yyyy  HH:mm:ss"));
-                it.SubItems.Add(s.Lesbar ? s.Koenig + (s.Defekt ? " (defekt)" : "") : "nicht lesbar");
-                it.SubItems.Add(s.Jahr >= 0 ? s.Jahr.ToString() : "");
-                it.SubItems.Add(s.Leben >= 0 ? s.Leben.ToString() : "");
-                it.SubItems.Add(s.Schwierigkeit);
-                it.SubItems.Add(s.Gegner);
-                it.Tag = s;
-                _standListe.Items.Add(it);
+                // Kopfzeile: der Run mit seinem jetzigen Stand, darunter eingerückt seine Sicherungen
+                var kopf = StandZeile(g.ArtText, g.Stand);
+                kopf.Tag = g;
+                kopf.Font = _standFett;
+                kopf.BackColor = SystemColors.ControlLight;
+                _standGruppen[kopf] = g;
+                _standListe.Items.Add(kopf);
+                foreach (var s in g.Sicherungen)
+                {
+                    var it = StandZeile("    " + s.Zeit.ToString("dd.MM.yyyy  HH:mm:ss"), s);
+                    it.Tag = s;
+                    _standGruppen[it] = g;
+                    _standListe.Items.Add(it);
+                }
             }
             _standListe.EndUpdate();
-            _standHinweis.Text = liste.Count > 0
-                ? "Gesicherte Spielstände der Mod „Spielstand-Sicherung“. Auswählen und „Wiederherstellen“ drücken (oder doppelt anklicken)."
+
+            string hinweis = liste.Count > 0
+                ? "Jeder Run steht als eigene Zeile da, seine Sicherungen darunter. Sicherung auswählen und „Wiederherstellen“ drücken (oder doppelt anklicken)."
                 : "Noch keine Sicherungen gefunden. Die Mod „Spielstand-Sicherung“ legt sie beim Spielen in " + SicherungsOrdner() + " an.";
+            if (!string.IsNullOrEmpty(AktuellerSpielordner))
+            {
+                hinweis += "\n" + RunsModZeile() + ".";
+                if (geparkt != "" && RunAblage.Zustand(AktuellerSpielordner) != ModZustand.Aktiv)
+                    hinweis += " Geparkte Runs und Quests erscheinen im Spiel erst, wenn die Mod in " + VersionsName() + " eingeschaltet ist.";
+            }
+            _standHinweis.Text = hinweis;
+            SpielstaendeAnordnen();
             StandLetzteSpalte();
             StandKnopfFaerben();
         }
 
+        private static ListViewItem StandZeile(string erste, Spielstand s)
+        {
+            var it = new ListViewItem(erste);
+            it.SubItems.Add(s.Lesbar ? s.Koenig + (s.Defekt ? " (defekt)" : "") : "nicht lesbar");
+            it.SubItems.Add(s.Jahr >= 0 ? s.Jahr.ToString() : "");
+            it.SubItems.Add(s.Leben >= 0 ? s.Leben.ToString() : "");
+            it.SubItems.Add(s.Schwierigkeit);
+            it.SubItems.Add(s.Gegner);
+            return it;
+        }
+
+        private Spielstand GewaehlteSicherung()
+        {
+            return _standListe.SelectedItems.Count == 0 ? null : _standListe.SelectedItems[0].Tag as Spielstand;
+        }
+
         private void Wiederherstellen()
         {
-            if (_standListe.SelectedItems.Count == 0)
+            var s = GewaehlteSicherung();
+            if (s == null)
             {
-                MessageBox.Show(this, "Bitte zuerst einen Spielstand in der Liste auswählen.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(this, "Bitte zuerst eine Sicherung in der Liste auswählen. Die hervorgehobenen Zeilen zeigen die Runs selbst, die Sicherungen stehen darunter.", Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            var s = (Spielstand)_standListe.SelectedItems[0].Tag;
             if (Process.GetProcessesByName("9Kings").Length > 0)
             {
                 MessageBox.Show(this, "9 Kings läuft gerade. Bitte das Spiel zuerst beenden, sonst überschreibt es den wiederhergestellten Spielstand wieder.",
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            var aktuell = Spielstand.Lesen(SpielstandOrdner(), Spielstand.SpielstandDatei(SpielstandOrdner()));
+            string ziel = SpielstandOrdner();
+            var aktuell = RunAblage.Aktiver(ziel);
+            bool andererRun = aktuell != null && !aktuell.Mehrspieler && (aktuell.Kennung == null || aktuell.Kennung != s.Kennung);
+            bool parken = andererRun && RunAblage.Zustand(AktuellerSpielordner) == ModZustand.Aktiv && File.Exists(Path.Combine(ziel, "GameSnapshot.json"));
+            var alterStand = s.Kennung == null ? null : RunAblage.Geparkte(ziel).FirstOrDefault(x => x.Kennung == s.Kennung);
+
             string frage = "Diesen Spielstand wiederherstellen?\n\n" + s.Zeit.ToString("dd.MM.yyyy HH:mm:ss") + ": " + s.Kurz()
-                + "\n\nDer aktuelle Spielstand" + (aktuell.Lesbar ? " (" + aktuell.Kurz() + ")" : "")
+                + "\n\nDer aktuelle Spielstand" + (aktuell != null ? " (" + aktuell.Kurz() + ")" : "")
                 + " wird vorher im Ordner „Sicherungen_vor_Wiederherstellung“ gesichert.";
+            if (parken) frage += "\n\nEr gehört zu einem anderen Run und wird geparkt. Du findest ihn danach im Einzelspielermenü unter „Alle Runs“.";
+            else if (andererRun) frage += "\n\nAchtung: Er gehört zu einem anderen Run und wird ersetzt, denn die Mod „Parallele Runs“ ist in "
+                + VersionsName() + " " + RunAblage.ZustandText(RunAblage.Zustand(AktuellerSpielordner)) + ". Mit der Mod würde er geparkt.";
+            if (alterStand != null) frage += "\n\nDieser Run ist gerade geparkt (" + alterStand.Kurz()
+                + "). Der geparkte Stand wird durch die Sicherung ersetzt und vorher ebenfalls dort gesichert.";
             if (MessageBox.Show(this, frage, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             try
             {
-                string ziel = SpielstandOrdner();
                 string[] namen = { "GameSnapshot.json", "GameSnapshot.backup.json" };
 
                 // 1. Aktuellen Stand sichern
@@ -328,7 +404,9 @@ namespace NineKingsLauncher
                 foreach (var alt in Directory.GetDirectories(VorherOrdner()).OrderByDescending(x => x).Skip(10))
                     try { Directory.Delete(alt, true); } catch { }
 
-                string geparkt = ParkenFuerRuns(ziel, s.Ordner);
+                // Einen anderen laufenden Run parken, den geparkten Stand desselben Runs beiseitelegen
+                if (parken) RunAblage.AktivenParken(ziel);
+                RunAblage.GeparktenBeiseite(ziel, s.Kennung, vorher);
 
                 // 2. Gesicherten Stand zurückkopieren (nur der Spielstand, nicht Einstellungen/Freischaltungen)
                 string quelleHaupt = Spielstand.SpielstandDatei(s.Ordner);
@@ -340,7 +418,7 @@ namespace NineKingsLauncher
                 }
                 SpielstaendeLaden();
                 MessageBox.Show(this, "Spielstand wiederhergestellt: " + s.Kurz() + "\n\nBeim nächsten Spielstart kannst du ihn mit „Fortsetzen“ weiterspielen."
-                    + (geparkt != null ? "\n\nDein bisheriger Run ist nicht verloren: Du findest ihn im Einzelspielermenü unter „Alle Runs“." : ""),
+                    + (parken ? "\n\nDein bisheriger Run ist nicht verloren: Du findest ihn im Einzelspielermenü unter „Alle Runs“." : ""),
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
@@ -349,38 +427,27 @@ namespace NineKingsLauncher
             }
         }
 
-        // Parkt den laufenden Durchgang bei den Runs der Mod „Parallele Runs“, wenn die Sicherung zu einem anderen Durchgang gehört.
-        // Sonst wäre er nach dem Wiederherstellen nicht mehr spielbar. Gibt null zurück, wenn es nichts zu parken gibt.
-        private static string ParkenFuerRuns(string ordner, string gesicherterOrdner)
-        {
-            if (string.IsNullOrEmpty(AktuellerSpielordner) ||
-                !File.Exists(Path.Combine(AktuellerSpielordner, @"BepInEx\plugins\NineKingsRuns.dll"))) return null;
-            string laufend = Path.Combine(ordner, "GameSnapshot.json");
-            string a = DurchgangKennung(laufend), b = DurchgangKennung(Spielstand.SpielstandDatei(gesicherterOrdner));
-            if (a == null || a == b) return null;
-            string runs = Path.Combine(ordner, "Runs");
-            Directory.CreateDirectory(runs);
-            string ziel = Path.Combine(runs, "Run_" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "_Launcher.json");
-            File.Copy(laufend, ziel, false);
-            return ziel;
-        }
-
-        private static string DurchgangKennung(string datei)
-        {
-            if (datei == null || !File.Exists(datei)) return null;
-            var m = Regex.Match(File.ReadAllText(datei), "\"Seed\"\\s*:\\s*(-?\\d+)");
-            return m.Success ? m.Groups[1].Value : null;
-        }
-
         private void StandSpalteZeichnen(object sender, DrawListViewSubItemEventArgs e)
         {
             bool gewaehlt = e.Item.Selected;
-            Color hg = gewaehlt ? _o.Auswahl : (e.ItemIndex % 2 == 1 ? Color.FromArgb(25, 40, 44) : _o.Flaeche);
+            RunGruppe g;
+            _standGruppen.TryGetValue(e.Item, out g);
+            bool kopf = e.Item.Tag is RunGruppe;
+            Color hg = gewaehlt ? _o.Auswahl : kopf ? _o.FlaecheHell : (e.ItemIndex % 2 == 1 ? Color.FromArgb(25, 40, 44) : _o.Flaeche);
             using (var b = new SolidBrush(hg)) e.Graphics.FillRectangle(b, e.Bounds);
-            if (gewaehlt && e.ColumnIndex == 0)
-                using (var b = new SolidBrush(_o.Akzent)) e.Graphics.FillRectangle(b, e.Bounds.X, e.Bounds.Y, S(4), e.Bounds.Height);
-            Color farbe = e.ColumnIndex == 1 ? (gewaehlt ? _o.Akzent : _o.Text) : (e.ColumnIndex >= 4 ? _o.TextGedimmt : _o.Text);
-            var r = new Rectangle(e.Bounds.X + S(e.ColumnIndex == 0 ? 12 : 6), e.Bounds.Y, e.Bounds.Width - S(8), e.Bounds.Height);
+            // Trennlinie über jedem Run
+            if (kopf && e.ItemIndex > 0)
+                using (var p = new Pen(_o.Rand)) e.Graphics.DrawLine(p, e.Bounds.X, e.Bounds.Y, e.Bounds.Right, e.Bounds.Y);
+            // Farbstreifen links: gold = aktiver Run, mint = geparkt oder Quest, grau = nur noch Sicherungen
+            if (e.ColumnIndex == 0 && g != null)
+            {
+                Color streifen = g.Art == RunArt.Aktiv ? _o.Akzent : g.Art == RunArt.Geparkt || g.Art == RunArt.Quest ? _o.Rand : Color.FromArgb(90, 105, 102);
+                using (var b = new SolidBrush(streifen)) e.Graphics.FillRectangle(b, e.Bounds.X, e.Bounds.Y, S(gewaehlt ? 7 : 4), e.Bounds.Height);
+            }
+            Color farbe = kopf ? (e.ColumnIndex == 0 ? _o.Akzent : _o.Text)
+                : e.ColumnIndex == 1 && gewaehlt ? _o.Akzent : _o.TextGedimmt;
+            if (!kopf && (e.ColumnIndex == 0 || e.ColumnIndex == 2 || e.ColumnIndex == 3)) farbe = _o.Text;
+            var r = new Rectangle(e.Bounds.X + S(e.ColumnIndex == 0 ? 12 : 6), e.Bounds.Y, e.Bounds.Width - S(e.ColumnIndex == 0 ? 14 : 8), e.Bounds.Height);
             TextRenderer.DrawText(e.Graphics, e.SubItem.Text, _o.Basis, r, farbe,
                 TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
         }

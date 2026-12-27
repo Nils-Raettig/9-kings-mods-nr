@@ -289,6 +289,8 @@ namespace NineKingsLauncher
                 return Anwenden(args[1], args.Skip(2).ToArray());
             if (args.Length >= 3 && args[0] == "--spielstand")
                 return SpielstandAblage.AlsAdmin(args[1], args[2]);
+            if (args.Length >= 2 && args[0] == "--runsmod")
+                return RunAblage.AlsAdmin(args[1]);
             if (args.Length >= 3 && args[0] == "--installieren")
                 return ModInstallation.AlsAdmin(args[1], args[2], false, args.Length > 3 ? args[3] : null);
             if (args.Length >= 3 && args[0] == "--neuinstallieren")

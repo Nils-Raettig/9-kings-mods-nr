@@ -57,7 +57,8 @@ namespace NineKingsLauncher
 
         public static bool HatDaten(string ordner)
         {
-            return Directory.Exists(ordner) && Directory.GetFiles(ordner, "*.json").Length > 0;
+            // Auch ein Ordner, in dem nur geparkte Runs liegen, darf nicht ungesichert geleert werden.
+            return Directory.Exists(ordner) && (Directory.GetFiles(ordner, "*.json").Length > 0 || RunAblage.HatGeparktes(ordner));
         }
 
         // Schreibt die Einstellung in den Spielordner (name null = gemeinsam). Wirft UnauthorizedAccessException ohne Rechte.
@@ -134,6 +135,8 @@ namespace NineKingsLauncher
             return quelle == "Steam Demo" ? "the Steam demo" : quelle == "" ? "this version" : "the " + quelle + " version";
         }
 
+        private static string Enthaelt(string runs) { return runs == "" ? "" : " (" + runs + ")"; }
+
         // Dialog: gemeinsam / eigener Spielstand mit Kopie / eigener Spielstand neu. false = abgebrochen.
         private bool SpielstandWahl(string vorherGespielt)
         {
@@ -171,7 +174,10 @@ namespace NineKingsLauncher
                     + "as the developers intended. Progress, statistics, king levels and a run in progress "
                     + "are therefore shared between the versions. The achievements (Extras) come from GOG or Steam and are separate per platform.\n\n"
                     + (eigen == null ? "Currently " + Nominativ(q) + " uses the shared save."
-                                     : "Currently " + Nominativ(q) + " has its own save (folder “" + eigen + "”).");
+                                     : "Currently " + Nominativ(q) + " has its own save (folder “" + eigen + "”).")
+                    + "\n\n" + RunsModZeile() + ".";
+                string runsGemeinsam = RunAblage.RunsText(gemeinsam);
+                string runsEigen = eigen == null ? "" : RunAblage.RunsText(Path.Combine(SpielstandAblage.Basis, eigen));
                 var text = new Label { Text = info, Location = new Point(s(18), titel.Bottom + s(12)), MaximumSize = new Size(breite, 0), AutoSize = true,
                     ForeColor = o.Text };
                 f.Controls.Add(text);
@@ -180,14 +186,14 @@ namespace NineKingsLauncher
                 var optionen = new List<KeyValuePair<int, string>>();
                 if (eigen == null)
                 {
-                    optionen.Add(new KeyValuePair<int, string>(0, "Use the shared save (default)\nProgress and statistics are shared."));
-                    optionen.Add(new KeyValuePair<int, string>(1, "Separate save, starting from the current state\nCopy of the shared save, separate afterwards."));
+                    optionen.Add(new KeyValuePair<int, string>(0, "Use the shared save (default)\nProgress and statistics are shared" + Enthaelt(runsGemeinsam) + "."));
+                    optionen.Add(new KeyValuePair<int, string>(1, "Separate save, starting from the current state\nCopy of the shared save" + Enthaelt(runsGemeinsam) + ", separate afterwards."));
                     optionen.Add(new KeyValuePair<int, string>(2, "Separate save, complete restart\nProgress and statistics start from zero."));
                 }
                 else
                 {
-                    optionen.Add(new KeyValuePair<int, string>(3, "Keep the separate save\nFolder “" + eigen + "”."));
-                    optionen.Add(new KeyValuePair<int, string>(0, "Back to the shared save\nThe separate folder is kept."));
+                    optionen.Add(new KeyValuePair<int, string>(3, "Keep the separate save\nFolder “" + eigen + "”" + Enthaelt(runsEigen) + "."));
+                    optionen.Add(new KeyValuePair<int, string>(0, "Back to the shared save\nThe separate folder is kept" + Enthaelt(runsEigen) + "."));
                 }
                 foreach (var op in optionen)
                 {
@@ -215,7 +221,11 @@ namespace NineKingsLauncher
                 if (f.ShowDialog(this) != DialogResult.OK) return false;
             }
 
-            if (wahl == 3 || (wahl == 0 && eigen == null)) return true;
+            if (wahl == 3 || (wahl == 0 && eigen == null))
+            {
+                RunsModAnbieten(SpielstandAblage.OrdnerFuer(_spiel));
+                return true;
+            }
             if (SpielLaeuft())
             {
                 MessageBox.Show(this, "9 Kings is currently running. Close the game first, then the save setting can be changed.", Text,
@@ -262,6 +272,7 @@ namespace NineKingsLauncher
             if (fehler != null) MessageBox.Show(this, fehler, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Neuladen();
             SpielstaendeLaden();
+            if (fehler == null) RunsModAnbieten(SpielstandAblage.OrdnerFuer(_spiel));
             return fehler == null;
         }
     }
