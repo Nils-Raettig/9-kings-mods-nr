@@ -55,6 +55,11 @@ EigeneArmeeVorKampfAnzeigen = true
 # Default value: true
 SiegInfoAnzeigen = true
 
+## true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf "Kampf-Info", auch im Kampf.
+# Setting type: Boolean
+# Default value: true
+KampfInfoAnzeigen = true
+
 ## true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
 # Setting type: Boolean
 # Default value: true

@@ -45,7 +45,7 @@ internal static class Truppenzahl
         // Manche herbeigerufenen Einheiten führt das Spiel in einem eigenen Zähler (DisplayOnly).
         long eigene = Core.Wave.AlliesAlive + balken.m_DisplayOnlyAlliedTroopsAlive;
         text = PercentMode.FormatNumber(eigene) + " | " + PercentMode.FormatNumber(Math.Max(eigene, Core.Wave.TotalAllies + balken.m_TotalDisplayOnlyAlliedTroops));
-        string vergleich = Anteil.Von(eigene, gegner).Text;
+        string vergleich = Plugin.Settings.BattleInfo.Value ? Anteil.Von(eigene, gegner).Text : "";
         if (vergleich.Length > 0) text += " (" + vergleich + ")";
         Beschriften(balken.m_AllySliderBGTxt, balken.m_AllySliderFGTxt, text);
     }

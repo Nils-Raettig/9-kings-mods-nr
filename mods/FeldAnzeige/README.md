@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.52.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.53.0)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -22,7 +22,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the tiles and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100 % = the tile with the highest value in that category**, so `Damage: 42 %` means 42 % of the damage of your strongest tile. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
 - **Damage above 2.15 billion**: the game counts damage per tile only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4 B` or `1.23 T`, also for the percentage view. After loading a save, the last battle shows at most the game's own value again.
 - **Real troop counts in battle**: both bars at the bottom show how many units are alive right now and how many there have been, including units summoned during the battle, e.g. `999 | 999` instead of `+999 | +999`. Behind your own number you see in percent how much higher or lower it is than the enemy's. At most 4,999 units of each of your tiles take part in a battle. The game adds the rest to its bar and estimates how many of them are left, the mod shows only units that really exist. From 1,000 on they are written like the damage (`1,234`, `40.1 M`). In single player an army starts with at most 999 troops, plus one boss in boss battles. Enemies summoned during the battle (by Warpers, or imps summoned by some bosses) come on top, so the number can go above 999.
-- **Health and damage in battle**: below both bars you see the remaining health (minus the hits taken) and the damage of all units still alive, updated up to four times per second, also while the game is paused. For the enemies there is also the highest value of a single unit, e.g. `Health: max. 407,359 | total 40.1 M`, for your own army the comparison with the enemies, e.g. `Health: total 50.1 M  + 25 %` (green = higher, red = lower). In single player no unit has more than 1 B health in battle, and the game counts at most 1 B damage per hit. At this limit you see `Maximum (1 B)`. Numbers above 999 Sx are written as `5.2 x 10^45`, and `Maximum (10^300)` means the calculation limit of the game is reached. Damage is the value per hit without critical hits.
+- **Health and damage in battle**: below both bars you see the remaining health (minus the hits taken) and the damage of all units still alive, updated up to four times per second, also while the game is paused. For the enemies there is also the highest value of a single unit, e.g. `Health: max. 407,359 | total 40.1 M`, for your own army the comparison with the enemies, e.g. `Health: total 50.1 M  + 25 %` (green = higher, red = lower). In single player no unit has more than 1 B health in battle, and the game counts at most 1 B damage per hit. At this limit you see `Maximum (1 B)`. Numbers above 999 Sx are written as `5.2 x 10^45`, and `Maximum (10^300)` means the calculation limit of the game is reached. Damage is the value per hit without critical hits. The button **"Battle info: on/off"** at the top right, also available during a battle, or `KampfInfoAnzeigen` switches it. While it is off, the mod does not count during the battle, both lines and the comparison are gone and the bars only show the troop counts.
 - **Enemies before the battle**: once the card selection closes, a panel on the right above the king's picture shows which king you are about to fight, how many troops they have, and health and damage of the strongest unit (highest value each) and of all troops together. It stays until the battle begins and turns see-through while the mouse is over it. The button **"Enemy info: on/off"** at the top right below the speed controls or `GegnerVorKampfAnzeigen` switches it, `GegnerVorKampfX` / `GegnerVorKampfY` move it. It is independent of F10.
 - **Your army before the battle**: above the enemy panel, the same panel appears for your own army: your king, the number of troops on all your tiles that take part in the battle (at most 4,999 per tile), and health and damage of the strongest unit and of all troops together, with the same limits as for the enemies. Each value shows in percent how much higher (green, `+ 25 %`) or lower (red, `- 40 %`) it is than the enemy's, even while the enemy panel is off. Towers, the castle and troops that only appear during the battle are not counted. The button **"Army info: on/off"** or `EigeneArmeeVorKampfAnzeigen` switches it independently of the enemy info.
 - **Victory info**: between battles, the top right shows "Battles practically can't be lost anymore" when three things are true: it is year 105 or later (by calculation, enemies stop getting stronger then), at least one troop tile has 999 units with health, damage and attack speed at the limits of the game, and the last 20 battles were won without losing all troops. It applies to your current tiles and is checked again every second. It is no guarantee. In years in which a defeat ends the run at once (every 33 years), the note says so. Single player only. The button **"Victory info: on/off"** or `SiegInfoAnzeigen` switches it.
@@ -51,6 +51,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 | button **"Enemy info: on/off"** (top right, below the speed controls) | panel with the enemy king and troops before a battle on/off |
 | button **"Army info: on/off"** (below it) | panel with your own army before a battle on/off |
 | button **"Victory info: on/off"** (below it) | note that battles practically can\'t be lost anymore on/off |
+| button **"Battle info: on/off"** (below it, also in battle) | live values below the battle bars and the counting for them on/off |
 | **Shift + F10** | write the state of all game menus and the level values of all tiles to the log (for troubleshooting) |
 | **F11** | reload the config file without restarting |
 
@@ -60,7 +61,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.52.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.53.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -102,7 +103,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.52.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.53.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

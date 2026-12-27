@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.52.0";
+    public const string Version = "3.53.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
@@ -156,6 +156,8 @@ internal class FieldSettings
             "true = before a battle, a second panel shows the same details for your own army: king, number of troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Army info\" button.");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
             "true = between battles, a note at the top right tells you once they practically can't be lost anymore with your current tiles (single player only). Can be toggled in the game with the \"Victory info\" button.");
+        BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
+            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Battle info\" button, also during a battle.");
         ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
             "true = the displays are visible during card selection when you look at your own tiles via the eye icon.");
         MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
@@ -1445,6 +1447,7 @@ internal class BadgeLogic
     {
         if (_broken || Event.current == null || Verlassen.Laeuft) return;
         if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont); } // unabhängig von F10
+        if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
         if (_inCombat || _menuOpen) return;
 
         if (S.ShowButton.Value) DrawToggleButton();
@@ -1650,7 +1653,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnEnemy, _btnOwn, _btnVictory, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
+    private Rect _btnEnemy, _btnOwn, _btnVictory, _btnBattle, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1681,6 +1684,7 @@ internal class BadgeLogic
         _textStyle.alignment = oldAlign;
     }
     private float _buttonsSeenAt = -10f;             // wann die Schaltflächen zuletzt gezeichnet wurden
+    private float _battleButtonSeenAt = -1f;
     private readonly Dictionary<GUIStyle, GUIStyle> _hoverStyles = new();
 
     private static Vector2 MouseGui()
@@ -1747,8 +1751,9 @@ internal class BadgeLogic
             return;
         }
         if (!S.ShowButton.Value) return;
-        if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         var p = MouseGui();
+        if (Time.realtimeSinceStartup - _battleButtonSeenAt <= 0.5f && _btnBattle.Contains(p)) { Truppenwerte.Umschalten(); return; } // auch im Kampf
+        if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (button)");
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
         else if (_btnEnemy.Contains(p)) Gegnervorschau.Umschalten();
@@ -1945,8 +1950,8 @@ internal class BadgeLogic
         var tempo = TempoSchalter.UntenRechts();
         if (TempoSchalter.ErklaerungOffen) return;
         float gap = 8f * Schrift.Aufloesung;
-        bool knoepfe = S.ShowButton.Value && _btnVictory.height > 0f;
-        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnVictory.yMax : tempo.y) + gap),
+        bool knoepfe = S.ShowButton.Value && _btnBattle.height > 0f;
+        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnBattle.yMax : tempo.y) + gap),
             new Vector2(knoepfe ? _btnEnemy.x - gap : tempo.x, tempo.y + gap));
     }
 
@@ -2082,27 +2087,30 @@ internal class BadgeLogic
     /// <summary>
     /// Knöpfe für die Tafeln vor dem Kampf und den Hinweis auf sichere Siege, oben rechts unter den Tempo-Schaltern.
     /// </summary>
-    private void DrawTopRightButtons()
+    private void DrawTopRightButtons(bool nurKampf = false)
     {
         bool de = Spielsprache.Deutsch;
         float ui = Schrift.Aufloesung;
         float h = Mathf.Round(34f * ui), pad = Mathf.Round(8f * ui);
         _smallButtonStyle.fontSize = (int)Mathf.Round(16f * ui) + 2;
         var tempo = TempoSchalter.UntenRechts();
-        _btnEnemy = _btnOwn = _btnVictory = default;
+        _btnEnemy = _btnOwn = _btnVictory = _btnBattle = default;
         if (!TempoSchalter.ErklaerungOffen)
         {
             float ew = 0f, ey = Mathf.Round(tempo.y + 8f * ui);
-            foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info" } : new[] { "Enemy info", "Army info", "Victory info" })
+            foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info", "Kampf-Info" } : new[] { "Enemy info", "Army info", "Victory info", "Battle info" })
                 ew = Mathf.Max(ew, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(name + (de ? ": aus" : ": off"))).x + 2f * pad));
             _btnEnemy = SwitchButton(de ? "Gegner-Info" : "Enemy info", S.EnemyPreview.Value);
             _btnOwn = SwitchButton(de ? "Armee-Info" : "Army info", S.OwnPreview.Value);
             _btnVictory = SwitchButton(de ? "Sieg-Info" : "Victory info", S.VictoryInfo.Value);
+            _btnBattle = SwitchButton(de ? "Kampf-Info" : "Battle info", S.BattleInfo.Value, imKampf: true);
+            if (Event.current.type == EventType.Repaint) _battleButtonSeenAt = Time.realtimeSinceStartup;
 
-            Rect SwitchButton(string name, bool on)
+            // Im Kampf bleibt nur der Knopf dafür stehen, an derselben Stelle wie sonst.
+            Rect SwitchButton(string name, bool on, bool imKampf = false)
             {
                 var b = new Rect(Mathf.Round(tempo.x - ew), ey, ew, h);
-                GUI.Box(b, name + (on ? (de ? ": an" : ": on") : (de ? ": aus" : ": off")), Hover(b) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+                if (!nurKampf || imKampf) GUI.Box(b, name + (on ? (de ? ": an" : ": on") : (de ? ": aus" : ": off")), Hover(b) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
                 ey = b.yMax + Mathf.Round(6f * ui);
                 return b;
             }

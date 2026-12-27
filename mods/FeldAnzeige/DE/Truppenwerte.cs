@@ -28,11 +28,39 @@ internal static class Truppenwerte
     /// <summary>Das Spiel hat den Balken neu beschriftet.</summary>
     public static void Balken(GameplayUI_BattleBar balken) => _balken = balken;
 
+    public static void Umschalten()
+    {
+        var an = Plugin.Settings.BattleInfo;
+        an.Value = !an.Value;
+        _wiederAb = 0f;
+        if (!an.Value)
+        {
+            Zeigen(_zeileGegner, false);
+            Zeigen(_zeileEigene, false);
+        }
+        if (_balken != null) Truppenzahl.Schreiben(_balken);
+        Plugin.Logger.LogInfo("Kampf-Info: " + (an.Value ? "an" : "aus"));
+    }
+
+    private static void Zeigen(TMP_Text zeile, bool an)
+    {
+        if (zeile != null && zeile.gameObject.activeSelf != an) zeile.gameObject.SetActive(an);
+    }
+
     /// <summary>Einmal pro Bild. Hängt nicht an der Spielgeschwindigkeit, gilt also auch in der Pause.</summary>
     public static void Tick()
     {
         try
         {
+            if (!Plugin.Settings.BattleInfo.Value)
+            {
+                // Ausgeschaltet wird nichts gezählt. Das Ausblenden greift auch, wenn die Konfiguration neu geladen wurde.
+                if (Time.unscaledTime < _wiederAb) return;
+                _wiederAb = Time.unscaledTime + 1f;
+                Zeigen(_zeileGegner, false);
+                Zeigen(_zeileEigene, false);
+                return;
+            }
             if (Time.unscaledTime < _wiederAb) return;
             _wiederAb = Time.unscaledTime + Pause;
             if (_balken == null || !_balken.gameObject.activeInHierarchy) return;
@@ -82,6 +110,7 @@ internal static class Truppenwerte
     private static void Schreiben(ref TMP_Text zeile, TMP_Text vorlage, UnityEngine.UI.Slider balken, string text)
     {
         if (zeile == null) zeile = Anlegen(vorlage, balken);
+        Zeigen(zeile, true);
         if (zeile != null && zeile.text != text) zeile.text = text;
     }
 
