@@ -72,7 +72,7 @@ internal static class EigeneArmee
         // Dieselben Grenzen gelten im Kampf für jede eigene Einheit (siehe Heereswerte).
         double grenzeLeben = regeln.HPCap, grenzeSchaden = regeln.StrengthCap;
         double leben = 0, schaden = 0, lebenSumme = 0, schadenSumme = 0;
-        long anzahl = 0;
+        long anzahl = 0, alle = 0;
         var kampf = new Heeresstand(); // nur die Werte für die Kampfstärke
         var gegner = Gegnervorschau.Gegner;
         for (int i = 0; i < felder.Length; i++)
@@ -85,6 +85,7 @@ internal static class EigeneArmee
                 einheit.GetPlayData(false), gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0);
             if (stand.Lebend == 0) continue;
             anzahl += stand.Lebend;
+            alle += Math.Max(stand.Lebend, (long)feld.GetTroopCount()); // auch die, die nicht mehr aufs Schlachtfeld passen
             leben = Math.Max(leben, stand.Leben);
             schaden = Math.Max(schaden, stand.Schaden);
             lebenSumme += stand.LebenSumme;
@@ -113,7 +114,8 @@ internal static class EigeneArmee
         bool de = Spielsprache.Deutsch;
         var koenig = Core.Wave.PlayerKing?.Scriptable;
         Werte.Titel = koenig == null ? (de ? "Deine Armee" : "Your army") : (de ? "Deine Armee: " : "Your army: ") + koenig.name;
-        Werte.Anzahl = PercentMode.FormatNumber(anzahl);
+        Werte.Anzahl = PercentMode.FormatNumber(alle);
+        Werte.InSchlacht = (de ? "In Schlacht berechenbare Truppen: " : "Troops that count in battle: ") + PercentMode.FormatNumber(anzahl);
         Werte.Leben = Heereswerte.Hoechster(leben, grenzeLeben);
         Werte.Schaden = Heereswerte.Hoechster(schaden, grenzeSchaden);
         Werte.LebenSumme = Heereswerte.Zahl(lebenSumme);

@@ -26,6 +26,7 @@ internal static class Gegnervorschau
     internal sealed class Inhalt
     {
         public string Titel = "", Anzahl = "", Leben = "", Schaden = "", LebenSumme = "", SchadenSumme = "";
+        public string InSchlacht = ""; // eigene Zeile unter der Truppenzahl, leer = keine
         public string Verzauberungen = ""; // ganze Zeile
         public Zahlen Werte;
         public Vergleich Vergleich; // null = ohne Vergleich
@@ -254,7 +255,9 @@ internal static class Gegnervorschau
         string tuerme = (de ? "Türme und Burg: " : "Towers and castle: ") + (t.Tuerme > 0 ? PercentMode.FormatNumber(t.Tuerme) : de ? "keine" : "none");
         string kopfTreffer = de ? "Treffer/s" : "Hits/s", zusammen = de ? "Alle Türme" : "All towers";
         bool mitTuermen = t.Tuerme > 0;
-        float wTruppen = Breite(_text, truppen), wVerzaubert = Breite(_text, verzaubert), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
+        bool inSchlacht = t.InSchlacht.Length > 0;
+        float wTruppen = Breite(_text, inSchlacht ? t.InSchlacht : truppen), // daneben steht der Abstand zum Gegner
+             wVerzaubert = Breite(_text, verzaubert), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
         if (v != null)
         {
             s1 = Mathf.Max(s1, Breite(_text, gegenueber));
@@ -271,7 +274,7 @@ internal static class Gegnervorschau
         innen = Mathf.Max(innen, wStaerke, Breite(_text, tuerme));
         innen = Mathf.Max(innen, wVerzaubert + (v != null ? luecke + Breite(_text, v.Verzauberungen.Text) : 0f));
         float trenner = Mathf.Round(4f * ui); // Abstand zwischen Truppen und Türmen
-        float zeilen = (v != null ? 8f : 5f) + (v != null && mitTuermen ? 1f : 0f) + (mitTuermen ? 2f : 1f);
+        float zeilen = (v != null ? 8f : 5f) + (inSchlacht ? 1f : 0f) + (v != null && mitTuermen ? 1f : 0f) + (mitTuermen ? 2f : 1f);
         float w = innen + 2f * rand, h = kopf + zeilen * zeile + trenner + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
@@ -303,6 +306,11 @@ internal static class Gegnervorschau
             }
         }
         Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
+        if (inSchlacht)
+        {
+            y += zeile;
+            Schreiben(new Rect(x, y, innen, zeile), t.InSchlacht, _text);
+        }
         if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
         y += zeile;
         Schreiben(new Rect(x, y, innen, zeile), verzaubert, _text);
