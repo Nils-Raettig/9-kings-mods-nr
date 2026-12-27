@@ -236,7 +236,7 @@ Belegt = #F2B705
 # Default value: true
 SchaltflaecheAnzeigen = true
 
-## Abstand der Schaltfläche vom linken Rand, als Anteil der Bildschirmbreite (0 = ganz links, 1 = ganz rechts).
+## Abstand der Schaltfläche vom linken Rand, als Anteil der Bildschirmbreite (0 = ganz links, 1 = ganz rechts). Stehen dort Erlasse des Spiels, rücken die Knöpfe rechts daneben.
 # Setting type: Single
 # Default value: 0.012
 PositionX = 0.012

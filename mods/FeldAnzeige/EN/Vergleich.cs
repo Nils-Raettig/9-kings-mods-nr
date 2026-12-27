@@ -26,7 +26,7 @@ internal readonly struct Anteil
         if (!(gegner > 0)) return new Anteil("", 0); // kein Vergleich möglich
         double p = (eigener / gegner - 1) * 100;
         double betrag = Math.Abs(p);
-        if (betrag < 0.05) return new Anteil("±0 %", 0);
+        if (betrag < 0.05) return new Anteil("± 0 %", 0);
         string zahl;
         if (p < 0 && betrag > 99.5)
         {
@@ -35,6 +35,6 @@ internal readonly struct Anteil
             if (Spielsprache.Deutsch) zahl = zahl.Replace('.', ',');
         }
         else zahl = PercentMode.FormatNumber(betrag, betrag < 10);
-        return new Anteil((p > 0 ? "+" : "-") + zahl + " %", p > 0 ? 1 : -1);
+        return new Anteil((p > 0 ? "+ " : "- ") + zahl + " %", p > 0 ? 1 : -1);
     }
 }
