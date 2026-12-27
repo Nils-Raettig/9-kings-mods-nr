@@ -30,8 +30,8 @@ internal static class Gegnervorschau
         public string Verzauberungen = ""; // ganze Zeile
         public Zahlen Werte;
         public Vergleich Vergleich; // null = ohne Vergleich
-        public int Tuerme; // Türme und Burg, die selbst angreifen
-        public string TurmTreffer = "", TurmSchaden = "";
+        public bool MitTuermen; // Basis oder Türme greifen selbst an
+        public string Basis = "", Tuerme = ""; // ganze Zeilen, leer = keine
     }
 
     internal struct Zahlen
@@ -177,34 +177,68 @@ internal static class Gegnervorschau
 
     /// <summary>Aus OnGUI aufrufen, wenn Sichtbar gesetzt ist. Nimmt keine Mausklicks an.</summary>
     /// <param name="kartenRechts">Rechter Rand der Handkarten. Reichen sie bis unter die Tafeln, bleiben diese weiter oben.</param>
-    public static void Zeichnen(Font schrift, float kartenRechts)
+    /// <param name="obenFrei">Unterkante der Schalter oben rechts, darunter ist Platz für die Tafeln.</param>
+    public static void Zeichnen(Font schrift, float kartenRechts, float obenFrei)
     {
         if (Event.current.type != EventType.Repaint) return;
         if (_titel == null) StileAnlegen(schrift);
+        var lage = (Screen.width, Screen.height, _zeigeGegner, _zeigeEigene, S.EnemyPreviewX.Value, S.EnemyPreviewY.Value);
+        if (Time.unscaledTime >= _anordnenAb || lage != _lage)
+        {
+            _lage = lage;
+            _anordnenAb = Time.unscaledTime + 0.1f;
+            Anordnen(kartenRechts, obenFrei, out _unten, out _groesse);
+        }
+        float unten = _unten, groesse = _groesse;
 
         // Die eigene Armee steht über den Gegnern oder an deren Stelle.
-        float unten = Mathf.Clamp01(Unterkante(kartenRechts)) * Screen.height;
         _oben = unten;
-        _links = Screen.width;
-        if (_zeigeGegner) _oben = Tafel(_gegner, unten);
-        if (_zeigeEigene) _oben = Tafel(EigeneArmee.Werte, _zeigeGegner ? _oben - Mathf.Round(8f * Schrift.Aufloesung) : unten);
+        if (_zeigeGegner) _oben = Tafel(_gegner, unten, groesse, true).y;
+        if (_zeigeEigene) _oben = Tafel(EigeneArmee.Werte, _zeigeGegner ? _oben - Luecke(groesse) : unten, groesse, true).y;
     }
 
-    private static float _links; // linker Rand der Tafeln, bleibt bis zum nächsten Bild stehen
+    private static (int, int, bool, bool, float, float) _lage;
+    private static float _anordnenAb, _unten, _groesse = 1f;
 
-    /// <summary>
-    /// Unterer Rand der unteren Tafel (0 = oben, 1 = unten). Ganz unten verdecken die Tafeln am wenigsten vom Spielfeld.
-    /// Eine selbst eingestellte Höhe gilt immer.
-    /// </summary>
-    private static float Unterkante(float kartenRechts)
-    {
-        float hoehe = S.EnemyPreviewY.Value;
-        if (KoenigTauschSichtbar()) return Mathf.Min(hoehe, UeberTausch);
-        bool standard = Mathf.Abs(hoehe - FieldSettings.EnemyPreviewYDefault) < 0.0005f;
-        return !standard || KoenigSichtbar() || kartenRechts > _links ? hoehe : GanzUnten;
-    }
+    private static float Luecke(float groesse) => Mathf.Round(8f * Schrift.Aufloesung * groesse);
 
     private const float GanzUnten = 0.985f;
+
+    /// <summary>
+    /// Unterkante und Größe der Tafeln. Ganz unten verdecken sie am wenigsten vom Spielfeld, deshalb hat diese Lage Vorrang,
+    /// notfalls etwas kleiner. Eine selbst eingestellte Höhe gilt immer.
+    /// </summary>
+    private static void Anordnen(float kartenRechts, float obenFrei, out float unten, out float groesse)
+    {
+        float hoehe = S.EnemyPreviewY.Value;
+        bool standard = Mathf.Abs(hoehe - FieldSettings.EnemyPreviewYDefault) < 0.0005f, tausch = KoenigTauschSichtbar();
+        float schriftgroesse = 16f * Schrift.Aufloesung;
+        if (standard && !tausch && !KoenigSichtbar())
+        {
+            unten = Mathf.Round(GanzUnten * Screen.height);
+            foreach (float g in Spielfeld.Groessen)
+                if (Spielfeld.Lesbar(g, schriftgroesse) && Passt(unten, g, kartenRechts, obenFrei)) { groesse = g; return; }
+        }
+        unten = Mathf.Round(Mathf.Clamp01(tausch ? Mathf.Min(hoehe, UeberTausch) : hoehe) * Screen.height);
+        groesse = 1f;
+        foreach (float g in Spielfeld.Groessen)
+        {
+            if (!Spielfeld.Lesbar(g, schriftgroesse)) break;
+            groesse = g; // passt keine, bleibt die kleinste lesbare
+            if (Passt(unten, g, 0f, obenFrei)) break;
+        }
+    }
+
+    /// <summary>true = die Tafeln verdecken so weder Felder noch Handkarten oder Schalter.</summary>
+    private static bool Passt(float unten, float groesse, float kartenRechts, float obenFrei)
+    {
+        Rect eine = default, andere = default;
+        if (_zeigeGegner) eine = Tafel(_gegner, unten, groesse, false);
+        if (_zeigeEigene) andere = Tafel(EigeneArmee.Werte, _zeigeGegner ? eine.y - Luecke(groesse) : unten, groesse, false);
+        return (!_zeigeGegner || Frei(eine)) && (!_zeigeEigene || Frei(andere));
+
+        bool Frei(Rect r) => r.x >= kartenRechts && r.y >= obenFrei && Spielfeld.Frei(r);
+    }
 
     /// <summary>Das Spiel zeigt das Bild des Königs nur kurz zu Beginn und solange die Maus unten rechts steht.</summary>
     private static bool KoenigSichtbar()
@@ -230,58 +264,54 @@ internal static class Gegnervorschau
         catch { return false; }
     }
 
-    /// <summary>Eine Tafel zeichnen. Rückgabe: ihre Oberkante.</summary>
-    private static float Tafel(Inhalt t, float unten)
+    /// <summary>Eine Tafel messen oder zeichnen. Rückgabe: ihre Fläche.</summary>
+    private static Rect Tafel(Inhalt t, float unten, float groesse, bool zeichnen)
     {
-        float ui = Schrift.Aufloesung;
-        int groesse = Mathf.RoundToInt(16f * ui);
+        float ui = Schrift.Aufloesung * groesse;
         _titel.fontSize = Mathf.RoundToInt(20f * ui);
-        _text.fontSize = _wert.fontSize = groesse;
+        _text.fontSize = _wert.fontSize = Mathf.RoundToInt(16f * ui);
 
         bool de = Spielsprache.Deutsch;
         string kopfLeben = de ? "Leben" : "Health", kopfSchaden = de ? "Schaden" : "Damage";
         string stark = de ? "Stärkste Einheit" : "Strongest unit", alle = de ? "Alle Truppen" : "All troops";
-        string truppen = (de ? "Truppen: " : "Troops: ") + t.Anzahl;
-        string verzaubert = t.Verzauberungen;
-
-        float rand = Mathf.Round(10f * ui), luecke = Mathf.Round(16f * ui);
-        float zeile = Mathf.Round(21f * ui), kopf = Mathf.Round(26f * ui);
-        float s1 = Mathf.Max(Breite(_text, stark), Breite(_text, alle));
-        float s2 = Mathf.Max(Breite(_wert, kopfLeben), Mathf.Max(Breite(_wert, t.Leben), Breite(_wert, t.LebenSumme)));
-        float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Mathf.Max(Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme)));
-        var v = t.Vergleich;
-        string gegenueber = de ? "zum Gegner" : "vs. enemy";
         string staerke = de ? "Gesamtstärke zum Gegner (ca.)" : "Total strength vs. enemy (approx.)", nurTruppen = de ? "davon nur Truppen" : "troops only";
-        string tuerme = (de ? "Türme und Burg: " : "Towers and castle: ") + (t.Tuerme > 0 ? PercentMode.FormatNumber(t.Tuerme) : de ? "keine" : "none");
-        string kopfTreffer = de ? "Treffer/s" : "Hits/s", zusammen = de ? "Alle Türme" : "All towers";
-        bool mitTuermen = t.Tuerme > 0;
-        bool inSchlacht = t.InSchlacht.Length > 0;
-        float wTruppen = Breite(_text, inSchlacht ? t.InSchlacht : truppen), // daneben steht der Abstand zum Gegner
-             wVerzaubert = Breite(_text, verzaubert), wStaerke = v != null ? Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text) : 0f;
+        string truppen = (de ? "Truppen: " : "Troops: ") + t.Anzahl;
+        string basis = t.Basis.Length > 0 ? t.Basis : de ? "Basis und Türme: keine" : "Base and towers: none";
+        bool inSchlacht = t.InSchlacht.Length > 0, mitTuermen = t.MitTuermen;
+
+        float rand = Mathf.Round(10f * ui), luecke = Mathf.Round(16f * ui), klein = Mathf.Round(6f * ui);
+        float zeile = Mathf.Round(21f * ui), kopf = Mathf.Round(26f * ui), trenner = Mathf.Round(4f * ui);
+
+        // Der Abstand zum Gegner steht in Klammern hinter jedem Wert.
+        var v = t.Vergleich;
+        Anteil anzahl = default, verzaubert = default, leben = default, schaden = default, lebenSumme = default, schadenSumme = default;
         if (v != null)
         {
-            s1 = Mathf.Max(s1, Breite(_text, gegenueber));
-            s2 = Mathf.Max(s2, Breite(_wert, v.Leben.Text), Breite(_wert, v.LebenSumme.Text));
-            s3 = Mathf.Max(s3, Breite(_wert, v.Schaden.Text), Breite(_wert, v.SchadenSumme.Text));
+            anzahl = v.Anzahl.InKlammern;
+            verzaubert = v.Verzauberungen.InKlammern;
+            leben = v.Leben.InKlammern;
+            schaden = v.Schaden.InKlammern;
+            lebenSumme = v.LebenSumme.InKlammern;
+            schadenSumme = v.SchadenSumme.InKlammern;
         }
-        float innen = Mathf.Max(s1 + s2 + s3 + 2f * luecke, Breite(_titel, t.Titel), wTruppen + (v != null ? luecke + Breite(_text, v.Anzahl.Text) : 0f));
-        if (mitTuermen)
-        {
-            s2 = Mathf.Max(s2, Breite(_wert, kopfTreffer), Breite(_wert, t.TurmTreffer));
-            s3 = Mathf.Max(s3, Breite(_wert, t.TurmSchaden));
-            innen = Mathf.Max(innen, Mathf.Max(s1, Breite(_text, tuerme)) + s2 + s3 + 2f * luecke);
-        }
-        innen = Mathf.Max(innen, wStaerke, Breite(_text, tuerme));
-        innen = Mathf.Max(innen, wVerzaubert + (v != null ? luecke + Breite(_text, v.Verzauberungen.Text) : 0f));
-        float trenner = Mathf.Round(4f * ui); // Abstand zwischen Truppen und Türmen
-        float zeilen = (v != null ? 8f : 5f) + (inSchlacht ? 1f : 0f) + (v != null && mitTuermen ? 1f : 0f) + (mitTuermen ? 2f : 1f);
+
+        // Spalten: Beschriftung, Leben, Abstand, Schaden, Abstand
+        float s1 = Mathf.Max(Breite(_text, stark), Breite(_text, alle));
+        float s2 = Mathf.Max(Breite(_wert, kopfLeben), Breite(_wert, t.Leben), Breite(_wert, t.LebenSumme));
+        float s3 = Mathf.Max(Breite(_wert, kopfSchaden), Breite(_wert, t.Schaden), Breite(_wert, t.SchadenSumme));
+        float a2 = Mathf.Max(Dahinter(leben), Dahinter(lebenSumme)), a3 = Mathf.Max(Dahinter(schaden), Dahinter(schadenSumme));
+        float innen = Mathf.Max(s1 + luecke + s2 + a2 + luecke + s3 + a3, Breite(_titel, t.Titel), Breite(_text, basis), Breite(_text, t.Tuerme));
+        innen = Mathf.Max(innen, Breite(_text, truppen) + (inSchlacht ? 0f : Dahinter(anzahl)), Breite(_text, t.InSchlacht) + Dahinter(anzahl), Breite(_text, t.Verzauberungen) + Dahinter(verzaubert));
+        if (v != null) innen = Mathf.Max(innen, Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text));
+
+        int zeilen = 6 + (inSchlacht ? 1 : 0) + (v != null ? 1 : 0) + (v != null && mitTuermen ? 1 : 0) + (t.Tuerme.Length > 0 ? 1 : 0);
         float w = innen + 2f * rand, h = kopf + zeilen * zeile + trenner + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
         float y = Mathf.Clamp(Mathf.Round(unten - h), 0f, Mathf.Max(0f, Screen.height - h));
         var tafel = new Rect(x, y, w, h);
-        _links = Mathf.Min(_links, x);
+        if (!zeichnen) return tafel;
 
         // Unter der Maus fast durchsichtig, damit man die Einheiten dahinter sieht.
         var maus = Input.mousePosition;
@@ -295,59 +325,52 @@ internal static class Gegnervorschau
         y += kopf;
         if (v != null)
         {
-            Schreiben(new Rect(x, y, innen, zeile), staerke, _text);
             Farbig(new Rect(x, y, innen, zeile), v.Staerke, _wert);
-            y += zeile;
+            Text(staerke, default);
             if (mitTuermen)
             {
-                Farbig(new Rect(x, y, innen, zeile), new Anteil(nurTruppen), _text);
                 Farbig(new Rect(x, y, innen, zeile), v.StaerkeTruppen, _wert);
+                Farbig(new Rect(x, y, innen, zeile), new Anteil(nurTruppen), _text);
                 y += zeile;
             }
         }
-        Schreiben(new Rect(x, y, innen, zeile), truppen, _text);
-        if (inSchlacht)
-        {
-            y += zeile;
-            Schreiben(new Rect(x, y, innen, zeile), t.InSchlacht, _text);
-        }
-        if (v != null) Farbig(new Rect(x + wTruppen + luecke, y, innen - wTruppen - luecke, zeile), v.Anzahl, _text);
-        y += zeile;
-        Schreiben(new Rect(x, y, innen, zeile), verzaubert, _text);
-        if (v != null) Farbig(new Rect(x + wVerzaubert + luecke, y, innen - wVerzaubert - luecke, zeile), v.Verzauberungen, _text);
-        float x3 = x + innen - s3, x2 = x3 - luecke - s2;
-        Zeile("", kopfLeben, kopfSchaden);
-        Zeile(stark, t.Leben, t.Schaden);
-        if (v != null) Vergleichen(v.Leben, v.Schaden);
-        Zeile(alle, t.LebenSumme, t.SchadenSumme);
-        if (v != null) Vergleichen(v.LebenSumme, v.SchadenSumme);
+        Text(truppen, inSchlacht ? default : anzahl);
+        if (inSchlacht) Text(t.InSchlacht, anzahl);
+        Text(t.Verzauberungen, verzaubert);
+        float x2 = x + s1 + luecke, x3 = x + innen - a3 - s3;
+        Spalten("", kopfLeben, default, kopfSchaden, default);
+        Spalten(stark, t.Leben, leben, t.Schaden, schaden);
+        Spalten(alle, t.LebenSumme, lebenSumme, t.SchadenSumme, schadenSumme);
         y += trenner;
-        Zeile(tuerme, mitTuermen ? kopfTreffer : "", mitTuermen ? kopfSchaden : "");
-        if (mitTuermen) Zeile(zusammen, t.TurmTreffer, t.TurmSchaden);
+        Text(basis, default);
+        if (t.Tuerme.Length > 0) Text(t.Tuerme, default);
         GUI.color = farbe;
-        return tafel.y;
+        return tafel;
 
-        // Zweite Zeile unter den eigenen Werten: Abstand zum Gegner in Prozent
-        void Vergleichen(Anteil leben, Anteil schaden)
+        float Dahinter(Anteil a) => string.IsNullOrEmpty(a.Text) ? 0f : klein + Breite(_text, a.Text);
+
+        void Text(string text, Anteil abstand)
         {
+            Schreiben(new Rect(x, y, innen, zeile), text, _text);
+            float b = Breite(_text, text) + klein;
+            Farbig(new Rect(x + b, y, innen - b, zeile), abstand, _text);
             y += zeile;
-            Farbig(new Rect(x, y, s1, zeile), new Anteil(gegenueber), _text);
-            Farbig(new Rect(x2, y, s2, zeile), leben, _wert);
-            Farbig(new Rect(x3, y, s3, zeile), schaden, _wert);
         }
 
-        void Zeile(string name, string leben, string schaden)
+        void Spalten(string name, string wert2, Anteil abstand2, string wert3, Anteil abstand3)
         {
+            if (name.Length > 0) Schreiben(new Rect(x, y, s1, zeile), name, _text);
+            Schreiben(new Rect(x2, y, s2, zeile), wert2, _wert);
+            Farbig(new Rect(x2 + s2 + klein, y, a2, zeile), abstand2, _text);
+            Schreiben(new Rect(x3, y, s3, zeile), wert3, _wert);
+            Farbig(new Rect(x3 + s3 + klein, y, a3, zeile), abstand3, _text);
             y += zeile;
-            if (name.Length > 0) Schreiben(new Rect(x, y, innen, zeile), name, _text);
-            Schreiben(new Rect(x2, y, s2, zeile), leben, _wert);
-            Schreiben(new Rect(x3, y, s3, zeile), schaden, _wert);
         }
     }
 
     private static void Farbig(Rect r, Anteil a, GUIStyle stil)
     {
-        if (a.Text.Length == 0) return;
+        if (string.IsNullOrEmpty(a.Text)) return;
         var vorher = stil.normal.textColor;
         if (ColorUtility.TryParseHtmlString(a.Farbe, out var farbe)) stil.normal.textColor = farbe;
         Schreiben(r, a.Text, stil);

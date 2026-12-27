@@ -55,7 +55,7 @@ EigeneArmeeVorKampfAnzeigen = true
 # Default value: true
 SiegInfoAnzeigen = true
 
-## true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit geschätzter Gesamtstärke (Truppen, Türme und Burg) und Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf "Live Kampf-Info", auch im Kampf.
+## true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit geschätzter Gesamtstärke (Truppen, Türme und Basis) und Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf "Live Kampf-Info", auch im Kampf.
 # Setting type: Boolean
 # Default value: true
 KampfInfoAnzeigen = true

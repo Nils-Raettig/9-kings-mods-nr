@@ -90,7 +90,7 @@ internal static class Truppenwerte
             {
                 double mauer = tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, _trefferGegner) : 0;
                 staerke = Kampfstaerke.Vergleich(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar);
-                if (tuerme.Anzahl > 0) nurTruppen = Kampfstaerke.Vergleich(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme);
+                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Vergleich(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme);
             }
             _trefferGegner = gegner.SchadenJeTreffer;
             _trefferEigene = angriffe > 0 ? (eigene.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
@@ -102,7 +102,8 @@ internal static class Truppenwerte
             bool de = Spielsprache.Deutsch;
             string leben = de ? "Leben" : "Health", schaden = de ? "Schaden" : "Damage", verzauberungen = de ? "Verzauberungen je Einheit" : "Enchantments per unit";
             double eigeneVerzauberungen = eigene.VerzauberungenJeEinheit;
-            var mehrVerzauberungen = Anteil.Von(eigeneVerzauberungen, gegner.VerzauberungenJeEinheit);
+            var mehrVerzauberungen = Anteil.Von(eigeneVerzauberungen, gegner.VerzauberungenJeEinheit).InKlammern;
+            bool mitTuermen = tuerme.Treffer > 0;
             Schreiben(ref _zeileGegner, _balken.m_EnemySliderKingName, _balken.m_EnemySlider,
                 Gegner(leben, gegner.Leben, grenzeLeben, gegner.LebenSumme, de) + "\n"
                 + Gegner(schaden, gegner.Schaden, grenzeSchaden, gegner.SchadenSumme, de) + "\n"
@@ -110,10 +111,9 @@ internal static class Truppenwerte
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
                 "<size=120%>" + (de ? "Gesamtstärke zum Gegner: " : "Total strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "</size>"
                 + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "\n"
-                + (tuerme.Anzahl > 0 ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme) + "\n"
-                + (tuerme.Anzahl == 0 ? "" : (de ? "Türme und Burg: " : "Towers and castle: ") + Heereswerte.Zahl(tuerme.Treffer) + (de ? " Treffer/s | " : " hits/s | ")
-                    + schaden + ": " + Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden) + " | ")
-                + verzauberungen + ": " + Heereswerte.Zahl(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : "  " + Farbig(mehrVerzauberungen)));
+                + (mitTuermen ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme)
+                + " | " + verzauberungen + ": " + Heereswerte.Zahl(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : " " + Farbig(mehrVerzauberungen))
+                + (mitTuermen ? "\n" + tuerme.BasisText(grenzeSchaden) + " | " + tuerme.TurmText(grenzeSchaden) : ""));
         }
         catch (Exception e)
         {
@@ -130,8 +130,8 @@ internal static class Truppenwerte
     private static string Eigene(string titel, double summe, double gegner)
     {
         string text = $"{titel}: {Heereswerte.Zahl(summe)}";
-        var a = Anteil.Von(summe, gegner);
-        return a.Text.Length == 0 ? text : text + "  " + Farbig(a);
+        var a = Anteil.Von(summe, gegner).InKlammern;
+        return a.Text.Length == 0 ? text : text + " " + Farbig(a);
     }
 
     private static string Farbig(Anteil a)

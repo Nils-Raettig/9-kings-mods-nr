@@ -6,16 +6,37 @@ using Il2CppInterop.Runtime;
 
 namespace NineKingsFeldAnzeige;
 
-/// <summary>Eigene Türme und Burg zusammen.</summary>
+/// <summary>Eigene Basis (Burg, Zitadelle usw.) und Türme.</summary>
 internal struct Turmstand
 {
+    /// <summary>Felder mit Türmen, ohne die Basis.</summary>
     public int Anzahl;
-    /// <summary>Treffer pro Sekunde aller Türme und dieselben jeweils mal ihrem Schaden (mit kritischen Treffern).</summary>
+    /// <summary>Treffer pro Sekunde von Basis und Türmen zusammen und dieselben jeweils mal ihrem Schaden (mit kritischen Treffern).</summary>
     public double Treffer, TrefferSchaden;
+    /// <summary>Treffer pro Sekunde getrennt. 0 = greift nicht an.</summary>
+    public double BasisTreffer, TurmTreffer;
     /// <summary>Höchster Schaden eines Treffers ohne kritische Treffer.</summary>
-    public double Schaden;
+    public double BasisSchaden, TurmSchaden;
     /// <summary>Leben der Mauer, die der Mauerbauer im Kampf aufstellt.</summary>
     public double Mauer;
+
+    /// <summary>„Basis: 5,2 Treffer/s, Schaden 1 Mrd (MAX)“</summary>
+    public readonly string BasisText(double grenze)
+    {
+        bool de = Spielsprache.Deutsch;
+        return (de ? "Basis: " : "Base: ") + (BasisTreffer > 0 ? Werte(BasisTreffer, BasisSchaden, grenze) : de ? "greift nicht selbst an" : "does not attack by itself");
+    }
+
+    /// <summary>„Türme (3): 31 Treffer/s, Schaden 1 Mrd (MAX)“</summary>
+    public readonly string TurmText(double grenze)
+    {
+        bool de = Spielsprache.Deutsch;
+        return Anzahl == 0 ? (de ? "Türme: keine" : "Towers: none")
+            : (de ? "Türme (" : "Towers (") + PercentMode.FormatNumber(Anzahl) + "): " + Werte(TurmTreffer, TurmSchaden, grenze);
+    }
+
+    private static string Werte(double treffer, double schaden, double grenze)
+        => Heereswerte.Zahl(treffer) + (Spielsprache.Deutsch ? " Treffer/s, Schaden " : " hits/s, damage ") + Heereswerte.Hoechster(schaden, grenze);
 }
 
 /// <summary>
@@ -45,7 +66,7 @@ internal static class Tuerme
             if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced || feld.IsTroop) continue;
             var gebaeude = feld.InPlot;
             if (gebaeude == null) continue;
-            bool greiftAn = false;
+            bool greiftAn = false, basis = feld.IsCastle;
             for (int n = 0; n < gebaeude.Count; n++)
             {
                 var g = gebaeude[n];
@@ -84,9 +105,18 @@ internal static class Tuerme
                 greiftAn = true;
                 stand.Treffer += treffer;
                 stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier, grenzeSchaden, gegnerLeben);
-                stand.Schaden = Math.Max(stand.Schaden, schaden);
+                if (basis)
+                {
+                    stand.BasisTreffer += treffer;
+                    stand.BasisSchaden = Math.Max(stand.BasisSchaden, schaden);
+                }
+                else
+                {
+                    stand.TurmTreffer += treffer;
+                    stand.TurmSchaden = Math.Max(stand.TurmSchaden, schaden);
+                }
             }
-            if (greiftAn) stand.Anzahl++; // je Feld, auch wenn darauf mehrere stehen (Flammenturm)
+            if (greiftAn && !basis) stand.Anzahl++; // je Feld, auch wenn darauf mehrere stehen (Flammenturm)
         }
         if (imKampf)
         {

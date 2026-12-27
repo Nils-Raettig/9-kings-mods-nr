@@ -10,7 +10,7 @@ namespace NineKingsFeldAnzeige;
 /// Eine Seite braucht so lange, wie die andere Treffer aushält, geteilt durch die eigenen Angriffe pro Sekunde. Das
 /// Verhältnis beider Zeiten wächst mit dem Quadrat der Größe (doppelt so viele Einheiten schlagen doppelt so oft zu und
 /// halten doppelt so viel aus), deshalb die Wurzel: Doppelt so viele gleiche Einheiten ergeben + 100 %.
-/// Türme und Burg (siehe Tuerme) kommen zu den eigenen Angriffen hinzu, die Mauer zu dem, was die eigene Seite aushält.
+/// Türme und Basis (siehe Tuerme) kommen zu den eigenen Angriffen hinzu, die Mauer zu dem, was die eigene Seite aushält.
 /// Nicht enthalten: Reichweite, mehrere Ziele bei Flächenschaden und Zauber wie Blitz oder Gift.
 /// </summary>
 internal static class Kampfstaerke

@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.61.0";
+    public const string Version = "3.62.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -158,7 +158,7 @@ internal class FieldSettings
         VictoryInfo = config.Bind("2 - Display", "SiegInfoAnzeigen", true,
             "true = between battles, a note at the top right tells you once you can hardly lose one anymore with your current plots (single player only). Can be toggled in the game with the \"Victory info\" button.");
         BattleInfo = config.Bind("2 - Display", "KampfInfoAnzeigen", true,
-            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated total strength (troops, towers and castle) and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
+            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated total strength (troops, towers and base) and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
         ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
             "true = the displays are visible during card selection when you look at your own plots via the eye icon.");
         MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
@@ -1447,7 +1447,7 @@ internal class BadgeLogic
     public void OnGUI()
     {
         if (_broken || Event.current == null || Verlassen.Laeuft) return;
-        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f); } // unabhängig von F10
+        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f, S.ShowButton.Value && _btnBattle.height > 0f ? _btnBattle.yMax : TempoSchalter.UntenRechts().y); } // unabhängig von F10
         if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
         DrawMain();
         DrawBattleButtonHint(); // zuletzt, damit nichts darüber liegt
@@ -1961,6 +1961,25 @@ internal class BadgeLogic
         SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnBattle.yMax : tempo.y) + gap));
     }
 
+    private float _leftSize = 1f; // Größe der Schalter links, kleiner als 1 nur, wenn sie sonst Felder verdecken
+
+    /// <summary>Größte lesbare Größe suchen, bei der die Schalter links kein Feld verdecken. Sie gilt ab dem nächsten Bild.</summary>
+    private void FitLeftButtons()
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        float drawn = _leftSize, size = 1f;
+        foreach (float g in Spielfeld.Groessen)
+        {
+            if (!Spielfeld.Lesbar(g, 16f * 0.85f * Schrift.Aufloesung)) break;
+            size = g;
+            if (Free(_btnLabels) && Free(_btnToggle) && Free(_btnIso) && Free(_btnInfo) && Free(_btnStarPlus) && Free(_btnTextPlus) && Free(_btnRight) && Free(_btnPercent) && Free(_btnColors) && Free(_btnMarks) && Free(_btnRed)) break;
+
+            // Die Spalte wächst und schrumpft von der linken oberen Ecke aus.
+            bool Free(Rect r) => r.width <= 0f || Spielfeld.Frei(new Rect(_btnLabels.x + (r.x - _btnLabels.x) * g / drawn, _btnLabels.y + (r.y - _btnLabels.y) * g / drawn, r.width * g / drawn, r.height * g / drawn));
+        }
+        _leftSize = size;
+    }
+
     private void DrawToggleButton()
     {
         bool inRun;
@@ -1969,7 +1988,7 @@ internal class BadgeLogic
 
         EnsureResources();
         // Bedienfeld: gemeinsame Auflösungsregel aller Mods, etwas kleiner, weil es neben den Erlassen des Spiels steht
-        float ui = Schrift.Aufloesung * 0.85f;
+        float ui = Schrift.Aufloesung * 0.85f * _leftSize;
         if (_buttonStyle == null)
         {
             _btnBg = PanelTexture.Create(new Color32(18, 46, 48, 235), new Color32(70, 150, 140, 255), new Color32(8, 22, 24, 255));
@@ -2087,6 +2106,7 @@ internal class BadgeLogic
             DrawButtonIcon(_btnIso, _diamond, S.Isometric.Value, pad, icon, icon * 0.6f);
             GUI.color = Color.white;
         }
+        FitLeftButtons();
         DrawTopRightButtons();
     }
 

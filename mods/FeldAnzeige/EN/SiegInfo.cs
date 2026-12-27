@@ -124,20 +124,28 @@ internal static class SiegInfo
             _titel = Gegnervorschau.Stil(schrift, new Color(0.95f, 0.76f, 0.19f), TextAnchor.UpperLeft);
             _titel.wordWrap = true;
         }
-        float ui = Schrift.Aufloesung;
-        _titel.fontSize = Mathf.RoundToInt(16f * ui);
-        _text.fontSize = Mathf.RoundToInt(14f * ui);
-
         bool de = Spielsprache.Deutsch;
         string titel = de ? "Kämpfe praktisch nicht mehr verlierbar" : "You can hardly lose a battle anymore";
         string text = de ? "Gilt für deine aktuellen Felder, ist aber keine Garantie." : "Based on your current plots, but not a guarantee.";
         if (_endgueltig)
             text += de ? "\nAchtung: Eine Niederlage in diesem Jahr beendet den Durchgang sofort." : "\nWarning: a defeat this year ends the run immediately.";
 
-        // Schmal genug, um rechts neben der Ecke des Spielfelds Platz zu haben
-        float rand = Mathf.Round(8f * ui), innen = Mathf.Round(210f * ui);
-        float hTitel = Mathf.Ceil(_titel.CalcHeight(new GUIContent(titel), innen)), hText = Mathf.Ceil(_text.CalcHeight(new GUIContent(text), innen));
-        float w = innen + 2f * rand, abstand = Mathf.Round(4f * ui);
+        // Schmal genug, um rechts neben der Ecke des Spielfelds Platz zu haben, auf schmalen Bildschirmen auch kleiner
+        float rand = 0f, innen = 0f, hTitel = 0f, hText = 0f, w = 0f, abstand = 0f;
+        foreach (float g in Spielfeld.Groessen)
+        {
+            if (!Spielfeld.Lesbar(g, 14f * Schrift.Aufloesung)) break;
+            float ui = Schrift.Aufloesung * g;
+            _titel.fontSize = Mathf.RoundToInt(16f * ui);
+            _text.fontSize = Mathf.RoundToInt(14f * ui);
+            rand = Mathf.Round(8f * ui);
+            innen = Mathf.Round(210f * ui);
+            hTitel = Mathf.Ceil(_titel.CalcHeight(new GUIContent(titel), innen));
+            hText = Mathf.Ceil(_text.CalcHeight(new GUIContent(text), innen));
+            w = innen + 2f * rand;
+            abstand = Mathf.Round(4f * ui);
+            if (Spielfeld.Frei(new Rect(obenRechts.x - w, obenRechts.y, w, hTitel + abstand + hText + 2f * rand))) break;
+        }
         if (obenRechts.y + hTitel + abstand + hText + 2f * rand > Gegnervorschau.Oben) return; // die Tafeln sind gerade nach oben ausgewichen
         var tafel = new Rect(Mathf.Max(0f, Mathf.Round(obenRechts.x - w)), Mathf.Round(obenRechts.y), w, hTitel + abstand + hText + 2f * rand);
 

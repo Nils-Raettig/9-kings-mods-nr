@@ -27,6 +27,9 @@ internal readonly struct Anteil
         Stufe = stufe;
     }
 
+    /// <summary>„(+ 25 %)“, ohne Abstand leer.</summary>
+    public Anteil InKlammern => new(string.IsNullOrEmpty(Text) ? "" : "(" + Text + ")", Stufe);
+
     /// <summary>Farbe für Text im Spiel und auf den Tafeln.</summary>
     public string Farbe => Stufe switch
     {

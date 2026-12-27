@@ -107,9 +107,9 @@ internal static class EigeneArmee
         double jeEinheit = kampf.Verzauberungen / anzahl;
         Werte.Verzauberungen = (Spielsprache.Deutsch ? "Verzauberungen: " : "Enchantments: ") + PercentMode.FormatNumber(AufFeldern(felder))
             + (Spielsprache.Deutsch ? ", je Einheit " + Heereswerte.Zahl(jeEinheit) : " (" + Heereswerte.Zahl(jeEinheit) + " per unit)");
-        Werte.Tuerme = tuerme.Anzahl;
-        Werte.TurmTreffer = Heereswerte.Zahl(tuerme.Treffer);
-        Werte.TurmSchaden = Heereswerte.Hoechster(tuerme.Schaden, grenzeSchaden);
+        Werte.MitTuermen = tuerme.Treffer > 0;
+        Werte.Basis = tuerme.BasisText(grenzeSchaden);
+        Werte.Tuerme = tuerme.TurmText(grenzeSchaden);
 
         bool de = Spielsprache.Deutsch;
         var koenig = Core.Wave.PlayerKing?.Scriptable;
