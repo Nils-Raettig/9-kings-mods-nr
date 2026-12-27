@@ -26,6 +26,7 @@ internal static class Truppenwerte
     // Aus der vorigen Zählung, 0 = noch keine: Schaden je Treffer und Leben je Ziel beider Seiten
     private static double _trefferGegner, _trefferEigene, _trefferTruppen, _lebenGegner, _lebenEigene;
     private static long _zieleGegner, _zieleEigene;
+    private static Anteil? _staerke, _nurTruppen; // letzter Vergleich in diesem Kampf
     private static bool _fehlerGemeldet;
 
     /// <summary>Das Spiel hat den Balken neu beschriftet.</summary>
@@ -81,6 +82,7 @@ internal static class Truppenwerte
             {
                 _trefferGegner = _trefferEigene = _trefferTruppen = _lebenGegner = _lebenEigene = 0;
                 _zieleGegner = _zieleEigene = 0;
+                _staerke = _nurTruppen = null;
                 return;
             }
             var regeln = Core.Wave.Options;
@@ -91,9 +93,9 @@ internal static class Truppenwerte
             double grenzeSchaden = regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
             _uhr.Restart();
             var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene, _trefferTruppen, _lebenEigene, _zieleEigene,
-                Erlasse.Kritisch(Mehrspieler), 1);
+                Erlasse.Kritisch(Mehrspieler), 1, true);
             var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner, _trefferGegner, _lebenGegner, _zieleGegner,
-                Erlasse.Kritisch(), Erlasse.Balliste, Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero);
+                Erlasse.Kritisch(), Erlasse.Balliste, false, Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero);
             var tuerme = Tuerme.Zaehlen(true, grenzeLeben, grenzeSchaden, gegner.LebenJeZiel, gegner.Ziele);
             _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
             if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
@@ -101,11 +103,28 @@ internal static class Truppenwerte
             // Die Haltbarkeit hängt vom Schaden der anderen Seite ab. Der steht erst nach der ersten Zählung fest.
             double angriffe = eigene.Angriffe + tuerme.Treffer;
             Anteil staerke = default, nurTruppen = default;
-            if (_trefferGegner > 0 && _trefferEigene > 0)
+            bool mitWeg = Plugin.Settings.CountReach.Value;
+            if (mitWeg && (Core.Wave.Data?.CombatOn != true || eigene.Verlauf.Leer || gegner.Verlauf.Leer))
+            {
+                // Aufmarsch oder ein Augenblick ohne Ziele: Wie lange die Wege sind, steht noch nicht fest. So lange gilt der letzte Stand.
+                staerke = _staerke ?? EigeneArmee.Werte.Vergleich?.Staerke ?? default;
+                nurTruppen = tuerme.Treffer > 0 ? _nurTruppen ?? EigeneArmee.Werte.Vergleich?.StaerkeTruppen ?? default : default;
+            }
+            else if (_trefferGegner > 0 && _trefferEigene > 0)
             {
                 double mauer = tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, _trefferGegner) : 0;
-                staerke = Kampfstaerke.Vergleich(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar);
-                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Vergleich(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme);
+                var alle = eigene.Verlauf;
+                if (mitWeg && tuerme.Treffer > 0)
+                {
+                    alle = new Kampfverlauf().Dazu(eigene.Verlauf);
+                    foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens);
+                }
+                double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf);
+                staerke = Kampfstaerke.Abstand(verhaeltnis);
+                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Abstand(Kampfstaerke.Verhaeltnis(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme, eigene.Verlauf, gegner.Verlauf));
+                _staerke = staerke;
+                _nurTruppen = nurTruppen;
+                Kampfprotokoll.Kampfstand(verhaeltnis);
             }
             _trefferGegner = gegner.SchadenJeTreffer;
             _trefferEigene = angriffe > 0 ? (eigene.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;

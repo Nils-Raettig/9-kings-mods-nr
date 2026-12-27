@@ -26,6 +26,12 @@ internal static class EigeneArmee
     /// <summary>Einheiten bzw. Gruppen der eigenen Armee. Mehr Ziele auf einmal können Gegner nicht treffen.</summary>
     public static long Ziele { get; private set; }
 
+    /// <summary>Zahlen hinter dem letzten Vergleich, für das Kampfprotokoll. null = noch kein Gegner gezählt.</summary>
+    public static Vorschauwerte Letzte { get; private set; }
+
+    /// <summary>Der Kampf hat begonnen, die Zahlen gelten für den nächsten nicht mehr.</summary>
+    public static void Vergessen() => Letzte = null;
+
     public static void Umschalten()
     {
         S.OwnPreview.Value = !S.OwnPreview.Value;
@@ -78,14 +84,16 @@ internal static class EigeneArmee
         long anzahl = 0, alle = 0;
         var kampf = new Heeresstand(); // nur die Werte für die Kampfstärke
         var gegner = Gegnervorschau.Gegner;
+        var trupps = new System.Collections.Generic.List<Trupp>();
         for (int i = 0; i < felder.Length; i++)
         {
             var feld = felder[i];
             if (feld == null || feld.MultiplayerEnemyArea || !feld.Unlocked || !feld.HasPlaced || !feld.IsTroop) continue;
             var einheit = feld.GetFirstAlive();
             if (einheit == null) continue;
+            var daten = einheit.GetPlayData(false);
             var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden,
-                einheit.GetPlayData(false), gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0, einheit.TryCast<Core.Entities.Troop>(), (long)(gegner?.Anzahl ?? 0));
+                daten, gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0, einheit.TryCast<Core.Entities.Troop>(), (long)(gegner?.Anzahl ?? 0));
             if (stand.Lebend == 0) continue;
             anzahl += stand.Lebend;
             alle += Math.Max(stand.Lebend, (long)feld.GetTroopCount()); // auch die, die nicht mehr aufs Schlachtfeld passen
@@ -99,6 +107,13 @@ internal static class EigeneArmee
             kampf.Haltbar += stand.Haltbar;
             kampf.Ziele += stand.Ziele;
             kampf.Verzauberungen += stand.Verzauberungen;
+            if (daten == null) continue;
+            var ort = feld.transform.position; // die eigenen Truppen beginnen den Kampf auf ihrem Feld
+            trupps.Add(new Trupp
+            {
+                Reichweite = einheit.GetStopWalkDistance(), Tempo = daten.walkSpeed, Ziele = stand.Ziele, SummeX = (double)ort.x * stand.Ziele, SummeY = (double)ort.y * stand.Ziele,
+                Angriffe = stand.Angriffe, MitAdrenalin = stand.Angriffe * daten.adrenalinePower, Hoechstens = stand.Angriffe * Kampfzaehler.TempoReserve(daten),
+            });
         }
         if (anzahl == 0) return false;
         kampf.LebenSumme = lebenSumme;
@@ -129,6 +144,23 @@ internal static class EigeneArmee
         Werte.Schaden = Heereswerte.Hoechster(schaden, grenzeSchaden);
         Werte.LebenSumme = Heereswerte.Zahl(lebenSumme);
         Werte.SchadenSumme = Heereswerte.Zahl(schadenSumme);
+        Letzte = null;
+        double gesamtstaerke = 0, truppenstaerke = 0;
+        if (gegner is { } x)
+        {
+            var alleAngreifer = new System.Collections.Generic.List<Trupp>(trupps);
+            alleAngreifer.AddRange(tuerme.Trupps);
+            Kampfverlauf eigene = Kampfverlauf.Planen(alleAngreifer, x.Trupps), sie = Kampfverlauf.Planen(x.Trupps, trupps).Mal(x.AngriffeAnteil);
+            double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
+            gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie);
+            truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), Kampfverlauf.Planen(trupps, x.Trupps), sie);
+            Letzte = new Vorschauwerte
+            {
+                Staerke = gesamtstaerke, StaerkeTruppen = truppenstaerke, OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),
+                Eigene = new Vorschauwerte.Seite { Anzahl = anzahl, Leben = lebenSumme, Schaden = schadenSumme, Angriffe = angriffe, JeTreffer = schadenJeTreffer, Haltbar = haltbar, Beginn = eigene.Beginn, Verzauberungen = jeEinheit },
+                Gegner = new Vorschauwerte.Seite { Anzahl = x.Anzahl, Leben = x.LebenSumme, Schaden = x.SchadenSumme, Angriffe = x.Angriffe, JeTreffer = x.SchadenJeTreffer, Haltbar = gegnerHaltbar, Beginn = sie.Beginn, Verzauberungen = x.Verzauberungen },
+            };
+        }
         Werte.Vergleich = gegner is { } g
             ? new Vergleich
             {
@@ -138,8 +170,8 @@ internal static class EigeneArmee
                 Schaden = Anteil.Von(schaden, g.Schaden),
                 LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme),
                 SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme),
-                Staerke = Kampfstaerke.Vergleich(angriffe, haltbar, g.Angriffe, g.Haltbar(schadenJeTreffer * schwachMitTuermen)),
-                StaerkeTruppen = Kampfstaerke.Vergleich(kampf.Angriffe, kampf.Haltbar, g.Angriffe, g.Haltbar(kampf.SchadenJeTreffer * schwachTruppen)),
+                Staerke = Kampfstaerke.Abstand(gesamtstaerke),
+                StaerkeTruppen = Kampfstaerke.Abstand(truppenstaerke),
             }
             : null;
         return true;

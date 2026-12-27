@@ -12,7 +12,8 @@ namespace NineKingsFeldAnzeige;
 /// halten doppelt so viel aus), deshalb die Wurzel: Doppelt so viele gleiche Einheiten ergeben + 100 %.
 /// Türme und Basis (siehe Tuerme) kommen zu den eigenen Angriffen hinzu, die Mauer zu dem, was die eigene Seite aushält.
 /// Erlasse, die erst im Kampf wirken, kommen aus Erlasse dazu. Schießt eine Einheit auf mehrere Ziele zugleich (Bogenschützen mit dem Erlass Twinshot), zählt jeder Pfeil als Angriff.
-/// Nicht enthalten: Reichweite, mehrere Ziele bei Flächenschaden und Zauber wie Blitz oder Gift (siehe Hinweis).
+/// Reichweite, Laufweg und Adrenalin rechnet Kampfverlauf ein: Wer weiter trifft, greift schon an, während der andere noch läuft.
+/// Nicht enthalten: mehrere Ziele bei Flächenschaden und Zauber wie Blitz, Gift oder Frost (siehe Hinweis).
 /// </summary>
 internal static class Kampfstaerke
 {
@@ -20,7 +21,9 @@ internal static class Kampfstaerke
     public static double Angriffe(double pause) => pause > 0 ? 1 / pause : 0;
 
     /// <summary>Kurzer Hinweis für die Anzeigen, was die Schätzung nicht berücksichtigt.</summary>
-    public static string Hinweis => Spielsprache.Deutsch ? "ohne Reichweite, Gift, Blitz usw." : "without range, venom, lightning etc.";
+    public static string Hinweis => Plugin.Settings.CountReach.Value
+        ? Spielsprache.Deutsch ? "ohne Gift, Blitz, Frost usw." : "without venom, lightning, freeze etc."
+        : Spielsprache.Deutsch ? "ohne Reichweite, Gift, Blitz usw." : "without range, venom, lightning etc.";
 
     /// <summary>Ziele je Angriff. Mehr als es auf der anderen Seite gibt, kann eine Einheit nicht treffen.</summary>
     /// <param name="weitere">Zusätzliche Ziele neben dem ersten.</param>
@@ -51,11 +54,27 @@ internal static class Kampfstaerke
 
     /// <param name="angriffe">Eigene Treffer pro Sekunde.</param>
     /// <param name="haltbar">Treffer, die die eigene Seite aushält.</param>
-    public static Anteil Vergleich(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar)
+    /// <param name="verlauf">Wann die eigenen Angriffe einsetzen, null = alle von Beginn an.</param>
+    /// <returns>1 = gleich stark, 0 = kein Vergleich möglich.</returns>
+    public static double Verhaeltnis(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar, Kampfverlauf verlauf = null, Kampfverlauf gegnerVerlauf = null)
     {
         double wir = angriffe * haltbar, sie = gegnerAngriffe * gegnerHaltbar;
-        if (!(wir > 0) || !(sie > 0)) return new Anteil("");
-        // Auf ganze Prozent, mehr gibt die Schätzung nicht her.
-        return Anteil.Von(Math.Round(Math.Sqrt(wir / sie), 2), 1);
+        if (!(wir > 0) || !(sie > 0)) return 0;
+        if (verlauf == null || gegnerVerlauf == null || verlauf.Leer || gegnerVerlauf.Leer || !Plugin.Settings.CountReach.Value) return Math.Sqrt(wir / sie);
+        var (jeStapel, abstand) = Adrenalin;
+        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand);
+    }
+
+    /// <summary>Verhältnis als Abstand zum Gegner, auf ganze Prozent. Mehr gibt die Schätzung nicht her.</summary>
+    public static Anteil Abstand(double verhaeltnis) => verhaeltnis > 0 ? Anteil.Von(Math.Round(verhaeltnis, 2), 1) : new Anteil("");
+
+    /// <summary>Zuwachs des Angriffstempos je Stapel und Sekunden zwischen zwei Erhöhungen. Das Spiel legt die Karte erst im Kampf bereit.</summary>
+    private static (double JeStapel, double Abstand) Adrenalin
+    {
+        get
+        {
+            var karte = Core.Entities.Entity.m_Adrenaline;
+            return karte != null && karte.effectTickDelaySeconds > 0 ? (karte.attackSpeedBoostPerStack, karte.effectTickDelaySeconds) : (0.008, 1.1);
+        }
     }
 }

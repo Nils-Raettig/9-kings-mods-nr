@@ -30,6 +30,8 @@ internal sealed class Heereswerte
     public double Verzauberungen { get; private set; }
     /// <summary>Leben (geteilt durch den Faktor auf erlittenen Schaden) und Stahlmantel jedes Gegners. Jeder Durchgang legt eine neue Liste an.</summary>
     public List<(double Leben, long Stahlmantel)> Einheiten { get; private set; }
+    /// <summary>Gegner nach Reichweite und Lauftempo, mit ihrer Aufstellung. Jeder Durchgang legt eine neue Liste an.</summary>
+    public List<Trupp> Trupps { get; private set; }
 
     /// <summary>true = ein Durchgang ist begonnen und noch nicht fertig.</summary>
     public bool Laeuft => _naechster >= 0;
@@ -55,6 +57,7 @@ internal sealed class Heereswerte
         Anzahl = 0;
         Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = Verzauberungen = 0;
         Einheiten = new(_gegner.Count);
+        Trupps = new();
         return true;
     }
 
@@ -75,15 +78,35 @@ internal sealed class Heereswerte
             if (daten == null) continue;
             Verzauberungen += Kampfzaehler.Stapel(daten);
             Einheiten.Add((Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), daten.steelCoatPower));
+            var trupp = TruppVon(t, daten);
             if (!(schaden > 0)) continue;
             double angriffe = Kampfstaerke.Angriffe(daten.attackDelay)
                 * Kampfstaerke.Ziele(Erlasse.WeitereZiele(t, 1 + t.clusterSize), EigeneArmee.Ziele);
             Angriffe += angriffe;
+            trupp.Angriffe += angriffe;
+            trupp.MitAdrenalin += angriffe * daten.adrenalinePower;
+            trupp.Hoechstens += angriffe * Kampfzaehler.TempoReserve(daten);
             AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * Erlasse.Kritisch(t.IsMultiplayerEnemy), _grenzeSchaden, EigeneArmee.LebenJeZiel);
         }
         if (_naechster >= 0) return false;
         _gegner.Clear();
         return true;
+    }
+
+    private Trupp TruppVon(Troop t, Core.EntityData daten)
+    {
+        double reichweite = Math.Round(t.GetStopWalkDistance(), 1), tempo = Math.Round(daten.walkSpeed, 1);
+        Trupp trupp = null;
+        foreach (var x in Trupps)
+            if (x.Reichweite == reichweite && x.Tempo == tempo) { trupp = x; break; }
+        if (trupp == null) Trupps.Add(trupp = new Trupp { Reichweite = reichweite, Tempo = tempo });
+        // Platz in der Aufstellung, von dem aus der Kampf beginnt. Bis dahin können sie noch dorthin unterwegs sein.
+        var ort = t.TargetBattlePoint;
+        if (ort.x == 0f && ort.y == 0f) ort = t.transform.position;
+        trupp.Ziele++;
+        trupp.SummeX += ort.x;
+        trupp.SummeY += ort.y;
+        return trupp;
     }
 
     /// <summary>Höchster Wert einer einzelnen Einheit. An der Grenze des Spiels: „1 Mrd (MAX)“.</summary>

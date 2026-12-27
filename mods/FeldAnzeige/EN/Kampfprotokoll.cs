@@ -1,0 +1,152 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using BepInEx;
+using GameplayInterface;
+using UnityEngine;
+
+namespace NineKingsFeldAnzeige;
+
+/// <summary>Zahlen hinter der Schätzung vor dem Kampf (siehe Kampfstaerke).</summary>
+internal sealed class Vorschauwerte
+{
+    internal struct Seite
+    {
+        /// <summary>JeTreffer = durchschnittlicher Schaden, Haltbar = Treffer, die alle zusammen aushalten, Beginn = Sekunden bis zum Angriff.</summary>
+        public double Anzahl, Leben, Schaden, Angriffe, JeTreffer, Haltbar, Beginn, Verzauberungen;
+    }
+
+    /// <summary>Verhältnis zum Gegner, 1 = gleich stark, 0 = unbekannt.</summary>
+    public double Staerke, StaerkeTruppen, OhneReichweite;
+    public Seite Eigene, Gegner;
+}
+
+/// <summary>
+/// Schreibt nach jedem Kampf eine Zeile in BepInEx\Kampfprotokoll.csv: die geschätzte Stärke und die Werte beider Armeen vor
+/// dem Kampf, dazu Ausgang, Dauer und Überlebende. Damit lässt sich die Schätzung an echten Kämpfen prüfen.
+/// </summary>
+internal static class Kampfprotokoll
+{
+    private const string Kopf = "Zeit;Version;Jahr;Gegner;Stärke angezeigt %;Nur Truppen %;Ohne Reichweite %;Bei Kampfbeginn %;Ergebnis;Dauer s;"
+        + "Eigene zu Beginn;Eigene übrig;Gegner zu Beginn;Gegner übrig;"
+        + "Eigene Truppen;Eigenes Leben;Eigener Schaden;Eigene Angriffe/s;Eigener Schaden je Treffer;Eigene Haltbarkeit;Eigener Angriffsbeginn s;Eigene Verzauberungen je Einheit;"
+        + "Gegnerische Truppen;Gegnerisches Leben;Gegnerischer Schaden;Gegnerische Angriffe/s;Gegnerischer Schaden je Treffer;Gegnerische Haltbarkeit;Gegnerischer Angriffsbeginn s;Gegnerische Verzauberungen je Einheit";
+
+    private static IntPtr _durchlauf;
+    private static int _eigeneUebrig, _gegnerUebrig; // zuletzt im laufenden Kampf gesehen
+    private static float _ende;
+    private static bool _lief, _gekaempft, _geschrieben, _fehlerGemeldet;
+    private static Vorschauwerte _vorher;
+    private static double _beimBeginn;
+    private static float _beginn;
+    private static int _jahr;
+    private static string _gegner = "";
+    private static int _eigeneZuBeginn, _gegnerZuBeginn;
+
+    private static string Datei => Path.Combine(Paths.BepInExRootPath, "Kampfprotokoll.csv");
+
+    /// <summary>Erster Vergleich im Kampf. Darin stecken schon die Effekte, die nach der Vorschau noch auf die Felder wirkten.</summary>
+    public static void Kampfstand(double verhaeltnis)
+    {
+        if (_gekaempft && _beimBeginn == 0) _beimBeginn = verhaeltnis;
+    }
+
+    /// <summary>Einmal pro Bild, vor den Tafeln.</summary>
+    public static void Tick()
+    {
+        if (!Plugin.Settings.BattleRecord.Value) { _lief = _gekaempft = false; return; }
+        try { Pruefen(); }
+        catch (Exception e)
+        {
+            _gekaempft = false;
+            if (_fehlerGemeldet) return;
+            _fehlerGemeldet = true;
+            Plugin.Logger.LogWarning("Kampfprotokoll: " + e.Message);
+        }
+    }
+
+    private static void Pruefen()
+    {
+        var data = Core.Wave.Data;
+        if (data == null) { _lief = _gekaempft = false; return; }
+        if (data.Pointer != _durchlauf)
+        {
+            _durchlauf = data.Pointer;
+            _lief = _gekaempft = false; // anderer Durchlauf geladen
+        }
+        bool laeuft = data.Running;
+        if (laeuft && !_lief)
+        {
+            _vorher = EigeneArmee.Letzte;
+            EigeneArmee.Vergessen();
+            _gekaempft = _geschrieben = false;
+            _beimBeginn = 0;
+            _jahr = data.Wave + 1;
+            _gegner = Gegnervorschau.Koenig();
+        }
+        _lief = laeuft;
+
+        if (!_gekaempft)
+        {
+            if (_geschrieben || !laeuft || !data.CombatOn || Core.Wave.EnemiesAlive <= 0) return;
+            _gekaempft = true;
+            _beginn = _ende = Time.time;
+            _eigeneZuBeginn = _eigeneUebrig = Core.Wave.AlliesAlive;
+            _gegnerZuBeginn = _gegnerUebrig = Core.Wave.EnemiesAlive;
+            return;
+        }
+        if (laeuft)
+        {
+            _eigeneUebrig = Core.Wave.AlliesAlive;
+            _gegnerUebrig = Core.Wave.EnemiesAlive;
+            _ende = Time.time;
+        }
+        else
+        {
+            // Der Kampf endete zwischen zwei Bildern. Danach setzt das Spiel seine Zähler zurück, dann gelten die letzten Werte.
+            _eigeneUebrig = Math.Min(_eigeneUebrig, Core.Wave.AlliesAlive);
+            if (_eigeneUebrig > 0) _gegnerUebrig = Math.Min(_gegnerUebrig, Core.Wave.EnemiesAlive);
+        }
+        if (KampfPhase.ImKampf || (laeuft && GameplayUI.ShowingSingleUI)) return;
+        _gekaempft = false;
+        _geschrieben = true;
+        Schreiben();
+    }
+
+    private static void Schreiben()
+    {
+        int eigene = _eigeneUebrig, gegner = _gegnerUebrig;
+        string ergebnis = gegner <= 0 ? "gewonnen" : eigene <= 0 ? "verloren" : "abgebrochen";
+        var v = _vorher ?? new Vorschauwerte();
+        double dauer = _ende - _beginn; // Spielzeit, unabhängig vom eingestellten Tempo
+        var zeile = new StringBuilder();
+        void Feld(string text) => zeile.Append(zeile.Length > 0 ? ";" : "").Append(text.Replace(';', ','));
+        void Zahl(double wert) => Feld(wert.ToString(Math.Abs(wert) >= 1e15 ? "0.###E+0" : "0.##", CultureInfo.GetCultureInfo("de-DE")));
+        void Prozent(double verhaeltnis) { if (verhaeltnis > 0) Zahl(Math.Round((verhaeltnis - 1) * 100)); else Feld(""); }
+        void Seite(Vorschauwerte.Seite s)
+        {
+            Zahl(s.Anzahl); Zahl(s.Leben); Zahl(s.Schaden); Zahl(s.Angriffe); Zahl(s.JeTreffer); Zahl(s.Haltbar); Zahl(s.Beginn); Zahl(s.Verzauberungen);
+        }
+        Feld(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+        Feld(Plugin.Version);
+        Zahl(_jahr);
+        Feld(_gegner);
+        Prozent(v.Staerke); Prozent(v.StaerkeTruppen); Prozent(v.OhneReichweite); Prozent(_beimBeginn);
+        Feld(ergebnis);
+        Zahl(dauer);
+        Zahl(_eigeneZuBeginn); Zahl(eigene); Zahl(_gegnerZuBeginn); Zahl(gegner);
+        Seite(v.Eigene);
+        Seite(v.Gegner);
+
+        bool neu = !File.Exists(Datei);
+        using (var datei = new StreamWriter(Datei, true, new UTF8Encoding(neu))) // mit Kennung am Anfang, damit Excel die Umlaute erkennt
+        {
+            if (neu) datei.WriteLine(Kopf);
+            datei.WriteLine(zeile.ToString());
+        }
+        string Kurz(double x) => x > 0 ? Math.Round((x - 1) * 100).ToString("+0;-0;0", CultureInfo.InvariantCulture) + " %" : "unbekannt";
+        Plugin.Logger.LogInfo($"Kampf im Jahr {_jahr} {ergebnis} nach {dauer:0.0} s. Geschätzte Stärke {Kurz(v.Staerke)} (ohne Reichweite {Kurz(v.OhneReichweite)}, bei Kampfbeginn {Kurz(_beimBeginn)}), "
+            + $"eigene {_eigeneZuBeginn} -> {eigene}, Gegner {_gegnerZuBeginn} -> {gegner}.");
+    }
+}

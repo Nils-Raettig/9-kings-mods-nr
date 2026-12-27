@@ -41,6 +41,8 @@ internal static class Gegnervorschau
         public readonly double LebenJeZiel => Anzahl > 0 ? LebenSumme / Anzahl : 0;
         public double Froesche, Kinder; // Anteile, siehe Erlasse
         public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
+        public System.Collections.Generic.List<Trupp> Trupps;
+        public double AngriffeAnteil; // wegen Froesche und Kinder, 1 = alle greifen voll an
 
         /// <summary>Treffer, die alle Gegner zusammen aushalten, wenn jeder so viel Schaden macht.</summary>
         public readonly double Haltbar(double schadenJeTreffer)
@@ -90,9 +92,10 @@ internal static class Gegnervorschau
         try
         {
             bool frei = VorKampf() && !Verdeckt();
-            bool gegner = frei && (S.EnemyPreview.Value || S.OwnPreview.Value) && Zaehlen(); // die eigene Tafel vergleicht damit
+            bool protokoll = S.BattleRecord.Value;
+            bool gegner = frei && (S.EnemyPreview.Value || S.OwnPreview.Value || protokoll) && Zaehlen(); // die eigene Tafel vergleicht damit
             _zeigeGegner = gegner && S.EnemyPreview.Value;
-            _zeigeEigene = frei && S.OwnPreview.Value && EigeneArmee.Bereit();
+            _zeigeEigene = frei && (S.OwnPreview.Value || protokoll) && EigeneArmee.Bereit() && S.OwnPreview.Value;
         }
         catch (Exception e)
         {
@@ -148,13 +151,13 @@ internal static class Gegnervorschau
         if (!_bereit) return false;
         // Wer den Kampf mit halben Werten beginnt, greift halb so oft mit halbem Schaden an. Frösche zählen nicht als Angreifer.
         double froesche = Erlasse.Froesche, kinder = Erlasse.Kinder;
-        double angriffe = _zaehler.Angriffe * (1 - froesche) * (1 - kinder / 2), schadenSumme = _zaehler.AngriffeSchaden * (1 - froesche) * (1 - kinder * 3 / 4);
+        double anteil = (1 - froesche) * (1 - kinder / 2), angriffe = _zaehler.Angriffe * anteil, schadenSumme = _zaehler.AngriffeSchaden * (1 - froesche) * (1 - kinder * 3 / 4);
         _gegner.Werte = new Zahlen
         {
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
             Angriffe = angriffe, SchadenJeTreffer = angriffe > 0 ? schadenSumme / angriffe : 0, Froesche = froesche, Kinder = kinder,
-            Einheiten = _zaehler.Einheiten, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
+            Einheiten = _zaehler.Einheiten, Trupps = _zaehler.Trupps, AngriffeAnteil = anteil, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
         };
         EigeneArmee.Auffrischen();
         _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
@@ -168,7 +171,7 @@ internal static class Gegnervorschau
     }
 
     /// <summary>Name wie in der Kampfanzeige. Beim eigenen König heißt der Gegner dort anders (Rebellion).</summary>
-    private static string Koenig()
+    internal static string Koenig()
     {
         var gegner = Core.Wave.WaveKing?.Scriptable;
         if (gegner == null) return Spielsprache.Deutsch ? "Unbekannter König" : "Unknown king";

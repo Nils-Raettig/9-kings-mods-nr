@@ -26,6 +26,8 @@ internal struct Heeresstand
     public double Verzauberungen;
     /// <summary>Teil der Angriffe, der vergiftet oder einfriert (nur vor dem Kampf gezählt).</summary>
     public double AngriffeSchwaechend;
+    /// <summary>Wann die Angriffe einsetzen (nur im Kampf gezählt). Leer, solange noch keine Einheit ein Ziel hat.</summary>
+    public Kampfverlauf Verlauf;
 
     public readonly double VerzauberungenJeEinheit => Lebend > 0 ? Verzauberungen / Lebend : 0;
     /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
@@ -48,6 +50,8 @@ internal static unsafe class Kampfzaehler
 
     private static bool _bereit;
     private static int _leben, _gruppe, _werte, _schaden, _pause, _stahlmantel, _kritChance, _kritFaktor, _merkmale, _weitereZiele, _schadenFaktor;
+    private static int _ort, _ziel, _vorlage, _tempo, _adrenalin, _kuerzestePause;
+    private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _reichweiten = new(); // Vorlage der Einheit, Gegner -> Reichweite
     private static IntPtr _balliste; // Klasse des Spiels
 
     /// <summary>Verzauberungen, die das Spiel in Stapeln zählt. Vampirismus und Verstärken sind dort Prozentwerte und fehlen deshalb.</summary>
@@ -73,6 +77,12 @@ internal static unsafe class Kampfzaehler
         _kritChance = Abstand(daten, "m_CriticalChance");
         _kritFaktor = Abstand(daten, "m_CritMultiplier");
         _schadenFaktor = Abstand(daten, "m_ReceivedDamageMultiplier");
+        _ort = Abstand(einheit, "Position");
+        _ziel = Abstand(einheit, "m_AttackEntity");
+        _vorlage = Abstand(einheit, "_config");
+        _tempo = Abstand(daten, "m_WalkSpeed");
+        _adrenalin = Abstand(daten, "m_AdrenalinePower");
+        _kuerzestePause = Abstand(daten, "m_AttackDelayCap");
         _balliste = Il2CppClassPointerStore<Balista>.NativeClassPtr;
         for (int i = 0; i < StapelFelder.Length; i++) _stapel[i] = Abstand(daten, StapelFelder[i]);
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
@@ -93,12 +103,16 @@ internal static unsafe class Kampfzaehler
     /// <param name="gegnerZiele">Ziele auf der anderen Seite, 0 = noch nicht bekannt.</param>
     /// <param name="kritisch">Faktor aus Erlasse.Kritisch.</param>
     /// <param name="balliste">Faktor aus Erlasse.Balliste, bei Gegnern 1.</param>
+    /// <param name="istGegner">true = die Liste ist die gegnerische Armee.</param>
     /// <param name="ohne">Diese Einheit nicht mitzählen (die Mauer).</param>
-    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer, double gegnerTrefferOhneTuerme, double gegnerLeben, long gegnerZiele, double kritisch, double balliste, IntPtr ohne = default)
+    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer, double gegnerTrefferOhneTuerme, double gegnerLeben, long gegnerZiele, double kritisch, double balliste, bool istGegner, IntPtr ohne = default)
     {
-        var stand = new Heeresstand();
+        var stand = new Heeresstand { Verlauf = new Kampfverlauf() };
         if (liste == null) return stand;
         Vorbereiten();
+        _reichweiten.Clear(); // Erlasse können sie zwischen zwei Kämpfen ändern
+        bool mitWeg = Plugin.Settings.CountReach.Value;
+        double ohneZiel = 0, ohneZielAdrenalin = 0, ohneZielHoechstens = 0;
 
         byte** einheiten = Einheiten(liste.Pointer, out long anzahl);
         for (long i = 0; i < anzahl; i++)
@@ -123,13 +137,57 @@ internal static unsafe class Kampfzaehler
             schaden = Math.Min(schaden, grenzeSchaden);
             stand.Schaden = Math.Max(stand.Schaden, schaden);
             stand.SchadenSumme += schaden;
-            double angriffe = Kampfstaerke.Angriffe(*(double*)(werte + _pause)) * Kampfstaerke.Ziele(*(int*)(e + _weitereZiele), gegnerZiele);
+            double pause = *(double*)(werte + _pause), angriffe = Kampfstaerke.Angriffe(pause) * Kampfstaerke.Ziele(*(int*)(e + _weitereZiele), gegnerZiele);
             if (balliste != 1 && *(IntPtr*)e == _balliste) schaden = Math.Min(schaden * balliste, grenzeSchaden);
             stand.Angriffe += angriffe;
+            if (mitWeg)
+            {
+                double mitAdrenalin = angriffe * *(long*)(werte + _adrenalin), hoechstens = angriffe * Reserve(pause, *(double*)(werte + _kuerzestePause));
+                double weg = Laufzeit(e, werte, istGegner);
+                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens);
+                else
+                {
+                    ohneZiel += angriffe;
+                    ohneZielAdrenalin += mitAdrenalin;
+                    ohneZielHoechstens += hoechstens;
+                }
+            }
             stand.AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, *(double*)(werte + _kritChance), *(double*)(werte + _kritFaktor) * kritisch, grenzeSchaden, gegnerLeben);
         }
+        // Wer gerade ein neues Ziel sucht, braucht vermutlich so lange wie die anderen.
+        if (!stand.Verlauf.Leer) stand.Verlauf.Dazu(ohneZiel, stand.Verlauf.Beginn, ohneZielAdrenalin, ohneZielHoechstens);
         return stand;
     }
+
+    /// <summary>Sekunden, bis die Einheit ihr Ziel angreifen kann. -1 = sie hat gerade keines.</summary>
+    private static double Laufzeit(byte* e, byte* werte, bool istGegner)
+    {
+        byte* ziel = *(byte**)(e + _ziel);
+        if (ziel == null || Entfernt(ziel)) return -1;
+        float dx = *(float*)(e + _ort) - *(float*)(ziel + _ort), dy = *(float*)(e + _ort + 4) - *(float*)(ziel + _ort + 4);
+        double abstand = Math.Sqrt(dx * dx + dy * dy), reichweite = Reichweite(e, istGegner);
+        if (abstand <= reichweite) return 0;
+        byte* zielWerte = *(byte**)(ziel + _werte);
+        return Kampfverlauf.Kontakt(abstand, reichweite, *(double*)(werte + _tempo), Reichweite(ziel, !istGegner), zielWerte == null ? 0 : *(double*)(zielWerte + _tempo));
+    }
+
+    /// <summary>Hängt nur von der Art der Einheit und den Erlassen ab. Deshalb genügt eine Abfrage beim Spiel je Art.</summary>
+    private static double Reichweite(byte* e, bool istGegner)
+    {
+        var art = (*(IntPtr*)(e + _vorlage), istGegner);
+        if (!_reichweiten.TryGetValue(art, out double r)) _reichweiten[art] = r = new Entity((IntPtr)e).GetStopWalkDistance();
+        return r;
+    }
+
+    /// <summary>So viel Mal schneller darf die Einheit im Kampf höchstens noch angreifen.</summary>
+    public static double TempoReserve(EntityData daten)
+    {
+        Vorbereiten();
+        byte* werte = (byte*)daten.Pointer;
+        return Reserve(*(double*)(werte + _pause), *(double*)(werte + _kuerzestePause));
+    }
+
+    private static double Reserve(double pause, double kuerzeste) => kuerzeste > 0 && pause > kuerzeste ? pause / kuerzeste : kuerzeste > 0 ? 1 : 1000;
 
     /// <summary>
     /// Dasselbe vor dem Kampf für ein eigenes Feld, dessen Einheiten alle dieselben Werte haben. Die Grenzen des Spiels

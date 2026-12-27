@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.68.0";
+    public const string Version = "3.69.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, BattleRecord;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -157,6 +157,10 @@ internal class FieldSettings
             "true = vor dem Kampf zeigt eine zweite Tafel dieselben Angaben für die eigene Armee: König, Zahl der Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf \"Armee-Info\".");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
             "true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald sie mit den aktuellen Feldern praktisch nicht mehr zu verlieren sind (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf \"Sieg-Info\".");
+        CountReach = config.Bind("2 - Anzeige", "ReichweiteEinrechnen", true,
+            "true = die geschätzte Gesamtstärke berücksichtigt, wie weit Einheiten treffen, wie lange sie zum Gegner laufen und dass Adrenalin sie im Kampf schneller macht. false = sie tut so, als griffen alle von Beginn an an (wie bis 3.69.0).");
+        BattleRecord = config.Bind("2 - Anzeige", "KampfProtokoll", true,
+            "true = nach jedem Kampf kommt eine Zeile in BepInEx\\Kampfprotokoll.csv: geschätzte Stärke, Werte beider Armeen, Ausgang, Dauer und Überlebende.");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
             "true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit geschätzter Gesamtstärke (Truppen, Türme und Basis) und Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf \"Live Kampf-Info\", auch im Kampf.");
         Comparison = config.Bind("2 - Anzeige", "VergleichAnzeigen", false,
@@ -441,6 +445,7 @@ internal class BadgeLogic
         KampfPhase.Tick();
         Verlassen.Tick();
         SchadenZaehler.Tick();
+        Kampfprotokoll.Tick();
         Truppenwerte.Tick();
         Gegnervorschau.Tick();
         SiegInfo.Tick();

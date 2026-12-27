@@ -19,6 +19,8 @@ internal struct Turmstand
     public double BasisSchaden, TurmSchaden;
     /// <summary>Leben der Mauer, die der Mauerbauer im Kampf aufstellt.</summary>
     public double Mauer;
+    /// <summary>Türme und Basis mit ihrer Reichweite, für den Kampfverlauf.</summary>
+    public List<Trupp> Trupps;
 
     /// <summary>„Basis: 5,2 Treffer/s, Schaden 1 Mrd (MAX)“</summary>
     public readonly string BasisText(double grenze)
@@ -57,7 +59,7 @@ internal static class Tuerme
     /// <param name="gegnerLeben">Durchschnittliches Leben eines Gegners, für kritische Treffer.</param>
     public static Turmstand Zaehlen(bool imKampf, double grenzeLeben, double grenzeSchaden, double gegnerLeben, double gegnerAnzahl)
     {
-        var stand = new Turmstand();
+        var stand = new Turmstand { Trupps = new List<Trupp>() };
         var felder = KingdomAreaManager.areas;
         if (felder == null) return stand;
         double kritisch = Erlasse.Kritisch();
@@ -104,6 +106,12 @@ internal static class Tuerme
                 double treffer = takt * ziele, schaden = Math.Min(staerke, grenzeSchaden);
                 if (!(treffer > 0) || !(schaden > 0)) continue;
                 greiftAn = true;
+                var ort = feld.transform.position;
+                stand.Trupps.Add(new Trupp
+                {
+                    Reichweite = Reichweite(g, art), SummeX = ort.x, SummeY = ort.y, Angriffe = treffer,
+                    MitAdrenalin = treffer * daten.adrenalinePower, Hoechstens = treffer * Kampfzaehler.TempoReserve(daten),
+                });
                 stand.Treffer += treffer;
                 stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * kritisch, grenzeSchaden, gegnerLeben);
                 if (basis)
@@ -125,6 +133,17 @@ internal static class Tuerme
             if (mauer != null) stand.Mauer = Math.Max(0, mauer.CurrentHP);
         }
         return stand;
+    }
+
+    /// <summary>Die meisten Türme treffen das ganze Schlachtfeld. Burgen greifen in einem Umkreis an, der mit ihrer Stufe wächst.</summary>
+    private static double Reichweite(Entity g, Art art)
+    {
+        const double Ueberall = 1000;
+        if (art != Art.EinTreffer) return Ueberall;
+        double r = g.TryCast<Castle>() is { } burg ? burg.CalculateAttackCircleRange()
+            : g.TryCast<Bastion>() is { } bastion ? bastion.CalculateAttackCircleRange()
+            : g.TryCast<CastleBase>() != null ? Ueberall : g.GetStopWalkDistance();
+        return r > 0 ? r : Ueberall;
     }
 
     /// <summary>Im Kampf aufgestellte Gebäude eines Felds, die gerade stehen.</summary>
