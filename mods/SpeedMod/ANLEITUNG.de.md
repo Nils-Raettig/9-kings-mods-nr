@@ -58,7 +58,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.16.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.16.1 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 

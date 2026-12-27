@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.16.0";
+    public const string Version = "1.16.1";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -333,7 +333,7 @@ public class SpeedController : MonoBehaviour
             return;
         }
         // Zwischen den Effekten wartet das Spiel noch auf Stufenaufstiege und neue Einheiten: so kurz wie möglich.
-        float factor = OhneAblauf.Laeuft && S.EffectsInstant.Value && !GameplayInterface.GameplayUI.ShowingSingleUI ? 100f
+        float factor = OhneAblauf.Eilig ? 100f
             : KampfPause.VorKampf ? 1f // hier schaut sich der Spieler um
             : ActiveFactor;
 

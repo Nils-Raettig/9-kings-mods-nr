@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using Core.Controllers;
 using Core.Kingdoms;
+using GameplayInterface;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes;
 using UnityEngine;
@@ -31,11 +32,41 @@ internal static class OhneAblauf
     private static readonly Dictionary<IntPtr, Stack<Ablauf>> _offen = new();
     private static IntPtr _innen;
     private static int _letztesBild = -10;
+    private static float _letzterSchritt; // echte Zeit, zu der zuletzt ein Ablauf begann oder fertig wurde
+
+    // Wartet ein Effekt länger (echte Sekunden), dann auf den Spieler und nicht auf etwas, das schneller gehen kann.
+    private const float HoechstensEilig = 2f;
 
     private static bool An => Plugin.Settings.EffectsInstant.Value;
 
     /// <summary>true = die Mod wendet gerade Effekte ohne Ablauf an oder wartet dabei auf das Spiel.</summary>
     public static bool Laeuft => _offen.Count > 0 && Time.frameCount - _letztesBild <= 2;
+
+    /// <summary>
+    /// true = zwischen den Effekten warten nur noch Stufenaufstiege, neue Einheiten und Ähnliches, die Zeit darf rasen.
+    /// Die Abläufe warten auch, bis Kartenauswahl oder Truhe geschlossen sind. Dann gilt das gewählte Tempo.
+    /// </summary>
+    public static bool Eilig
+    {
+        get
+        {
+            if (!An || !Laeuft || Time.realtimeSinceStartup - _letzterSchritt > HoechstensEilig) return false;
+            try { return !FensterOffen(); }
+            catch { return false; }
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool FensterOffen()
+    {
+        if (GameplayUI.ShowingSingleUI || GameplayUI_ShopView.OnScreen) return true;
+        var laden = GameplayUI.ShopView;
+        if (laden != null && (laden.GachaStacks > 0 || laden.TreasureStacks > 0)) return true;
+        // Diese Kennung kann schon kurz vor dem ersten Bildschirm gesetzt sein, während noch Einheiten entstehen.
+        if (!GameplayUI.ShowingUI) return false;
+        var data = Core.Wave.Data;
+        return data == null || (data.AreasSpawningAllies <= 0 && !KingdomAreaManager.LevelingUpTerrains);
+    }
 
     /// <summary>true = der Aufruf kommt aus einem Effekt, der gerade ohne Ablauf angewendet wird.</summary>
     internal static bool WendetAn { get; private set; }
@@ -109,6 +140,7 @@ internal static class OhneAblauf
             stapel = new Stack<Ablauf>();
             _offen[id] = stapel;
             _letztesBild = Time.frameCount;
+            _letzterSchritt = Time.realtimeSinceStartup;
             if (neu)
             {
                 // Erst im nächsten Bild anfangen: Das Spiel startet die Effekte mitten in anderen Vorbereitungen
@@ -157,6 +189,7 @@ internal static class OhneAblauf
 
             if (!lebt)
             {
+                _letzterSchritt = Time.realtimeSinceStartup;
                 if (innerer != null) { stapel.Pop(); continue; }
                 _offen.Remove(id);
                 ergebnis = false;
@@ -169,7 +202,12 @@ internal static class OhneAblauf
                 if (!pause)
                 {
                     var tiefer = wunsch.TryCast<Ablauf>();
-                    if (tiefer != null) { stapel.Push(tiefer); continue; }
+                    if (tiefer != null)
+                    {
+                        _letzterSchritt = Time.realtimeSinceStartup;
+                        stapel.Push(tiefer);
+                        continue;
+                    }
                 }
                 else if (An)
                 {
