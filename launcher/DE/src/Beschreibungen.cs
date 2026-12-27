@@ -186,6 +186,7 @@ namespace NineKingsLauncher
                     "• Sonstiges Spiel wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet.\n" +
                     "• Der Titel der Reihe, die gerade wirkt, leuchtet. Fährst du mit der Maus darauf, erscheint eine kurze Erklärung.\n" +
                     "• Die Mod multipliziert das Tempo des Spiels: Steht das Spiel auf \"Schnell\" und die Mod auf 5x, läuft es 5x so schnell wie \"Schnell\". Pause bleibt Pause.\n" +
+                    "• Unter jeder Reihe steht eine zweite zum Verlangsamen mit denselben Stufen: –2x ist halbes Tempo.\n" +
                     "• Tasten: F6 Effekttempo, F7 Kampftempo, F1 Sonstiges Spiel eine Stufe hoch, mit Shift jeweils runter, F8 alle auf die erste Stufe, F9 Konfig neu einlesen.\n" +
                     "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
                     "• Schalter Effekte ohne Ablauf: wendet alle Effekte sofort an, statt sie nacheinander zu zeigen.\n" +

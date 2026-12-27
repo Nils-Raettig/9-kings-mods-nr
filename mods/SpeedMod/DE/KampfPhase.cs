@@ -26,7 +26,7 @@ internal static class KampfPhase
     // läuft dort wirklich ein Effekt.
     private const int MindestBilder = 4;
 
-    // Kommt so lange (echte Sekunden, ohne Pause) weder Kampf noch Bildschirm, wurde der Ablauf abgebrochen.
+    // Kommt so lange (echte Sekunden, ohne Pause; bei verlangsamtem Spiel entsprechend länger) weder Kampf noch Bildschirm, wurde der Ablauf abgebrochen.
     private const float Abbruch = 5f;
 
     private static bool _effekteLaufen;
@@ -160,7 +160,7 @@ internal static class KampfPhase
         else Aktiv = !fenster;
 
         bool wartet = (!_gekaempft && _effekteLaufen) || data.WaitingToOpenUI || fenster || Time.timeScale <= 0.0001f;
-        _leerlauf = wartet ? 0f : _leerlauf + Time.unscaledDeltaTime;
+        _leerlauf = wartet ? 0f : _leerlauf + Time.unscaledDeltaTime * Mathf.Min(1f, Time.timeScale);
         if (_leerlauf > Abbruch) Beenden();
     }
 

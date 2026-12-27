@@ -73,6 +73,9 @@ VerschiebungX = 0
 ## Verschiebt die Knöpfe nach oben (positiv) oder unten (negativ), in Spiel-Pixeln.
 VerschiebungY = 0
 
+## true = unter jeder Tempo-Reihe steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo.
+VerlangsamenAnzeigen = true
+
 [5 - Spieltempo]
 
 ## Schaltet die Reihe Sonstiges Spiel eine Stufe hoch. Sie wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.

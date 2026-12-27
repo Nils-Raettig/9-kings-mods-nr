@@ -186,6 +186,7 @@ namespace NineKingsLauncher
                     "• Rest of game only applies while no effects are being applied and no battle is taking place.\n" +
                     "• The title of the row currently in effect lights up. Point at it to see a short explanation.\n" +
                     "• The mod multiplies the game's speed: if the game is set to \"Fast\" and the mod to 5x, it runs 5x as fast as \"Fast\". Pause stays pause.\n" +
+                    "• Below each row there is a second one for slowing down with the same steps: –2x is half speed.\n" +
                     "• Keys: F6 effect speed, F7 battle speed, F1 rest of game one step up, with Shift one step down, F8 all to the first step, F9 reload config.\n" +
                     "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
                     "• Instant effects switch: applies all effects at once instead of showing them one after another.\n" +
