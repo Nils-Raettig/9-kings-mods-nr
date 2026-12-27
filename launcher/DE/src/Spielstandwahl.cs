@@ -57,7 +57,8 @@ namespace NineKingsLauncher
 
         public static bool HatDaten(string ordner)
         {
-            return Directory.Exists(ordner) && Directory.GetFiles(ordner, "*.json").Length > 0;
+            // Auch ein Ordner, in dem nur geparkte Runs liegen, darf nicht ungesichert geleert werden.
+            return Directory.Exists(ordner) && (Directory.GetFiles(ordner, "*.json").Length > 0 || RunAblage.HatGeparktes(ordner));
         }
 
         // Schreibt die Einstellung in den Spielordner (name null = gemeinsam). Wirft UnauthorizedAccessException ohne Rechte.
@@ -134,6 +135,8 @@ namespace NineKingsLauncher
             return quelle == "Steam-Demo" ? "der Steam-Demo" : quelle == "" ? "dieser Version" : "der " + quelle + "-Version";
         }
 
+        private static string Enthaelt(string runs) { return runs == "" ? "" : " (" + runs + ")"; }
+
         // Dialog: gemeinsam / eigener Spielstand mit Kopie / eigener Spielstand neu. false = abgebrochen.
         private bool SpielstandWahl(string vorherGespielt)
         {
@@ -171,7 +174,10 @@ namespace NineKingsLauncher
                     + "so haben es die Entwickler vorgesehen. Fortschritt, Statistik, Stufen der Könige und ein laufender Durchgang "
                     + "werden also zwischen den Versionen übernommen. Die Erfolge (Extras) kommen von GOG bzw. Steam und sind je Plattform getrennt.\n\n"
                     + (eigen == null ? "Zurzeit nutzt " + Nominativ(q) + " den gemeinsamen Spielstand."
-                                     : "Zurzeit hat " + Nominativ(q) + " einen eigenen Spielstand (Ordner „" + eigen + "“).");
+                                     : "Zurzeit hat " + Nominativ(q) + " einen eigenen Spielstand (Ordner „" + eigen + "“).")
+                    + "\n\n" + RunsModZeile() + ".";
+                string runsGemeinsam = RunAblage.RunsText(gemeinsam);
+                string runsEigen = eigen == null ? "" : RunAblage.RunsText(Path.Combine(SpielstandAblage.Basis, eigen));
                 var text = new Label { Text = info, Location = new Point(s(18), titel.Bottom + s(12)), MaximumSize = new Size(breite, 0), AutoSize = true,
                     ForeColor = o.Text };
                 f.Controls.Add(text);
@@ -180,14 +186,14 @@ namespace NineKingsLauncher
                 var optionen = new List<KeyValuePair<int, string>>();
                 if (eigen == null)
                 {
-                    optionen.Add(new KeyValuePair<int, string>(0, "Gemeinsamen Spielstand nutzen (Standard)\nFortschritt und Statistik werden übernommen."));
-                    optionen.Add(new KeyValuePair<int, string>(1, "Eigener Spielstand, mit dem jetzigen Stand als Start\nKopie des gemeinsamen Spielstands, danach getrennt."));
+                    optionen.Add(new KeyValuePair<int, string>(0, "Gemeinsamen Spielstand nutzen (Standard)\nFortschritt und Statistik werden übernommen" + Enthaelt(runsGemeinsam) + "."));
+                    optionen.Add(new KeyValuePair<int, string>(1, "Eigener Spielstand, mit dem jetzigen Stand als Start\nKopie des gemeinsamen Spielstands" + Enthaelt(runsGemeinsam) + ", danach getrennt."));
                     optionen.Add(new KeyValuePair<int, string>(2, "Eigener Spielstand, völliger Neustart\nFortschritt und Statistik beginnen bei null."));
                 }
                 else
                 {
-                    optionen.Add(new KeyValuePair<int, string>(3, "Eigenen Spielstand behalten\nOrdner „" + eigen + "“."));
-                    optionen.Add(new KeyValuePair<int, string>(0, "Zurück zum gemeinsamen Spielstand\nDer eigene Ordner bleibt erhalten."));
+                    optionen.Add(new KeyValuePair<int, string>(3, "Eigenen Spielstand behalten\nOrdner „" + eigen + "“" + Enthaelt(runsEigen) + "."));
+                    optionen.Add(new KeyValuePair<int, string>(0, "Zurück zum gemeinsamen Spielstand\nDer eigene Ordner bleibt erhalten" + Enthaelt(runsEigen) + "."));
                 }
                 foreach (var op in optionen)
                 {
@@ -215,7 +221,11 @@ namespace NineKingsLauncher
                 if (f.ShowDialog(this) != DialogResult.OK) return false;
             }
 
-            if (wahl == 3 || (wahl == 0 && eigen == null)) return true;
+            if (wahl == 3 || (wahl == 0 && eigen == null))
+            {
+                RunsModAnbieten(SpielstandAblage.OrdnerFuer(_spiel));
+                return true;
+            }
             if (SpielLaeuft())
             {
                 MessageBox.Show(this, "9 Kings läuft gerade. Beende das Spiel zuerst, dann lässt sich der Spielstand umstellen.", Text,
@@ -262,6 +272,7 @@ namespace NineKingsLauncher
             if (fehler != null) MessageBox.Show(this, fehler, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             Neuladen();
             SpielstaendeLaden();
+            if (fehler == null) RunsModAnbieten(SpielstandAblage.OrdnerFuer(_spiel));
             return fehler == null;
         }
     }

@@ -123,12 +123,16 @@ namespace NineKingsLauncher
             string name = eigen ?? SpielstandAblage.Vorschlag(q);
             string ziel = Path.Combine(SpielstandAblage.Basis, name);
 
+            string gemeinsameRuns = RunAblage.RunsText(Path.Combine(SpielstandAblage.Basis, SpielstandAblage.Gemeinsam));
+            string bisherigeRuns = RunAblage.RunsText(ziel);
             string warnung = (eigen == null
                     ? "With this, " + Nominativ(q) + " has its own save (folder “" + name + "”).\n\n"
                     : "The separate save of " + Anzeige(q) + " (folder “" + name + "”) will be reset.\n\n")
-                + "Warning: you will start from zero again. Progress, king levels, statistics and a run in progress "
+                + "Warning: you will start from zero again. Progress, king levels, statistics and all runs, including parked ones, "
                 + "will be empty in this version afterwards.\n\n"
-                + (eigen == null ? "The shared save of the other versions stays unchanged." : "The previous save is backed up first.")
+                + (eigen == null ? "The shared save of the other versions stays unchanged" + Enthaelt(gemeinsameRuns) + "."
+                        + (SpielstandAblage.HatDaten(ziel) ? " “" + name + "” still contains an earlier separate save" + Enthaelt(bisherigeRuns) + ", it is backed up first." : "")
+                    : "The previous save" + Enthaelt(bisherigeRuns) + " is backed up first.")
                 + "\n\nContinue?";
             if (MessageBox.Show(this, warnung, "Save: " + (eigen == null ? "create" : "reset"),
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
@@ -196,12 +200,14 @@ namespace NineKingsLauncher
                 else wer = n;
                 string art = n == SpielstandAblage.Gemeinsam ? "shared save" : "separate save";
                 var st = Spielstand.Lesen(o, Spielstand.SpielstandDatei(o));
-                string stand = st != null && st.Jahr >= 0 ? "run in progress: " + st.Kurz() : "no run in progress";
+                string stand = st.Mehrspieler ? "interrupted multiplayer match" : st.Jahr >= 0 ? "active run: " + st.Kurz() : "no active run";
+                string geparkt = RunAblage.GeparktText(o);
                 DateTime zeit = Directory.GetFiles(o, "*.json").Select(File.GetLastWriteTime).DefaultIfEmpty(DateTime.MinValue).Max();
                 liste.Add(new StandQuelle
                 {
                     Ordner = o,
-                    Titel = wer + " (" + art + ")\nlast saved " + zeit.ToString("yyyy-MM-dd HH:mm") + ", " + stand
+                    Titel = wer + " (" + art + ")\nlast saved " + zeit.ToString("yyyy-MM-dd HH:mm") + "\n" + stand
+                        + "\n" + (geparkt == "" ? "no parked runs" : "plus " + geparkt)
                 });
             }
             return liste;
@@ -224,6 +230,8 @@ namespace NineKingsLauncher
             var o = _o;
             Func<int, int> s = v => (int)Math.Round(v * o.Faktor);
             StandQuelle wahl = null;
+            string eigeneRuns = RunAblage.RunsText(ziel);
+            bool behalten = false;
             using (var f = new Form())
             {
                 f.Text = "Take over save";
@@ -242,7 +250,8 @@ namespace NineKingsLauncher
                 f.Controls.Add(titel);
                 var info = new Label { Text = "The chosen save replaces the current save of " + Anzeige(q) + " (folder “" + Path.GetFileName(ziel)
                     + "”). The current save is backed up first. The source stays unchanged."
-                    + (SpielstandAblage.EigenerName(_spiel) == null ? " Note: this version uses the shared save, so taking over applies to all versions that use it." : ""),
+                    + (SpielstandAblage.EigenerName(_spiel) == null ? " Note: this version uses the shared save, so taking over applies to all versions that use it." : "")
+                    + "\n\n" + RunsModZeile() + ".",
                     Location = new Point(s(18), titel.Bottom + s(10)), MaximumSize = new Size(breite, 0), AutoSize = true };
                 f.Controls.Add(info);
                 int y = info.Bottom + s(14);
@@ -250,7 +259,7 @@ namespace NineKingsLauncher
                 {
                     var k = qu;
                     var b = new Button { Text = k.Titel, TextAlign = ContentAlignment.MiddleLeft, Location = new Point(s(18), y),
-                        Size = new Size(breite, s(64)), Padding = new Padding(s(10), 0, 0, 0), Font = o.Knopf };
+                        Size = new Size(breite, s(104)), Padding = new Padding(s(10), 0, 0, 0), Font = o.Knopf };
                     if (o.Spiel)
                     {
                         b.FlatStyle = FlatStyle.Flat;
@@ -264,15 +273,29 @@ namespace NineKingsLauncher
                     f.Controls.Add(b);
                     y = b.Bottom + s(10);
                 }
+                HakenKasten haken = null;
+                if (eigeneRuns != "")
+                {
+                    haken = new HakenKasten { Text = "Keep the runs of " + Anzeige(q) + " and park them as well (" + eigeneRuns + ")",
+                        Checked = RunAblage.Zustand(_spiel) == ModZustand.Aktiv, Font = o.Basis, ForeColor = o.Text, BackColor = o.Hintergrund,
+                        KastenFarbe = o.Flaeche, KastenRand = o.Rand, KastenAnFarbe = o.Flaeche, HakenFarbe = o.Spiel ? o.Akzent : o.Text };
+                    haken.Bounds = new Rectangle(new Point(s(18), y + s(2)), new Size(breite, haken.GetPreferredSize(new Size(breite, 0)).Height));
+                    f.Controls.Add(haken);
+                    y = haken.Bottom + s(10);
+                }
                 f.ClientSize = new Size(breite + s(36), y + s(8));
                 if (f.ShowDialog(this) != DialogResult.OK || wahl == null) return;
+                behalten = haken != null && haken.Checked;
             }
 
             if (MessageBox.Show(this, "Take over save?\n\nFrom: " + wahl.Titel.Split('\n')[0] + "\nTo: " + Nominativ(q)
-                + " (folder “" + Path.GetFileName(ziel) + "”)\n\nThe current save is backed up first.", Text,
+                + " (folder “" + Path.GetFileName(ziel) + "”)\n\nThe current save is backed up first."
+                + (eigeneRuns == "" ? "" : behalten ? " Its runs are kept as parked runs as well."
+                    : " Its runs (" + eigeneRuns + ") will only exist in that backup afterwards."), Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
             string gesichert;
+            int behaltene = 0, doppelt = 0;
             try
             {
                 gesichert = StandSichern(ziel, "vor_Uebernahme");
@@ -285,6 +308,7 @@ namespace NineKingsLauncher
                     if (n.StartsWith("Sicherungen", StringComparison.OrdinalIgnoreCase)) continue; // jede Version behält ihre eigenen Sicherungen
                     SpielstandAblage.OrdnerKopieren(u, Path.Combine(ziel, n));
                 }
+                if (behalten && gesichert != null) behaltene = RunAblage.Mitnehmen(gesichert, ziel, out doppelt);
             }
             catch (Exception ex)
             {
@@ -293,8 +317,16 @@ namespace NineKingsLauncher
             }
             Neuladen();
             SpielstaendeLaden();
-            MessageBox.Show(this, "Save taken over." + (gesichert != null ? "\n\nThe previous save is backed up in:\n" + gesichert : ""), Text,
+            string runs = "";
+            if (behaltene > 0) runs += "\n\n" + (behaltene == 1 ? "One previous run is" : behaltene + " previous runs are") + " parked as well.";
+            if (doppelt > 0) runs += "\n\n" + (doppelt == 1 ? "One run existed in both saves. The version taken over applies, the previous one is in the backup."
+                : doppelt + " runs existed in both saves. The versions taken over apply, the previous ones are in the backup.");
+            var neuAktiv = RunAblage.Aktiver(ziel);
+            int belegt = RunAblage.Geparkte(ziel).Count + (neuAktiv != null && !neuAktiv.Mehrspieler ? 1 : 0), plaetze = RunAblage.Hoechstzahl(_spiel);
+            if (belegt > plaetze) runs += "\n\nThis takes up " + belegt + " of " + plaetze + " slots. All runs can be continued, but a new one only starts again once a slot is free.";
+            MessageBox.Show(this, "Save taken over." + runs + (gesichert != null ? "\n\nThe previous save is backed up in:\n" + gesichert : ""), Text,
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
+            RunsModAnbieten(ziel);
         }
     }
 }
