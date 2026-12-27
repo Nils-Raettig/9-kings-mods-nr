@@ -58,7 +58,7 @@ namespace NineKingsLauncher
                     "• Lesbare Zahlen: Schadenszahlen mit Tausenderpunkten, große Werte als Mio, Mrd, Bio statt 4,01E+7. Das gilt auch im Maus-Over-Fenster.\n" +
                     "• Prozentanzeige (F2 oder Schaltfläche \"Werte: Zahl / %\"): Schaden und Einheitenwerte in Prozent vom stärksten Feld. Gut fürs Lategame.\n" +
                     "• Schaden über 2,15 Mrd: Der Zähler des Spiels bleibt dort stehen, die Mod zählt weiter.\n" +
-                    "• Gegnerische Truppen: Der Balken im Kampf zeigt die genaue Zahl statt +999.\n" +
+                    "• Gegnerische Truppen: Der Balken im Kampf zeigt die genaue Zahl statt +999, darunter das höchste Leben und den höchsten Schaden eines Gegners.\n" +
                     "• Roteffekt: Die rote Färbung im Endlosmodus lässt sich mit \"Roteffekt\" direkt im Spiel ein- und ausschalten.\n" +
                     "• Zusätzliche Infos beim Mausover: Bei Unterstützungsgebäuden steht unter dem Info-Fenster immer, welchen Effekt sie zurzeit anwenden, wie oft und auf wie vielen Feldern, " +
                     "z.B. \"Schaden +20 %, 3-mal pro Jahr auf 4 Feldern\". Darunter steht, was sie bisher bewirkt haben.\n" +

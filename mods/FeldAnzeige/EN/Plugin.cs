@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.42.0";
+    public const string Version = "3.43.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -411,6 +411,7 @@ internal class BadgeLogic
     {
         KampfPhase.Tick();
         SchadenZaehler.Tick();
+        Truppenwerte.Tick();
         Wirkungszaehler.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {

@@ -22,6 +22,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
 - **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
 - **Genaue Zahl gegnerischer Truppen**: Der gegnerische Balken im Kampf zeigt die echten Zahlen, z.B. `999 | 999` statt `+999 | +999`. Ab 1.000 stehen sie wie der Schaden da (`1.234`, `40,1 Mio`). Mehr als 999 Gegner stellt das Spiel nie gleichzeitig auf (im Mehrspielermodus 599).
+- **Höchstwerte der Gegner**: Eine Zeile unter dem gegnerischen Balken zeigt das höchste Leben und den höchsten Schaden eines einzelnen noch lebenden Gegners, z.B. `Max. Leben 407.359 | Max. Schaden 89.187`. Der Schaden gilt pro Treffer ohne kritische Treffer.
 - **Nur auf der normalen Karte**: Sobald vor dem Kampf die Effekte angewendet werden, blenden sich die Anzeigen von selbst aus. Nach dem Kampf und der Kartenauswahl sind sie wieder da. Hast du sie von Hand ausgeschaltet, bleiben sie aus.
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
@@ -60,7 +61,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.42.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.43.0 geladen.`
 
 ## Einstellungen
 
@@ -98,7 +99,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.42.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.43.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
@@ -123,6 +124,7 @@ Die Mod schreibt in `BepInEx\LogOutput.log` jedes Mal, welches Menü die Anzeige
 - Prozent: Feldschaden aus `KingdomArea.TotalDamage` (Text `m_DamageTxt`, abgefangen per Harmony-Postfix auf `UpdateTotalDamageText` und viermal pro Sekunde nachgeführt), Einheitenwerte aus `TerrainPopup` (`m_HealthVal` usw.), Höchstwerte über `KingdomArea.TryGetPopupData` aller belegten Felder (nur Werte, die das Spiel für das Feld auch anzeigt). Es wird nur der angezeigte Text ersetzt, nicht der Wert.
 - Schaden über 2,15 Mrd: `KingdomArea.AddDamage` begrenzt `TotalDamage` fest auf 2.147.483.646. Ein Harmony-Prefix darauf addiert den übergebenen Schaden ab der Grenze in einer eigenen Summe pro Feld. Der Wert des Spiels bleibt unverändert.
 - Gegnerische Truppenzahl: `GameplayUI_BattleBar.UpdateBars_Internal` schreibt `+{0}`, wenn eine Zahl genau `WaveOptionsSo.MaxUnits` entspricht. Ein Harmony-Postfix schreibt die gegnerischen Texte aus `Wave.EnemiesAlive` und `Wave.TotalEnemies` neu.
+- Höchstwerte der Gegner: Maximum von `Troop.GetMaxHP()` und `Troop.GetAttackStrength()` über `Wave.Enemies` mit `CurrentHP > 0`, auf mehrere Bilder verteilt.
 - Roteffekt: Die Schaltfläche ruft `GameplayManager.DisableEndlessRed` auf, dieselbe Funktion wie das Optionsmenü des Spiels. Das Spiel wendet die Einstellung an und speichert sie selbst, die Mod zieht nur den Haken im Optionsmenü nach (`OptionsUI.DisableEndlessRedToggle`). Die Färbung beginnt in Jahr 44 und wird bis Jahr 133 stufenweise stärker.
 - Sonst reine Anzeige: außer für den Text und den Schadenszähler wird nur für den Kampfzeitraum mitgelesen, die Mod ändert nichts am Spiel. Klappt das Auslesen nach einem Spielupdate dauerhaft nicht, schaltet sich die Anzeige ab und schreibt eine Meldung ins BepInEx-Log.
 

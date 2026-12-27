@@ -38,6 +38,7 @@ internal static class Truppenzahl
             if (hinten != null) hinten.text = text;
             var vorne = __instance.m_EnemySliderFGTxt;
             if (vorne != null) vorne.text = text;
+            Truppenwerte.Balken(__instance);
         }
         catch (Exception e)
         {
