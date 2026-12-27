@@ -61,6 +61,7 @@ internal static class KampfHinweis
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         _text = SpeedPanel.CreateText(feld, "Text", "", SpeedPanel.Reference, groesse, raycast: false);
+        SpeedPanel.SchriftSetzen(_text);
         _text.color = SpeedPanel.ActiveColor;
         _wurzel = wurzel;
     }

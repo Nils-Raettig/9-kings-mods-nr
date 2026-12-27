@@ -496,6 +496,19 @@ internal class SpeedPanel
     /// <summary>Text des Spiels, dessen Schrift die Mod übernimmt.</summary>
     internal static TMP_Text Reference { get; private set; }
 
+    // Schrift selbst merken: Den Text, von dem sie stammt, kann das Spiel inzwischen gelöscht haben. Ohne Schrift
+    // nimmt TextMeshPro die leere Standardschrift des Spiels ("EmptySans") und der Text bliebe unsichtbar.
+    private static TMP_FontAsset _schriftart;
+    private static Material _schriftmaterial;
+
+    /// <summary>Setzt bei einem später gebauten Text die Schrift der Knopfreihen.</summary>
+    internal static void SchriftSetzen(TMP_Text text)
+    {
+        if (_schriftart == null) return;
+        text.font = _schriftart;
+        if (_schriftmaterial != null) text.fontSharedMaterial = _schriftmaterial;
+    }
+
     private GameObject _tip;
     private TMP_Text _tipText;
     private SpeedRow _tipRow;
@@ -573,6 +586,11 @@ internal class SpeedPanel
 
         var reference = FindReferenceText(view);
         Reference = reference;
+        if (reference != null && reference.font != null)
+        {
+            _schriftart = reference.font;
+            _schriftmaterial = reference.fontSharedMaterial;
+        }
         float buttonHeight = Mathf.Clamp(measuredHeight, MinButtonHeight, MaxButtonHeight);
         if (buttonHeight != measuredHeight)
             Plugin.Logger.LogWarning($"Unusual button height {measuredHeight:0.#} measured, using {buttonHeight:0.#}.");
@@ -1028,7 +1046,7 @@ internal class SpeedPanel
 
         foreach (var t in searchRoot.GetComponentsInChildren<TMP_Text>(true))
         {
-            if (t == null || t.font == null) continue;
+            if (t == null || t.font == null || (t.font.name ?? "").StartsWith("Empty", StringComparison.OrdinalIgnoreCase)) continue;
             if (t.transform.IsChildOf(view.transform) && t.transform.parent != null && t.transform.parent.name.StartsWith("Row_")) continue;
             int score = 0;
             string fontName = t.font.name ?? "";
