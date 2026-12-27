@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.10.0";
+    public const string Version = "1.11.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -55,6 +55,9 @@ internal class SpeedSettings
     public ConfigEntry<string> CombatLabel;
     public ConfigEntry<bool> CombatSkip;
     public ConfigEntry<KeyCode> CombatSkipKey;
+    public ConfigEntry<KeyCode> PauseKey;
+    public ConfigEntry<bool> AutoPause;
+    public ConfigEntry<float> AutoPauseSeconds;
     public ConfigEntry<KeyCode> GameKey;
     public ConfigEntry<string> GameLevelsRaw;
     public ConfigEntry<string> GameLabel;
@@ -96,6 +99,12 @@ internal class SpeedSettings
             "true = der Kampf wird normal berechnet, aber nicht vorgeführt: Er läuft so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.");
         CombatSkipKey = config.Bind("2 - Kampf", "UeberspringenTaste", KeyCode.None,
             "Taste zum Umschalten von Kampf überspringen. None = keine Taste.");
+        PauseKey = config.Bind("2 - Kampf", "PauseTaste", KeyCode.Pause,
+            "Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.");
+        AutoPause = config.Bind("2 - Kampf", "PauseVonSelbst", false,
+            "true = jeder Kampf hält nach kurzer Zeit von selbst an, z. B. um die Stärke der gegnerischen Armee abzulesen. Lässt sich im Spiel umschalten.");
+        AutoPauseSeconds = config.Bind("2 - Kampf", "PauseNachSekunden", 2f,
+            "Kampfzeit in Sekunden bis zu dieser Pause, gerechnet bei normalem Tempo ab Beginn des Kampfs. Erlaubt: 0.1 bis 600.");
 
         GameKey = config.Bind("5 - Spieltempo", "Taste", KeyCode.F1,
             "Schaltet die Reihe Sonstiges Spiel eine Stufe hoch. Sie wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
@@ -222,6 +231,7 @@ public class SpeedController : MonoBehaviour
     internal void SetGameIndex(int i) { _gameIndex = Mathf.Clamp(i, 0, S.GameLevels.Count - 1); Announce(); }
 
     internal void SetEffectsInstant(bool an) { S.EffectsInstant.Value = an; AnnounceSwitches(); }
+    internal void SetAutoPause(bool an) { S.AutoPause.Value = an; AnnounceSwitches(); }
     internal void SetCombatSkip(bool an) { S.CombatSkip.Value = an; AnnounceSwitches(); }
 
     private void Update()
@@ -245,6 +255,7 @@ public class SpeedController : MonoBehaviour
         }
         if (Pressed(S.EffectsInstantKey)) SetEffectsInstant(!S.EffectsInstant.Value);
         if (Pressed(S.CombatSkipKey)) SetCombatSkip(!S.CombatSkip.Value);
+        if (Pressed(S.PauseKey)) KampfPause.Umschalten();
         if (Input.GetKeyDown(S.ResetKey.Value))
         {
             _effectIndex = 0;
@@ -276,10 +287,18 @@ public class SpeedController : MonoBehaviour
     {
         _inCombat = IsInCombat();
         KampfPhase.Tick();
+        KampfPause.Tick();
         // Nach den Farbübergängen der Knöpfe und nach dem Spiel: die Markierung hat immer das letzte Wort.
         _panel.Mark(this);
+        SetSpeed();
+        if (KampfPause.Pausiert) KampfPause.ZeitAnhalten();
+        else KampfPause.GrenzeSetzen();
+    }
 
-        if (KampfSprung.Tick(GetGameSpeed(), CombatFactor))
+    private void SetSpeed()
+    {
+        // Angehalten: Grundtempo 0, damit das Überspringen so lange ruht und danach von selbst weitergeht.
+        if (KampfSprung.Tick(KampfPause.Pausiert ? 0f : GetGameSpeed(), CombatFactor))
         {
             _weChangedTimeScale = true;
             return;
@@ -416,14 +435,14 @@ public class SpeedController : MonoBehaviour
 
     private void AnnounceSwitches()
     {
-        Plugin.Logger.LogInfo($"Effekte ohne Ablauf: {(S.EffectsInstant.Value ? "an" : "aus")}  |  Kampf überspringen: {(S.CombatSkip.Value ? "an" : "aus")}");
+        Plugin.Logger.LogInfo($"Effekte ohne Ablauf: {(S.EffectsInstant.Value ? "an" : "aus")}  |  Kampf überspringen: {(S.CombatSkip.Value ? "an" : "aus")}  |  Pause nach {KampfPause.Sekunden} s: {(S.AutoPause.Value ? "an" : "aus")}");
     }
 
     internal static string Fmt(float f) => f.ToString("0.##", CultureInfo.InvariantCulture) + "x";
 }
 
-/// <summary>Die drei Tempo-Reihen und die beiden Schalter darunter.</summary>
-internal enum SpeedRow { None, Effect, Combat, Game, EffectsInstant, CombatSkip }
+/// <summary>Die drei Tempo-Reihen und die Schalter darunter.</summary>
+internal enum SpeedRow { None, Effect, Combat, Game, EffectsInstant, CombatSkip, Pause }
 
 /// <summary>
 /// Drei Knopfreihen (Effekttempo / Kampftempo / Sonstiges Spiel) direkt unter den Tempo-Knöpfen des Spiels.
@@ -439,6 +458,7 @@ internal class SpeedPanel
     private static readonly Color MarkColor = new(0.13f, 0.42f, 0.36f, 1f);
     internal static readonly Color ActiveColor = new(1f, 0.84f, 0.32f, 1f);
     private static readonly Color InactiveColor = new(0.76f, 0.81f, 0.81f, 1f);
+    private static readonly Color UnavailableColor = new(0.76f, 0.81f, 0.81f, 0.4f); // gerade ohne Wirkung
     private static readonly Color LabelActiveColor = ActiveColor;
     private static readonly Color LabelInactiveColor = InactiveColor;
 
@@ -463,6 +483,8 @@ internal class SpeedPanel
     private readonly List<SpeedButton> _skipButtons = new();
     private TMP_Text _instantLabel;
     private TMP_Text _skipLabel;
+    private readonly List<SpeedButton> _pauseButtons = new(); // jetzt/weiter, nach 2 s
+    private TMP_Text _pauseLabel;
 
     /// <summary>Text des Spiels, dessen Schrift die Mod übernimmt.</summary>
     internal static TMP_Text Reference { get; private set; }
@@ -517,7 +539,8 @@ internal class SpeedPanel
         _gameButtons.Clear();
         _instantButtons.Clear();
         _skipButtons.Clear();
-        _effectLabel = _combatLabel = _gameLabel = _instantLabel = _skipLabel = null;
+        _pauseButtons.Clear();
+        _effectLabel = _combatLabel = _gameLabel = _instantLabel = _skipLabel = _pauseLabel = null;
         _tip = null;
         _tipText = null;
         _tipRow = SpeedRow.None;
@@ -596,6 +619,9 @@ internal class SpeedPanel
             i => ctrl.SetEffectsInstant(i == 1), reference, fontSize);
         _skipLabel = BuildRow(root, de ? "Kampf überspringen" : "Skip battle", switchTexts, _skipButtons,
             i => ctrl.SetCombatSkip(i == 1), reference, fontSize);
+        _pauseLabel = BuildRow(root, de ? "Kampf pausieren" : "Pause battle",
+            new[] { PauseText(), (de ? "nach " : "after ") + KampfPause.Sekunden + " s" }, _pauseButtons,
+            i => { if (i == 0) KampfPause.Umschalten(); else ctrl.SetAutoPause(!Plugin.Settings.AutoPause.Value); }, reference, fontSize);
         if (Plugin.Settings.FontButtons.Value) BuildFontRow(root, reference, fontSize);
 
         if (Plugin.Settings.Tooltips.Value) BuildTip(root, reference, fontSize);
@@ -620,6 +646,7 @@ internal class SpeedPanel
             MarkRow(_gameButtons, ctrl.GameIndex);
             MarkRow(_instantButtons, Plugin.Settings.EffectsInstant.Value ? 1 : 0);
             MarkRow(_skipButtons, Plugin.Settings.CombatSkip.Value ? 1 : 0);
+            MarkPause();
             SetColor(_instantLabel, OhneAblauf.Laeuft ? LabelActiveColor : LabelInactiveColor);
             SetColor(_skipLabel, KampfSprung.Aktiv ? LabelActiveColor : LabelInactiveColor);
             var row = ctrl.ActiveRow;
@@ -635,23 +662,39 @@ internal class SpeedPanel
         }
     }
 
+    /// <summary>Zwei unabhängige Knöpfe: der erste hält an oder lässt weiterlaufen, der zweite schaltet die selbsttätige Pause.</summary>
+    private void MarkPause()
+    {
+        MarkButton(_pauseButtons[0], KampfPause.Pausiert, KampfPause.Moeglich ? InactiveColor : UnavailableColor);
+        MarkButton(_pauseButtons[1], Plugin.Settings.AutoPause.Value, InactiveColor);
+        string text = PauseText();
+        if (_pauseButtons[0].Text.text != text) _pauseButtons[0].Text.text = text;
+        SetColor(_pauseLabel, KampfPause.Pausiert ? LabelActiveColor : LabelInactiveColor);
+    }
+
+    private static string PauseText()
+    {
+        bool de = Spielsprache.Deutsch;
+        return KampfPause.Pausiert ? (de ? "weiter" : "resume") : (de ? "jetzt" : "now");
+    }
+
     private static void MarkRow(List<SpeedButton> buttons, int selected)
+    {
+        for (int i = 0; i < buttons.Count; i++) MarkButton(buttons[i], i == selected, InactiveColor);
+    }
+
+    private static void MarkButton(SpeedButton b, bool active, Color inactive)
     {
         // Der gewählte Knopf nimmt nicht am Farbübergang teil. Sonst würde Unity ihn abdunkeln, solange
         // er gedrückt oder die Oberfläche des Spiels gesperrt ist (Farbe "Disabled": grau, halb durchsichtig).
-        for (int i = 0; i < buttons.Count; i++)
+        if (b.Active != active)
         {
-            var b = buttons[i];
-            bool active = i == selected;
-            if (b.Active != active)
-            {
-                b.Active = active;
-                b.Button.transition = active ? Selectable.Transition.None : Selectable.Transition.ColorTint;
-            }
-            SetColor(b.Text, active ? ActiveColor : InactiveColor);
-            if (b.Mark.enabled != active) b.Mark.enabled = active;
-            if (active && b.Renderer.GetColor() != Color.white) b.Renderer.SetColor(Color.white);
+            b.Active = active;
+            b.Button.transition = active ? Selectable.Transition.None : Selectable.Transition.ColorTint;
         }
+        SetColor(b.Text, active ? ActiveColor : inactive);
+        if (b.Mark.enabled != active) b.Mark.enabled = active;
+        if (active && b.Renderer.GetColor() != Color.white) b.Renderer.SetColor(Color.white);
     }
 
     private static void SetColor(TMP_Text text, Color color)
@@ -725,6 +768,9 @@ internal class SpeedPanel
             SpeedRow.CombatSkip => de
                 ? "An: Der Kampf wird ganz normal berechnet, aber nicht gezeigt. Danach steht oben kurz, ob du gewonnen hast."
                 : "On: the battle is calculated as usual but not shown. Afterwards a short note at the top says whether you won.",
+            SpeedRow.Pause => de
+                ? $"\"jetzt\" hält den laufenden Kampf an, \"weiter\" setzt ihn fort. Mit \"nach {KampfPause.Sekunden} s\" hält jeder Kampf von selbst an, auch wenn er übersprungen wird."
+                : $"\"now\" pauses the current battle, \"resume\" continues it. With \"after {KampfPause.Sekunden} s\" every battle pauses by itself, even if it is skipped.",
             _ => "",
         };
     }
@@ -797,6 +843,7 @@ internal class SpeedPanel
             : Hovered(_gameLabel) ? SpeedRow.Game
             : Hovered(_instantLabel) ? SpeedRow.EffectsInstant
             : Hovered(_skipLabel) ? SpeedRow.CombatSkip
+            : Hovered(_pauseLabel) ? SpeedRow.Pause
             : SpeedRow.None;
         if (row == _tipRow) return;
         _tipRow = row;

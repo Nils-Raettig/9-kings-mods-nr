@@ -36,6 +36,15 @@ Ueberspringen = false
 ## Taste zum Umschalten von Kampf überspringen. None = keine Taste.
 UeberspringenTaste = None
 
+## Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.
+PauseTaste = Pause
+
+## true = jeder Kampf hält nach kurzer Zeit von selbst an, z. B. um die Stärke der gegnerischen Armee abzulesen. Lässt sich im Spiel umschalten.
+PauseVonSelbst = false
+
+## Kampfzeit in Sekunden bis zu dieser Pause, gerechnet bei normalem Tempo ab Beginn des Kampfs. Erlaubt: 0.1 bis 600.
+PauseNachSekunden = 2
+
 [3 - Allgemein]
 
 ## Setzt beide Schalter auf ihre erste Stufe zurück.

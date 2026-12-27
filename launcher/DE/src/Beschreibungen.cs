@@ -190,6 +190,7 @@ namespace NineKingsLauncher
                     "• Sehr hohe Stufen können ruckeliger aussehen. Insgesamt ist das Tempo auf 100x begrenzt.\n" +
                     "• Schalter Effekte ohne Ablauf: wendet alle Effekte sofort an, statt sie nacheinander zu zeigen.\n" +
                     "• Schalter Kampf überspringen: berechnet den Kampf ganz normal, zeigt ihn aber nicht. Danach steht oben kurz, wie er ausging.\n" +
+                    "• Kampf pausieren: hält den Kampf per Knopf (oder Taste Pause) an oder auf Wunsch jeden Kampf nach 2 Sekunden Kampfzeit, z.B. um die Stärke der Gegner abzulesen.\n" +
                     "• Darunter die Zeile SCHRIFT mit A- und A+: macht die Schrift der Tempo-Knöpfe kleiner oder größer.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.speedmod.cfg (eigene Stufen, Beschriftung, Größe, Position, Tasten).")
             },
