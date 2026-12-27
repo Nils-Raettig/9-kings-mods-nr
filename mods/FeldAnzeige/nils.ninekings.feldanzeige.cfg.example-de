@@ -55,6 +55,11 @@ BeiAugenansichtSichtbar = true
 # Default value: true
 NichtBelegbarMarkieren = true
 
+## true = solange eine Wildcard (Karte, die die Stufe erhöht) gezogen wird, sind Felder, deren Stufe sich erhöhen lässt, grün unterlegt und alle anderen rot. Gilt auch, wenn Feldmarkierungen auf Aus steht (dann ohne die gesperrten Felder). Farben: GleicheKarte und NichtBelegbar.
+# Setting type: Boolean
+# Default value: true
+WildcardMarkieren = true
+
 ## true = im Erweiterungsmodus (neue Felder freischalten) sind die noch nicht freigeschalteten Felder blau unterlegt.
 # Setting type: Boolean
 # Default value: true

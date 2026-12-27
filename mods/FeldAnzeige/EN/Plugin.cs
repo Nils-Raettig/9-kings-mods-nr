@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.45.0";
+    public const string Version = "3.46.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -83,6 +83,7 @@ internal class FieldSettings
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
+    public ConfigEntry<bool> MarkWildcard;
     public ConfigEntry<string> ColorBlocked;
     public ConfigEntry<bool> MarkExpansion;
     public ConfigEntry<string> ColorExpansion;
@@ -226,6 +227,8 @@ internal class FieldSettings
             "true = when you look at your own tiles via the eye icon during card selection, tiles not unlocked yet are highlighted red and free tiles blue, as when dragging a card.");
         MarkSame = config.Bind("2 - Display", "GleicheKarteMarkieren", true,
             "true = while a card is dragged or the mouse is over a tile or a hand card, the (other) tiles that hold an identical card are highlighted green.");
+        MarkWildcard = config.Bind("2 - Display", "WildcardMarkieren", true,
+            "true = while a wildcard (card that raises the level) is being dragged, tiles whose level can be raised are green and all others are red. Also applies when Feldmarkierungen is set to Aus (then without the locked tiles). Colours: GleicheKarte and NichtBelegbar.");
         ColorSame = config.Bind("3 - Colours", "GleicheKarte", SameGreen,
             "Colour of the green highlight for tiles with an identical card when dragging and hovering.");
         // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
@@ -355,6 +358,11 @@ internal class BadgeLogic
     private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
     private readonly List<FieldBadge> _blocked = new(); // Felder, auf die die gerade gespielte Karte nicht passt
     private readonly BlessingMarks _blessing = new();   // Ziele eines gewählten, noch nicht eingetroffenen Segens (türkis)
+    private Core.Itens.SpellSo _wildcard;                // gezogene Wildcard, sonst null
+    private IntPtr _lastWildcard;
+    private readonly List<FieldBadge> _raise = new();   // Felder, deren Stufe die gezogene Wildcard erhöhen kann (grün)
+    private readonly List<FieldBadge> _maxed = new();   // belegte Felder, die sie nicht erhöhen kann (rot)
+    private bool MarksActive => _markMode != 0 || SameName != null || _wildcard != null;
     private readonly List<FieldBadge> _used = new();    // belegte Felder im Feldüberblick (gelb)
     private bool _expansion;                             // Erweiterungsmodus ist offen
     private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau), 3 = Feldüberblick
@@ -494,7 +502,7 @@ internal class BadgeLogic
         // Maus über einem Feld oder einer Handkarte: sofort die Felder mit derselben Karte suchen.
         if (_hover.Tick(S.MarkSame.Value && _dragName == null && !_menuOpen && !_inCombat))
         {
-            try { CollectLocked(_markMode != 0 || SameName != null); } catch { _same.Clear(); }
+            try { CollectLocked(MarksActive); } catch { _same.Clear(); }
         }
 
         // Markierung der gesperrten Felder: rot beim Ziehen einer Karte, blau im Erweiterungsmodus.
@@ -507,12 +515,14 @@ internal class BadgeLogic
                 _expansion = IsExpansionMode();
                 if (Feldueberblick.An && !(_expansion && S.OverviewButton.Value)) Feldueberblick.Setzen(false, _expansion);
                 int mode = MarkMode();
-                if (mode != _markMode || _dragName != _lastDragName)
+                var wildcard = _wildcard == null ? IntPtr.Zero : _wildcard.Pointer;
+                if (mode != _markMode || _dragName != _lastDragName || wildcard != _lastWildcard)
                 {
+                    _lastWildcard = wildcard;
                     _lastDragName = _dragName;
                     _markMode = mode;
                     _markColor = mode == 2 ? _cExpansion : _cBlocked;
-                    CollectLocked(mode != 0 || SameName != null);
+                    CollectLocked(MarksActive);
                 }
             }
             catch (Exception e)
@@ -577,7 +587,7 @@ internal class BadgeLogic
         if (_cam == null) _cam = Camera.main;
 
         // Freigeschaltete Felder können sich ändern: mit auffrischen.
-        if (_markMode != 0 || SameName != null)
+        if (MarksActive)
         {
             try { CollectLocked(true); }
             catch { _blocked.Clear(); }
@@ -608,7 +618,9 @@ internal class BadgeLogic
     private int MarkMode()
     {
         _dragName = null;
+        _wildcard = null;
         var drag = FindPlacingCard(out _placingSource);
+        if (drag != null && S.MarkWildcard.Value) _wildcard = WildcardMarkierung.Aus(drag);
         if (drag != null && S.MarkSame.Value) _dragName = GleicheKarte.NameOf(drag);
         if (Feldueberblick.An) return 3;
         var m = S.Marking.Value;
@@ -640,6 +652,8 @@ internal class BadgeLogic
         _free.Clear();
         _used.Clear();
         _same.Clear();
+        _raise.Clear();
+        _maxed.Clear();
         if (!active) return;
         var areas = KingdomAreaManager.areas;
         if (areas == null) return;
@@ -651,6 +665,17 @@ internal class BadgeLogic
             try
             {
                 if (!area.gameObject.activeInHierarchy) continue;
+                if (_wildcard != null && _markMode != 3)
+                {
+                    // Nur Rot und Grün: weder freie Felder blau noch Felder mit gleicher Karte grün.
+                    if (!area.Unlocked && _markMode == 0) continue;
+                    var target = WildcardMarkierung.KannAufsteigen(_wildcard, area) ? _raise
+                               : area.Unlocked && area.HasPlaced ? _maxed : _blocked;
+                    var wb = new FieldBadge { Area = area };
+                    FillWorldBounds(area, wb);
+                    target.Add(wb);
+                    continue;
+                }
                 if (area.Unlocked)
                 {
                     if (area.HasPlaced)
@@ -1415,7 +1440,7 @@ internal class BadgeLogic
 
         if (S.ShowButton.Value) DrawToggleButton();
 
-        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _used.Count == 0 && !_expansion && !_blessing.Any)) return;
+        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _raise.Count == 0 && _maxed.Count == 0 && _used.Count == 0 && !_expansion && !_blessing.Any)) return;
         if (Event.current.type != EventType.Repaint) return;
 
         var cam = _cam;
@@ -1451,7 +1476,17 @@ internal class BadgeLogic
             foreach (var b in _same)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawSame(plot, MarkSize(b));
+                DrawStrong(plot, _cSame, MarkSize(b));
+            }
+            foreach (var b in _raise)
+            {
+                if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                DrawStrong(plot, _cSame, MarkSize(b));
+            }
+            foreach (var b in _maxed)
+            {
+                if (!TryGetScreenRect(cam, b, out var plot)) continue;
+                DrawStrong(plot, _cBlocked, MarkSize(b));
             }
             var hovered = HoveredArea();
             if (!(hovered != null && S.HideOnHover.Value == HoverMode.Alle))
@@ -2262,13 +2297,13 @@ internal class BadgeLogic
     }
 
     /// <summary>Feld mit derselben Karte: kräftiger gefüllt als die übrigen Markierungen und mit deckendem Rand.</summary>
-    private void DrawSame(Rect plot, float size)
+    private void DrawStrong(Rect plot, Color c, float size)
     {
-        DrawBlocked(plot, _cSame, size, 0.6f);
+        DrawBlocked(plot, c, size, 0.6f);
         if (_diamondEdge == null) _diamondEdge = DiamondTexture.Create(256, 128, 0.9f);
         if (_diamondEdge == null) return;
         float w = plot.width * 0.94f * size, h = plot.height * 0.94f * size;
-        GUI.color = new Color(_cSame.r, _cSame.g, _cSame.b, 1f);
+        GUI.color = new Color(c.r, c.g, c.b, 1f);
         DrawBehindCards(new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h), _diamondEdge);
         GUI.color = Color.white;
     }
