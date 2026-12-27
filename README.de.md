@@ -35,7 +35,8 @@ Ein Windows-Programm, das 9 Kings startet und die Mods verwaltet:
 - findet die GOG-Version, die Steam-Version und die Steam-Demo selbst,
 - schaltet Mods per Haken ein und aus und erklärt jede Mod,
 - installiert BepInEx und alle Mods in eine Spielversion, in der sie fehlen,
-- stellt Sicherungen der Spielstand-Sicherung wieder her und verwaltet getrennte oder gemeinsame Spielstände,
+- zeigt deine Spielstände nach Runs getrennt (aktiv, geparkt, Quests, frühere) und stellt Sicherungen der Spielstand-Sicherung wieder her,
+- verwaltet getrennte oder gemeinsame Spielstände je Spielversion, auch mit geparkten Runs und Quests,
 - zeigt beim Installieren und Neuinstallieren der Mods sowie beim allerersten Start mit BepInEx ein Fortschrittsfenster.
 
 Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`launcher/EN/README.md`](launcher/EN/README.md)).

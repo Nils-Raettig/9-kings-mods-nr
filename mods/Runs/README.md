@@ -62,12 +62,12 @@ The file name doesn't matter as long as it ends in `.json`. Single runs are move
 
 To take your progress (levels, unlocks, statistics) along, also copy `9KingsSettings.json` into the save folder. It **replaces** the progress on the new PC, so back up the file there first.
 
-Between two versions on the same PC, the launcher can take over a whole save including the parked runs.
+Between two versions on the same PC, the launcher can take over a whole save including the parked runs and quests. If you like, the target version's own runs stay as additional parked runs.
 
 ## Together with the other mods
 
 - **Save Backup** from 1.4.0 keeps five backups per run in progress. Older versions keep five for all runs together. From 1.4.1 it skips multiplayer matches.
-- **Launcher:** restoring a backup of a different run parks the current one.
+- **Launcher:** the **Saves** tab lists every run with its backups. Restoring a backup of a different run parks the current one.
 - **Save Guard** and **Card History** tell the runs apart on their own.
 
 ## Installation

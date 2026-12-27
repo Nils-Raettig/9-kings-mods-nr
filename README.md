@@ -47,7 +47,8 @@ A Windows program that starts 9 Kings and manages the mods:
 - finds the GOG version, the Steam version and the Steam demo on its own,
 - turns mods on and off with check boxes and explains every mod,
 - installs BepInEx and all mods into a game version that lacks them,
-- restores backups of the Save Backup mod and manages separate or shared saves,
+- lists your saves by run (active, parked, quests, earlier) and restores backups of the Save Backup mod,
+- manages separate or shared saves per game version, including parked runs and quests,
 - shows a progress window while installing or reinstalling the mods and during the very first start with BepInEx.
 
 Details: [`launcher/EN/README.md`](launcher/EN/README.md).

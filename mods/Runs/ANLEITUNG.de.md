@@ -62,12 +62,12 @@ Der Dateiname ist egal, die Datei muss nur auf `.json` enden. Einzelne Runs übe
 
 Soll auch der Fortschritt (Stufen, Freischaltungen, Statistik) mit, kopiere zusätzlich `9KingsSettings.json` in den Spielstand-Ordner. Sie **ersetzt** den Fortschritt auf dem neuen PC, sichere die dortige Datei vorher.
 
-Zwischen zwei Versionen auf demselben PC überträgt der Launcher alles mit „Spielstand übernehmen“, auch die geparkten Runs.
+Zwischen zwei Versionen auf demselben PC überträgt der Launcher alles mit „Spielstand einer anderen Version übernehmen“, auch die geparkten Runs und Quests. Auf Wunsch bleiben die eigenen Runs der Zielversion zusätzlich geparkt.
 
 ## Zusammen mit den anderen Mods
 
 - **Spielstand-Sicherung** ab 1.4.0 behält fünf Sicherungen je laufendem Run. Ältere Versionen behalten fünf für alle zusammen. Ab 1.4.1 überspringt sie Mehrspieler-Matches.
-- **Launcher:** Stellst du die Sicherung eines anderen Runs wieder her, wird der laufende geparkt.
+- **Launcher:** Der Reiter „Spielstände“ zeigt jeden Run mit seinen Sicherungen. Stellst du die Sicherung eines anderen Runs wieder her, wird der laufende geparkt.
 - **Spielstand-Schutz** und **Kartenverlauf** unterscheiden die Runs selbst.
 
 ## Installation
