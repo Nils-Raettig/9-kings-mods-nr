@@ -8,13 +8,13 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// "Vergleich Gesundheit und Schaden": Auf jedem Feld mit solchen Werten steht, wie viel Prozent vom stärksten Feld
-/// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie. Reicht der
-/// Platz bis zu den Anzeigen der Mod dort nicht, werden sie kleiner oder rücken über die Zahl.
+/// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie. Schreibweise
+/// und Schriftgröße sind auf allen Feldern gleich: Es gilt die größte, die überall zwischen die übrigen Anzeigen passt.
 /// </summary>
 internal static class Feldvergleich
 {
     private const float Grundschrift = 18f;   // Pixel bei 1080p
-    private const float KleinsteSchrift = 12f;
+    private const int KleinsteSchrift = 12, KleinsteAusgeschrieben = 13;
     private const float Zeilenhoehe = 1.04f;  // Vielfaches der Schriftgröße, genug für Großbuchstaben
     private const float RandX = 4f, RandY = 1f;
     private const string Abstand = "  ";
@@ -25,33 +25,66 @@ internal static class Feldvergleich
     private static GUIStyle _schrift, _umriss;
     private static bool _fehlerGemeldet;
 
-    /// <summary>Eine schon vergebene Fläche. In der isometrischen Ansicht steigt sie an: y verschiebt sich um Neigung * (x - Achse).</summary>
+    /// <summary>
+    /// Eine schon vergebene Fläche. In der isometrischen Ansicht steigt sie an: y verschiebt sich um Neigung * (x - Achse).
+    /// Nur einfache Zahlen, weil sie in jedem Bild sehr oft geprüft wird und jeder Zugriff auf ein Rect ins Spiel führt.
+    /// </summary>
     private readonly struct Flaeche
     {
-        private readonly Rect _r;
-        private readonly float _neigung, _achse;
+        private readonly float _links, _oben, _rechts, _unten, _neigung, _achse;
 
-        public Flaeche(Rect r, float neigung, float achse) { _r = r; _neigung = neigung; _achse = achse; }
-
-        public bool Schneidet(Rect r)
+        public Flaeche(Rect r, float neigung, float achse)
         {
-            float links = Mathf.Max(r.xMin, _r.xMin), rechts = Mathf.Min(r.xMax, _r.xMax);
+            _links = r.xMin; _oben = r.yMin; _rechts = r.xMax; _unten = r.yMax;
+            _neigung = neigung; _achse = achse;
+        }
+
+        public bool Schneidet(float links, float oben, float rechts, float unten)
+        {
+            links = Math.Max(links, _links);
+            rechts = Math.Min(rechts, _rechts);
             if (links >= rechts) return false;
             float a = _neigung * (links - _achse), b = _neigung * (rechts - _achse);
-            return Mathf.Max(a, b) > r.yMin - _r.yMax && Mathf.Min(a, b) < r.yMax - _r.yMin;
+            return Math.Max(a, b) > oben - _unten && Math.Min(a, b) < unten - _oben;
         }
     }
 
+    /// <summary>Ein Feld mit Werten und die Lage der Schadenszahl darauf.</summary>
+    private struct Eintrag
+    {
+        public KingdomArea Feld;
+        public double Gesundheit, Schaden; // Anteil am stärksten Feld, NaN = nicht vorhanden
+        public double Mauer;               // Leben eines Mauerbauers als Zahl, sonst NaN
+        public float Mitte, Oben, Unten;
+    }
+
+    /// <summary>Schreibweise und Größe für alle Felder. Form: 0 = ausgeschrieben, 1 = abgekürzt, 2 = alles in einer Zeile.</summary>
+    private struct Plan
+    {
+        public int Form, Schrift;
+        public float Breite, Zeile;
+    }
+
+    private static readonly List<Eintrag> _eintraege = new();
+    private static Plan? _plan;
     private static readonly List<Flaeche> _belegt = new();
 
-    public static void NeuesBild() => _belegt.Clear();
+    public static void NeuesBild()
+    {
+        _belegt.Clear();
+        _eintraege.Clear();
+    }
 
     public static void Belegen(Rect r, float neigung = 0f, float achse = 0f) => _belegt.Add(new Flaeche(r, neigung, achse));
 
-    /// <summary>Die sichtbare Schadenszahl des Spiels auf diesem Feld freihalten.</summary>
-    public static void SchadenszahlFreihalten(Camera cam, Rect feld, KingdomArea area)
+    /// <summary>Werte des Felds merken und die sichtbare Schadenszahl des Spiels darauf freihalten.</summary>
+    public static void Erfassen(Camera cam, Rect feld, KingdomArea area)
     {
-        if (Schadenszahl(cam, feld, area, out var r)) Belegen(r);
+        bool sichtbar = Schadenszahl(cam, feld, area, out var zahl);
+        if (sichtbar) Belegen(zahl);
+        PercentMode.Feldanteile(area, out double gesundheit, out double schaden, out double mauer);
+        if (double.IsNaN(gesundheit) && double.IsNaN(schaden) && double.IsNaN(mauer)) return;
+        _eintraege.Add(new Eintrag { Feld = area, Gesundheit = gesundheit, Schaden = schaden, Mauer = mauer, Mitte = feld.center.x, Oben = zahl.yMin, Unten = zahl.yMax });
     }
 
     /// <summary>
@@ -108,13 +141,13 @@ internal static class Feldvergleich
         }
     }
 
-    /// <summary>Den Vergleich für ein Feld zeichnen. verdeckt = dort liegt gerade eine Karte oder ein Info-Fenster des Spiels.</summary>
-    public static void Zeichnen(Camera cam, Rect feld, KingdomArea area, Font ersatz, float faktor, Func<Rect, bool> verdeckt)
+    /// <summary>Den Vergleich auf alle erfassten Felder zeichnen.</summary>
+    /// <param name="neuPlanen">false = Anzeigen fehlen gerade, weil die Maus auf einem Feld steht: Größe beibehalten.</param>
+    /// <param name="ausgeblendet">true = auf diesem Feld gerade nichts zeigen.</param>
+    /// <param name="verdeckt">true = dort liegt gerade eine Karte oder ein Info-Fenster des Spiels.</param>
+    public static void Zeichnen(Font ersatz, float faktor, bool neuPlanen, Func<KingdomArea, bool> ausgeblendet, Func<Rect, bool> verdeckt)
     {
-        PercentMode.Feldanteile(area, out double gesundheit, out double schaden);
-        bool mitGesundheit = !double.IsNaN(gesundheit), mitSchaden = !double.IsNaN(schaden);
-        if (!mitGesundheit && !mitSchaden) return;
-
+        if (_eintraege.Count == 0) return;
         if (_schrift == null || _schrift.font == null)
         {
             var schriftart = Suchen() ?? ersatz;
@@ -122,52 +155,114 @@ internal static class Feldvergleich
             _umriss = Gegnervorschau.Stil(schriftart, new Color(0f, 0f, 0f, 0.95f), TextAnchor.MiddleCenter);
             _schrift.clipping = _umriss.clipping = TextClipping.Overflow;
             _breiten.Clear();
+            _plan = null;
         }
+        if (neuPlanen || _plan == null) _plan = Planen(Math.Max((int)Math.Round(Grundschrift * faktor), KleinsteSchrift));
+        var plan = _plan.Value;
 
-        bool de = Spielsprache.Deutsch;
-        Schadenszahl(cam, feld, area, out var zahl);
-        float wunsch = Mathf.Max(Mathf.Round(Grundschrift * faktor), KleinsteSchrift);
-        // Ausgeschrieben, sonst abgekürzt, sonst alles in einer Zeile. Gemessen wird immer mit vollen Zeilen, damit die
-        // Schrift auf allen Feldern gleich groß ist.
-        if (Versuch(de ? "GESUNDHEIT " : "HEALTH ", de ? "SCHADEN " : "DAMAGE ", 14f)) return;
-        if (Versuch(de ? "GES. " : "HP ", de ? "SCH. " : "DMG ", KleinsteSchrift)) return;
-        string g1 = de ? "G " : "H ", s1 = de ? "S " : "D ";
-        string kurz = mitGesundheit && mitSchaden ? g1 + Prozent(gesundheit) + Abstand + s1 + Prozent(schaden) : mitGesundheit ? g1 + Prozent(gesundheit) : s1 + Prozent(schaden);
-        Platz(g1 + Prozent(1) + Abstand + s1 + Prozent(1), 1, 1, KleinsteSchrift, out var zeile); // zur Not in kleinster Schrift direkt unter der Zahl
-        if (!verdeckt(zeile)) Tafel(zeile, kurz, null);
-
-        bool Versuch(string g, string s, float kleinste)
+        foreach (var e in _eintraege)
         {
-            string voll = Breite(g + Prozent(1)) >= Breite(s + Prozent(1)) ? g + Prozent(1) : s + Prozent(1);
-            if (!Platz(voll, 2, mitGesundheit && mitSchaden ? 2 : 1, kleinste, out var r)) return false;
-            if (verdeckt(r)) return true;
-            string oben = mitGesundheit ? g + Prozent(gesundheit) : null, unten = mitSchaden ? s + Prozent(schaden) : null;
-            Tafel(r, oben ?? unten, oben == null ? null : unten);
-            return true;
-        }
-
-        bool Platz(string muster, int hoechstens, int gebraucht, float kleinste, out Rect platz)
-        {
-            foreach (bool darunter in new[] { true, false })
-                // Über der Zahl ist am Rand des Spielfelds viel Platz: Dort trotzdem nicht größer schreiben als auf den anderen Feldern.
-                for (float px = darunter ? wunsch : Mathf.Min(wunsch, kleinste + 3f); px >= kleinste; px--)
-                    if (Passt(px, darunter, out platz)) return true;
-            Passt(KleinsteSchrift, true, out platz);
-            return false;
-
-            bool Passt(float px, bool darunter, out Rect ort)
+            if (ausgeblendet(e.Feld)) continue;
+            Zeilen(plan.Form, e, out string oben, out string unten);
+            // Nur die Zahl eines Mauerbauers kann breiter sein als vorgesehen: dort zur Not etwas kleiner schreiben.
+            var eigen = plan;
+            float y;
+            while (true)
             {
-                _schrift.fontSize = _umriss.fontSize = (int)px;
-                float breite = Breite(muster) + 2f * RandX, zeilenhoehe = Mathf.Ceil(px * Zeilenhoehe), hoehe = hoechstens * zeilenhoehe + 2f * RandY;
-                float x = Mathf.Round(feld.center.x - breite / 2f);
-                var ganz = new Rect(x, Mathf.Round(darunter ? zahl.yMax + 1f : zahl.yMin - 1f - hoehe), breite, hoehe);
-                float genutzt = gebraucht * zeilenhoehe + 2f * RandY;
-                ort = new Rect(x, darunter ? ganz.y : ganz.yMax - genutzt, breite, genutzt);
-                foreach (var f in _belegt) if (f.Schneidet(ganz)) return false;
-                return true;
+                SchriftSetzen(eigen.Schrift);
+                eigen.Breite = Math.Max(plan.Breite, Math.Max(Breite(oben), unten == null ? 0f : Breite(unten)) + 2f * RandX);
+                if (Passt(eigen, e, out y) || eigen.Breite <= plan.Breite || eigen.Schrift <= KleinsteSchrift) break;
+                eigen.Schrift--;
             }
+            int zeilen = unten == null ? 1 : 2;
+            float hoehe = zeilen * eigen.Zeile + 2f * RandY;
+            if (y < e.Oben) y = e.Oben - 1f - hoehe; // über der Zahl: auch eine einzelne Zeile direkt an sie heran
+            var r = new Rect(Mathf.Round(e.Mitte - eigen.Breite / 2f), Mathf.Round(y), eigen.Breite, hoehe);
+            if (!verdeckt(r)) Tafel(r, oben, unten);
         }
     }
+
+    /// <summary>Größte Schrift und vollständigste Schreibweise, die auf allen Feldern passt, sonst auf möglichst vielen.</summary>
+    private static Plan Planen(int wunsch)
+    {
+        Plan bester = default;
+        int meiste = -1;
+        for (int form = 0; form <= 2; form++)
+            for (int px = wunsch; px >= (form == 0 ? KleinsteAusgeschrieben : KleinsteSchrift); px--)
+            {
+                SchriftSetzen(px);
+                var plan = new Plan { Form = form, Schrift = px, Breite = Musterbreite(form) + 2f * RandX, Zeile = (float)Math.Ceiling(px * Zeilenhoehe) };
+                int passend = 0;
+                foreach (var e in _eintraege) if (Passt(plan, e, out _)) passend++;
+                if (passend == _eintraege.Count) return plan;
+                if (passend <= meiste) continue;
+                meiste = passend;
+                bester = plan;
+            }
+        return bester;
+    }
+
+    /// <summary>Passt der Vergleich unter oder sonst über die Schadenszahl? y = Oberkante, ohne freien Platz direkt darunter.</summary>
+    private static bool Passt(Plan plan, Eintrag e, out float y)
+    {
+        float hoehe = (plan.Form == 2 ? 1 : 2) * plan.Zeile + 2f * RandY, links = e.Mitte - plan.Breite / 2f, rechts = e.Mitte + plan.Breite / 2f;
+        y = e.Oben - 1f - hoehe;
+        float darunter = e.Unten + 1f;
+        if (Frei(darunter)) { y = darunter; return true; }
+        if (Frei(y)) return true;
+        y = darunter;
+        return false;
+
+        bool Frei(float oben)
+        {
+            foreach (var f in _belegt) if (f.Schneidet(links, oben, rechts, oben + hoehe)) return false;
+            return true;
+        }
+    }
+
+    private static void Namen(int form, out string gesundheit, out string schaden)
+    {
+        bool de = Spielsprache.Deutsch;
+        gesundheit = form switch { 0 => de ? "GESUNDHEIT" : "HEALTH", 1 => de ? "GES." : "HP", _ => de ? "G" : "H" };
+        schaden = form switch { 0 => de ? "SCHADEN" : "DAMAGE", 1 => de ? "SCH." : "DMG", _ => de ? "S" : "D" };
+    }
+
+    /// <summary>Breite einer vollen Zeile bei der gesetzten Schriftgröße.</summary>
+    private static float Musterbreite(int form)
+    {
+        Namen(form, out string g, out string s);
+        g += " " + Prozent(1);
+        s += " " + Prozent(1);
+        return form == 2 ? Breite(g + Abstand + s) : Math.Max(Breite(g), Breite(s));
+    }
+
+    private static void Zeilen(int form, Eintrag e, out string oben, out string unten)
+    {
+        Namen(form, out string g, out string s);
+        string schaden = double.IsNaN(e.Schaden) ? null : s + " " + Prozent(e.Schaden);
+        if (!double.IsNaN(e.Mauer))
+        {
+            // Mauerbauer: Leben als Zahl, dahinter der Vergleich mit dem stärksten anderen Feld (auch über 100 %)
+            string zahl = PercentMode.FormatNumber(e.Mauer), anteil = double.IsNaN(e.Gesundheit) ? null : "(" + Prozent(e.Gesundheit) + ")";
+            if (form == 2 || schaden != null || anteil == null)
+            {
+                oben = g + " " + zahl + (anteil == null ? "" : " " + anteil);
+                unten = schaden;
+            }
+            else if (form == 0) { oben = g; unten = zahl + " " + anteil; }
+            else { oben = g + " " + zahl; unten = anteil; }
+        }
+        else
+        {
+            oben = double.IsNaN(e.Gesundheit) ? schaden : g + " " + Prozent(e.Gesundheit);
+            unten = double.IsNaN(e.Gesundheit) ? null : schaden;
+        }
+        if (form != 2 || unten == null) return;
+        oben += Abstand + unten;
+        unten = null;
+    }
+
+    private static void SchriftSetzen(int px) => _schrift.fontSize = _umriss.fontSize = px;
 
     /// <summary>Nach geänderten Einstellungen neu aufbauen.</summary>
     public static void StileVerwerfen() => _schrift = _umriss = null;

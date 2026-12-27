@@ -135,6 +135,16 @@ internal static class Tuerme
         return anzahl;
     }
 
+    /// <summary>true = auf dem Feld steht ein Mauerbauer. Seine Gesundheit ist die der Mauer, nicht die einer Truppe.</summary>
+    public static bool IstMauerbauer(KingdomArea feld)
+    {
+        if (feld.IsTroop) return false;
+        var gebaeude = feld.InPlot;
+        for (int i = 0; gebaeude != null && i < gebaeude.Count; i++)
+            if (gebaeude[i] != null) return ArtVon(gebaeude[i]) == Art.Mauerbauer;
+        return false;
+    }
+
     private static Art ArtVon(Entity gebaeude)
     {
         IntPtr klasse = IL2CPP.il2cpp_object_get_class(gebaeude.Pointer);

@@ -36,7 +36,7 @@ internal static class PercentMode
     private static readonly string[] StatNames = { "Gesundheit", "Schaden", "Angriffe/Sek.", "Betäubung", "Zweitangriff/Sek.", "Bew.-Tempo" };
     private static readonly double[] _statMax = new double[StatCount];
     private static float _statMaxAt = -10f;
-    private static readonly Dictionary<IntPtr, (double Health, double Attack)> _feldwerte = new(); // NaN = das Feld hat diesen Wert nicht
+    private static readonly Dictionary<IntPtr, (double Health, double Attack, bool Mauerbauer)> _feldwerte = new(); // NaN = das Feld hat diesen Wert nicht
     private static double _damageMax;
     private static int _damageMaxFrame = -1;
     private static float _nextFieldRefresh;
@@ -270,13 +270,14 @@ internal static class PercentMode
         try { return TerrainPopup.GetDisplayedAttackSpeed(raw); } catch { return raw; }
     }
 
-    /// <summary>Gesundheit und Schaden eines Felds als Anteil am stärksten Feld (1 = das stärkste), NaN = das Feld hat diesen Wert nicht.</summary>
-    public static void Feldanteile(KingdomArea area, out double gesundheit, out double schaden)
+    /// <summary>Gesundheit und Schaden eines Felds als Anteil am stärksten Feld (1 = das stärkste), NaN = das Feld hat diesen Wert nicht. mauer = Gesundheit eines Mauerbauers als Zahl, sonst NaN.</summary>
+    public static void Feldanteile(KingdomArea area, out double gesundheit, out double schaden, out double mauer)
     {
-        gesundheit = schaden = double.NaN;
+        gesundheit = schaden = mauer = double.NaN;
         if (area == null || _tryGetPopupData == IntPtr.Zero || _popupDataBroken) return;
         if (Time.realtimeSinceStartup - _statMaxAt > 0.5f) RefreshStatMax();
         if (!_feldwerte.TryGetValue(area.Pointer, out var w)) return;
+        if (w.Mauerbauer) mauer = Anrechenbar(Health, w.Health);
         if (_statMax[Health] > 0) gesundheit = Anrechenbar(Health, w.Health) / _statMax[Health];
         if (_statMax[Attack] > 0) schaden = Anrechenbar(Attack, w.Attack) / _statMax[Attack];
     }
@@ -293,8 +294,10 @@ internal static class PercentMode
             var a = areas[i];
             if (a == null || !a.Unlocked || !a.HasPlaced) continue;
             if (!ReadStats(a, out var args, out var vis)) continue;
-            _feldwerte[a.Pointer] = (vis.ShowHealth ? args.health : double.NaN, vis.ShowAttack ? args.attackStrength : double.NaN);
-            if (vis.ShowHealth) Max(Health, args.health);
+            // Der Mauerbauer sammelt viel schneller Gesundheit als Truppen: Er setzt nicht das Maximum und kann über 100 % liegen.
+            bool mauerbauer = vis.ShowHealth && Tuerme.IstMauerbauer(a);
+            _feldwerte[a.Pointer] = (vis.ShowHealth ? args.health : double.NaN, vis.ShowAttack ? args.attackStrength : double.NaN, mauerbauer);
+            if (vis.ShowHealth && !mauerbauer) Max(Health, args.health);
             if (vis.ShowAttack) Max(Attack, args.attackStrength);
             if (vis.ShowAttackSpeed) Max(AttackSpeed, ShownAttackSpeed(args.attackSpeed));
             if (vis.ShowStun) Max(Stun, args.stunDuration);
@@ -432,6 +435,7 @@ internal static class PercentMode
         double p = fraction * 100.0;
         string s;
         if (p <= 0) s = "0";
+        else if (p >= 10000) return FormatNumber(Math.Round(p)) + Einheit("%"); // nur beim Mauerbauer möglich
         else if (p >= 99.5) s = Math.Round(p).ToString("0", CultureInfo.InvariantCulture);
         else if (p >= 10) s = p.ToString("0", CultureInfo.InvariantCulture);
         else if (p >= 1) s = p.ToString("0.0", CultureInfo.InvariantCulture);

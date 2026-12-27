@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.66.0";
+    public const string Version = "3.67.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -501,7 +501,7 @@ internal class BadgeLogic
             if (S.ShowButton.Value && Time.realtimeSinceStartup >= _nextMenuCheck)
             {
                 _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
-                _inCombat = !S.ShowInCombat.Value && (KampfPhase.BisAuswahl || IsInCombat());
+                _inCombat = !S.ShowInCombat.Value && AroundCombat();
                 UpdateMenuState(false);
             }
             return;
@@ -512,7 +512,7 @@ internal class BadgeLogic
         {
             _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
             bool terrainView = S.ShowInTerrainView.Value && IsTerrainViewFromShop();
-            _inCombat = !terrainView && !S.ShowInCombat.Value && (KampfPhase.BisAuswahl || IsInCombat());
+            _inCombat = !terrainView && !S.ShowInCombat.Value && AroundCombat();
             UpdateMenuState(false);
         }
 
@@ -1428,6 +1428,9 @@ internal class BadgeLogic
             return null; // einzelnes Menü nicht prüfbar: ignorieren
         }
     }
+
+    /// <summary>Vom Anwenden der Effekte bis zur Kartenauswahl, außer in der Pause vor dem Kampf: Dort will man sich ja umsehen.</summary>
+    private bool AroundCombat() => !VorKampf.Pause && (KampfPhase.BisAuswahl || IsInCombat());
 
     private bool IsInCombat()
     {
@@ -2731,12 +2734,8 @@ internal class BadgeLogic
     private void DrawComparison(Camera cam, HashSet<IntPtr> hidden)
     {
         foreach (var b in _badges)
-            if (TryGetScreenRect(cam, b, out var plot)) Feldvergleich.SchadenszahlFreihalten(cam, plot, b.Area);
-        foreach (var b in _badges)
-        {
-            if (hidden != null && b.Area != null && hidden.Contains(b.Area.Pointer)) continue;
-            if (TryGetScreenRect(cam, b, out var plot)) Feldvergleich.Zeichnen(cam, plot, b.Area, _gameFont, TextScaleEff(), CoversForeground);
-        }
+            if (TryGetScreenRect(cam, b, out var plot)) Feldvergleich.Erfassen(cam, plot, b.Area);
+        Feldvergleich.Zeichnen(_gameFont, TextScaleEff(), hidden == null || hidden.Count == 0, a => hidden != null && hidden.Contains(a.Pointer), CoversForeground);
     }
 
     private void DrawBadge(Rect plot, FieldBadge b)
@@ -2767,9 +2766,9 @@ internal class BadgeLogic
 
         // Würde die Anzeige das Info-Fenster des Spiels überlagern, nicht zeichnen.
         float width = Mathf.Max(sf.Width, nf.Width);
+        Feldvergleich.Belegen(new Rect(cx - width / 2f, top, width, height)); // auch verdeckt, sonst würde der Vergleich kurz größer
         if (CoversForeground(new Rect(cx - width / 2f, top, width, height))) return;
 
-        Feldvergleich.Belegen(new Rect(cx - width / 2f, top, width, height));
         bool starsFirst = S.Place.Value == Position.Oben;
         if (stars) DrawStarField(sf, cx - sf.Width / 2f, starsFirst ? top : top + nf.Height);
         if (label) DrawNameField(nf, cx - nf.Width / 2f, starsFirst ? top + sf.Height : top, b.Kind);
@@ -2809,11 +2808,11 @@ internal class BadgeLogic
         var starRect = new Rect(cx + Mathf.Max(gap, plot.width * 0.25f - sf.Width / 2f), back ? corner : corner - sf.Height, sf.Width, sf.Height);
         float nameSlope = back ? -slope : slope;
 
+        if (label) Feldvergleich.Belegen(nameRect, nameSlope, cx);
+        if (stars) Feldvergleich.Belegen(starRect, -nameSlope, cx);
         if (label && CoversForeground(ShearedBounds(nameRect, nameSlope, cx))) return;
         if (stars && CoversForeground(ShearedBounds(starRect, -nameSlope, cx))) return;
 
-        if (label) Feldvergleich.Belegen(nameRect, nameSlope, cx);
-        if (stars) Feldvergleich.Belegen(starRect, -nameSlope, cx);
         var old = GUI.matrix;
         try
         {
