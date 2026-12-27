@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.69.0";
+    public const string Version = "3.70.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, BattleRecord;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, CountArea, BattleRecord;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -156,9 +156,11 @@ internal class FieldSettings
         OwnPreview = config.Bind("2 - Anzeige", "EigeneArmeeVorKampfAnzeigen", true,
             "true = vor dem Kampf zeigt eine zweite Tafel dieselben Angaben für die eigene Armee: König, Zahl der Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf \"Armee-Info\".");
         VictoryInfo = config.Bind("2 - Anzeige", "SiegInfoAnzeigen", true,
-            "true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald sie mit den aktuellen Feldern praktisch nicht mehr zu verlieren sind (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf \"Sieg-Info\".");
+            "true = zwischen den Kämpfen steht oben rechts ein Hinweis, sobald gegnerische Truppen bei Truppengröße, maximalem Schaden und maximaler Gesundheit nicht mehr stärker werden (nur Einzelspieler). Im Spiel umschaltbar mit dem Knopf \"Sieg-Info\".");
         CountReach = config.Bind("2 - Anzeige", "ReichweiteEinrechnen", true,
-            "true = die geschätzte Gesamtstärke berücksichtigt, wie weit Einheiten treffen, wie lange sie zum Gegner laufen und dass Adrenalin sie im Kampf schneller macht. false = sie tut so, als griffen alle von Beginn an an (wie bis 3.69.0).");
+            "true = die geschätzte Gesamtstärke berücksichtigt, wie weit Einheiten treffen, wie lange sie zum Gegner laufen und dass Adrenalin sie im Kampf schneller macht. false = sie tut so, als griffen alle von Beginn an an (wie bis 3.68.0).");
+        CountArea = config.Bind("2 - Anzeige", "FlaecheUndVerstaerkungEinrechnen", true,
+            "true = die geschätzte Gesamtstärke berücksichtigt auch, wie viele Einheiten ein Flächenangriff trifft (Boss, Balliste, Bomber usw., geschätzt aus der Aufstellung) und dass Warper im Kampf laufend neue Einheiten rufen. Braucht ReichweiteEinrechnen. false = Schätzung wie in 3.69.0.");
         BattleRecord = config.Bind("2 - Anzeige", "KampfProtokoll", true,
             "true = nach jedem Kampf kommt eine Zeile in BepInEx\\Kampfprotokoll.csv: geschätzte Stärke, Werte beider Armeen, Ausgang, Dauer und Überlebende.");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
@@ -2279,8 +2281,8 @@ internal class BadgeLogic
             ? "Zeigt vor dem Kampf die Werte deiner Armee und den Vergleich mit dem Gegner."
             : "Shows your army's values before a battle, compared with the enemy.", false);
         if (Hover(_btnVictory)) return (_btnVictory, de
-            ? "Zeigt einen Hinweis, sobald Kämpfe mit deinen aktuellen Feldern praktisch nicht mehr verlierbar sind."
-            : "Shows a note once you can hardly lose a battle anymore with your current plots.", false);
+            ? "Zeigt einen Hinweis, sobald gegnerische Truppen nicht mehr stärker werden (Truppengröße, maximaler Schaden und maximale Gesundheit)."
+            : "Shows a note once enemy troops no longer get stronger (army size, maximum damage and maximum health).", false);
         return default;
     }
 

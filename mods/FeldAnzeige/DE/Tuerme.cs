@@ -43,8 +43,8 @@ internal struct Turmstand
 
 /// <summary>
 /// Zählt die eigenen Gebäude, die selbst Schaden austeilen. Sie nehmen im Kampf keinen Schaden, erhöhen also nur die
-/// Treffer pro Sekunde. Ein Geschoss zählt als ein Treffer. Wie viele Gegner ein Flächenangriff erfasst, hängt davon ab,
-/// wie dicht sie gerade stehen, deshalb zählt auch er nur als einer. Nur die Sanduhr trifft immer alle Gegner.
+/// Treffer pro Sekunde. Ein Geschoss zählt in der Anzeige als ein Treffer. Wie viele Gegner ein Flächenangriff erfasst, hängt
+/// davon ab, wie dicht sie gerade stehen, das rechnet erst die Gesamtstärke ein. Nur die Sanduhr trifft immer alle Gegner.
 /// Gebäude, die Truppen herbeirufen oder heilen, zählen hier nicht. Ihre Truppen zählen im Kampf, sobald es sie gibt.
 /// Die Wirkung einer Burg auf Truppen (Banner des Kriegsherrn, Heilung) steckt im Kampf in deren Werten. Vorher lässt sie
 /// sich nicht angeben, weil sie davon abhängt, wer gerade im Umkreis steht.
@@ -57,7 +57,8 @@ internal static class Tuerme
 
     /// <param name="imKampf">true = Werte, mit denen das Gebäude gerade kämpft, sonst die für den nächsten Kampf.</param>
     /// <param name="gegnerLeben">Durchschnittliches Leben eines Gegners, für kritische Treffer.</param>
-    public static Turmstand Zaehlen(bool imKampf, double grenzeLeben, double grenzeSchaden, double gegnerLeben, double gegnerAnzahl)
+    /// <param name="gegnerOrte">Wo die Gegner stehen, null = ohne Flächenangriffe.</param>
+    public static Turmstand Zaehlen(bool imKampf, double grenzeLeben, double grenzeSchaden, double gegnerLeben, double gegnerAnzahl, Dichte gegnerOrte)
     {
         var stand = new Turmstand { Trupps = new List<Trupp>() };
         var felder = KingdomAreaManager.areas;
@@ -111,6 +112,7 @@ internal static class Tuerme
                 {
                     Reichweite = Reichweite(g, art), SummeX = ort.x, SummeY = ort.y, Angriffe = treffer,
                     MitAdrenalin = treffer * daten.adrenalinePower, Hoechstens = treffer * Kampfzaehler.TempoReserve(daten),
+                    Weitere = gegnerOrte != null && art is Art.EinTreffer or Art.Geschosse ? treffer * gegnerOrte.Weitere(g._config?.ProjectileRange ?? 0) : 0,
                 });
                 stand.Treffer += treffer;
                 stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * kritisch, grenzeSchaden, gegnerLeben);

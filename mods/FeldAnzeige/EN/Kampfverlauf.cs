@@ -13,6 +13,8 @@ internal sealed class Trupp
     public long Ziele;
     /// <summary>Angriffe pro Sekunde, dieselben mal ihren Stapeln Adrenalin und dieselben beim höchsten erlaubten Tempo.</summary>
     public double Angriffe, MitAdrenalin, Hoechstens;
+    /// <summary>Zusätzliche Treffer pro Sekunde durch Flächenangriffe und Verstärkung je Sekunde (siehe Flaeche).</summary>
+    public double Weitere, Nachschub;
 
     public double X => SummeX / Math.Max(1, Ziele);
     public double Y => SummeY / Math.Max(1, Ziele);
@@ -29,16 +31,26 @@ internal sealed class Kampfverlauf
     public const int Schritte = 240;    // danach greifen alle an
 
     private readonly double[] _ab = new double[Schritte]; // Angriffe pro Sekunde, die in diesem Schritt einsetzen
+    private readonly double[] _weitere = new double[Schritte], _nachschub = new double[Schritte];
     private double _gesamt, _mitAdrenalin, _hoechstens, _sekunden;
 
     /// <summary>Sekunden, bis ein Angriff im Durchschnitt einsetzt.</summary>
     public double Beginn => _gesamt > 0 ? _sekunden / _gesamt : 0;
     public bool Leer => !(_gesamt > 0);
+    /// <summary>Getroffene Einheiten je Angriff im Durchschnitt, solange noch alle leben.</summary>
+    public double JeAngriff => _gesamt > 0 ? 1 + System.Linq.Enumerable.Sum(_weitere) / _gesamt : 0;
+    /// <summary>Verstärkung in Prozent der eigenen Seite je Sekunde.</summary>
+    public double Verstaerkung(double haltbar) => _gesamt > 0 && haltbar > 0 ? System.Linq.Enumerable.Sum(_nachschub) / Math.Sqrt(haltbar * _gesamt) * 100 : 0;
 
     /// <summary>Alle Angriffe mit demselben Faktor, z.B. wenn ein Teil der Gegner den Kampf geschwächt beginnt.</summary>
     public Kampfverlauf Mal(double faktor)
     {
-        for (int i = 0; i < Schritte; i++) _ab[i] *= faktor;
+        for (int i = 0; i < Schritte; i++)
+        {
+            _ab[i] *= faktor;
+            _weitere[i] *= faktor;
+            _nachschub[i] *= faktor;
+        }
         _gesamt *= faktor;
         _mitAdrenalin *= faktor;
         _hoechstens *= faktor;
@@ -46,11 +58,14 @@ internal sealed class Kampfverlauf
         return this;
     }
 
-    public void Dazu(double angriffe, double sekunden, double mitAdrenalin, double hoechstens)
+    public void Dazu(double angriffe, double sekunden, double mitAdrenalin, double hoechstens, double weitere = 0, double nachschub = 0)
     {
-        if (!(angriffe > 0)) return;
+        if (!(angriffe > 0) && !(nachschub > 0)) return;
         sekunden = sekunden > 0 ? Math.Min(sekunden, Schritt * (Schritte - 1)) : 0;
-        _ab[(int)(sekunden / Schritt)] += angriffe;
+        int schritt = (int)(sekunden / Schritt);
+        _ab[schritt] += angriffe;
+        _weitere[schritt] += weitere;
+        _nachschub[schritt] += nachschub;
         _gesamt += angriffe;
         _mitAdrenalin += mitAdrenalin;
         _hoechstens += Math.Max(angriffe, hoechstens);
@@ -59,7 +74,12 @@ internal sealed class Kampfverlauf
 
     public Kampfverlauf Dazu(Kampfverlauf weiterer)
     {
-        for (int i = 0; i < Schritte; i++) _ab[i] += weiterer._ab[i];
+        for (int i = 0; i < Schritte; i++)
+        {
+            _ab[i] += weiterer._ab[i];
+            _weitere[i] += weiterer._weitere[i];
+            _nachschub[i] += weiterer._nachschub[i];
+        }
         _gesamt += weiterer._gesamt;
         _mitAdrenalin += weiterer._mitAdrenalin;
         _hoechstens += weiterer._hoechstens;
@@ -78,12 +98,13 @@ internal sealed class Kampfverlauf
         foreach (var g in gegner) alle += g.Ziele;
         foreach (var a in angreifer)
         {
-            if (alle == 0) { verlauf.Dazu(a.Angriffe, 0, a.MitAdrenalin, a.Hoechstens); continue; }
+            if (alle == 0) { verlauf.Dazu(a.Angriffe, 0, a.MitAdrenalin, a.Hoechstens, a.Weitere, a.Nachschub); continue; }
             foreach (var g in gegner)
             {
                 if (g.Ziele == 0) continue;
                 double teil = (double)g.Ziele / alle, dx = a.X - g.X, dy = a.Y - g.Y;
-                verlauf.Dazu(a.Angriffe * teil, Kontakt(Math.Sqrt(dx * dx + dy * dy), a.Reichweite, a.Tempo, g.Reichweite, g.Tempo), a.MitAdrenalin * teil, a.Hoechstens * teil);
+                verlauf.Dazu(a.Angriffe * teil, Kontakt(Math.Sqrt(dx * dx + dy * dy), a.Reichweite, a.Tempo, g.Reichweite, g.Tempo), a.MitAdrenalin * teil, a.Hoechstens * teil,
+                    a.Weitere * teil, a.Nachschub * teil);
             }
         }
         return verlauf;
@@ -102,21 +123,32 @@ internal sealed class Kampfverlauf
 
     private static double Dauer(double weg, double tempo) => weg <= 0 ? 0 : tempo > 0 ? weg / tempo : double.MaxValue / 4;
 
-    /// <summary>Angriffe pro Sekunde in jedem Schritt.</summary>
+    /// <summary>Angriffe pro Sekunde in jedem Schritt und die zusätzlichen Treffer durch Flächenangriffe.</summary>
     /// <param name="jeStapel">Zuwachs des Angriffstempos je Stapel Adrenalin.</param>
     /// <param name="abstand">Sekunden zwischen zwei Erhöhungen.</param>
-    private double[] Angriffe(double jeStapel, double abstand)
+    private (double[] Angriffe, double[] Weitere) Angriffe(double jeStapel, double abstand)
     {
-        var liste = new double[Schritte];
+        double[] liste = new double[Schritte], flaeche = new double[Schritte];
         double wachstum = 1 + (_gesamt > 0 ? _mitAdrenalin / _gesamt * jeStapel : 0), grenze = _gesamt > 0 ? _hoechstens / _gesamt : 1;
-        double summe = 0, faktor = 1;
+        double summe = 0, weitere = 0, faktor = 1;
         int erhoeht = 0;
         for (int i = 0; i < Schritte; i++)
         {
             summe += _ab[i];
+            weitere += _weitere[i];
             for (; wachstum > 1 && abstand > 0 && faktor < grenze && (erhoeht + 1) * abstand <= i * Schritt; erhoeht++) faktor = Math.Min(grenze, faktor * wachstum);
             liste[i] = summe * faktor;
+            flaeche[i] = weitere * faktor;
         }
+        return (liste, flaeche);
+    }
+
+    /// <summary>Verstärkung in jedem Schritt als Anteil der ganzen Seite.</summary>
+    private double[] Nachschub(double haltbar)
+    {
+        var liste = new double[Schritte];
+        double summe = 0, seite = Math.Sqrt(haltbar * _gesamt);
+        for (int i = 0; i < Schritte; i++) liste[i] = (summe += _nachschub[i]) / seite * Schritt;
         return liste;
     }
 
@@ -125,30 +157,47 @@ internal sealed class Kampfverlauf
     /// offen wäre. Beide Seiten verlieren laufend Einheiten und greifen entsprechend seltener an. Greifen alle von Beginn an an,
     /// kommt genau die Wurzel aus Kampfstaerke heraus.
     /// </summary>
-    public static double Verhaeltnis(Kampfverlauf eigene, double haltbar, Kampfverlauf gegner, double gegnerHaltbar, double jeStapel, double abstand)
+    /// <param name="einfach">true = ohne Flächenangriffe und Verstärkung.</param>
+    public static double Verhaeltnis(Kampfverlauf eigene, double haltbar, Kampfverlauf gegner, double gegnerHaltbar, double jeStapel, double abstand, bool einfach = false)
     {
         if (eigene.Leer || gegner.Leer || !(haltbar > 0) || !(gegnerHaltbar > 0)) return 0;
-        double[] wir = eigene.Angriffe(jeStapel, abstand), sie = gegner.Angriffe(jeStapel, abstand);
+        var wir = new Seite(eigene, haltbar, jeStapel, abstand, einfach);
+        var sie = new Seite(gegner, gegnerHaltbar, jeStapel, abstand, einfach);
         double mitte = Math.Log(Math.Sqrt(eigene._gesamt * haltbar / (gegner._gesamt * gegnerHaltbar)));
         double unten = mitte - 14, oben = mitte + 14;
         for (int i = 0; i < 16; i++)
         {
             double probe = (unten + oben) / 2, groesse = Math.Exp(probe);
-            if (Gewinnt(wir, haltbar, sie, gegnerHaltbar, groesse)) unten = probe;
+            if (Gewinnt(wir, sie, groesse)) unten = probe;
             else oben = probe;
         }
         return Math.Exp((unten + oben) / 2);
     }
 
+    private readonly struct Seite
+    {
+        public readonly double Haltbar;
+        public readonly double[] Angriffe, Weitere, Nachschub;
+
+        public Seite(Kampfverlauf verlauf, double haltbar, double jeStapel, double abstand, bool einfach)
+        {
+            Haltbar = haltbar;
+            (Angriffe, Weitere) = verlauf.Angriffe(jeStapel, abstand);
+            Nachschub = einfach ? new double[Schritte] : verlauf.Nachschub(haltbar);
+            if (einfach) Weitere = new double[Schritte];
+        }
+    }
+
     /// <summary>true = die eigene Seite gewinnt gegen ein Heer, das so viel Mal größer ist.</summary>
-    private static bool Gewinnt(double[] wir, double haltbar, double[] sie, double gegnerHaltbar, double groesse)
+    private static bool Gewinnt(in Seite wir, in Seite sie, double groesse)
     {
         // x, y = Anteil beider Seiten, der noch lebt. x' = -a y, y' = -b x
-        double x = 1, y = 1, a = 0, b = 0;
+        // Flächenangriffe treffen umso weniger, je weniger vom Gegner noch steht. Verstärkung kommt nur, solange die leben, die sie rufen (rx, ry).
+        double x = 1, y = 1, rx = 1, ry = 1, a = 0, b = 0;
         for (int i = 0; i < Schritte; i++)
         {
-            a = sie[i] * groesse / haltbar;
-            b = wir[i] / (gegnerHaltbar * groesse);
+            a = (sie.Angriffe[i] + sie.Weitere[i] * Math.Min(1, x)) * groesse / wir.Haltbar;
+            b = (wir.Angriffe[i] + wir.Weitere[i] * Math.Min(1, y)) / (sie.Haltbar * groesse);
             double w = Math.Sqrt(a * b);
             if (w * Schritt > 20) break; // sofort entschieden
             double x1, y1;
@@ -164,8 +213,10 @@ internal sealed class Kampfverlauf
                 y1 = y - b * x * Schritt;
             }
             if (x1 <= 0 || y1 <= 0) break;
-            x = x1;
-            y = y1;
+            rx *= x1 / x;
+            ry *= y1 / y;
+            x = x1 + wir.Nachschub[i] * rx;
+            y = y1 + sie.Nachschub[i] * ry;
         }
         return b * x * x > a * y * y;
     }

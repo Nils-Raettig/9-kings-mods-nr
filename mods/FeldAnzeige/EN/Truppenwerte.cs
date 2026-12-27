@@ -92,11 +92,20 @@ internal static class Truppenwerte
             double grenzeLeben = regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
             double grenzeSchaden = regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
             _uhr.Restart();
+            IntPtr wall = Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero;
+            bool mitFlaeche = Flaeche.Einrechnen;
+            Dichte orteGegner = mitFlaeche ? Kampfzaehler.Orte(Core.Wave.Enemies) : null, orteEigene = mitFlaeche ? Kampfzaehler.Orte(Core.Wave.Allies, wall) : null;
             var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene, _trefferTruppen, _lebenEigene, _zieleEigene,
-                Erlasse.Kritisch(Mehrspieler), 1, true);
+                Erlasse.Kritisch(Mehrspieler), 1, true, orteEigene);
             var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner, _trefferGegner, _lebenGegner, _zieleGegner,
-                Erlasse.Kritisch(), Erlasse.Balliste, false, Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero);
-            var tuerme = Tuerme.Zaehlen(true, grenzeLeben, grenzeSchaden, gegner.LebenJeZiel, gegner.Ziele);
+                Erlasse.Kritisch(), Erlasse.Balliste, false, orteGegner, wall);
+            var tuerme = Tuerme.Zaehlen(true, grenzeLeben, grenzeSchaden, gegner.LebenJeZiel, gegner.Ziele, orteGegner);
+            if (mitFlaeche)
+            {
+                // Wer noch kein Ziel hat, bekommt den Weg zu den Gegnern wie vor dem Kampf.
+                gegner.Verlauf.Dazu(Kampfverlauf.Planen(new(gegner.OhneZiel.Values), new(eigene.Trupps.Values)));
+                eigene.Verlauf.Dazu(Kampfverlauf.Planen(new(eigene.OhneZiel.Values), new(gegner.Trupps.Values)));
+            }
             _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
             if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
 
@@ -117,7 +126,7 @@ internal static class Truppenwerte
                 if (mitWeg && tuerme.Treffer > 0)
                 {
                     alle = new Kampfverlauf().Dazu(eigene.Verlauf);
-                    foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens);
+                    foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
                 }
                 double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf);
                 staerke = Kampfstaerke.Abstand(verhaeltnis);

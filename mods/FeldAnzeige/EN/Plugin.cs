@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.69.0";
+    public const string Version = "3.70.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -80,7 +80,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, BattleRecord;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, CountArea, BattleRecord;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -156,9 +156,11 @@ internal class FieldSettings
         OwnPreview = config.Bind("2 - Display", "EigeneArmeeVorKampfAnzeigen", true,
             "true = before a battle, a second panel shows the same details for your own army: king, number of troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Army info\" button.");
         VictoryInfo = config.Bind("2 - Display", "SiegInfoAnzeigen", true,
-            "true = between battles, a note at the top right tells you once you can hardly lose one anymore with your current plots (single player only). Can be toggled in the game with the \"Victory info\" button.");
+            "true = between battles, a note at the top right tells you once enemy troops no longer get stronger in terms of army size, maximum damage and maximum health (single player only). Can be toggled in the game with the \"Victory info\" button.");
         CountReach = config.Bind("2 - Display", "ReichweiteEinrechnen", true,
             "true = the estimated total strength takes into account how far units reach, how long they walk to the enemy and that adrenaline speeds them up in battle. false = it assumes that everyone attacks from the start (as up to 3.68.0).");
+        CountArea = config.Bind("2 - Display", "FlaecheUndVerstaerkungEinrechnen", true,
+            "true = the estimated total strength also takes into account how many units an area attack hits (boss, ballista, bomber etc., estimated from the formation) and that warpers keep calling new units in battle. Needs ReichweiteEinrechnen. false = estimate as in 3.69.0.");
         BattleRecord = config.Bind("2 - Display", "KampfProtokoll", true,
             "true = after every battle, one line is added to BepInEx\\Kampfprotokoll.csv: estimated strength, values of both armies, result, duration and survivors.");
         BattleInfo = config.Bind("2 - Display", "KampfInfoAnzeigen", true,
@@ -2279,8 +2281,8 @@ internal class BadgeLogic
             ? "Zeigt vor dem Kampf die Werte deiner Armee und den Vergleich mit dem Gegner."
             : "Shows your army's values before a battle, compared with the enemy.", false);
         if (Hover(_btnVictory)) return (_btnVictory, de
-            ? "Zeigt einen Hinweis, sobald Kämpfe mit deinen aktuellen Feldern praktisch nicht mehr verlierbar sind."
-            : "Shows a note once you can hardly lose a battle anymore with your current plots.", false);
+            ? "Zeigt einen Hinweis, sobald gegnerische Truppen nicht mehr stärker werden (Truppengröße, maximaler Schaden und maximale Gesundheit)."
+            : "Shows a note once enemy troops no longer get stronger (army size, maximum damage and maximum health).", false);
         return default;
     }
 

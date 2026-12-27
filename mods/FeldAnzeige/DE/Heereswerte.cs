@@ -32,6 +32,9 @@ internal sealed class Heereswerte
     public List<(double Leben, long Stahlmantel)> Einheiten { get; private set; }
     /// <summary>Gegner nach Reichweite und Lauftempo, mit ihrer Aufstellung. Jeder Durchgang legt eine neue Liste an.</summary>
     public List<Trupp> Trupps { get; private set; }
+    /// <summary>Plätze der Gegner in ihrer Aufstellung und ihre Anzahl nach Art. Jeder Durchgang legt neue an.</summary>
+    public Dichte Orte { get; private set; }
+    public SortedDictionary<string, long> Arten { get; private set; }
 
     /// <summary>true = ein Durchgang ist begonnen und noch nicht fertig.</summary>
     public bool Laeuft => _naechster >= 0;
@@ -58,6 +61,8 @@ internal sealed class Heereswerte
         Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = Verzauberungen = 0;
         Einheiten = new(_gegner.Count);
         Trupps = new();
+        Orte = new();
+        Arten = new(StringComparer.Ordinal);
         return true;
     }
 
@@ -78,12 +83,21 @@ internal sealed class Heereswerte
             if (daten == null) continue;
             Verzauberungen += Kampfzaehler.Stapel(daten);
             Einheiten.Add((Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), daten.steelCoatPower));
+            string art = t._config?.name ?? "?";
+            Arten[art] = Arten.GetValueOrDefault(art) + 1;
             var trupp = TruppVon(t, daten);
             if (!(schaden > 0)) continue;
+            if (Flaeche.Einrechnen && t.TryCast<Warper>() != null)
+            {
+                trupp.Nachschub += Flaeche.Nachschub(Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), schaden, Kampfstaerke.Angriffe(daten.attackDelay),
+                    EigeneArmee.SchadenJeTreffer, EigeneArmee.LebenJeZiel);
+                continue;
+            }
             double angriffe = Kampfstaerke.Angriffe(daten.attackDelay)
                 * Kampfstaerke.Ziele(Erlasse.WeitereZiele(t, 1 + t.clusterSize), EigeneArmee.Ziele);
             Angriffe += angriffe;
             trupp.Angriffe += angriffe;
+            if (Flaeche.Einrechnen && EigeneArmee.Orte != null) trupp.Weitere += angriffe * EigeneArmee.Orte.Weitere(Flaeche.Radius(t));
             trupp.MitAdrenalin += angriffe * daten.adrenalinePower;
             trupp.Hoechstens += angriffe * Kampfzaehler.TempoReserve(daten);
             AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * Erlasse.Kritisch(t.IsMultiplayerEnemy), _grenzeSchaden, EigeneArmee.LebenJeZiel);
@@ -104,6 +118,7 @@ internal sealed class Heereswerte
         var ort = t.TargetBattlePoint;
         if (ort.x == 0f && ort.y == 0f) ort = t.transform.position;
         trupp.Ziele++;
+        Orte.Dazu(ort.x, ort.y);
         trupp.SummeX += ort.x;
         trupp.SummeY += ort.y;
         return trupp;

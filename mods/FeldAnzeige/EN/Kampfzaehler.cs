@@ -28,6 +28,10 @@ internal struct Heeresstand
     public double AngriffeSchwaechend;
     /// <summary>Wann die Angriffe einsetzen (nur im Kampf gezählt). Leer, solange noch keine Einheit ein Ziel hat.</summary>
     public Kampfverlauf Verlauf;
+    /// <summary>Zusätzliche Treffer pro Sekunde und Verstärkung je Sekunde (nur vor dem Kampf gezählt, siehe Flaeche).</summary>
+    public double Weitere, Nachschub;
+    /// <summary>Alle Einheiten nach ihrer Art und die, die gerade kein Ziel haben (nur im Kampf gezählt).</summary>
+    public System.Collections.Generic.Dictionary<IntPtr, Trupp> Trupps, OhneZiel;
 
     public readonly double VerzauberungenJeEinheit => Lebend > 0 ? Verzauberungen / Lebend : 0;
     /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
@@ -52,7 +56,8 @@ internal static unsafe class Kampfzaehler
     private static int _leben, _gruppe, _werte, _schaden, _pause, _stahlmantel, _kritChance, _kritFaktor, _merkmale, _weitereZiele, _schadenFaktor;
     private static int _ort, _ziel, _vorlage, _tempo, _adrenalin, _kuerzestePause;
     private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _reichweiten = new(); // Vorlage der Einheit, Gegner -> Reichweite
-    private static IntPtr _balliste; // Klasse des Spiels
+    private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _radien = new(); // ebenso -> Umkreis eines Flächenangriffs
+    private static IntPtr _balliste, _warper; // Klasse des Spiels
 
     /// <summary>Verzauberungen, die das Spiel in Stapeln zählt. Vampirismus und Verstärken sind dort Prozentwerte und fehlen deshalb.</summary>
     private static readonly string[] StapelFelder =
@@ -84,6 +89,7 @@ internal static unsafe class Kampfzaehler
         _adrenalin = Abstand(daten, "m_AdrenalinePower");
         _kuerzestePause = Abstand(daten, "m_AttackDelayCap");
         _balliste = Il2CppClassPointerStore<Balista>.NativeClassPtr;
+        _warper = Il2CppClassPointerStore<Warper>.NativeClassPtr;
         for (int i = 0; i < StapelFelder.Length; i++) _stapel[i] = Abstand(daten, StapelFelder[i]);
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
         _merkmale = Abstand(einheit, "_data") + Abstand(Il2CppClassPointerStore<EntityJobData>.NativeClassPtr, "flags") - 0x10;
@@ -97,6 +103,22 @@ internal static unsafe class Kampfzaehler
         return abstand >= 0x10 ? abstand : throw new MissingFieldException(feld);
     }
 
+    /// <summary>Wo die lebenden Einheiten einer Liste gerade stehen.</summary>
+    public static Dichte Orte(Il2CppSystem.Collections.Generic.List<Troop> liste, IntPtr ohne = default)
+    {
+        var orte = new Dichte();
+        if (liste == null) return orte;
+        Vorbereiten();
+        byte** einheiten = Einheiten(liste.Pointer, out long anzahl);
+        for (long i = 0; i < anzahl; i++)
+        {
+            byte* e = einheiten[i];
+            if (e == null || (IntPtr)e == ohne || Entfernt(e) || !(*(double*)(e + _leben) > 0)) continue;
+            orte.Dazu(*(float*)(e + _ort), *(float*)(e + _ort + 4));
+        }
+        return orte;
+    }
+
     /// <param name="gegnerTreffer">Durchschnittlicher Schaden eines Treffers der anderen Seite, für die Haltbarkeit.</param>
     /// <param name="gegnerTrefferOhneTuerme">Dasselbe nur für die Truppen der anderen Seite.</param>
     /// <param name="gegnerLeben">Durchschnittliches Leben auf der anderen Seite, für kritische Treffer.</param>
@@ -104,13 +126,20 @@ internal static unsafe class Kampfzaehler
     /// <param name="kritisch">Faktor aus Erlasse.Kritisch.</param>
     /// <param name="balliste">Faktor aus Erlasse.Balliste, bei Gegnern 1.</param>
     /// <param name="istGegner">true = die Liste ist die gegnerische Armee.</param>
+    /// <param name="gegnerOrte">Wo die andere Seite steht, null = ohne Flächenangriffe und Verstärkung rechnen.</param>
     /// <param name="ohne">Diese Einheit nicht mitzählen (die Mauer).</param>
-    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer, double gegnerTrefferOhneTuerme, double gegnerLeben, long gegnerZiele, double kritisch, double balliste, bool istGegner, IntPtr ohne = default)
+    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer, double gegnerTrefferOhneTuerme, double gegnerLeben, long gegnerZiele, double kritisch, double balliste, bool istGegner, Dichte gegnerOrte, IntPtr ohne = default)
     {
         var stand = new Heeresstand { Verlauf = new Kampfverlauf() };
         if (liste == null) return stand;
         Vorbereiten();
         _reichweiten.Clear(); // Erlasse können sie zwischen zwei Kämpfen ändern
+        _radien.Clear();
+        if (gegnerOrte != null)
+        {
+            stand.Trupps = new();
+            stand.OhneZiel = new();
+        }
         bool mitWeg = Plugin.Settings.CountReach.Value;
         double ohneZiel = 0, ohneZielAdrenalin = 0, ohneZielHoechstens = 0;
 
@@ -127,6 +156,7 @@ internal static unsafe class Kampfzaehler
             stand.LebenSumme += leben;
             byte* werte = *(byte**)(e + _werte);
             if (werte == null) continue;
+            if (gegnerOrte != null) Einordnen(stand.Trupps, e, werte, istGegner);
             stand.Verzauberungen += Stapel(werte);
             long stahlmantel = *(long*)(werte + _stahlmantel);
             leben = Kampfstaerke.Wirksam(leben, *(float*)(werte + _schadenFaktor));
@@ -138,13 +168,28 @@ internal static unsafe class Kampfzaehler
             stand.Schaden = Math.Max(stand.Schaden, schaden);
             stand.SchadenSumme += schaden;
             double pause = *(double*)(werte + _pause), angriffe = Kampfstaerke.Angriffe(pause) * Kampfstaerke.Ziele(*(int*)(e + _weitereZiele), gegnerZiele);
+            double nachschub = 0;
+            if (gegnerOrte != null && *(IntPtr*)e == _warper)
+            {
+                nachschub = Flaeche.Nachschub(leben, schaden, Kampfstaerke.Angriffe(pause), gegnerTreffer, gegnerLeben);
+                angriffe = 0;
+            }
             if (balliste != 1 && *(IntPtr*)e == _balliste) schaden = Math.Min(schaden * balliste, grenzeSchaden);
             stand.Angriffe += angriffe;
             if (mitWeg)
             {
                 double mitAdrenalin = angriffe * *(long*)(werte + _adrenalin), hoechstens = angriffe * Reserve(pause, *(double*)(werte + _kuerzestePause));
-                double weg = Laufzeit(e, werte, istGegner);
-                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens);
+                double weg = Laufzeit(e, werte, istGegner), weitere = gegnerOrte == null ? 0 : angriffe * gegnerOrte.Weitere(Radius(e, istGegner));
+                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens, weitere, nachschub);
+                else if (gegnerOrte != null)
+                {
+                    var trupp = Einordnen(stand.OhneZiel, e, werte, istGegner);
+                    trupp.Angriffe += angriffe;
+                    trupp.MitAdrenalin += mitAdrenalin;
+                    trupp.Hoechstens += hoechstens;
+                    trupp.Weitere += weitere;
+                    trupp.Nachschub += nachschub;
+                }
                 else
                 {
                     ohneZiel += angriffe;
@@ -171,6 +216,23 @@ internal static unsafe class Kampfzaehler
         return Kampfverlauf.Kontakt(abstand, reichweite, *(double*)(werte + _tempo), Reichweite(ziel, !istGegner), zielWerte == null ? 0 : *(double*)(zielWerte + _tempo));
     }
 
+    private static Trupp Einordnen(System.Collections.Generic.Dictionary<IntPtr, Trupp> trupps, byte* e, byte* werte, bool istGegner)
+    {
+        IntPtr art = *(IntPtr*)(e + _vorlage);
+        if (!trupps.TryGetValue(art, out var trupp)) trupps[art] = trupp = new Trupp { Reichweite = Reichweite(e, istGegner), Tempo = *(double*)(werte + _tempo) };
+        trupp.Ziele++;
+        trupp.SummeX += *(float*)(e + _ort);
+        trupp.SummeY += *(float*)(e + _ort + 4);
+        return trupp;
+    }
+
+    private static double Radius(byte* e, bool istGegner)
+    {
+        var art = (*(IntPtr*)(e + _vorlage), istGegner);
+        if (!_radien.TryGetValue(art, out double r)) _radien[art] = r = Flaeche.Radius(new Entity((IntPtr)e));
+        return r;
+    }
+
     /// <summary>Hängt nur von der Art der Einheit und den Erlassen ab. Deshalb genügt eine Abfrage beim Spiel je Art.</summary>
     private static double Reichweite(byte* e, bool istGegner)
     {
@@ -195,7 +257,7 @@ internal static unsafe class Kampfzaehler
     /// </summary>
     /// <param name="daten">Werte, mit denen die Einheiten in den Kampf ziehen. Eine Gruppe greift so oft an wie eine einzelne.</param>
     public static Heeresstand Feld(Il2CppSystem.Collections.Generic.List<Entity> liste, double leben, double schaden, double grenzeLeben, double grenzeSchaden,
-        EntityData daten, double gegnerTreffer, double gegnerLeben, Troop truppe, long gegnerZiele)
+        EntityData daten, double gegnerTreffer, double gegnerLeben, Troop truppe, long gegnerZiele, Dichte gegnerOrte)
     {
         var stand = new Heeresstand { Leben = Math.Min(leben, grenzeLeben), Schaden = Math.Min(schaden, grenzeSchaden) };
         if (liste == null) return stand;
@@ -203,7 +265,8 @@ internal static unsafe class Kampfzaehler
         double angriffe = 0, kritChance = 0, kritFaktor = 0;
         long stahlmantel = 0;
         double ziele = 1, schadenFaktor = 1, balliste = truppe?.TryCast<Balista>() != null ? Erlasse.Balliste : 1;
-        bool schwaecht = false;
+        bool schwaecht = false, warper = gegnerOrte != null && truppe?.TryCast<Warper>() != null;
+        double weitere = gegnerOrte?.Weitere(Flaeche.Radius(truppe)) ?? 0;
         int zieleFuer = 0;
         double stapel = 0; // gilt wie der Stahlmantel schon für die ganze Gruppe
         if (daten != null)
@@ -231,6 +294,11 @@ internal static unsafe class Kampfzaehler
             stand.SchadenSumme += schadenGruppe;
             stand.Haltbar += Kampfstaerke.Haltbar(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), stahlmantel, gegnerTreffer);
             if (!(schadenGruppe > 0)) continue;
+            if (warper)
+            {
+                stand.Nachschub += Flaeche.Nachschub(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), schadenGruppe, angriffe, gegnerTreffer, gegnerLeben);
+                continue;
+            }
             if (groesse != zieleFuer)
             {
                 // Hängt nur von der Gruppengröße ab, und die ist auf einem Feld fast immer gleich.
@@ -238,6 +306,7 @@ internal static unsafe class Kampfzaehler
                 ziele = Kampfstaerke.Ziele(Erlasse.WeitereZiele(truppe, groesse), gegnerZiele);
             }
             stand.Angriffe += angriffe * ziele;
+            stand.Weitere += angriffe * ziele * weitere;
             if (schwaecht) stand.AngriffeSchwaechend += angriffe * ziele;
             stand.AngriffeSchaden += angriffe * ziele * Kampfstaerke.MitKritisch(Math.Min(schadenGruppe * balliste, grenzeSchaden), kritChance, kritFaktor, grenzeSchaden, gegnerLeben);
         }

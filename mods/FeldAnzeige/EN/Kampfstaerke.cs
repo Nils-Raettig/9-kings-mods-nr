@@ -13,7 +13,8 @@ namespace NineKingsFeldAnzeige;
 /// Türme und Basis (siehe Tuerme) kommen zu den eigenen Angriffen hinzu, die Mauer zu dem, was die eigene Seite aushält.
 /// Erlasse, die erst im Kampf wirken, kommen aus Erlasse dazu. Schießt eine Einheit auf mehrere Ziele zugleich (Bogenschützen mit dem Erlass Twinshot), zählt jeder Pfeil als Angriff.
 /// Reichweite, Laufweg und Adrenalin rechnet Kampfverlauf ein: Wer weiter trifft, greift schon an, während der andere noch läuft.
-/// Nicht enthalten: mehrere Ziele bei Flächenschaden und Zauber wie Blitz, Gift oder Frost (siehe Hinweis).
+/// Flächenangriffe und herbeigerufene Truppen kommen aus Flaeche dazu.
+/// Nicht enthalten: Zauber wie Blitz, Gift oder Frost (siehe Hinweis).
 /// </summary>
 internal static class Kampfstaerke
 {
@@ -56,13 +57,13 @@ internal static class Kampfstaerke
     /// <param name="haltbar">Treffer, die die eigene Seite aushält.</param>
     /// <param name="verlauf">Wann die eigenen Angriffe einsetzen, null = alle von Beginn an.</param>
     /// <returns>1 = gleich stark, 0 = kein Vergleich möglich.</returns>
-    public static double Verhaeltnis(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar, Kampfverlauf verlauf = null, Kampfverlauf gegnerVerlauf = null)
+    public static double Verhaeltnis(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar, Kampfverlauf verlauf = null, Kampfverlauf gegnerVerlauf = null, bool einfach = false)
     {
         double wir = angriffe * haltbar, sie = gegnerAngriffe * gegnerHaltbar;
         if (!(wir > 0) || !(sie > 0)) return 0;
         if (verlauf == null || gegnerVerlauf == null || verlauf.Leer || gegnerVerlauf.Leer || !Plugin.Settings.CountReach.Value) return Math.Sqrt(wir / sie);
         var (jeStapel, abstand) = Adrenalin;
-        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand);
+        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand, einfach);
     }
 
     /// <summary>Verhältnis als Abstand zum Gegner, auf ganze Prozent. Mehr gibt die Schätzung nicht her.</summary>

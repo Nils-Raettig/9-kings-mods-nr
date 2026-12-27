@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using BepInEx;
 using GameplayInterface;
@@ -15,10 +16,14 @@ internal sealed class Vorschauwerte
     {
         /// <summary>JeTreffer = durchschnittlicher Schaden, Haltbar = Treffer, die alle zusammen aushalten, Beginn = Sekunden bis zum Angriff.</summary>
         public double Anzahl, Leben, Schaden, Angriffe, JeTreffer, Haltbar, Beginn, Verzauberungen;
+        /// <summary>Stärkste Einheit, getroffene Einheiten je Angriff und Verstärkung in Prozent je Sekunde (siehe Flaeche).</summary>
+        public double HoechstesLeben, JeAngriff, Verstaerkung;
+        /// <summary>Anzahl je Art.</summary>
+        public string Arten;
     }
 
     /// <summary>Verhältnis zum Gegner, 1 = gleich stark, 0 = unbekannt.</summary>
-    public double Staerke, StaerkeTruppen, OhneReichweite;
+    public double Staerke, StaerkeTruppen, OhneReichweite, OhneFlaeche;
     public Seite Eigene, Gegner;
 }
 
@@ -28,10 +33,12 @@ internal sealed class Vorschauwerte
 /// </summary>
 internal static class Kampfprotokoll
 {
-    private const string Kopf = "Zeit;Version;Jahr;Gegner;Stärke angezeigt %;Nur Truppen %;Ohne Reichweite %;Bei Kampfbeginn %;Ergebnis;Dauer s;"
+    private const string Kopf = "Zeit;Version;Jahr;Gegner;Stärke angezeigt %;Nur Truppen %;Ohne Reichweite %;Ohne Fläche und Verstärkung %;Bei Kampfbeginn %;Ergebnis;Dauer s;"
         + "Eigene zu Beginn;Eigene übrig;Gegner zu Beginn;Gegner übrig;"
         + "Eigene Truppen;Eigenes Leben;Eigener Schaden;Eigene Angriffe/s;Eigener Schaden je Treffer;Eigene Haltbarkeit;Eigener Angriffsbeginn s;Eigene Verzauberungen je Einheit;"
-        + "Gegnerische Truppen;Gegnerisches Leben;Gegnerischer Schaden;Gegnerische Angriffe/s;Gegnerischer Schaden je Treffer;Gegnerische Haltbarkeit;Gegnerischer Angriffsbeginn s;Gegnerische Verzauberungen je Einheit";
+        + "Eigenes höchstes Leben;Eigene Treffer je Angriff;Eigene Verstärkung %/s;Eigene Arten;"
+        + "Gegnerische Truppen;Gegnerisches Leben;Gegnerischer Schaden;Gegnerische Angriffe/s;Gegnerischer Schaden je Treffer;Gegnerische Haltbarkeit;Gegnerischer Angriffsbeginn s;Gegnerische Verzauberungen je Einheit;"
+        + "Gegnerisches höchstes Leben;Gegnerische Treffer je Angriff;Gegnerische Verstärkung %/s;Gegnerische Arten";
 
     private static IntPtr _durchlauf;
     private static int _eigeneUebrig, _gegnerUebrig; // zuletzt im laufenden Kampf gesehen
@@ -127,18 +134,24 @@ internal static class Kampfprotokoll
         void Seite(Vorschauwerte.Seite s)
         {
             Zahl(s.Anzahl); Zahl(s.Leben); Zahl(s.Schaden); Zahl(s.Angriffe); Zahl(s.JeTreffer); Zahl(s.Haltbar); Zahl(s.Beginn); Zahl(s.Verzauberungen);
+            Zahl(s.HoechstesLeben); Zahl(s.JeAngriff); Zahl(s.Verstaerkung); Feld(s.Arten ?? "");
         }
         Feld(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
         Feld(Plugin.Version);
         Zahl(_jahr);
         Feld(_gegner);
-        Prozent(v.Staerke); Prozent(v.StaerkeTruppen); Prozent(v.OhneReichweite); Prozent(_beimBeginn);
+        Prozent(v.Staerke); Prozent(v.StaerkeTruppen); Prozent(v.OhneReichweite); Prozent(v.OhneFlaeche); Prozent(_beimBeginn);
         Feld(ergebnis);
         Zahl(dauer);
         Zahl(_eigeneZuBeginn); Zahl(eigene); Zahl(_gegnerZuBeginn); Zahl(gegner);
         Seite(v.Eigene);
         Seite(v.Gegner);
 
+        if (File.Exists(Datei) && !File.ReadLines(Datei).FirstOrDefault("").Equals(Kopf, StringComparison.Ordinal))
+        {
+            // Datei einer früheren Version mit anderen Spalten: unter ihrem Datum aufheben und neu beginnen
+            File.Move(Datei, Path.Combine(Paths.BepInExRootPath, $"Kampfprotokoll_bis_{File.GetLastWriteTime(Datei):yyyy-MM-dd_HH-mm-ss}.csv"), true);
+        }
         bool neu = !File.Exists(Datei);
         using (var datei = new StreamWriter(Datei, true, new UTF8Encoding(neu))) // mit Kennung am Anfang, damit Excel die Umlaute erkennt
         {

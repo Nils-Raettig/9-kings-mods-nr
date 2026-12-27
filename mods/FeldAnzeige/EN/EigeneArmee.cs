@@ -26,6 +26,12 @@ internal static class EigeneArmee
     /// <summary>Einheiten bzw. Gruppen der eigenen Armee. Mehr Ziele auf einmal können Gegner nicht treffen.</summary>
     public static long Ziele { get; private set; }
 
+    /// <summary>Durchschnittlicher Schaden eines eigenen Treffers, 0 = noch nicht gezählt.</summary>
+    public static double SchadenJeTreffer { get; private set; }
+
+    /// <summary>Wo die eigenen Einheiten vor dem Kampf stehen, null = noch nicht gezählt.</summary>
+    public static Dichte Orte { get; private set; }
+
     /// <summary>Zahlen hinter dem letzten Vergleich, für das Kampfprotokoll. null = noch kein Gegner gezählt.</summary>
     public static Vorschauwerte Letzte { get; private set; }
 
@@ -72,6 +78,19 @@ internal static class EigeneArmee
         return summe;
     }
 
+    /// <summary>Plätze der Einheiten eines Felds. Es können Tausende sein, deshalb steht jede der ausgewählten für mehrere.</summary>
+    private static void OrteDazu(Dichte orte, Il2CppSystem.Collections.Generic.List<Core.Entities.Entity> einheiten)
+    {
+        const int Hoechstens = 40;
+        int jede = einheiten == null ? 1 : (einheiten.Count + Hoechstens - 1) / Hoechstens;
+        for (int i = 0; einheiten != null && i < einheiten.Count; i += jede)
+        {
+            if (einheiten[i] == null) continue;
+            var ort = einheiten[i].transform.position;
+            orte.Dazu(ort.x, ort.y, Math.Min(jede, einheiten.Count - i));
+        }
+    }
+
     private static bool Zaehlen()
     {
         var felder = KingdomAreaManager.areas;
@@ -84,6 +103,9 @@ internal static class EigeneArmee
         long anzahl = 0, alle = 0;
         var kampf = new Heeresstand(); // nur die Werte für die Kampfstärke
         var gegner = Gegnervorschau.Gegner;
+        var gegnerOrte = Flaeche.Einrechnen ? gegner?.Orte ?? new Dichte() : null;
+        var orte = Flaeche.Einrechnen ? new Dichte() : null;
+        var arten = new System.Collections.Generic.SortedDictionary<string, long>(StringComparer.Ordinal);
         var trupps = new System.Collections.Generic.List<Trupp>();
         for (int i = 0; i < felder.Length; i++)
         {
@@ -93,9 +115,12 @@ internal static class EigeneArmee
             if (einheit == null) continue;
             var daten = einheit.GetPlayData(false);
             var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden,
-                daten, gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0, einheit.TryCast<Core.Entities.Troop>(), (long)(gegner?.Anzahl ?? 0));
+                daten, gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0, einheit.TryCast<Core.Entities.Troop>(), (long)(gegner?.Anzahl ?? 0), gegnerOrte);
             if (stand.Lebend == 0) continue;
             anzahl += stand.Lebend;
+            if (orte != null) OrteDazu(orte, feld.InPlot);
+            string art = einheit._config?.name ?? "?";
+            arten[art] = System.Collections.Generic.CollectionExtensions.GetValueOrDefault(arten, art) + stand.Lebend;
             alle += Math.Max(stand.Lebend, (long)feld.GetTroopCount()); // auch die, die nicht mehr aufs Schlachtfeld passen
             leben = Math.Max(leben, stand.Leben);
             schaden = Math.Max(schaden, stand.Schaden);
@@ -113,16 +138,19 @@ internal static class EigeneArmee
             {
                 Reichweite = einheit.GetStopWalkDistance(), Tempo = daten.walkSpeed, Ziele = stand.Ziele, SummeX = (double)ort.x * stand.Ziele, SummeY = (double)ort.y * stand.Ziele,
                 Angriffe = stand.Angriffe, MitAdrenalin = stand.Angriffe * daten.adrenalinePower, Hoechstens = stand.Angriffe * Kampfzaehler.TempoReserve(daten),
+                Weitere = stand.Weitere, Nachschub = stand.Nachschub,
             });
         }
         if (anzahl == 0) return false;
         kampf.LebenSumme = lebenSumme;
         LebenJeZiel = kampf.LebenJeZiel;
         Ziele = kampf.Ziele;
+        Orte = orte;
 
-        var tuerme = Tuerme.Zaehlen(false, grenzeLeben, grenzeSchaden, gegner?.LebenJeZiel ?? 0, gegner?.Anzahl ?? 0);
+        var tuerme = Tuerme.Zaehlen(false, grenzeLeben, grenzeSchaden, gegner?.LebenJeZiel ?? 0, gegner?.Anzahl ?? 0, gegnerOrte);
         double angriffe = kampf.Angriffe + tuerme.Treffer;
         double schadenJeTreffer = angriffe > 0 ? (kampf.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
+        SchadenJeTreffer = schadenJeTreffer;
         // Der Erlass wirkt nur auf Gegner, die schon vergiftet oder gefroren sind. Das schaffen so viele, wie es Angriffe dafür gibt.
         double schwach = Erlasse.Schwachstelle - 1;
         double schwachMitTuermen = 1 + (angriffe > 0 ? schwach * kampf.AngriffeSchwaechend / angriffe : 0);
@@ -157,8 +185,11 @@ internal static class EigeneArmee
             Letzte = new Vorschauwerte
             {
                 Staerke = gesamtstaerke, StaerkeTruppen = truppenstaerke, OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),
-                Eigene = new Vorschauwerte.Seite { Anzahl = anzahl, Leben = lebenSumme, Schaden = schadenSumme, Angriffe = angriffe, JeTreffer = schadenJeTreffer, Haltbar = haltbar, Beginn = eigene.Beginn, Verzauberungen = jeEinheit },
-                Gegner = new Vorschauwerte.Seite { Anzahl = x.Anzahl, Leben = x.LebenSumme, Schaden = x.SchadenSumme, Angriffe = x.Angriffe, JeTreffer = x.SchadenJeTreffer, Haltbar = gegnerHaltbar, Beginn = sie.Beginn, Verzauberungen = x.Verzauberungen },
+                OhneFlaeche = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, true),
+                Eigene = new Vorschauwerte.Seite { Anzahl = anzahl, Leben = lebenSumme, Schaden = schadenSumme, Angriffe = angriffe, JeTreffer = schadenJeTreffer, Haltbar = haltbar, Beginn = eigene.Beginn, Verzauberungen = jeEinheit,
+                    HoechstesLeben = leben, JeAngriff = eigene.JeAngriff, Verstaerkung = eigene.Verstaerkung(haltbar), Arten = string.Join(", ", System.Linq.Enumerable.Select(arten, a => a.Key + " " + a.Value)) },
+                Gegner = new Vorschauwerte.Seite { Anzahl = x.Anzahl, Leben = x.LebenSumme, Schaden = x.SchadenSumme, Angriffe = x.Angriffe, JeTreffer = x.SchadenJeTreffer, Haltbar = gegnerHaltbar, Beginn = sie.Beginn, Verzauberungen = x.Verzauberungen,
+                    HoechstesLeben = x.Leben, JeAngriff = sie.JeAngriff, Verstaerkung = sie.Verstaerkung(gegnerHaltbar), Arten = x.Arten },
             };
         }
         Werte.Vergleich = gegner is { } g

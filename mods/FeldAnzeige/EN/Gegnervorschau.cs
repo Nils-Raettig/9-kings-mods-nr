@@ -42,6 +42,8 @@ internal static class Gegnervorschau
         public double Froesche, Kinder; // Anteile, siehe Erlasse
         public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
         public System.Collections.Generic.List<Trupp> Trupps;
+        public Dichte Orte;
+        public string Arten; // „Soldier 120, Warper 8“
         public double AngriffeAnteil; // wegen Froesche und Kinder, 1 = alle greifen voll an
 
         /// <summary>Treffer, die alle Gegner zusammen aushalten, wenn jeder so viel Schaden macht.</summary>
@@ -157,7 +159,8 @@ internal static class Gegnervorschau
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
             Angriffe = angriffe, SchadenJeTreffer = angriffe > 0 ? schadenSumme / angriffe : 0, Froesche = froesche, Kinder = kinder,
-            Einheiten = _zaehler.Einheiten, Trupps = _zaehler.Trupps, AngriffeAnteil = anteil, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
+            Einheiten = _zaehler.Einheiten, Trupps = _zaehler.Trupps, Orte = _zaehler.Orte,
+            Arten = string.Join(", ", System.Linq.Enumerable.Select(_zaehler.Arten, a => a.Key + " " + a.Value)), AngriffeAnteil = anteil, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
         };
         EigeneArmee.Auffrischen();
         _gegner.Titel = (Spielsprache.Deutsch ? "Gegner: " : "Enemy: ") + Koenig();
