@@ -11,16 +11,32 @@ namespace NineKingsFeldAnzeige;
 /// Verhältnis beider Zeiten wächst mit dem Quadrat der Größe (doppelt so viele Einheiten schlagen doppelt so oft zu und
 /// halten doppelt so viel aus), deshalb die Wurzel: Doppelt so viele gleiche Einheiten ergeben + 100 %.
 /// Türme und Basis (siehe Tuerme) kommen zu den eigenen Angriffen hinzu, die Mauer zu dem, was die eigene Seite aushält.
-/// Nicht enthalten: Reichweite, mehrere Ziele bei Flächenschaden und Zauber wie Blitz oder Gift.
+/// Erlasse, die erst im Kampf wirken, kommen aus Erlasse dazu. Schießt eine Einheit auf mehrere Ziele zugleich (Bogenschützen mit dem Erlass Twinshot), zählt jeder Pfeil als Angriff.
+/// Nicht enthalten: Reichweite, mehrere Ziele bei Flächenschaden und Zauber wie Blitz oder Gift (siehe Hinweis).
 /// </summary>
 internal static class Kampfstaerke
 {
     /// <summary>Angriffe pro Sekunde aus der Pause zwischen zwei Angriffen. Das Spiel begrenzt die Pause schon selbst nach unten.</summary>
     public static double Angriffe(double pause) => pause > 0 ? 1 / pause : 0;
 
+    /// <summary>Kurzer Hinweis für die Anzeigen, was die Schätzung nicht berücksichtigt.</summary>
+    public static string Hinweis => Spielsprache.Deutsch ? "ohne Reichweite, Gift, Blitz usw." : "without range, venom, lightning etc.";
+
+    /// <summary>Ziele je Angriff. Mehr als es auf der anderen Seite gibt, kann eine Einheit nicht treffen.</summary>
+    /// <param name="weitere">Zusätzliche Ziele neben dem ersten.</param>
+    /// <param name="vorhanden">Ziele auf der anderen Seite, 0 = noch nicht bekannt.</param>
+    public static double Ziele(long weitere, long vorhanden)
+    {
+        weitere = Math.Max(0, weitere);
+        return 1 + (vorhanden > 0 ? Math.Min(weitere, vorhanden - 1) : weitere);
+    }
+
     /// <summary>Treffer, die eine Einheit aushält: Jeder Stapel Stahlmantel hält einen ganz ab, danach zählt das Leben.</summary>
     public static double Haltbar(double leben, long stahlmantel, double schadenJeTreffer)
         => Math.Max(0, stahlmantel) + (schadenJeTreffer > 0 ? Math.Max(1, leben / schadenJeTreffer) : 1);
+
+    /// <summary>Leben einer Einheit, die mehr oder weniger als den vollen Schaden nimmt.</summary>
+    public static double Wirksam(double leben, double schadenFaktor) => schadenFaktor > 0 ? leben / schadenFaktor : leben;
 
     /// <summary>
     /// Durchschnittlicher Schaden eines Treffers mit kritischen Treffern. Ein kritischer Treffer zählt höchstens so viel

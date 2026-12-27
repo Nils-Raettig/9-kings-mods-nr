@@ -25,6 +25,7 @@ internal static class Truppenwerte
     private static float _wiederAb;
     // Aus der vorigen Zählung, 0 = noch keine: Schaden je Treffer und Leben je Ziel beider Seiten
     private static double _trefferGegner, _trefferEigene, _trefferTruppen, _lebenGegner, _lebenEigene;
+    private static long _zieleGegner, _zieleEigene;
     private static bool _fehlerGemeldet;
 
     /// <summary>Das Spiel hat den Balken neu beschriftet.</summary>
@@ -49,6 +50,17 @@ internal static class Truppenwerte
         if (zeile != null && zeile.gameObject.activeSelf != an) zeile.gameObject.SetActive(an);
     }
 
+    /// <summary>true = gekämpft wird gegen die Armee eines anderen Spielers, dort gelten dessen Erlasse.</summary>
+    private static bool Mehrspieler
+    {
+        get
+        {
+            var gegner = Core.Wave.Enemies;
+            var erster = gegner != null && gegner.Count > 0 ? gegner[0] : null;
+            return erster != null && erster.IsMultiplayerEnemy;
+        }
+    }
+
     /// <summary>Einmal pro Bild. Hängt nicht an der Spielgeschwindigkeit, gilt also auch in der Pause.</summary>
     public static void Tick()
     {
@@ -68,6 +80,7 @@ internal static class Truppenwerte
             if (_balken == null || !_balken.gameObject.activeInHierarchy)
             {
                 _trefferGegner = _trefferEigene = _trefferTruppen = _lebenGegner = _lebenEigene = 0;
+                _zieleGegner = _zieleEigene = 0;
                 return;
             }
             var regeln = Core.Wave.Options;
@@ -77,8 +90,10 @@ internal static class Truppenwerte
             double grenzeLeben = regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
             double grenzeSchaden = regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
             _uhr.Restart();
-            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene, _trefferTruppen, _lebenEigene);
-            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner, _trefferGegner, _lebenGegner, Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero);
+            var gegner = Kampfzaehler.Zaehlen(Core.Wave.Enemies, grenzeSchaden, _trefferEigene, _trefferTruppen, _lebenEigene, _zieleEigene,
+                Erlasse.Kritisch(Mehrspieler), 1);
+            var eigene = Kampfzaehler.Zaehlen(Core.Wave.Allies, grenzeSchaden, _trefferGegner, _trefferGegner, _lebenGegner, _zieleGegner,
+                Erlasse.Kritisch(), Erlasse.Balliste, Core.Entities.Walls.Instance?.Pointer ?? IntPtr.Zero);
             var tuerme = Tuerme.Zaehlen(true, grenzeLeben, grenzeSchaden, gegner.LebenJeZiel, gegner.Ziele);
             _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
             if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
@@ -97,6 +112,8 @@ internal static class Truppenwerte
             _trefferTruppen = eigene.SchadenJeTreffer;
             _lebenGegner = gegner.LebenJeZiel;
             _lebenEigene = eigene.LebenJeZiel;
+            _zieleGegner = gegner.Ziele;
+            _zieleEigene = eigene.Ziele;
 
             Truppenzahl.Schreiben(_balken);
             bool de = Spielsprache.Deutsch;
@@ -110,7 +127,7 @@ internal static class Truppenwerte
                 + verzauberungen + ": " + Heereswerte.Zahl(gegner.VerzauberungenJeEinheit));
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
                 "<size=120%>" + (de ? "Gesamtstärke zum Gegner: " : "Total strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "</size>"
-                + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "\n"
+                + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "  " + Kampfstaerke.Hinweis + "\n"
                 + (mitTuermen ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme)
                 + " | " + verzauberungen + ": " + Heereswerte.Zahl(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : " " + Farbig(mehrVerzauberungen))
                 + (mitTuermen ? "\n" + tuerme.BasisText(grenzeSchaden) + " | " + tuerme.TurmText(grenzeSchaden) : ""));

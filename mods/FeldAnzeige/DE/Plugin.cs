@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.67.1";
+    public const string Version = "3.68.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;

@@ -23,6 +23,9 @@ internal static class EigeneArmee
     /// <summary>Durchschnittliches Leben einer eigenen Einheit bzw. Gruppe, 0 = noch nicht gezählt.</summary>
     public static double LebenJeZiel { get; private set; }
 
+    /// <summary>Einheiten bzw. Gruppen der eigenen Armee. Mehr Ziele auf einmal können Gegner nicht treffen.</summary>
+    public static long Ziele { get; private set; }
+
     public static void Umschalten()
     {
         S.OwnPreview.Value = !S.OwnPreview.Value;
@@ -82,7 +85,7 @@ internal static class EigeneArmee
             var einheit = feld.GetFirstAlive();
             if (einheit == null) continue;
             var stand = Kampfzaehler.Feld(feld.InPlot, einheit.GetMaxHP(), einheit.GetAttackStrength(), grenzeLeben, grenzeSchaden,
-                einheit.GetPlayData(false), gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0);
+                einheit.GetPlayData(false), gegner?.SchadenJeTreffer ?? 0, gegner?.LebenJeZiel ?? 0, einheit.TryCast<Core.Entities.Troop>(), (long)(gegner?.Anzahl ?? 0));
             if (stand.Lebend == 0) continue;
             anzahl += stand.Lebend;
             alle += Math.Max(stand.Lebend, (long)feld.GetTroopCount()); // auch die, die nicht mehr aufs Schlachtfeld passen
@@ -92,6 +95,7 @@ internal static class EigeneArmee
             schadenSumme += stand.SchadenSumme;
             kampf.Angriffe += stand.Angriffe;
             kampf.AngriffeSchaden += stand.AngriffeSchaden;
+            kampf.AngriffeSchwaechend += stand.AngriffeSchwaechend;
             kampf.Haltbar += stand.Haltbar;
             kampf.Ziele += stand.Ziele;
             kampf.Verzauberungen += stand.Verzauberungen;
@@ -99,10 +103,15 @@ internal static class EigeneArmee
         if (anzahl == 0) return false;
         kampf.LebenSumme = lebenSumme;
         LebenJeZiel = kampf.LebenJeZiel;
+        Ziele = kampf.Ziele;
 
         var tuerme = Tuerme.Zaehlen(false, grenzeLeben, grenzeSchaden, gegner?.LebenJeZiel ?? 0, gegner?.Anzahl ?? 0);
         double angriffe = kampf.Angriffe + tuerme.Treffer;
         double schadenJeTreffer = angriffe > 0 ? (kampf.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
+        // Der Erlass wirkt nur auf Gegner, die schon vergiftet oder gefroren sind. Das schaffen so viele, wie es Angriffe dafür gibt.
+        double schwach = Erlasse.Schwachstelle - 1;
+        double schwachMitTuermen = 1 + (angriffe > 0 ? schwach * kampf.AngriffeSchwaechend / angriffe : 0);
+        double schwachTruppen = 1 + (kampf.Angriffe > 0 ? schwach * kampf.AngriffeSchwaechend / kampf.Angriffe : 0);
         double haltbar = kampf.Haltbar + (tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0);
         double jeEinheit = kampf.Verzauberungen / anzahl;
         Werte.Verzauberungen = (Spielsprache.Deutsch ? "Verzauberungen: " : "Enchantments: ") + PercentMode.FormatNumber(AufFeldern(felder))
@@ -129,8 +138,8 @@ internal static class EigeneArmee
                 Schaden = Anteil.Von(schaden, g.Schaden),
                 LebenSumme = Anteil.Von(lebenSumme, g.LebenSumme),
                 SchadenSumme = Anteil.Von(schadenSumme, g.SchadenSumme),
-                Staerke = Kampfstaerke.Vergleich(angriffe, haltbar, g.Angriffe, g.Haltbar(schadenJeTreffer)),
-                StaerkeTruppen = Kampfstaerke.Vergleich(kampf.Angriffe, kampf.Haltbar, g.Angriffe, g.Haltbar(kampf.SchadenJeTreffer)),
+                Staerke = Kampfstaerke.Vergleich(angriffe, haltbar, g.Angriffe, g.Haltbar(schadenJeTreffer * schwachMitTuermen)),
+                StaerkeTruppen = Kampfstaerke.Vergleich(kampf.Angriffe, kampf.Haltbar, g.Angriffe, g.Haltbar(kampf.SchadenJeTreffer * schwachTruppen)),
             }
             : null;
         return true;

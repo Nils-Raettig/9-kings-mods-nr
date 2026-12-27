@@ -60,6 +60,7 @@ internal static class Tuerme
         var stand = new Turmstand();
         var felder = KingdomAreaManager.areas;
         if (felder == null) return stand;
+        double kritisch = Erlasse.Kritisch();
         for (int i = 0; i < felder.Length; i++)
         {
             var feld = felder[i];
@@ -104,7 +105,7 @@ internal static class Tuerme
                 if (!(treffer > 0) || !(schaden > 0)) continue;
                 greiftAn = true;
                 stand.Treffer += treffer;
-                stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier, grenzeSchaden, gegnerLeben);
+                stand.TrefferSchaden += treffer * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * kritisch, grenzeSchaden, gegnerLeben);
                 if (basis)
                 {
                     stand.BasisTreffer += treffer;

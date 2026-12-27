@@ -28,7 +28,7 @@ internal sealed class Heereswerte
     public double AngriffeSchaden { get; private set; }
     /// <summary>Stapel aller Verzauberungen zusammen (siehe Kampfzaehler.Stapel).</summary>
     public double Verzauberungen { get; private set; }
-    /// <summary>Leben und Stahlmantel jedes Gegners. Jeder Durchgang legt eine neue Liste an.</summary>
+    /// <summary>Leben (geteilt durch den Faktor auf erlittenen Schaden) und Stahlmantel jedes Gegners. Jeder Durchgang legt eine neue Liste an.</summary>
     public List<(double Leben, long Stahlmantel)> Einheiten { get; private set; }
 
     /// <summary>true = ein Durchgang ist begonnen und noch nicht fertig.</summary>
@@ -74,11 +74,12 @@ internal sealed class Heereswerte
             var daten = t.GetPlayData(false);
             if (daten == null) continue;
             Verzauberungen += Kampfzaehler.Stapel(daten);
-            Einheiten.Add((leben, daten.steelCoatPower));
+            Einheiten.Add((Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), daten.steelCoatPower));
             if (!(schaden > 0)) continue;
-            double angriffe = Kampfstaerke.Angriffe(daten.attackDelay);
+            double angriffe = Kampfstaerke.Angriffe(daten.attackDelay)
+                * Kampfstaerke.Ziele(Erlasse.WeitereZiele(t, 1 + t.clusterSize), EigeneArmee.Ziele);
             Angriffe += angriffe;
-            AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier, _grenzeSchaden, EigeneArmee.LebenJeZiel);
+            AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * Erlasse.Kritisch(t.IsMultiplayerEnemy), _grenzeSchaden, EigeneArmee.LebenJeZiel);
         }
         if (_naechster >= 0) return false;
         _gegner.Clear();

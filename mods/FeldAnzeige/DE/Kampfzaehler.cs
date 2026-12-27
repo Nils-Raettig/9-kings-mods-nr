@@ -24,6 +24,8 @@ internal struct Heeresstand
     public long Ziele;
     /// <summary>Stapel aller Verzauberungen zusammen (siehe Kampfzaehler.Stapel).</summary>
     public double Verzauberungen;
+    /// <summary>Teil der Angriffe, der vergiftet oder einfriert (nur vor dem Kampf gezählt).</summary>
+    public double AngriffeSchwaechend;
 
     public readonly double VerzauberungenJeEinheit => Lebend > 0 ? Verzauberungen / Lebend : 0;
     /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
@@ -45,7 +47,8 @@ internal static unsafe class Kampfzaehler
     private const int ListeInhalt = 0x10, ListeAnzahl = 0x18, FeldAnzahl = 0x18, FeldErstes = 0x20;
 
     private static bool _bereit;
-    private static int _leben, _gruppe, _werte, _schaden, _pause, _stahlmantel, _kritChance, _kritFaktor, _merkmale;
+    private static int _leben, _gruppe, _werte, _schaden, _pause, _stahlmantel, _kritChance, _kritFaktor, _merkmale, _weitereZiele, _schadenFaktor;
+    private static IntPtr _balliste; // Klasse des Spiels
 
     /// <summary>Verzauberungen, die das Spiel in Stapeln zählt. Vampirismus und Verstärken sind dort Prozentwerte und fehlen deshalb.</summary>
     private static readonly string[] StapelFelder =
@@ -62,12 +65,15 @@ internal static unsafe class Kampfzaehler
         _leben = Abstand(einheit, "CurrentHP");
         _gruppe = Abstand(einheit, "clusterSize");
         _werte = Abstand(einheit, "PlayData");
+        _weitereZiele = Abstand(Il2CppClassPointerStore<Troop>.NativeClassPtr, "_additionalRangedEnemies");
         IntPtr daten = Il2CppClassPointerStore<EntityData>.NativeClassPtr;
         _schaden = Abstand(daten, "m_AttackStrength");
         _pause = Abstand(daten, "m_AttackDelay");
         _stahlmantel = Abstand(daten, "m_SteelCoatPower");
         _kritChance = Abstand(daten, "m_CriticalChance");
         _kritFaktor = Abstand(daten, "m_CritMultiplier");
+        _schadenFaktor = Abstand(daten, "m_ReceivedDamageMultiplier");
+        _balliste = Il2CppClassPointerStore<Balista>.NativeClassPtr;
         for (int i = 0; i < StapelFelder.Length; i++) _stapel[i] = Abstand(daten, StapelFelder[i]);
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
         _merkmale = Abstand(einheit, "_data") + Abstand(Il2CppClassPointerStore<EntityJobData>.NativeClassPtr, "flags") - 0x10;
@@ -84,8 +90,11 @@ internal static unsafe class Kampfzaehler
     /// <param name="gegnerTreffer">Durchschnittlicher Schaden eines Treffers der anderen Seite, für die Haltbarkeit.</param>
     /// <param name="gegnerTrefferOhneTuerme">Dasselbe nur für die Truppen der anderen Seite.</param>
     /// <param name="gegnerLeben">Durchschnittliches Leben auf der anderen Seite, für kritische Treffer.</param>
+    /// <param name="gegnerZiele">Ziele auf der anderen Seite, 0 = noch nicht bekannt.</param>
+    /// <param name="kritisch">Faktor aus Erlasse.Kritisch.</param>
+    /// <param name="balliste">Faktor aus Erlasse.Balliste, bei Gegnern 1.</param>
     /// <param name="ohne">Diese Einheit nicht mitzählen (die Mauer).</param>
-    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer, double gegnerTrefferOhneTuerme, double gegnerLeben, IntPtr ohne = default)
+    public static Heeresstand Zaehlen(Il2CppSystem.Collections.Generic.List<Troop> liste, double grenzeSchaden, double gegnerTreffer, double gegnerTrefferOhneTuerme, double gegnerLeben, long gegnerZiele, double kritisch, double balliste, IntPtr ohne = default)
     {
         var stand = new Heeresstand();
         if (liste == null) return stand;
@@ -106,6 +115,7 @@ internal static unsafe class Kampfzaehler
             if (werte == null) continue;
             stand.Verzauberungen += Stapel(werte);
             long stahlmantel = *(long*)(werte + _stahlmantel);
+            leben = Kampfstaerke.Wirksam(leben, *(float*)(werte + _schadenFaktor));
             stand.Haltbar += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTreffer);
             stand.HaltbarOhneTuerme += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTrefferOhneTuerme);
             double schaden = *(double*)(werte + _schaden);
@@ -113,9 +123,10 @@ internal static unsafe class Kampfzaehler
             schaden = Math.Min(schaden, grenzeSchaden);
             stand.Schaden = Math.Max(stand.Schaden, schaden);
             stand.SchadenSumme += schaden;
-            double angriffe = Kampfstaerke.Angriffe(*(double*)(werte + _pause));
+            double angriffe = Kampfstaerke.Angriffe(*(double*)(werte + _pause)) * Kampfstaerke.Ziele(*(int*)(e + _weitereZiele), gegnerZiele);
+            if (balliste != 1 && *(IntPtr*)e == _balliste) schaden = Math.Min(schaden * balliste, grenzeSchaden);
             stand.Angriffe += angriffe;
-            stand.AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, *(double*)(werte + _kritChance), *(double*)(werte + _kritFaktor), grenzeSchaden, gegnerLeben);
+            stand.AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, *(double*)(werte + _kritChance), *(double*)(werte + _kritFaktor) * kritisch, grenzeSchaden, gegnerLeben);
         }
         return stand;
     }
@@ -126,21 +137,26 @@ internal static unsafe class Kampfzaehler
     /// </summary>
     /// <param name="daten">Werte, mit denen die Einheiten in den Kampf ziehen. Eine Gruppe greift so oft an wie eine einzelne.</param>
     public static Heeresstand Feld(Il2CppSystem.Collections.Generic.List<Entity> liste, double leben, double schaden, double grenzeLeben, double grenzeSchaden,
-        EntityData daten, double gegnerTreffer, double gegnerLeben)
+        EntityData daten, double gegnerTreffer, double gegnerLeben, Troop truppe, long gegnerZiele)
     {
         var stand = new Heeresstand { Leben = Math.Min(leben, grenzeLeben), Schaden = Math.Min(schaden, grenzeSchaden) };
         if (liste == null) return stand;
         Vorbereiten();
         double angriffe = 0, kritChance = 0, kritFaktor = 0;
         long stahlmantel = 0;
+        double ziele = 1, schadenFaktor = 1, balliste = truppe?.TryCast<Balista>() != null ? Erlasse.Balliste : 1;
+        bool schwaecht = false;
+        int zieleFuer = 0;
         double stapel = 0; // gilt wie der Stahlmantel schon für die ganze Gruppe
         if (daten != null)
         {
             stapel = Stapel(daten);
             angriffe = Kampfstaerke.Angriffe(daten.attackDelay);
             kritChance = daten.criticalChance;
-            kritFaktor = daten.critMultiplier;
+            kritFaktor = daten.critMultiplier * Erlasse.Kritisch();
             stahlmantel = daten.steelCoatPower;
+            schadenFaktor = daten.receivedDamageMultiplier;
+            schwaecht = daten.venomPower > 0 || daten.freezePower > 0;
         }
 
         byte** einheiten = Einheiten(liste.Pointer, out long anzahl);
@@ -155,10 +171,17 @@ internal static unsafe class Kampfzaehler
             stand.Verzauberungen += stapel;
             stand.LebenSumme += lebenGruppe;
             stand.SchadenSumme += schadenGruppe;
-            stand.Haltbar += Kampfstaerke.Haltbar(lebenGruppe, stahlmantel, gegnerTreffer);
+            stand.Haltbar += Kampfstaerke.Haltbar(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), stahlmantel, gegnerTreffer);
             if (!(schadenGruppe > 0)) continue;
-            stand.Angriffe += angriffe;
-            stand.AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schadenGruppe, kritChance, kritFaktor, grenzeSchaden, gegnerLeben);
+            if (groesse != zieleFuer)
+            {
+                // Hängt nur von der Gruppengröße ab, und die ist auf einem Feld fast immer gleich.
+                zieleFuer = groesse;
+                ziele = Kampfstaerke.Ziele(Erlasse.WeitereZiele(truppe, groesse), gegnerZiele);
+            }
+            stand.Angriffe += angriffe * ziele;
+            if (schwaecht) stand.AngriffeSchwaechend += angriffe * ziele;
+            stand.AngriffeSchaden += angriffe * ziele * Kampfstaerke.MitKritisch(Math.Min(schadenGruppe * balliste, grenzeSchaden), kritChance, kritFaktor, grenzeSchaden, gegnerLeben);
         }
         return stand;
     }

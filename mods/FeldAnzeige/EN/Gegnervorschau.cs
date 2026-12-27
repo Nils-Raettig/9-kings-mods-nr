@@ -39,14 +39,20 @@ internal static class Gegnervorschau
         public double Anzahl, Leben, Schaden, LebenSumme, SchadenSumme, Angriffe, SchadenJeTreffer;
         public double Verzauberungen; // je Einheit
         public readonly double LebenJeZiel => Anzahl > 0 ? LebenSumme / Anzahl : 0;
+        public double Froesche, Kinder; // Anteile, siehe Erlasse
         public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
 
         /// <summary>Treffer, die alle Gegner zusammen aushalten, wenn jeder so viel Schaden macht.</summary>
         public readonly double Haltbar(double schadenJeTreffer)
         {
             double summe = 0;
-            foreach (var e in Einheiten) summe += Kampfstaerke.Haltbar(e.Leben, e.Stahlmantel, schadenJeTreffer);
-            return summe;
+            foreach (var e in Einheiten)
+            {
+                double voll = Kampfstaerke.Haltbar(e.Leben, e.Stahlmantel, schadenJeTreffer);
+                summe += Kinder > 0 ? (1 - Kinder) * voll + Kinder * Kampfstaerke.Haltbar(e.Leben / 2, e.Stahlmantel, schadenJeTreffer) : voll;
+            }
+            // Ein Frosch hält einen Treffer aus.
+            return (1 - Froesche) * summe + Froesche * Einheiten.Count;
         }
     }
 
@@ -140,11 +146,14 @@ internal static class Gegnervorschau
         _wiederAb = Time.unscaledTime + Pause;
         _bereit = _zaehler.Anzahl > 0;
         if (!_bereit) return false;
+        // Wer den Kampf mit halben Werten beginnt, greift halb so oft mit halbem Schaden an. Frösche zählen nicht als Angreifer.
+        double froesche = Erlasse.Froesche, kinder = Erlasse.Kinder;
+        double angriffe = _zaehler.Angriffe * (1 - froesche) * (1 - kinder / 2), schadenSumme = _zaehler.AngriffeSchaden * (1 - froesche) * (1 - kinder * 3 / 4);
         _gegner.Werte = new Zahlen
         {
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
-            Angriffe = _zaehler.Angriffe, SchadenJeTreffer = _zaehler.Angriffe > 0 ? _zaehler.AngriffeSchaden / _zaehler.Angriffe : 0,
+            Angriffe = angriffe, SchadenJeTreffer = angriffe > 0 ? schadenSumme / angriffe : 0, Froesche = froesche, Kinder = kinder,
             Einheiten = _zaehler.Einheiten, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
         };
         EigeneArmee.Auffrischen();
@@ -302,9 +311,9 @@ internal static class Gegnervorschau
         float a2 = Mathf.Max(Dahinter(leben), Dahinter(lebenSumme)), a3 = Mathf.Max(Dahinter(schaden), Dahinter(schadenSumme));
         float innen = Mathf.Max(s1 + luecke + s2 + a2 + luecke + s3 + a3, Breite(_titel, t.Titel), Breite(_text, basis), Breite(_text, t.Tuerme));
         innen = Mathf.Max(innen, Breite(_text, truppen) + (inSchlacht ? 0f : Dahinter(anzahl)), Breite(_text, t.InSchlacht) + Dahinter(anzahl), Breite(_text, t.Verzauberungen) + Dahinter(verzaubert));
-        if (v != null) innen = Mathf.Max(innen, Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text));
+        if (v != null) innen = Mathf.Max(innen, Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text), Breite(_text, Kampfstaerke.Hinweis));
 
-        int zeilen = 6 + (inSchlacht ? 1 : 0) + (v != null ? 1 : 0) + (v != null && mitTuermen ? 1 : 0) + (t.Tuerme.Length > 0 ? 1 : 0);
+        int zeilen = 6 + (inSchlacht ? 1 : 0) + (v != null ? 2 : 0) + (v != null && mitTuermen ? 1 : 0) + (t.Tuerme.Length > 0 ? 1 : 0);
         float w = innen + 2f * rand, h = kopf + zeilen * zeile + trenner + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
@@ -333,6 +342,7 @@ internal static class Gegnervorschau
                 Farbig(new Rect(x, y, innen, zeile), new Anteil(nurTruppen), _text);
                 y += zeile;
             }
+            Text(Kampfstaerke.Hinweis, default);
         }
         Text(truppen, inSchlacht ? default : anzahl);
         if (inSchlacht) Text(t.InSchlacht, anzahl);
