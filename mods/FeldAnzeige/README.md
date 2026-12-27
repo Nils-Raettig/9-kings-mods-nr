@@ -39,7 +39,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 | **F10** | all displays and tile highlights on/off |
 | **F2** / button **"Values: number/%"** | tile damage and unit values as percent of the best tile, on/off |
 | **Shift + F2** | write the maximum values and the values of all tiles to the log (for troubleshooting the percentage view) |
-| button **"Name/type: on/off"** | field with name and type on/off (left, below the round buttons) (on the left, next to your decrees; while the mouse is on a decree, the buttons make way for its description) |
+| button **"Name/type: on/off"** | field with name and type on/off (on the left, next to your decrees; while the mouse is on a decree, the buttons make way for its description) |
 | button **"Levels: on/off"** | star field with level and unit count on/off |
 | button **"Iso view: on/off"** | switch between flat and isometric view |
 | button **"Hover info: on/off"** | extra info on hover (building values and effects of support buildings) on/off |
