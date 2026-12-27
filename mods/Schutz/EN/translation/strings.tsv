@@ -1,6 +1,6 @@
 1	Plugin.cs	nils.ninekings.schutz
 2	Plugin.cs	9 Kings Spielstand-Schutz
-3	Plugin.cs	1.1.0
+3	Plugin.cs	1.2.0
 4	Plugin.cs	Allgemein
 5	Plugin.cs	Aktiv
 6	Plugin.cs	true = Ein Spielstand, in dem die Werte der Truppen auf 0 stehen, überschreibt den letzten Spielstand ohne Fehler nicht.
@@ -13,90 +13,103 @@
 13	Plugin.cs	Speichern nicht abfangbar (andere Spielversion?). Der Schutz ist aus. 
 14	Plugin.cs	 
 15	Plugin.cs	 geladen. Spielstände mit Nullwerten werden abgefangen.
-16	Plugin.cs	Einzelne Truppen haben den Wert 0, der Rest ist in Ordnung. Es wird normal gespeichert. 
-17	Plugin.cs	Der gespeicherte Stand enthält schon Nullwerte, es wird normal gespeichert. 
-18	Plugin.cs	Speichern verhindert, solange Truppen den Wert 0 haben. Jahr 
-19	Plugin.cs	, 
-20	Plugin.cs	. Der letzte Spielstand ohne Fehler aus Jahr 
-21	Plugin.cs	 bleibt erhalten.
-22	Plugin.cs	. Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.
-23	Plugin.cs	Blockiert
-24	Plugin.cs	Spielstand nicht prüfbar, es wird normal gespeichert: 
-25	Plugin.cs	Die Truppen haben ihre Werte wieder, der Durchgang ist in Ordnung.
-26	Plugin.cs	Die Truppenwerte bleiben auf 0, 
-27	Plugin.cs	Das verhinderte Speichern wurde nachgeholt.
-28	Plugin.cs	Speichern nicht nachgeholt: 
-29	Plugin.cs	Troop
-30	Plugin.cs	 (
-31	Plugin.cs	)
-32	Plugin.cs	betroffen: 
-33	Plugin.cs	yyyy-MM-dd_HH-mm-ss
-34	Plugin.cs	_Welle
-35	Plugin.cs	.json
-36	Plugin.cs	????-??-??_??-??-??_Welle*.json
-37	Plugin.cs	Verhinderter Stand nicht aufgehoben: 
-38	Plugin.cs	,
-39	Plugin.cs	Betroffene Felder nicht gefunden: 
-40	Plugin.cs	 × 
-41	Plugin.cs	 und 
-42	Plugin.cs	 weitere
-43	Plugin.cs	 and 
-44	Plugin.cs	 more
-45	Plugin.cs	Nachprüfung fehlgeschlagen: 
-46	Plugin.cs	Hinweis nicht anzeigbar: 
-47	Plugin.cs	 (im Spiel rot umrandet)
-48	Plugin.cs	 (outlined in red)
-49	Plugin.cs	Speichern verhindert
-50	Plugin.cs	Save blocked
-51	Plugin.cs	Leben und Schaden stehen auf 0 bei: 
-52	Plugin.cs	.\n
-53	Plugin.cs	Dein letzter Spielstand ohne Fehler aus Jahr 
-54	Plugin.cs	 ist noch da. So lädst du ihn:\n
-55	Plugin.cs	1. Öffne mit Esc das Pausemenü und klicke auf „Speichern und beenden“. Du kommst ins Hauptmenü, der Spielstand wird dabei nicht überschrieben.\n
-56	Plugin.cs	2. Klicke im Hauptmenü auf „Fortsetzen“.\n
-57	Plugin.cs	Was du seit diesem Spielstand gespielt hast, geht dabei verloren.
-58	Plugin.cs	Health and damage are 0 for: 
-59	Plugin.cs	Your last save without errors, from year 
-60	Plugin.cs	, is still there. To load it:\n
-61	Plugin.cs	1. Press Esc to open the pause menu and click \"Save and quit\". This takes you to the main menu and does not overwrite the save.\n
-62	Plugin.cs	2. Click \"Continue\" in the main menu.\n
-63	Plugin.cs	Anything you played since that save will be lost.
-64	Plugin.cs	Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.\n
-65	Plugin.cs	Ältere Sicherungen findest du im Mod-Launcher unter „Spielstände“.
-66	Plugin.cs	There is no save without errors of this run yet.\n
-67	Plugin.cs	Older backups are in the mod launcher under \"Saves\".
-68	Plugin.cs	Spielstand enthält Nullwerte
-69	Plugin.cs	Save contains zeroed stats
-70	Plugin.cs	Schon im geladenen Spielstand standen Leben und Schaden auf 0 bei: 
-71	Plugin.cs	Beende das Spiel und stelle im Mod-Launcher unter „Spielstände“ eine ältere Sicherung wieder her.
-72	Plugin.cs	Health and damage were already 0 in the loaded save for: 
-73	Plugin.cs	Quit the game and restore an older backup in the mod launcher under \"Saves\".
-74	Plugin.cs	\n(Anklicken zum Schließen)
-75	Plugin.cs	\n(Click to close)
-76	Plugin.cs	Felder nicht umrandet: 
-77	Kartennamen.cs	(Clone)
-78	Kartennamen.cs	Kein Name für Karte '{id}': {e.Message}
-79	Kartennamen.cs	Troop_
-80	Kartennamen.cs	Spell_
-81	Kartennamen.cs	Building_
-82	Kartennamen.cs	desc
-83	Kartennamen.cs	English
-84	Kartennamen.cs	<[^>]*>
-85	Spielsprache.cs	German
-86	Spielsprache.cs	Deutsch
-87	Stand.cs	,
-88	Stand.cs	}
-89	Stand.cs	\"Areas\"
-90	Stand.cs	Seed
-91	Stand.cs	WaveNumber
-92	Stand.cs	\"IsUnlocked\"
-93	Stand.cs	PlacedEntityType
-94	Stand.cs	Troop
-95	Stand.cs	XCoordinate
-96	Stand.cs	YCoordinate
-97	Stand.cs	TroopQuantity
-98	Stand.cs	MaxHP
-99	Stand.cs	PlacedCardName
-100	Stand.cs	\"
-101	Stand.cs	\"\\s*:\\s*\"([^\"]*)\"
-102	Stand.cs	\"\\s*:\\s*\"?([^\\s,\"}]+)
+16	Plugin.cs	nils.ninekings.runs
+17	Plugin.cs	Einzelne Truppen haben den Wert 0, der Rest ist in Ordnung. Es wird normal gespeichert. 
+18	Plugin.cs	Der gespeicherte Stand enthält schon Nullwerte, es wird normal gespeichert. 
+19	Plugin.cs	Speichern verhindert, solange Truppen den Wert 0 haben. Jahr 
+20	Plugin.cs	, 
+21	Plugin.cs	. Der letzte Spielstand ohne Fehler aus Jahr 
+22	Plugin.cs	 bleibt erhalten.
+23	Plugin.cs	. Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.
+24	Plugin.cs	Blockiert
+25	Plugin.cs	Spielstand nicht prüfbar, es wird normal gespeichert: 
+26	Plugin.cs	Runs
+27	Plugin.cs	Quests
+28	Plugin.cs	*.json
+29	Plugin.cs	Gespeicherte Quest nicht lesbar: 
+30	Plugin.cs	Die Truppen haben ihre Werte wieder, der Durchgang ist in Ordnung.
+31	Plugin.cs	Die Truppenwerte bleiben auf 0, 
+32	Plugin.cs	Das verhinderte Speichern wurde nachgeholt.
+33	Plugin.cs	Speichern nicht nachgeholt: 
+34	Plugin.cs	Troop
+35	Plugin.cs	 (
+36	Plugin.cs	)
+37	Plugin.cs	betroffen: 
+38	Plugin.cs	yyyy-MM-dd_HH-mm-ss
+39	Plugin.cs	_Welle
+40	Plugin.cs	.json
+41	Plugin.cs	????-??-??_??-??-??_Welle*.json
+42	Plugin.cs	Verhinderter Stand nicht aufgehoben: 
+43	Plugin.cs	,
+44	Plugin.cs	Betroffene Felder nicht gefunden: 
+45	Plugin.cs	 × 
+46	Plugin.cs	 und 
+47	Plugin.cs	 weitere
+48	Plugin.cs	 and 
+49	Plugin.cs	 more
+50	Plugin.cs	Nachprüfung fehlgeschlagen: 
+51	Plugin.cs	Hinweis nicht anzeigbar: 
+52	Plugin.cs	 (im Spiel rot umrandet)
+53	Plugin.cs	 (outlined in red)
+54	Plugin.cs	Speichern verhindert
+55	Plugin.cs	Save blocked
+56	Plugin.cs	Leben und Schaden stehen auf 0 bei: 
+57	Plugin.cs	.\n
+58	Plugin.cs	Dein letzter Spielstand ohne Fehler aus Jahr 
+59	Plugin.cs	 ist noch da. So lädst du ihn:\n
+60	Plugin.cs	1. Öffne mit Esc das Pausemenü und klicke auf „Speichern und beenden“. Du kommst ins Hauptmenü, der Spielstand wird dabei nicht überschrieben.\n
+61	Plugin.cs	2. Öffne die Questkarte, klicke auf „Laufende Quests“ und dort bei dieser Quest auf „Fortsetzen“.\n
+62	Plugin.cs	2. Klicke im Hauptmenü auf „Fortsetzen“.\n
+63	Plugin.cs	Was du seit diesem Spielstand gespielt hast, geht dabei verloren.
+64	Plugin.cs	Health and damage are 0 for: 
+65	Plugin.cs	Your last save without errors, from year 
+66	Plugin.cs	, is still there. To load it:\n
+67	Plugin.cs	1. Press Esc to open the pause menu and click \"Save and quit\". This takes you to the main menu and does not overwrite the save.\n
+68	Plugin.cs	2. Open the quest map, click \"Quests in progress\" and then \"Continue\" next to this quest.\n
+69	Plugin.cs	2. Click \"Continue\" in the main menu.\n
+70	Plugin.cs	Anything you played since that save will be lost.
+71	Plugin.cs	Von dieser Quest gibt es noch keinen Spielstand ohne Fehler.\n
+72	Plugin.cs	Im Pausemenü (Esc) kannst du sie neu starten.
+73	Plugin.cs	Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.\n
+74	Plugin.cs	Ältere Sicherungen findest du im Mod-Launcher unter „Spielstände“.
+75	Plugin.cs	There is no save without errors of this quest yet.\n
+76	Plugin.cs	You can restart it from the pause menu (Esc).
+77	Plugin.cs	There is no save without errors of this run yet.\n
+78	Plugin.cs	Older backups are in the mod launcher under \"Saves\".
+79	Plugin.cs	Spielstand enthält Nullwerte
+80	Plugin.cs	Save contains zeroed stats
+81	Plugin.cs	Schon im geladenen Spielstand standen Leben und Schaden auf 0 bei: 
+82	Plugin.cs	Von Quests gibt es keine Sicherungen. Im Pausemenü (Esc) kannst du diese Quest neu starten.
+83	Plugin.cs	Beende das Spiel und stelle im Mod-Launcher unter „Spielstände“ eine ältere Sicherung wieder her.
+84	Plugin.cs	Health and damage were already 0 in the loaded save for: 
+85	Plugin.cs	There are no backups of quests. You can restart this quest from the pause menu (Esc).
+86	Plugin.cs	Quit the game and restore an older backup in the mod launcher under \"Saves\".
+87	Plugin.cs	\n(Anklicken zum Schließen)
+88	Plugin.cs	\n(Click to close)
+89	Plugin.cs	Felder nicht umrandet: 
+90	Kartennamen.cs	(Clone)
+91	Kartennamen.cs	Kein Name für Karte '{id}': {e.Message}
+92	Kartennamen.cs	Troop_
+93	Kartennamen.cs	Spell_
+94	Kartennamen.cs	Building_
+95	Kartennamen.cs	desc
+96	Kartennamen.cs	English
+97	Kartennamen.cs	<[^>]*>
+98	Spielsprache.cs	German
+99	Spielsprache.cs	Deutsch
+100	Stand.cs	,
+101	Stand.cs	}
+102	Stand.cs	\"Areas\"
+103	Stand.cs	Seed
+104	Stand.cs	WaveNumber
+105	Stand.cs	\"IsUnlocked\"
+106	Stand.cs	PlacedEntityType
+107	Stand.cs	Troop
+108	Stand.cs	XCoordinate
+109	Stand.cs	YCoordinate
+110	Stand.cs	TroopQuantity
+111	Stand.cs	MaxHP
+112	Stand.cs	PlacedCardName
+113	Stand.cs	\"
+114	Stand.cs	\"\\s*:\\s*\"([^\"]*)\"
+115	Stand.cs	\"\\s*:\\s*\"?([^\\s,\"}]+)

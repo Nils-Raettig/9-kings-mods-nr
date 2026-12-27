@@ -19,7 +19,7 @@ namespace NineKingsSchutz
     {
         public const string Guid = "nils.ninekings.schutz";
         public const string Name = "9 Kings Spielstand-Schutz";
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
 
         internal static ManualLogSource Logger;
         internal static ConfigEntry<bool> Aktiv, Hinweis;
@@ -54,6 +54,8 @@ namespace NineKingsSchutz
     /// <summary>Prüft jeden Spielstand, bevor das Spiel ihn schreibt.</summary>
     internal static class Waechter
     {
+        private const string RunsMod = "nils.ninekings.runs";
+
         private static Nachpruefung _pruefung;
 
         // false = Das Spiel schreibt nicht. Dann bleiben GameSnapshot.json, die Backup-Datei und der Stand im Speicher unverändert.
@@ -65,11 +67,15 @@ namespace NineKingsSchutz
                 var welle = snapshot.WaveData;
                 if (welle == null || welle.IsMultiplayer) return true;
 
+                // Quests speichert nicht das Spiel, sondern nur die Mod Parallele Runs. Ohne sie gibt es nichts zu schützen.
+                bool quest = GameSnapshotFiles.IsQuestSnapshot(snapshot);
+                if (quest && !IL2CPPChainloader.Instance.Plugins.ContainsKey(RunsMod)) return true;
+
                 Stand neu = Lesen(snapshot, welle);
                 if (neu.AnzahlNull == 0) { Fertig(); return true; }
 
                 string datei = GameSnapshotFiles.DefaultSnapshotPath;
-                Stand alt = File.Exists(datei) ? Stand.Lesen(File.ReadAllText(datei, Encoding.UTF8)) : null;
+                Stand alt = quest ? GespeicherteQuest(datei, neu) : File.Exists(datei) ? Stand.Lesen(File.ReadAllText(datei, Encoding.UTF8)) : null;
                 bool gleicherDurchgang = alt != null && alt.Durchgang == neu.Durchgang;
 
                 if (!neu.Defekt(alt))
@@ -82,7 +88,7 @@ namespace NineKingsSchutz
                     // Hier gibt es nichts mehr zu schützen. Der Spieler soll trotzdem weiterspielen können.
                     Plugin.Logger.LogWarning("Der gespeicherte Stand enthält schon Nullwerte, es wird normal gespeichert. " + Felder(neu));
                     _pruefung = null;
-                    HinweisFenster.Zeigen(HinweisFenster.Art.SchonKaputt, neu, alt.Jahr);
+                    HinweisFenster.Zeigen(HinweisFenster.Art.SchonKaputt, neu, alt.Jahr, quest);
                     return true;
                 }
 
@@ -93,7 +99,7 @@ namespace NineKingsSchutz
                 if (_pruefung == null || _pruefung.Gesperrt.Durchgang != neu.Durchgang || _pruefung.Gesperrt.Jahr != neu.Jahr)
                 {
                     HinweisFenster.Schliessen();
-                    _pruefung = new Nachpruefung(neu, gleicherDurchgang ? alt : null);
+                    _pruefung = new Nachpruefung(neu, gleicherDurchgang ? alt : null, quest);
                 }
                 return false;
             }
@@ -103,6 +109,28 @@ namespace NineKingsSchutz
                 Plugin.Logger.LogError("Spielstand nicht prüfbar, es wird normal gespeichert: " + e);
                 return true;
             }
+        }
+
+        /// <summary>
+        /// Der zuletzt geschriebene Stand derselben Quest aus "Runs\Quests" der Mod Parallele Runs. null = noch keiner.
+        /// Ein späteres Jahr gehört zu einem anderen Versuch derselben Quest und zählt nicht.
+        /// </summary>
+        private static Stand GespeicherteQuest(string aktiveDatei, Stand neu)
+        {
+            string ordner = Path.Combine(Path.GetDirectoryName(aktiveDatei), "Runs", "Quests");
+            if (!Directory.Exists(ordner)) return null;
+            var dateien = new List<FileInfo>(new DirectoryInfo(ordner).GetFiles("*.json"));
+            dateien.Sort((a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+            foreach (var d in dateien)
+            {
+                try
+                {
+                    Stand s = Stand.Lesen(File.ReadAllText(d.FullName, Encoding.UTF8));
+                    if (s != null && s.Durchgang == neu.Durchgang && s.Jahr <= neu.Jahr) return s;
+                }
+                catch (IOException e) { Plugin.Logger.LogWarning("Gespeicherte Quest nicht lesbar: " + e.Message); }
+            }
+            return null;
         }
 
         /// <summary>Läuft in jedem Bild. Meldet sich nur, wenn die Truppen auch nach dem Laden ohne Werte bleiben.</summary>
@@ -124,7 +152,7 @@ namespace NineKingsSchutz
                 case Nachpruefung.Ergebnis.BleibtNull:
                     Plugin.Logger.LogError("Die Truppenwerte bleiben auf 0, " + Felder(p.Gesperrt));
                     HinweisFenster.Zeigen(p.Gespeichert != null ? HinweisFenster.Art.Verhindert : HinweisFenster.Art.OhneStand,
-                        p.Gesperrt, p.Gespeichert != null ? p.Gespeichert.Jahr : -1);
+                        p.Gesperrt, p.Gespeichert != null ? p.Gespeichert.Jahr : -1, p.Quest);
                     break;
             }
         }
@@ -215,6 +243,7 @@ namespace NineKingsSchutz
         private static bool _offen;
         private static Art _art;
         private static int _jahr;
+        private static bool _quest;
         private static readonly List<string> _namen = new List<string>();
         private static readonly List<KingdomArea> _betroffen = new List<KingdomArea>();
         private static bool _schonKaputtGezeigt;
@@ -224,13 +253,13 @@ namespace NineKingsSchutz
         private Rect _rahmen;
         private bool _fehler, _keineUmrandung;
 
-        internal static void Zeigen(Art art, Stand stand, int jahr)
+        internal static void Zeigen(Art art, Stand stand, int jahr, bool quest)
         {
             if (!Plugin.Hinweis.Value) return;
             // Dieser Hinweis käme sonst bei jedem Speichern wieder.
             if (art == Art.SchonKaputt && _schonKaputtGezeigt) return;
             _schonKaputtGezeigt = art == Art.SchonKaputt;
-            _art = art; _jahr = jahr;
+            _art = art; _jahr = jahr; _quest = quest;
             Betroffene(stand);
             _offen = true;
         }
@@ -321,31 +350,39 @@ namespace NineKingsSchutz
                         ? "Leben und Schaden stehen auf 0 bei: " + felder + wo + ".\n" +
                           "Dein letzter Spielstand ohne Fehler aus Jahr " + _jahr + " ist noch da. So lädst du ihn:\n" +
                           "1. Öffne mit Esc das Pausemenü und klicke auf „Speichern und beenden“. Du kommst ins Hauptmenü, der Spielstand wird dabei nicht überschrieben.\n" +
-                          "2. Klicke im Hauptmenü auf „Fortsetzen“.\n" +
+                          (_quest ? "2. Öffne die Questkarte, klicke auf „Laufende Quests“ und dort bei dieser Quest auf „Fortsetzen“.\n"
+                                    : "2. Klicke im Hauptmenü auf „Fortsetzen“.\n") +
                           "Was du seit diesem Spielstand gespielt hast, geht dabei verloren."
                         : "Health and damage are 0 for: " + felder + wo + ".\n" +
                           "Your last save without errors, from year " + _jahr + ", is still there. To load it:\n" +
                           "1. Press Esc to open the pause menu and click \"Save and quit\". This takes you to the main menu and does not overwrite the save.\n" +
-                          "2. Click \"Continue\" in the main menu.\n" +
+                          (_quest ? "2. Open the quest map, click \"Quests in progress\" and then \"Continue\" next to this quest.\n"
+                                    : "2. Click \"Continue\" in the main menu.\n") +
                           "Anything you played since that save will be lost.";
                     break;
                 case Art.OhneStand:
                     titel = de ? "Speichern verhindert" : "Save blocked";
                     text = de
                         ? "Leben und Schaden stehen auf 0 bei: " + felder + wo + ".\n" +
-                          "Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.\n" +
-                          "Ältere Sicherungen findest du im Mod-Launcher unter „Spielstände“."
+                          (_quest ? "Von dieser Quest gibt es noch keinen Spielstand ohne Fehler.\n" +
+                                      "Im Pausemenü (Esc) kannst du sie neu starten."
+                                    : "Von diesem Durchgang gibt es noch keinen Spielstand ohne Fehler.\n" +
+                                      "Ältere Sicherungen findest du im Mod-Launcher unter „Spielstände“.")
                         : "Health and damage are 0 for: " + felder + wo + ".\n" +
-                          "There is no save without errors of this run yet.\n" +
-                          "Older backups are in the mod launcher under \"Saves\".";
+                          (_quest ? "There is no save without errors of this quest yet.\n" +
+                                      "You can restart it from the pause menu (Esc)."
+                                    : "There is no save without errors of this run yet.\n" +
+                                      "Older backups are in the mod launcher under \"Saves\".");
                     break;
                 default:
                     titel = de ? "Spielstand enthält Nullwerte" : "Save contains zeroed stats";
                     text = de
                         ? "Schon im geladenen Spielstand standen Leben und Schaden auf 0 bei: " + felder + wo + ".\n" +
-                          "Beende das Spiel und stelle im Mod-Launcher unter „Spielstände“ eine ältere Sicherung wieder her."
+                          (_quest ? "Von Quests gibt es keine Sicherungen. Im Pausemenü (Esc) kannst du diese Quest neu starten."
+                                    : "Beende das Spiel und stelle im Mod-Launcher unter „Spielstände“ eine ältere Sicherung wieder her.")
                         : "Health and damage were already 0 in the loaded save for: " + felder + wo + ".\n" +
-                          "Quit the game and restore an older backup in the mod launcher under \"Saves\".";
+                          (_quest ? "There are no backups of quests. You can restart this quest from the pause menu (Esc)."
+                                    : "Quit the game and restore an older backup in the mod launcher under \"Saves\".");
                     break;
             }
             text += de ? "\n(Anklicken zum Schließen)" : "\n(Click to close)";

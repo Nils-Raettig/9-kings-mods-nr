@@ -16,12 +16,14 @@ namespace NineKingsSchutz
         public readonly Stand Gesperrt;
         /// <summary>Der gespeicherte Stand desselben Durchgangs, null = es gibt noch keinen.</summary>
         public readonly Stand Gespeichert;
+        /// <summary>true = Der Stand gehört zu einer Quest, die die Mod Parallele Runs speichert.</summary>
+        public readonly bool Quest;
         public bool Gemeldet { get; private set; }
 
         private float _vergangen, _bisPruefung = Abstand;
         private int _unlesbar;
 
-        public Nachpruefung(Stand gesperrt, Stand gespeichert) { Gesperrt = gesperrt; Gespeichert = gespeichert; }
+        public Nachpruefung(Stand gesperrt, Stand gespeichert, bool quest) { Gesperrt = gesperrt; Gespeichert = gespeichert; Quest = quest; }
 
         /// <summary>true = Durch das verhinderte Speichern fehlt ein ganzes Jahr oder der ganze Durchgang auf der Platte.</summary>
         public bool StandFehlt { get { return Gespeichert == null || Gespeichert.Jahr != Gesperrt.Jahr; } }
