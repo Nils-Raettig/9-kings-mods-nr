@@ -70,9 +70,7 @@ internal static class Truppenwerte
     }
 
     private static string Zeile(string titel, double hoechster, double summe, bool de)
-        => hoechster >= PercentMode.Obergrenze
-            ? titel + ": " + Heereswerte.Zahl(hoechster) // die Summe wäre dasselbe Wort
-            : $"{titel}: max. {Heereswerte.Zahl(hoechster)} | {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
+        => $"{titel}: {(PercentMode.AnObergrenze(hoechster) ? "" : "max. ")}{Heereswerte.Zahl(hoechster)} | {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
 
     /// <summary>Kopie des Königsnamens über dem Balken: gleiche Schrift und Kontur, passt sich der Spielsprache an.</summary>
     private static TMP_Text Anlegen()

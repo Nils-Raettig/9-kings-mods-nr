@@ -310,18 +310,21 @@ internal static class PercentMode
     private static readonly string[] UnitsEn = { "M", "B", "T", "Qa", "Qi", "Sx" };
 
     /// <summary>Weiter rechnet das Spiel nicht, höhere Werte setzt es auf diese Zahl (SafeMath.MAX_SAFE_DOUBLE).</summary>
-    public const double Obergrenze = 1e300;
+    private const double Obergrenze = 1e300;
+
+    /// <summary>true = genau an der Rechengrenze. Summen mehrerer Werte können darüber liegen und bleiben Zahlen.</summary>
+    public static bool AnObergrenze(double v) => Math.Abs(v / Obergrenze - 1) < 1e-9;
 
     private static string[] Units => Spielsprache.Deutsch ? UnitsDe : UnitsEn;
 
     /// <summary>
     /// 1.450.000 (unter 10 Millionen mit Tausenderpunkten), darüber 40,1 Mio / 2,15 Mrd / 383 Bio ...
-    /// immer drei gültige Stellen. Größere Zahlen als Trd stehen als 5,2 x 10^45 da, ab der Rechengrenze des Spiels als „Maximum“.
+    /// immer drei gültige Stellen. Größere Zahlen als Trd stehen als 5,2 x 10^45 da, die Rechengrenze des Spiels als „Maximum (10^300)“.
     /// </summary>
     public static string FormatNumber(double v, bool oneDecimal = false)
     {
         double a = Math.Abs(v);
-        if (a >= Obergrenze) return "Maximum";
+        if (AnObergrenze(a)) return "Maximum (10^300)";
         if (a < 1e7)
         {
             // 89187,1 -> 89.187,1 (Tausenderpunkt, Komma für die Nachkommastelle)

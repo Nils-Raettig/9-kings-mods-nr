@@ -16,7 +16,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Balken statt Sterne**: Bei Karten mit sehr hoher Höchststufe (über 10) gibt es einen anteilig gefüllten Balken. Bei Karten ohne Stufengrenze steht ein einzelner Stern mit z.B. `St. 12`.
 - **Karten im Vordergrund**: Hebt das Spiel eine Handkarte groß hervor oder ziehst du sie, verschwinden die Infofelder, die sie oder ihr Werte-Fenster überdecken würden. Farbige Feldmarkierungen enden an den Handkarten und am Info-Fenster der Karte unter der Maus, damit alle Angaben lesbar bleiben.
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
-- **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Zahlen über 999 Trd stehen als `5,2 x 10^45` da. `Maximum` bedeutet, dass die Rechengrenze des Spiels (10^300) erreicht ist. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
+- **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Zahlen über 999 Trd stehen als `5,2 x 10^45` da. `Maximum (10^300)` bedeutet, dass die Rechengrenze des Spiels erreicht ist. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
 - **Zusätzliche Infos beim Mausover**: Steht die Maus über bestimmten Feldern, zeigt ein kleines Feld unter dem Info-Fenster des Spiels mehr. Aus dem Spielstand kommen die gefallenen Verbündeten des Dämonenaltars, die dauerhaft verlorenen Einheiten der Zikkurat und den Champion der Großen Halle. Umschalten mit dem Knopf **„Maus-Info“** oder `GebaeudewerteAnzeigen`.
 - **Wirkung der Unterstützungsgebäude**: Steht die Maus über einem Unterstützungsgebäude, nennt dasselbe Feld immer zweierlei. **Aktuell** ist der Effekt, den es zurzeit anwendet, wie oft pro Jahr und auf wie vielen Feldern, z.B. `Aktuell: Schaden +20 %, 3-mal pro Jahr auf 4 Feldern`. **Bisher** ist das, was die Mod mitgezählt hat, z.B. `Bisher: 24-mal auf 5 Feldern` und `Schaden je Feld: +60 % bis +410 %`, oder `noch nicht angewendet`. Gebäude mit Dauereffekt (Kessel, Lagerhaus) zeigen ihren Effekt und die Zahl der Felder. Verstärkungen multiplizieren sich im Spiel, deshalb steht der Zuwachs je Feld da und keine Summe der Prozente. Gezählt wird ab Version 3.36.0, auch solange die Anzeige aus ist. Der Stand liegt im Spielstand und endet, wenn das Gebäude entfernt wird.
 - **Prozentanzeige (Lategame)**: Die Schaltfläche **„Werte: Zahl / Werte: %“** unter „Stufen“ (oder **F2**) stellt die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster der Einheiten (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um. **100 % = das Feld mit dem höchsten Wert in dieser Disziplin**, z.B. `Schaden: 42 %` heißt: 42 % des Schadens deines stärksten Feldes. Kritische Trefferchance, Projektile und Effektstapel bleiben, wie sie sind. Ausschalten stellt sofort die normalen Zahlen wieder her. Der Zustand wird gespeichert (`ProzentAn`).
@@ -64,7 +64,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.47.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.47.1 geladen.`
 
 ## Einstellungen
 
@@ -103,7 +103,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.47.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.47.1 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

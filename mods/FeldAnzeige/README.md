@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.47.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.47.1)
 
 Shows the current upgrade level and the maximum level **on every occupied tile**, right in the game. This includes the castle.
 
@@ -22,7 +22,7 @@ A display looks like this (at the bottom of the tile, on a dark background):
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the tiles and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100 % = the tile with the highest value in that category**, so `Damage: 42 %` means 42 % of the damage of your strongest tile. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
 - **Damage above 2.15 billion**: the game counts damage per tile only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4 B` or `1.23 T`, also for the percentage view. After loading a save, the last battle shows at most the game's own value again.
 - **Exact enemy troop count**: the enemy bar in battle shows the real numbers, e.g. `999 | 999` instead of `+999 | +999`. From 1,000 on they are written like the damage (`1,234`, `40.1 M`). The game never fields more than 999 enemies at once (599 in multiplayer).
-- **Enemy health and damage**: below the enemy bar you see the highest value of a single enemy and the total of all enemies still alive, e.g. `Health: max. 407,359 | total 40.1 M`. In single player no unit has more than 1 B health in battle, the game cuts higher values. Numbers above 999 Sx are written as `5.2 x 10^45`, and `Maximum` means the calculation limit of the game (10^300) is reached. Damage is the value per hit without critical hits.
+- **Enemy health and damage**: below the enemy bar you see the highest value of a single enemy and the total of all enemies still alive, e.g. `Health: max. 407,359 | total 40.1 M`. In single player no unit has more than 1 B health in battle, the game cuts higher values. Numbers above 999 Sx are written as `5.2 x 10^45`, and `Maximum (10^300)` means the calculation limit of the game is reached. Damage is the value per hit without critical hits.
 - **Enemies before the battle**: once the card selection closes, a panel on the right above the king's picture shows which king you are about to fight, how many troops they have, and health and damage of the strongest unit (highest value each) and of all troops together. It stays until the battle begins and turns see-through while the mouse is over it. The button **"Enemy info: on/off"** at the top right below the speed controls or `GegnerVorKampfAnzeigen` switches it, `GegnerVorKampfX` / `GegnerVorKampfY` move it. It is independent of F10.
 - **Only on the normal map**: as soon as effects are applied before a battle, the displays hide by themselves. They come back after the battle and the card selection. If you switched them off by hand, they stay off.
 - **Menus**: while a game menu covers the map (reward selection after a battle, merchant, decrees, diplomat, prophet, year summary, cataclysms, pause menu, end of game), the displays are hidden. They come back when you place a card you just picked. When you leave a run (save and quit, end run, quick restart), they disappear at once, before the screen fades out.
@@ -56,7 +56,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.47.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.47.1 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -98,7 +98,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.47.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.47.1 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
