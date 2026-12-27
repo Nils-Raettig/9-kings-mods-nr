@@ -65,7 +65,7 @@ namespace NineKingsLauncher
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
                     "• Felder freischalten: Das Augensymbol unten in der Mitte zeigt die normale Feldansicht, belegte Felder gelb, freie blau und gesperrte rot. Klicks schalten nichts frei, bis du das Auge noch einmal anklickst.\n" +
-                    "• Vergrößerte oder gezogene Handkarten bleiben vor den Anzeigen.\n" +
+                    "• Vergrößerte oder gezogene Handkarten bleiben vor den Anzeigen, und die farbigen Markierungen verdecken das Info-Fenster nicht.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
                     "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
@@ -149,6 +149,7 @@ namespace NineKingsLauncher
                     "• Stehen alle Truppen auf 0 oder ein Feld, das vorher noch Werte hatte, wird nicht gespeichert. Der letzte Spielstand ohne Fehler bleibt unverändert.\n" +
                     "• Beim Laden stehen die Werte kurz auf 0, dann erscheint kein Hinweis. Bleiben sie auf 0, nennt ein Hinweis die Karten und umrandet ihre Felder rot.\n" +
                     "• Zum Laden des letzten Spielstands ohne Fehler: im Pausemenü (Esc) \"Speichern und beenden\", im Hauptmenü \"Fortsetzen\". Der Spielstand wird dabei nicht überschrieben.\n" +
+                    "• Quests, die die Mod Parallele Runs speichert, sind genauso geschützt. Eine Quest lädst du auf der Questkarte unter \"Laufende Quests\".\n" +
                     "• Der verhinderte Stand liegt zur Sicherheit im Unterordner Blockiert neben dem Spielstand, die fünf neuesten bleiben erhalten.\n" +
                     "• An Werten, Karten und Kämpfen ändert die Mod nichts.\n" +
                     "• Ergänzt die Spielstand-Sicherung, die ältere Stände aufbewahrt.\n\n" +
@@ -159,15 +160,16 @@ namespace NineKingsLauncher
                     "Spielstand-Sicherung",
                     "Sichert deinen Spielstand automatisch bei jedem Spielstart und jeder Speicherung, " +
                     "damit ein verlorener oder kaputter Lauf nicht alles kostet.\n\n" +
-                    "Die Sicherungen liegen in AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, je ein Ordner mit Datum, Uhrzeit und Welle. " +
-                    "Die fünf neuesten bleiben erhalten.",
+                    "Von jedem laufenden Run bleiben die fünf neuesten Sicherungen erhalten, auch von geparkten Runs. " +
+                    "Im Tab \"Spielstände\" kannst du sie wiederherstellen.",
                     "Sichert deinen Spielstand automatisch, damit ein verlorener oder zurückgesetzter Lauf nicht alles kostet.\n\n" +
                     "• Bei jedem Spielstart und jeder Speicherung kopiert die Mod den Spielstand in einen eigenen Ordner mit Datum, Uhrzeit und Welle.\n" +
-                    "• Ort: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, also direkt neben dem Spielstand des Spiels.\n" +
+                    "• Ort: der Ordner Sicherungen im genutzten Spielstand-Ordner, normalerweise C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen.\n" +
                     "• Von jedem laufenden Run bleiben die fünf neuesten Sicherungen erhalten, ältere werden automatisch entfernt.\n" +
                     "• Speicherungen, die sich nur in der Spielzeit unterscheiden (z.B. reines Neuladen), verdrängen keine ältere Sicherung.\n" +
                     "• Stände, in denen die Truppenwerte auf 0 stehen, werden als defekt markiert. Sie zählen nicht mit und verdrängen keine gesunde Sicherung.\n" +
-                    "\n" +
+                    "• Quests und Mehrspieler-Matches werden nicht gesichert.\n" +
+                    "• Wiederherstellen: im Launcher im Tab \"Spielstände\".\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.sicherung.cfg (z.B. wie viele Sicherungen behalten werden).")
             },
             {

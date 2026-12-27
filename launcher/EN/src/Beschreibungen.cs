@@ -65,7 +65,7 @@ namespace NineKingsLauncher
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
                     "• Unlocking tiles: the eye icon at the bottom centre shows the normal tile view, occupied tiles yellow, free ones blue and locked ones red. Clicks unlock nothing until you click the eye again.\n" +
-                    "• Enlarged or dragged hand cards stay in front of the displays.\n" +
+                    "• Enlarged or dragged hand cards stay in front of the displays, and the coloured highlights don't cover the info window.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
                     "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
@@ -149,6 +149,7 @@ namespace NineKingsLauncher
                     "• If all troops are at 0, or a plot that had values before is, nothing is saved. The last save without errors stays unchanged.\n" +
                     "• While loading, the stats are briefly 0 and no notice appears. If they stay at 0, a notice names the cards and outlines their tiles in red.\n" +
                     "• To load the last save without errors: \"Save and quit\" in the pause menu (Esc), then \"Continue\" in the main menu. This does not overwrite the save.\n" +
+                    "• Quests saved by the Parallel Runs mod are protected the same way. To load a quest, use \"Quests in progress\" on the quest map.\n" +
                     "• The blocked save is kept in the subfolder Blockiert next to your save, the five newest remain.\n" +
                     "• The mod changes nothing about stats, cards or battles.\n" +
                     "• Complements Save Backup, which keeps older saves.\n\n" +
@@ -159,15 +160,16 @@ namespace NineKingsLauncher
                     "Save Backup",
                     "Backs up your save automatically every time the game starts and every time it saves, " +
                     "so a lost or broken run doesn't cost you everything.\n\n" +
-                    "The backups are in AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, one folder each with date, time and wave. " +
-                    "The five newest are kept.",
+                    "The five newest backups of every run in progress are kept, including parked runs. " +
+                    "You can restore them in the \"Saves\" tab.",
                     "Backs up your save automatically, so a lost or reset run doesn't cost you everything.\n\n" +
                     "• Every time the game starts and every time it saves, the mod copies the save into its own folder with date, time and wave.\n" +
-                    "• Location: C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, right next to the game's save.\n" +
+                    "• Location: the folder Sicherungen in the save folder in use, normally C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen.\n" +
                     "• The five newest backups of every run in progress are kept, older ones are removed automatically.\n" +
                     "• Saves that differ only in play time (e.g. just reloading) don't push out an older backup.\n" +
                     "• Saves in which the troops' stats are 0 are marked as broken. They don't count and never push out a healthy backup.\n" +
-                    "\n" +
+                    "• Quests and multiplayer matches are not backed up.\n" +
+                    "• Restore them in the launcher in the \"Saves\" tab.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.sicherung.cfg (e.g. how many backups are kept).")
             },
             {
