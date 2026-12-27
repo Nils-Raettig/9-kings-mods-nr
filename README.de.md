@@ -38,7 +38,7 @@ Ein Windows-Programm, das 9 Kings startet und die Mods verwaltet:
 - findet die GOG-Version, die Steam-Version und die Steam-Demo selbst,
 - schaltet Mods per Haken ein und aus und erklärt jede Mod,
 - installiert BepInEx und alle Mods in eine Spielversion, in der sie fehlen,
-- zeigt deine Spielstände nach Runs getrennt (aktiv, geparkt, Quests, frühere) und stellt Sicherungen der Spielstand-Sicherung wieder her,
+- zeigt deine Spielstände nach Runs getrennt (aktiv, geparkt, Quests, frühere), stellt Sicherungen der Spielstand-Sicherung wieder her und löscht Runs, die du nicht mehr brauchst,
 - verwaltet getrennte oder gemeinsame Spielstände je Spielversion, auch mit geparkten Runs und Quests,
 - zeigt beim Installieren und Neuinstallieren der Mods sowie beim allerersten Start mit BepInEx ein Fortschrittsfenster.
 
@@ -48,7 +48,7 @@ Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`lau
 
 ### Mit dem Launcher
 
-Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.28.0_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.28.0_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
+Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.29.0_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.29.0_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
 
 **Sprache im Spiel:** Die Texte der Mods folgen der Sprache, die im Menü des Spiels eingestellt ist, auch beim Umstellen im laufenden Spiel. Auf Deutsch sind sie deutsch, in jeder anderen Sprache englisch. Ob die deutsche oder die englische Fassung installiert ist, spielt dafür keine Rolle. Die Fassung bestimmt nur die Sprache des Launchers, der Konfigurationsdateien und des Logs.
 

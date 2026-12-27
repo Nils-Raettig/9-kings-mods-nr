@@ -48,7 +48,7 @@ A Windows program that starts 9 Kings and manages the mods:
 - finds the GOG version, the Steam version and the Steam demo on its own,
 - turns mods on and off with check boxes and explains every mod,
 - installs BepInEx and all mods into a game version that lacks them,
-- lists your saves by run (active, parked, quests, earlier) and restores backups of the Save Backup mod,
+- lists your saves by run (active, parked, quests, earlier), restores backups of the Save Backup mod and deletes runs you no longer need,
 - manages separate or shared saves per game version, including parked runs and quests,
 - shows a progress window while installing or reinstalling the mods and during the very first start with BepInEx.
 
@@ -58,7 +58,7 @@ Details: [`launcher/EN/README.md`](launcher/EN/README.md).
 
 ### With the launcher
 
-The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.28.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.28.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
+The ready-made packages are under [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.29.0_EN.zip` (English) or `9-Kings-Mod-Launcher_1.29.0_DE.zip` (German). Unzip the folder anywhere and start `9-Kings-Mod-Launcher.exe`. If BepInEx and the mods are missing in the chosen game version, the launcher offers to install them.
 
 **Language in the game:** the mods' texts follow the language set in the game's menu, also when it is changed while the game is running. They are German when the game is in German and English in every other language. It doesn't matter whether the English or the German version is installed. The version only decides the language of the launcher, the config files and the log.
 

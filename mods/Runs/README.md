@@ -67,7 +67,7 @@ Between two versions on the same PC, the launcher can take over a whole save inc
 ## Together with the other mods
 
 - **Save Backup** from 1.4.0 keeps five backups per run in progress. Older versions keep five for all runs together. From 1.4.1 it skips multiplayer matches.
-- **Launcher:** the **Saves** tab lists every run with its backups. Restoring a backup of a different run parks the current one.
+- **Launcher:** the **Saves** tab lists every run with its backups. Restoring a backup of a different run parks the current one. It can also delete runs. They go to the same `Runs\Papierkorb` folder as runs deleted in the game.
 - **Save Guard** and **Card History** tell the runs apart on their own.
 
 ## Installation
