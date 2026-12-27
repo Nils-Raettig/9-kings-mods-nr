@@ -9,6 +9,9 @@ Zehn Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der
 
 > Erstellt mit Hilfe von KI (Claude).
 
+<img width="1161" alt="Launcher: Liste aller Mods mit ihren Versionen" src="docs/images/launcher-mods-de.png" />
+<img width="1161" alt="Launcher: Spielstände nach Runs getrennt, darunter die Sicherungen" src="docs/images/launcher-saves-de.png" />
+
 ## Die Mods
 
 | Mod | Datei | Version | Was sie macht |
@@ -109,6 +112,7 @@ mods/
     ANLEITUNG.de.md   ausführliche Anleitung (README.md: englisch)
     *.cfg.example-de  Beispiel-Einstellungen
   SpielstandOrdner/   Hilfs-Mod des Launchers
+docs/images/          Bilder für die READMEs
 tools/translation/    PowerShell-Skripte für die englische Fassung
 ```
 

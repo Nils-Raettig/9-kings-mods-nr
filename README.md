@@ -12,9 +12,10 @@ Ten mods for the strategy game **9 Kings** (Sad Socket) and a launcher that star
 
 > Made with the help of AI (Claude).
 
-<img width="1920" height="1080" alt="01_Title" src="https://github.com/user-attachments/assets/4cc84e96-be61-4d09-a7cb-af29414f9285" />
+<img width="1920" alt="9 Kings Mod Launcher with ten quality-of-life mods" src="docs/images/title.png" />
 <img width="1922" height="1112" alt="Screenshot 2026-12-23 193342" src="https://github.com/user-attachments/assets/13aab056-80c1-4111-b4a6-2e1007b6c050" />
-<img width="1287" height="935" alt="02_Launcher_mods" src="https://github.com/user-attachments/assets/82b46c7e-64c1-406f-8984-7694d5667c67" />
+<img width="1040" alt="Launcher: list of all mods with their versions" src="docs/images/launcher-mods-en.png" />
+<img width="1040" alt="Launcher: saves listed by run, with the backups of each run" src="docs/images/launcher-saves-en.png" />
 <img width="1920" height="1080" alt="3" src="https://github.com/user-attachments/assets/e016048a-4c2d-4d4d-9702-060963414f2e" />
 <img width="1920" height="1080" alt="4" src="https://github.com/user-attachments/assets/1a9d8aea-b354-4f40-8eec-b9b0e74ad7a7" />
 <img width="1920" height="1080" alt="5" src="https://github.com/user-attachments/assets/5ea8d9f1-d06f-481d-bb76-e736093ef28b" />
@@ -122,6 +123,7 @@ mods/
     ANLEITUNG.de.md   German guide
     *.cfg.example-de  example settings (German version)
   SpielstandOrdner/   launcher helper mod
+docs/images/          pictures for the READMEs
 tools/translation/    PowerShell scripts for the English version
 ```
 
