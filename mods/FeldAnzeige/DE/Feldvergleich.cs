@@ -18,6 +18,7 @@ internal static class Feldvergleich
     private const float Zeilenhoehe = 1.04f;  // Vielfaches der Schriftgröße, genug für Großbuchstaben
     private const float RandX = 4f, RandY = 1f;
     private const string Abstand = "  ";
+    private const float Ziffernhoehe = 0.64f; // sichtbare Höhe der Schadenszahl als Vielfaches ihrer Schriftgröße
 
     private static readonly Dictionary<(string, int), float> _breiten = new();
 
@@ -55,7 +56,8 @@ internal static class Feldvergleich
 
     /// <summary>
     /// Fläche der Schadenszahl des Spiels in GUI-Koordinaten. false = sie ist gerade nicht zu sehen, die Fläche ist dann
-    /// die, an der sie stehen würde. So springt der Vergleich nicht, wenn die Zahl erscheint oder verschwindet.
+    /// die, an der sie stehen würde. Die Höhe kommt immer aus der Schriftgröße: TMP rechnet in die Maße eines sichtbaren
+    /// Textes viel Leerraum darüber und darunter ein, damit stünde der Vergleich auf Feldern mit Zahl anders als auf denen ohne.
     /// </summary>
     private static bool Schadenszahl(Camera cam, Rect feld, KingdomArea area, out Rect r)
     {
@@ -69,15 +71,23 @@ internal static class Feldvergleich
             var kamera = canvas == null ? cam : canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera != null ? canvas.worldCamera : cam;
             var lage = txt.transform;
 
-            var mitte = Punkt(txt.rectTransform.rect.center);
-            if (feld.Contains(mitte)) r.center = mitte;
+            Vector2 lokaleMitte = txt.rectTransform.rect.center;
+            float halb = txt.fontSize * (txt.TryCast<TextMeshPro>() != null ? 0.1f : 1f) * Ziffernhoehe / 2f; // im Spielfeld sind 10 Punkt eine Einheit
+            Vector2 oben = Punkt(lokaleMitte + new Vector2(0f, halb)), unten = Punkt(lokaleMitte - new Vector2(0f, halb));
+            var mitte = (oben + unten) / 2f;
+            if (feld.Contains(mitte))
+            {
+                float h = unten.y - oben.y;
+                if (h >= 4f && h <= feld.height * 0.5f) r.height = h;
+                r.center = mitte;
+            }
             if (!txt.gameObject.activeInHierarchy || !txt.enabled || txt.alpha <= 0.01f || string.IsNullOrEmpty(txt.text)) return false;
 
             var grenzen = txt.textBounds;
             Vector2 a = Punkt(grenzen.min), b = Punkt(grenzen.max);
-            var genau = Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.y, b.y), Mathf.Max(a.x, b.x), Mathf.Max(a.y, b.y));
+            float links = Mathf.Min(a.x, b.x), rechts = Mathf.Max(a.x, b.x);
             // Gleich nach dem Erscheinen sind die Maße des Textes noch nicht berechnet.
-            if (genau.height >= 4f && genau.height <= feld.height && genau.Overlaps(feld)) r = genau;
+            if (rechts - links >= 4f && links < feld.center.x && rechts > feld.center.x && rechts - links <= feld.width * 2f) r = Rect.MinMaxRect(links, r.yMin, rechts, r.yMax);
             return true;
 
             Vector2 Punkt(Vector3 lokal)
@@ -139,7 +149,8 @@ internal static class Feldvergleich
         bool Platz(string muster, int hoechstens, int gebraucht, float kleinste, out Rect platz)
         {
             foreach (bool darunter in new[] { true, false })
-                for (float px = wunsch; px >= kleinste; px--)
+                // Über der Zahl ist am Rand des Spielfelds viel Platz: Dort trotzdem nicht größer schreiben als auf den anderen Feldern.
+                for (float px = darunter ? wunsch : Mathf.Min(wunsch, kleinste + 3f); px >= kleinste; px--)
                     if (Passt(px, darunter, out platz)) return true;
             Passt(KleinsteSchrift, true, out platz);
             return false;
@@ -148,7 +159,7 @@ internal static class Feldvergleich
             {
                 _schrift.fontSize = _umriss.fontSize = (int)px;
                 float breite = Breite(muster) + 2f * RandX, zeilenhoehe = Mathf.Ceil(px * Zeilenhoehe), hoehe = hoechstens * zeilenhoehe + 2f * RandY;
-                float x = Mathf.Round(zahl.center.x - breite / 2f);
+                float x = Mathf.Round(feld.center.x - breite / 2f);
                 var ganz = new Rect(x, Mathf.Round(darunter ? zahl.yMax + 1f : zahl.yMin - 1f - hoehe), breite, hoehe);
                 float genutzt = gebraucht * zeilenhoehe + 2f * RandY;
                 ort = new Rect(x, darunter ? ganz.y : ganz.yMax - genutzt, breite, genutzt);
