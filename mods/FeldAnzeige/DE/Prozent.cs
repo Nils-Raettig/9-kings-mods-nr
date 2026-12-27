@@ -308,15 +308,20 @@ internal static class PercentMode
 
     private static readonly string[] UnitsDe = { "Mio", "Mrd", "Bio", "Brd", "Trio", "Trd" };
     private static readonly string[] UnitsEn = { "M", "B", "T", "Qa", "Qi", "Sx" };
+
+    /// <summary>Weiter rechnet das Spiel nicht, höhere Werte setzt es auf diese Zahl (SafeMath.MAX_SAFE_DOUBLE).</summary>
+    public const double Obergrenze = 1e300;
+
     private static string[] Units => Spielsprache.Deutsch ? UnitsDe : UnitsEn;
 
     /// <summary>
     /// 1.450.000 (unter 10 Millionen mit Tausenderpunkten), darüber 40,1 Mio / 2,15 Mrd / 383 Bio ...
-    /// immer drei gültige Stellen. Noch größere Zahlen als Trd bleiben in E-Schreibweise.
+    /// immer drei gültige Stellen. Größere Zahlen als Trd stehen als 5,2 x 10^45 da, ab der Rechengrenze des Spiels als „Maximum“.
     /// </summary>
     public static string FormatNumber(double v, bool oneDecimal = false)
     {
         double a = Math.Abs(v);
+        if (a >= Obergrenze) return "Maximum";
         if (a < 1e7)
         {
             // 89187,1 -> 89.187,1 (Tausenderpunkt, Komma für die Nachkommastelle)
@@ -326,7 +331,7 @@ internal static class PercentMode
         int idx = 0;
         double scaled = a / 1e6;
         while (scaled >= 999.5 && idx < Units.Length - 1) { scaled /= 1000; idx++; }
-        if (scaled >= 999.5) return Komma(v.ToString("0.##E+0", CultureInfo.InvariantCulture));
+        if (scaled >= 999.5) return Komma(v.ToString("0.#E+0", CultureInfo.InvariantCulture)).Replace("E+", " x 10^");
         string fmt = scaled >= 99.95 ? "0" : scaled >= 9.995 ? "0.0" : "0.00";
         return (v < 0 ? "-" : "") + Komma(scaled.ToString(fmt, CultureInfo.InvariantCulture)) + " " + Units[idx];
     }

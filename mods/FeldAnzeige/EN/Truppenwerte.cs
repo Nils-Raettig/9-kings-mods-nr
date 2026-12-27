@@ -63,13 +63,16 @@ internal static class Truppenwerte
     {
         if (_zeile == null) _zeile = Anlegen();
         if (_zeile == null) return;
-        string leben = Heereswerte.Zahl(_zaehler.Leben), schaden = Heereswerte.Zahl(_zaehler.Schaden);
-        string lebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme), schadenSumme = Heereswerte.Zahl(_zaehler.SchadenSumme);
-        string text = Spielsprache.Deutsch
-            ? $"Leben: max. {leben} | gesamt {lebenSumme}\nSchaden: max. {schaden} | gesamt {schadenSumme}"
-            : $"Health: max. {leben} | total {lebenSumme}\nDamage: max. {schaden} | total {schadenSumme}";
+        bool de = Spielsprache.Deutsch;
+        string text = Zeile(de ? "Leben" : "Health", _zaehler.Leben, _zaehler.LebenSumme, de) + "\n"
+            + Zeile(de ? "Schaden" : "Damage", _zaehler.Schaden, _zaehler.SchadenSumme, de);
         if (_zeile.text != text) _zeile.text = text;
     }
+
+    private static string Zeile(string titel, double hoechster, double summe, bool de)
+        => hoechster >= PercentMode.Obergrenze
+            ? titel + ": " + Heereswerte.Zahl(hoechster) // die Summe wäre dasselbe Wort
+            : $"{titel}: max. {Heereswerte.Zahl(hoechster)} | {(de ? "gesamt" : "total")} {Heereswerte.Zahl(summe)}";
 
     /// <summary>Kopie des Königsnamens über dem Balken: gleiche Schrift und Kontur, passt sich der Spielsprache an.</summary>
     private static TMP_Text Anlegen()

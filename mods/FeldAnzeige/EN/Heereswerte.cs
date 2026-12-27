@@ -6,7 +6,7 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// Zählt das gegnerische Heer aus Core.Wave.Enemies: Anzahl, höchster Einzelwert und Summe von Leben und Schaden.
-/// Leben = Troop.GetMaxHP(), Schaden = Troop.GetAttackStrength() (pro Treffer, ohne kritische Treffer).
+/// Leben = Troop.GetMaxHP(), aber höchstens der Wert, den das Spiel im Kampf zulässt (1 Mrd im Einzelspieler). Schaden = Troop.GetAttackStrength() (pro Treffer, ohne kritische Treffer).
 /// Ein Durchgang verteilt sich auf mehrere Bilder, damit 999 Gegner kein Ruckeln verursachen.
 /// </summary>
 internal sealed class Heereswerte
@@ -15,6 +15,7 @@ internal sealed class Heereswerte
 
     private readonly List<Troop> _gegner = new(); // Heer zu Beginn des Durchgangs, damit keiner doppelt zählt
     private int _naechster = -1;
+    private double _grenzeLeben;
 
     public int Anzahl { get; private set; }
     public double Leben { get; private set; }
@@ -39,6 +40,8 @@ internal sealed class Heereswerte
         if (heer == null || heer.Count == 0) return false;
         for (int i = 0; i < heer.Count; i++) _gegner.Add(heer[i]);
         _naechster = _gegner.Count - 1;
+        var regeln = Core.Wave.Options;
+        _grenzeLeben = regeln != null && regeln.EnemyHPCap > 0 ? regeln.EnemyHPCap : double.MaxValue;
         Anzahl = 0;
         Leben = Schaden = LebenSumme = SchadenSumme = 0;
         return true;
@@ -51,7 +54,7 @@ internal sealed class Heereswerte
         {
             var t = _gegner[_naechster];
             if (t == null || (nurLebende && !(t.CurrentHP > 0))) continue;
-            double leben = t.GetMaxHP(), schaden = t.GetAttackStrength();
+            double leben = Math.Min(t.GetMaxHP(), _grenzeLeben), schaden = t.GetAttackStrength();
             Anzahl++;
             Leben = Math.Max(Leben, leben);
             Schaden = Math.Max(Schaden, schaden);

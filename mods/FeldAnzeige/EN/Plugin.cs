@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.46.0";
+    public const string Version = "3.47.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -31,6 +31,7 @@ public class Plugin : BasePlugin
         Wirkungszaehler.Patchen(Guid);
         KampfPhase.Patchen(Guid);
         Feldueberblick.Patchen(Guid);
+        Verlassen.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
     }
@@ -426,6 +427,7 @@ internal class BadgeLogic
     public void Update()
     {
         KampfPhase.Tick();
+        Verlassen.Tick();
         SchadenZaehler.Tick();
         Truppenwerte.Tick();
         Gegnervorschau.Tick();
@@ -1430,11 +1432,11 @@ internal class BadgeLogic
 
     /// <summary>Münze und Brunnen bei ausstehendem Segen einfärben, unter denselben Bedingungen wie die übrigen Anzeigen.</summary>
     public void UpdateSymbols()
-        => _blessing.UpdateSymbols(!_broken && _visible && !_inCombat && !_menuOpen, _cBlessing);
+        => _blessing.UpdateSymbols(!_broken && !Verlassen.Laeuft && _visible && !_inCombat && !_menuOpen, _cBlessing);
 
     public void OnGUI()
     {
-        if (_broken || Event.current == null) return;
+        if (_broken || Event.current == null || Verlassen.Laeuft) return;
         if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont); } // unabhängig von F10
         if (_inCombat || _menuOpen) return;
 
@@ -1728,7 +1730,7 @@ internal class BadgeLogic
     /// <summary>Mausklick auf die Schaltflächen auswerten (aus Update aufgerufen).</summary>
     private void HandleButtonClicks()
     {
-        if (!Input.GetMouseButtonDown(0)) return;
+        if (!Input.GetMouseButtonDown(0) || Verlassen.Laeuft) return;
         if (Feldueberblick.MausAufKnopf)
         {
             _expansion = IsExpansionMode();
@@ -2029,18 +2031,21 @@ internal class BadgeLogic
             DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
             // Eigene Gruppe: rote Färbung im Endlosmodus, dieselbe Einstellung wie in den Optionen des Spiels
             _btnRed = default;
-            float ey = _btnMarks.yMax + 2f * sp;
             if (Roteffekt.An is bool red)
             {
                 _btnRed = new Rect(x, _btnMarks.yMax + 2f * sp, bw, h);
                 GUI.Box(_btnRed, red ? (Spielsprache.Deutsch ? "Roteffekt: an" : "Red effect: on") : (Spielsprache.Deutsch ? "Roteffekt: aus" : "Red effect: off"), Hover(_btnRed) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
                 DrawDivider(x, _btnRed.yMax + sp, colW, ui);
-                ey = _btnRed.yMax + 2f * sp;
             }
-            // Eigene Gruppe: Tafel mit den Gegnern vor dem Kampf
-            _btnEnemy = new Rect(x, ey, bw, h);
-            GUI.Box(_btnEnemy, S.EnemyPreview.Value ? (Spielsprache.Deutsch ? "Gegner-Info: an" : "Enemy info: on") : (Spielsprache.Deutsch ? "Gegner-Info: aus" : "Enemy info: off"), Hover(_btnEnemy) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
-            DrawDivider(x, _btnEnemy.yMax + sp, colW, ui);
+            // Tafel mit den Gegnern vor dem Kampf: Der Knopf steht oben rechts unter den Tempo-Schaltern.
+            var tempo = TempoSchalter.UntenRechts();
+            _btnEnemy = default;
+            if (!TempoSchalter.ErklaerungOffen)
+            {
+                float ew = Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(de ? "Gegner-Info: aus" : "Enemy info: off")).x + 2f * pad);
+                _btnEnemy = new Rect(Mathf.Round(tempo.x - ew), Mathf.Round(tempo.y + 8f * ui), ew, h);
+                GUI.Box(_btnEnemy, S.EnemyPreview.Value ? (de ? "Gegner-Info: an" : "Enemy info: on") : (de ? "Gegner-Info: aus" : "Enemy info: off"), Hover(_btnEnemy) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            }
         }
         if (Event.current.type == EventType.Repaint)
         {

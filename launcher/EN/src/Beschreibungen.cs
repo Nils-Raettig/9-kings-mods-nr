@@ -59,7 +59,7 @@ namespace NineKingsLauncher
                     "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
                     "• Damage above 2.15 B: the game's counter stops there, the mod keeps counting.\n" +
                     "• Enemy troops: the bar in battle shows the exact number instead of +999, with health and damage below (highest value and total).\n" +
-                    "• Enemies before the battle: a panel on the right shows king, troop count, and health and damage of the strongest unit and of all troops. Switch it with \"Enemy info\".\n" +
+                    "• Enemies before the battle: a panel on the right shows king, troop count, and health and damage of the strongest unit and of all troops. Switch it with \"Enemy info\" at the top right below the speed controls.\n" +
                     "• Red effect: switch the red tint of the endless mode on and off directly in the game with \"Red effect\".\n" +
                     "• Extra info on hover: for support buildings, the area below the info window always shows which effect they currently apply, how often and on how many tiles, " +
                     "e.g. \"Damage +20 %, 3 times per year on 4 tiles\". Below that is what they have done so far.\n" +
