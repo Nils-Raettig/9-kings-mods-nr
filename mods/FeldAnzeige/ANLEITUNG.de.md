@@ -23,6 +23,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Schaden über 2,15 Milliarden**: Das Spiel zählt den Schaden pro Feld nur bis 2.147.483.646. Die Mod zählt darüber hinaus selbst weiter, z.B. `13,4 Mrd` oder `1,23 Bio`, auch für die Prozentanzeige. Nach dem Laden eines Spielstands steht für den letzten Kampf wieder höchstens der Wert des Spiels da.
 - **Genaue Zahl gegnerischer Truppen**: Der gegnerische Balken im Kampf zeigt die echten Zahlen, z.B. `999 | 999` statt `+999 | +999`. Ab 1.000 stehen sie wie der Schaden da (`1.234`, `40,1 Mio`). Mehr als 999 Gegner stellt das Spiel nie gleichzeitig auf (im Mehrspielermodus 599).
 - **Leben und Schaden der Gegner**: Unter dem gegnerischen Balken stehen der höchste Wert eines einzelnen Gegners und die Summe aller noch lebenden Gegner, z.B. `Leben: max. 407.359 | gesamt 40,1 Mio`. Der Schaden gilt pro Treffer ohne kritische Treffer.
+- **Gegner vor dem Kampf**: Sobald die Kartenauswahl schließt, zeigt eine Tafel rechts über dem Bild des Königs, gegen welchen König es geht, wie viele Truppen er hat sowie Leben und Schaden der stärksten Einheit (jeweils der höchste Wert) und aller Truppen zusammen. Sie bleibt bis zum Beginn des Kampfs stehen und wird unter der Maus durchsichtig. Umschalten mit der Schaltfläche **„Gegner-Info: an/aus“** oder `GegnerVorKampfAnzeigen`, verschieben mit `GegnerVorKampfX` / `GegnerVorKampfY`. F10 wirkt nicht auf die Tafel.
 - **Nur auf der normalen Karte**: Sobald vor dem Kampf die Effekte angewendet werden, blenden sich die Anzeigen von selbst aus. Nach dem Kampf und der Kartenauswahl sind sie wieder da. Hast du sie von Hand ausgeschaltet, bleiben sie aus.
 - **Menüs**: Solange ein Spielmenü über der Karte liegt (Belohnungsauswahl nach dem Kampf, Händler, Erlasse, Diplomat, Prophet, Jahresübersicht, Katastrophen, Pausemenü, Spielende), sind die Anzeigen ausgeblendet. Beim Platzieren einer gerade gewählten Karte sind sie wieder da.
 - **Augenansicht**: Schaust du über das Augensymbol auf deine Felder (Kartenauswahl, Händler, Erlass, Diplomat), sind die Anzeigen zu sehen. Abschalten mit `BeiAugenansichtSichtbar = false`.
@@ -46,6 +47,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 | **Schaltfläche „Farben nach Typ“** | aus / an / alt. (siehe `FarbenNachTyp`) |
 | **Schaltfläche „Felder“** | Feldmarkierungen normal / immer / aus (siehe `Feldmarkierungen`) |
 | **Schaltfläche „Roteffekt: an/aus“** | Rote Färbung im Endlosmodus ein/aus (dieselbe Einstellung wie „Endlos-Rot deaktivieren“ in den Optionen des Spiels) |
+| **Schaltfläche „Gegner-Info: an/aus“** | Tafel mit gegnerischem König und Truppen vor dem Kampf ein/aus |
 | **Shift + F10** | Zustand aller Spielmenüs und die Stufenwerte aller Felder ins Log schreiben (für die Fehlersuche) |
 | **F11** | Konfigdatei neu einlesen, ohne Neustart |
 
@@ -61,7 +63,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.43.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.45.0 geladen.`
 
 ## Einstellungen
 
@@ -99,7 +101,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.43.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.45.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
@@ -125,6 +127,7 @@ Die Mod schreibt in `BepInEx\LogOutput.log` jedes Mal, welches Menü die Anzeige
 - Schaden über 2,15 Mrd: `KingdomArea.AddDamage` begrenzt `TotalDamage` fest auf 2.147.483.646. Ein Harmony-Prefix darauf addiert den übergebenen Schaden ab der Grenze in einer eigenen Summe pro Feld. Der Wert des Spiels bleibt unverändert.
 - Gegnerische Truppenzahl: `GameplayUI_BattleBar.UpdateBars_Internal` schreibt `+{0}`, wenn eine Zahl genau `WaveOptionsSo.MaxUnits` entspricht. Ein Harmony-Postfix schreibt die gegnerischen Texte aus `Wave.EnemiesAlive` und `Wave.TotalEnemies` neu.
 - Leben und Schaden der Gegner: Maximum und Summe von `Troop.GetMaxHP()` und `Troop.GetAttackStrength()` über `Wave.Enemies` mit `CurrentHP > 0`, auf mehrere Bilder verteilt.
+- Gegner vor dem Kampf: `Wave.SpawnWave` stellt das Heer auf, sobald die Kartenauswahl schließt, und legt dafür eine neue Liste `Wave.Enemies` an. Die Tafel liest diese Liste und `Wave.WaveKing`, bis `GameplayData.Running` gesetzt ist.
 - Roteffekt: Die Schaltfläche ruft `GameplayManager.DisableEndlessRed` auf, dieselbe Funktion wie das Optionsmenü des Spiels. Das Spiel wendet die Einstellung an und speichert sie selbst, die Mod zieht nur den Haken im Optionsmenü nach (`OptionsUI.DisableEndlessRedToggle`). Die Färbung beginnt in Jahr 44 und wird bis Jahr 133 stufenweise stärker.
 - Sonst reine Anzeige: außer für den Text und den Schadenszähler wird nur für den Kampfzeitraum mitgelesen, die Mod ändert nichts am Spiel. Klappt das Auslesen nach einem Spielupdate dauerhaft nicht, schaltet sich die Anzeige ab und schreibt eine Meldung ins BepInEx-Log.
 

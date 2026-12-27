@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.43.0";
+    public const string Version = "3.45.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -79,6 +79,8 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
+    public ConfigEntry<bool> EnemyPreview;
+    public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
     public ConfigEntry<string> ColorBlocked;
@@ -141,6 +143,12 @@ internal class FieldSettings
             "true = die Anzeigen sind nach dem Spielstart sofort sichtbar.");
         ShowInCombat = config.Bind("2 - Anzeige", "ImKampfSichtbar", false,
             "true = die Anzeigen bleiben rund um den Kampf sichtbar. false = sie sind vom Anwenden der Effekte vor dem Kampf bis zur Kartenauswahl (oder zum Sieges- bzw. Niederlagenbildschirm) ausgeblendet und danach wieder da.");
+        EnemyPreview = config.Bind("2 - Anzeige", "GegnerVorKampfAnzeigen", true,
+            "true = vor dem Kampf zeigt eine Tafel rechts den gegnerischen König, die Zahl seiner Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf \"Gegner-Info\".");
+        EnemyPreviewX = config.Bind("2 - Anzeige", "GegnerVorKampfX", 0.988f,
+            "Rechter Rand der Tafel mit den Gegnern vor dem Kampf (0 = links, 1 = rechts).");
+        EnemyPreviewY = config.Bind("2 - Anzeige", "GegnerVorKampfY", 0.765f,
+            "Unterer Rand der Tafel mit den Gegnern vor dem Kampf (0 = oben, 1 = unten).");
         ShowInTerrainView = config.Bind("2 - Anzeige", "BeiAugenansichtSichtbar", true,
             "true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.");
         MarkBlocked = config.Bind("2 - Anzeige", "NichtBelegbarMarkieren", true,
@@ -412,6 +420,7 @@ internal class BadgeLogic
         KampfPhase.Tick();
         SchadenZaehler.Tick();
         Truppenwerte.Tick();
+        Gegnervorschau.Tick();
         Wirkungszaehler.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {
@@ -444,6 +453,7 @@ internal class BadgeLogic
             _langCandidates = null; // Sprache neu ermitteln
             _fontSearched = false; _gameFont = null; _buttonStyle = null; _hoverStyles.Clear(); _smallButtonStyle = null; _shadowStyle = null; _panelStyle = null; _textStyle = null;
             _textStyle = null;
+            Gegnervorschau.StileVerwerfen();
             _nextRefresh = 0f;
             Plugin.Logger.LogInfo("Konfiguration neu geladen.");
             LogSizes();
@@ -1400,6 +1410,7 @@ internal class BadgeLogic
     public void OnGUI()
     {
         if (_broken || Event.current == null) return;
+        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont); } // unabhängig von F10
         if (_inCombat || _menuOpen) return;
 
         if (S.ShowButton.Value) DrawToggleButton();
@@ -1594,7 +1605,7 @@ internal class BadgeLogic
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
+    private Rect _btnEnemy, _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
     private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
@@ -1695,6 +1706,7 @@ internal class BadgeLogic
         var p = MouseGui();
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (Schaltfläche)");
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
+        else if (_btnEnemy.Contains(p)) Gegnervorschau.Umschalten();
         else if (_btnLabels.Contains(p)) ToggleField(labels: true);
         else if (_btnToggle.Contains(p)) ToggleField(labels: false);
         else if (_btnIso.Contains(p))
@@ -1982,12 +1994,18 @@ internal class BadgeLogic
             DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
             // Eigene Gruppe: rote Färbung im Endlosmodus, dieselbe Einstellung wie in den Optionen des Spiels
             _btnRed = default;
+            float ey = _btnMarks.yMax + 2f * sp;
             if (Roteffekt.An is bool red)
             {
                 _btnRed = new Rect(x, _btnMarks.yMax + 2f * sp, bw, h);
                 GUI.Box(_btnRed, red ? (Spielsprache.Deutsch ? "Roteffekt: an" : "Red effect: on") : (Spielsprache.Deutsch ? "Roteffekt: aus" : "Red effect: off"), Hover(_btnRed) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
                 DrawDivider(x, _btnRed.yMax + sp, colW, ui);
+                ey = _btnRed.yMax + 2f * sp;
             }
+            // Eigene Gruppe: Tafel mit den Gegnern vor dem Kampf
+            _btnEnemy = new Rect(x, ey, bw, h);
+            GUI.Box(_btnEnemy, S.EnemyPreview.Value ? (Spielsprache.Deutsch ? "Gegner-Info: an" : "Enemy info: on") : (Spielsprache.Deutsch ? "Gegner-Info: aus" : "Enemy info: off"), Hover(_btnEnemy) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            DrawDivider(x, _btnEnemy.yMax + sp, colW, ui);
         }
         if (Event.current.type == EventType.Repaint)
         {

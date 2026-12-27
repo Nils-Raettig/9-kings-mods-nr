@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using Core.Entities;
 using GameplayInterface;
 using TMPro;
 using UnityEngine;
@@ -9,21 +7,18 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// Zwei Zeilen unter dem gegnerischen Balken der Kampfanzeige: Leben und Schaden der noch lebenden Gegner,
-/// jeweils der höchste Wert eines einzelnen Gegners und die Summe aller. Ab 999 Gegnern stellt das Spiel nicht mehr Truppen auf, sondern stärkere.
-/// Leben = Troop.GetMaxHP(), Schaden = Troop.GetAttackStrength() (pro Treffer, ohne kritische Treffer).
+/// jeweils der höchste Wert eines einzelnen Gegners und die Summe aller (siehe Heereswerte).
+/// Ab 999 Gegnern stellt das Spiel nicht mehr Truppen auf, sondern stärkere.
 /// </summary>
 internal static class Truppenwerte
 {
     private const string ZeilenName = "NineKingsTruppenwerte";
-    private const int ProBild = 100;     // Gegner pro Bild, damit 999 Gegner kein Ruckeln verursachen
     private const float Pause = 0.5f;    // Sekunden zwischen zwei Durchgängen
 
     private static GameplayUI_BattleBar _balken;
     private static TMP_Text _zeile;
-    private static readonly List<Troop> _gegner = new(); // Heer zu Beginn des Durchgangs, damit keiner doppelt zählt
-    private static int _naechster = -1;  // Index im laufenden Durchgang, -1 = keiner
+    private static readonly Heereswerte _zaehler = new();
     private static float _wiederAb;
-    private static double _leben, _schaden, _lebenSumme, _schadenSumme;
     private static bool _warVoll;
     private static int _gesamt;
     private static bool _fehlerGemeldet;
@@ -38,7 +33,7 @@ internal static class Truppenwerte
         _warVoll = voll;
         _gesamt = gesamt;
         if (!neu) return;
-        _naechster = -1;
+        _zaehler.Abbrechen();
         _wiederAb = 0f;
     }
 
@@ -47,36 +42,16 @@ internal static class Truppenwerte
     {
         try
         {
-            if (_balken == null || !_balken.gameObject.activeInHierarchy) { _naechster = -1; return; }
-            if (_naechster < 0)
-            {
-                var heer = Core.Wave.Enemies;
-                if (Time.unscaledTime < _wiederAb || heer == null || heer.Count == 0) return;
-                _gegner.Clear();
-                for (int i = 0; i < heer.Count; i++) _gegner.Add(heer[i]);
-                _naechster = _gegner.Count - 1;
-                _leben = _schaden = _lebenSumme = _schadenSumme = 0;
-            }
+            if (_balken == null || !_balken.gameObject.activeInHierarchy) { _zaehler.Abbrechen(); return; }
+            if (!_zaehler.Laeuft && (Time.unscaledTime < _wiederAb || !_zaehler.Beginnen())) return;
+            if (!_zaehler.Weiter(nurLebende: true)) return;
 
-            for (int n = 0; n < ProBild && _naechster >= 0; n++, _naechster--)
-            {
-                var t = _gegner[_naechster];
-                if (t == null || !(t.CurrentHP > 0)) continue;
-                double leben = t.GetMaxHP(), schaden = t.GetAttackStrength();
-                _leben = Math.Max(_leben, leben);
-                _schaden = Math.Max(_schaden, schaden);
-                _lebenSumme += leben;
-                _schadenSumme += schaden;
-            }
-            if (_naechster >= 0) return;
-
-            _gegner.Clear();
             _wiederAb = Time.unscaledTime + Pause;
-            if (_leben > 0) Schreiben(); // sonst lebt keiner mehr: letzte Werte stehen lassen
+            if (_zaehler.Leben > 0) Schreiben(); // sonst lebt keiner mehr: letzte Werte stehen lassen
         }
         catch (Exception e)
         {
-            _naechster = -1;
+            _zaehler.Abbrechen();
             _wiederAb = Time.unscaledTime + 5f;
             if (_fehlerGemeldet) return;
             _fehlerGemeldet = true;
@@ -88,14 +63,13 @@ internal static class Truppenwerte
     {
         if (_zeile == null) _zeile = Anlegen();
         if (_zeile == null) return;
-        string leben = Zahl(_leben), schaden = Zahl(_schaden), lebenSumme = Zahl(_lebenSumme), schadenSumme = Zahl(_schadenSumme);
+        string leben = Heereswerte.Zahl(_zaehler.Leben), schaden = Heereswerte.Zahl(_zaehler.Schaden);
+        string lebenSumme = Heereswerte.Zahl(_zaehler.LebenSumme), schadenSumme = Heereswerte.Zahl(_zaehler.SchadenSumme);
         string text = Spielsprache.Deutsch
             ? $"Leben: max. {leben} | gesamt {lebenSumme}\nSchaden: max. {schaden} | gesamt {schadenSumme}"
             : $"Health: max. {leben} | total {lebenSumme}\nDamage: max. {schaden} | total {schadenSumme}";
         if (_zeile.text != text) _zeile.text = text;
     }
-
-    private static string Zahl(double v) => PercentMode.FormatNumber(v, v < 100);
 
     /// <summary>Kopie des Königsnamens über dem Balken: gleiche Schrift und Kontur, passt sich der Spielsprache an.</summary>
     private static TMP_Text Anlegen()

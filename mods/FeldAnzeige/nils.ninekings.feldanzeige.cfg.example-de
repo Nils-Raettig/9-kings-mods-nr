@@ -30,6 +30,21 @@ BeimStartSichtbar = true
 # Default value: false
 ImKampfSichtbar = false
 
+## true = vor dem Kampf zeigt eine Tafel rechts den gegnerischen König, die Zahl seiner Truppen sowie Leben und Schaden der stärksten Einheit und aller Truppen zusammen. Im Spiel umschaltbar mit dem Knopf "Gegner-Info".
+# Setting type: Boolean
+# Default value: true
+GegnerVorKampfAnzeigen = true
+
+## Rechter Rand der Tafel mit den Gegnern vor dem Kampf (0 = links, 1 = rechts).
+# Setting type: Single
+# Default value: 0.988
+GegnerVorKampfX = 0.988
+
+## Unterer Rand der Tafel mit den Gegnern vor dem Kampf (0 = oben, 1 = unten).
+# Setting type: Single
+# Default value: 0.765
+GegnerVorKampfY = 0.765
+
 ## true = die Anzeigen sind bei der Kartenauswahl zu sehen, wenn man über das Augensymbol auf die eigenen Felder schaut.
 # Setting type: Boolean
 # Default value: true
