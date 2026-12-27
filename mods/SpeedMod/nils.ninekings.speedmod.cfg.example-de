@@ -45,6 +45,9 @@ PauseVonSelbst = false
 ## Kampfzeit in Sekunden bis zu dieser Pause, gerechnet bei normalem Tempo ab Beginn des Kampfs. Erlaubt: 0.1 bis 600.
 PauseNachSekunden = 2
 
+## true = nach der letzten Karte wartet das Spiel vor dem Kampf, bis du auf weiter klickst oder die PauseTaste drückst, z. B. um die Truppenstärken zu vergleichen. Lässt sich im Spiel umschalten.
+PauseVorKampf = false
+
 ## true = jeder Kampf hält schon nach einer Sekunde von selbst an. Unabhängig von PauseVonSelbst: Sind beide an, hält der Kampf zweimal an.
 FruehePause = false
 

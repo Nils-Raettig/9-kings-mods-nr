@@ -8,7 +8,7 @@ Drei Tempo-Reihen zum Beschleunigen und eine zum Verlangsamen des Kampfs, direkt
 Kampf langsamer  –2x –3x –5x –10x –15x –20x –30x –50x
 Sonstiges Spiel  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Effekte ohne Ablauf  aus an    Kampf überspringen  aus an
-Kampf pausieren  jetzt  nach 1 s  nach 2 s
+Kampf pausieren  jetzt  vor Beginn  nach 1 s  nach 2 s
 ```
 
 Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunklen Fläche, damit sie sich vom Spielfeld abheben. Die gewählte Stufe ist gelb auf einem eigenen grünen Feld, die anderen sind hellgrau. Der Titel der Reihe, die gerade wirkt, ist ebenfalls gelb. Die Schrift ist die Pixelschrift des Spiels (passend zur eingestellten Sprache), die Knöpfe blenden sich mit der Tempo-Anzeige des Spiels ein und aus.
@@ -31,6 +31,8 @@ Zwei Schalter unter den Reihen sparen noch mehr Zeit. Sie wirken unabhängig von
 | **Kampf überspringen** | Das Spiel berechnet den Kampf ganz normal, zeigt ihn aber nicht. Sieg, Niederlage, Verluste, Belohnungen und Statistik kommen aus dem echten Kampf. Ein Hinweis oben zeigt, dass gekämpft wurde und wie es ausging. |
 
 **Kampf pausieren:** „jetzt“ hält den laufenden Kampf an und heißt dann „weiter“, die Taste **Pause** macht dasselbe. Anders als im Pausemenü bleibt alles sichtbar, z.B. um die Stärke der gegnerischen Armee abzulesen. Mit „nach 1 s“ und „nach 2 s“ hält jeder Kampf nach einer bzw. zwei Sekunden Kampfzeit von selbst an. Sind beide eingeschaltet, hält er zweimal an. Gezählt wird die Spielzeit bei normalem Tempo. Der Kampf hält also bei jeder Tempostufe an derselben Stelle an, auch wenn „Kampf überspringen“ an ist. Nach „weiter“ wird er dann weiter übersprungen. Im Mehrspielermodus gibt es die Pause nicht.
+
+**Pause vor dem Kampf:** Ist „vor Beginn“ an, wartet das Spiel nach der letzten Karte, sobald alle Effekte angewendet sind. Der Kampf beginnt erst, wenn du auf „weiter“ klickst oder die Taste **Pause** drückst. So lange kannst du dich in Ruhe umsehen. Ist die Feldanzeige installiert, stehen dabei „Deine Armee“ und „Gegner“ mit dem Stand nach der letzten Karte im Bild. Jahre ohne Kampf laufen ohne Pause durch. Der Schalter bleibt gespeichert und lässt sich mit den anderen Pausen und mit „Kampf überspringen“ kombinieren.
 
 Tastatur geht weiterhin:
 
@@ -56,7 +58,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.15.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.16.0 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 
@@ -75,7 +77,7 @@ Speichern, im Spiel **F9** drücken, fertig. Die Knopfreihen werden dabei mit de
 
 `OhneAblauf` in Abschnitt 1 und `Ueberspringen` in Abschnitt 2 enthalten den Stand der beiden Schalter. Mit `OhneAblaufTaste` und `UeberspringenTaste` lassen sich Tasten dafür festlegen (Standard: keine).
 
-Zur Pause gehören in Abschnitt 2 `PauseTaste`, `PauseVonSelbst` (Stand des Schalters) und `PauseNachSekunden` (Standard 2), für die frühe Pause `FruehePause` und `FruehePauseNachSekunden` (Standard 1).
+Zur Pause gehören in Abschnitt 2 `PauseTaste`, `PauseVonSelbst` (Stand des Schalters) und `PauseNachSekunden` (Standard 2), für die frühe Pause `FruehePause` und `FruehePauseNachSekunden` (Standard 1), für die Pause vor dem Kampf `PauseVorKampf`.
 
 Unter `[4 - Darstellung]` lässt sich die Optik anpassen:
 - `Groesse`: 1 = passend zu den Tempo-Knöpfen des Spiels, z.B. 1.3 für größer

@@ -3,7 +3,9 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Core;
 using GameplayInterface;
+using HarmonyLib;
 using UnityEngine;
+using Wellenstart = Core.Wave.ObjectCompilerGeneratedNPrivateSealedIEnumerator1ObjectIEnumeratorIDisposableInObGaObObUnique;
 
 namespace NineKingsSpeedMod;
 
@@ -13,6 +15,9 @@ namespace NineKingsSpeedMod;
 ///
 /// Gezählt wird die Spielzeit ab dem Moment, in dem die Truppen losschlagen. Bei jeder Tempostufe und auch beim
 /// Überspringen des Kampfs hält er deshalb an derselben Stelle an.
+///
+/// Der Schalter "vor Beginn" hält schon nach der letzten Karte an: Alle Effekte sind angewendet, der Kampf hat noch
+/// nicht begonnen. Dabei läuft die Zeit weiter, nur der nächste Schritt des Spiels wartet.
 /// </summary>
 internal static class KampfPause
 {
@@ -23,6 +28,11 @@ internal static class KampfPause
     private static float _kampfbeginn;
     private static float _normaleGrenze = -1f;
     private static bool _fehlerGemeldet;
+
+    private static int _wartetBild = -10;    // zuletzt in diesem Bild vor dem Kampf gewartet
+    private static IntPtr _wartet;           // der Wellenstart, der gerade wartet
+    private static IntPtr _freigegeben;      // der Spieler hat "weiter" gewählt
+    private static bool _vorKampfHinweis;
 
     private static SpeedSettings S => Plugin.Settings;
 
@@ -36,8 +46,97 @@ internal static class KampfPause
     /// <summary>true = gerade läuft ein Kampf, den man anhalten kann.</summary>
     public static bool Moeglich { get; private set; }
 
+    /// <summary>true = die letzte Karte ist gespielt und der Kampf wartet auf "weiter".</summary>
+    public static bool VorKampf => _wartet != IntPtr.Zero;
+
+    public static void Patchen(string harmonyId)
+    {
+        try { WellenstartPatchen(new Harmony(harmonyId + ".kampfpause")); }
+        catch (Exception e) { Plugin.Logger.LogWarning("Pausing before the battle is not available (different game version?). " + e.Message); }
+    }
+
+    // Eigene Methode: Fehlt die Klasse in einer anderen Spielversion, fängt Patchen() den Fehler ab.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void WellenstartPatchen(Harmony h) =>
+        h.Patch(AccessTools.Method(typeof(Wellenstart), "MoveNext"), prefix: new HarmonyMethod(typeof(KampfPause), nameof(VorWellenstart)));
+
+    /// <summary>
+    /// Das Spiel beginnt den Kampf in dieser Coroutine, wenn alle Effekte angewendet sind. Zustand 1 und 2 sind ihre
+    /// letzten Wartepunkte davor (kurze Pause, Laden noch offen). Dort wartet sie hier einfach ein Bild länger.
+    /// </summary>
+    /// <returns>true = das Spiel soll weitermachen.</returns>
+    private static bool VorWellenstart(Wellenstart __instance, ref bool __result)
+    {
+        try
+        {
+            int zustand = __instance.__1__state;
+            if (zustand == 0) _freigegeben = IntPtr.Zero; // neuer Kampf
+            if ((zustand != 1 && zustand != 2) || !SollWarten(__instance.Pointer))
+            {
+                WartenBeenden();
+                return true;
+            }
+            if (_wartet == IntPtr.Zero) Plugin.Logger.LogInfo("Paused before the battle.");
+            _wartet = __instance.Pointer;
+            _wartetBild = Time.frameCount;
+            __instance.__2__current = null;
+            __result = true;
+            return false;
+        }
+        catch (Exception e)
+        {
+            WartenBeenden();
+            Plugin.Logger.LogWarning("Cannot pause before the battle: " + e.Message);
+            return true;
+        }
+    }
+
+    private static bool SollWarten(IntPtr wellenstart)
+    {
+        if (!S.PauseBefore.Value || _freigegeben == wellenstart) return false;
+        if (!S.ShowButtons.Value && S.PauseKey.Value == KeyCode.None) return false; // es gäbe kein "weiter"
+        var data = Wave.Data;
+        if (data == null || data.Running || data.IsMultiplayer) return false;
+        if (GameplayUI.ShopView.GachaStacks > 0) return false; // hier wartet das Spiel selbst
+        var gegner = Wave.Enemies;
+        return gegner != null && gegner.Count > 0; // Jahre ohne Kampf laufen durch
+    }
+
+    private static void WartenBeenden()
+    {
+        _wartet = IntPtr.Zero;
+        if (!_vorKampfHinweis) return;
+        _vorKampfHinweis = false;
+        KampfHinweis.Ausblenden();
+    }
+
+    private static void VorKampfPruefen()
+    {
+        if (_wartet == IntPtr.Zero) return;
+        // Durchgang verlassen: Das Spiel ruft den Wellenstart nicht mehr auf.
+        if (Time.frameCount - _wartetBild > 2) { WartenBeenden(); return; }
+        bool zeigen = !GameplayUI.ShowingUI && !MenueOffen();
+        if (zeigen == _vorKampfHinweis) return;
+        _vorKampfHinweis = zeigen;
+        if (zeigen) KampfHinweis.Zeigen(Hinweis(Spielsprache.Deutsch ? "Pause vor dem Kampf" : "Paused before the battle"), 0f);
+        else KampfHinweis.Ausblenden();
+    }
+
+    private static bool MenueOffen()
+    {
+        var menue = GameplayUI.PauseMenu;
+        return menue != null && menue.IsActive();
+    }
+
     public static void Umschalten()
     {
+        if (VorKampf)
+        {
+            _freigegeben = _wartet;
+            WartenBeenden();
+            Plugin.Logger.LogInfo("The battle begins.");
+            return;
+        }
         if (_pausiert) Weiter();
         else if (Moeglich) Anhalten("Battle paused.");
     }
@@ -48,11 +147,13 @@ internal static class KampfPause
         try
         {
             GrenzeLoesen();
+            VorKampfPruefen();
             Pruefen();
         }
         catch (Exception e)
         {
             Moeglich = _imKampf = false;
+            WartenBeenden();
             if (_pausiert) Weiter();
             if (_fehlerGemeldet) return;
             _fehlerGemeldet = true;
@@ -114,18 +215,16 @@ internal static class KampfPause
     {
         Time.timeScale = 0f;
         // Im Pausemenü läge der Hinweis über dem Menü.
-        var menue = GameplayUI.PauseMenu;
-        bool zeigen = menue == null || !menue.IsActive();
+        bool zeigen = !MenueOffen();
         if (zeigen == _hinweisSteht) return;
         _hinweisSteht = zeigen;
-        if (zeigen) KampfHinweis.Zeigen(Hinweis(), 0f);
+        if (zeigen) KampfHinweis.Zeigen(Hinweis(Spielsprache.Deutsch ? "Kampf pausiert" : "Battle paused"), 0f);
         else KampfHinweis.Ausblenden();
     }
 
-    private static string Hinweis()
+    private static string Hinweis(string text)
     {
         bool de = Spielsprache.Deutsch;
-        string text = de ? "Kampf pausiert" : "Battle paused";
         var taste = S.PauseKey.Value;
         if (taste == KeyCode.None) return text;
         return text + (de ? " (weiter mit Taste " + (taste == KeyCode.Pause ? "Pause" : taste.ToString()) + ")" : " (press the " + taste + " key to resume)");

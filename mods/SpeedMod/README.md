@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.15.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.16.0)
 
 Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
@@ -8,7 +8,7 @@ Three rows to speed the game up and one to slow the battle down, right in the ga
   Slow battle  –2x –3x –5x –10x –15x –20x –30x –50x
 Everything else  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Instant effects  off on    Skip battle  off on
-Pause battle  now  after 1 s  after 2 s
+Pause battle  now  before start  after 1 s  after 2 s
 ```
 
 Click a number to set the step. The rows sit on a dark panel so they stand out from the battlefield. The selected step is yellow on its own green field, the others are light gray. The title of the row that currently applies is yellow too. The text uses the game's pixel font, and the buttons show and hide together with the game's speed display.
@@ -34,6 +34,8 @@ Two switches below the rows save even more time. They work independently of each
 
 **Pause battle:** `now` pauses the current battle and then reads `resume`, the **Pause** key does the same. Unlike in the pause menu everything stays visible, e.g. to read the strength of the enemy army. With `after 1 s` and `after 2 s` every battle pauses by itself after one or two seconds of battle time. If both are on, it pauses twice. This counts game time at normal speed, so the battle stops at the same point at any speed step and also with Skip battle on. After `resume` skipping continues. Not available in multiplayer.
 
+**Pause before the battle:** with `before start` on, the game waits after your last card as soon as all effects have been applied. The battle only begins when you click `resume` or press the **Pause** key. If the tile info mod is installed, its panels for your army and the enemy show the state after the last card. Years without a battle are not paused. The switch is saved and can be combined with the other pauses and with Skip battle.
+
 **Blessing highlight:** while the game is sped up, the highlight on tiles affected by a blessing stays visible as long as at normal speed (at most 4 real seconds).
 
 The keyboard works too:
@@ -52,7 +54,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.15.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.16.0 loaded.`
 
 ## Changing the steps
 
@@ -69,7 +71,7 @@ Save and press **F9** in the game. The button rows are rebuilt with the new step
 
 `OhneAblauf` in section `[1 - Tiles (effects and upgrades)]` and `Ueberspringen` in section `[2 - Battle]` hold the state of the two switches. With `OhneAblaufTaste` and `UeberspringenTaste` you can assign keys to them (default: none).
 
-`PauseTaste` (key), `PauseVonSelbst` (switch) and `PauseNachSekunden` (default 2), plus `FruehePause` and `FruehePauseNachSekunden` (default 1) for the early pause, in section `[2 - Battle]` belong to pausing the battle.
+`PauseTaste` (key), `PauseVonSelbst` (switch) and `PauseNachSekunden` (default 2), plus `FruehePause` and `FruehePauseNachSekunden` (default 1) for the early pause and `PauseVorKampf` for the pause before the battle, in section `[2 - Battle]` belong to pausing the battle.
 
 The panel scales with the screen resolution, just like the game's own interface. On narrow screens (3:2, 4:3, 5:4) it shrinks a little by itself so that it does not cover the battlefield. If the text is too small for you, use **A+**.
 

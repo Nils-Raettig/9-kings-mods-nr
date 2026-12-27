@@ -191,7 +191,7 @@ namespace NineKingsLauncher
                     "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
                     "• Instant effects switch: applies all effects at once instead of showing them one after another.\n" +
                     "• Skip battle switch: calculates the battle as usual but does not show it. Afterwards a short note at the top says how it ended.\n" +
-                    "• Pause battle: pauses the battle by button (or Pause key), or if you like every battle after 1 or 2 seconds of battle time, e.g. to read the enemy's strength.\n" +
+                    "• Pause battle: pauses the battle by button (or Pause key), or if you like every battle before it starts or after 1 or 2 seconds of battle time, e.g. to compare both armies.\n" +
                     "• Below that the TEXT SIZE row with A- and A+: makes the text of the speed buttons smaller or larger.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.speedmod.cfg (own steps, labels, size, position, keys).")
             },
