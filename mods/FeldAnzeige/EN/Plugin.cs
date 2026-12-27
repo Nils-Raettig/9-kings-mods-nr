@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.41.0";
+    public const string Version = "3.42.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -27,6 +27,7 @@ public class Plugin : BasePlugin
         Settings = new FieldSettings(Config);
         PercentMode.Init(Guid);
         SchadenZaehler.Patchen(Guid);
+        Truppenzahl.Patchen(Guid);
         Wirkungszaehler.Patchen(Guid);
         KampfPhase.Patchen(Guid);
         Feldueberblick.Patchen(Guid);
