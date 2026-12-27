@@ -15,7 +15,8 @@ namespace NineKingsFeldAnzeige;
 /// <summary>
 /// Prozentanzeige: Schaltet die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster
 /// (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um.
-/// 100 % = das Feld mit dem höchsten Wert in dieser Disziplin.
+/// 100 % = das Feld mit dem höchsten Wert in dieser Disziplin. Leben und Schaden zählen dabei nur bis zur Grenze
+/// des Spiels (1 Mrd): Was darüber liegt, wirkt im Kampf nicht, alle Felder an der Grenze stehen also bei 100 %.
 /// Die Texte des Spiels werden nur überschrieben; ausgeschaltet stehen sofort wieder die Originalwerte da.
 /// </summary>
 internal static class PercentMode
@@ -209,8 +210,11 @@ internal static class PercentMode
         }
         double max = _statMax[stat];
         if (max <= 0) return;
-        Rewrite(txt, FormatPercent(value / max));
+        Rewrite(txt, FormatPercent(Anrechenbar(stat, value) / max));
     }
+
+    /// <summary>Leben und Schaden höchstens bis zur Grenze des Spiels, alles andere unverändert.</summary>
+    private static double Anrechenbar(int stat, double value) => stat is Health or Attack ? Math.Min(value, Grenze(stat)) : value;
 
     /// <summary>
     /// So viel Leben und Schaden wendet das Spiel höchstens an (1 Mrd). Seine Fenster nennen auch höhere gespeicherte Werte.
@@ -287,6 +291,7 @@ internal static class PercentMode
 
     private static void Max(int stat, double v)
     {
+        v = Anrechenbar(stat, v);
         if (!double.IsNaN(v) && !double.IsInfinity(v) && v > _statMax[stat]) _statMax[stat] = v;
     }
 
