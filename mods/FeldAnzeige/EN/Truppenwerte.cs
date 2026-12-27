@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Core.Entities;
 using GameplayInterface;
 using TMPro;
 using UnityEngine;
@@ -6,8 +8,8 @@ using UnityEngine;
 namespace NineKingsFeldAnzeige;
 
 /// <summary>
-/// Zeile unter dem gegnerischen Balken der Kampfanzeige: höchstes Leben und höchster Schaden eines einzelnen
-/// Gegners, der noch lebt. Ab 999 Gegnern stellt das Spiel nicht mehr Truppen auf, sondern stärkere.
+/// Zwei Zeilen unter dem gegnerischen Balken der Kampfanzeige: Leben und Schaden der noch lebenden Gegner,
+/// jeweils der höchste Wert eines einzelnen Gegners und die Summe aller. Ab 999 Gegnern stellt das Spiel nicht mehr Truppen auf, sondern stärkere.
 /// Leben = Troop.GetMaxHP(), Schaden = Troop.GetAttackStrength() (pro Treffer, ohne kritische Treffer).
 /// </summary>
 internal static class Truppenwerte
@@ -18,9 +20,10 @@ internal static class Truppenwerte
 
     private static GameplayUI_BattleBar _balken;
     private static TMP_Text _zeile;
+    private static readonly List<Troop> _gegner = new(); // Heer zu Beginn des Durchgangs, damit keiner doppelt zählt
     private static int _naechster = -1;  // Index im laufenden Durchgang, -1 = keiner
     private static float _wiederAb;
-    private static double _leben, _schaden;
+    private static double _leben, _schaden, _lebenSumme, _schadenSumme;
     private static bool _warVoll;
     private static int _gesamt;
     private static bool _fehlerGemeldet;
@@ -45,27 +48,29 @@ internal static class Truppenwerte
         try
         {
             if (_balken == null || !_balken.gameObject.activeInHierarchy) { _naechster = -1; return; }
-            var gegner = Core.Wave.Enemies;
-            if (gegner == null) { _naechster = -1; return; }
-
             if (_naechster < 0)
             {
-                if (Time.unscaledTime < _wiederAb || gegner.Count == 0) return;
-                _naechster = gegner.Count - 1;
-                _leben = _schaden = 0;
+                var heer = Core.Wave.Enemies;
+                if (Time.unscaledTime < _wiederAb || heer == null || heer.Count == 0) return;
+                _gegner.Clear();
+                for (int i = 0; i < heer.Count; i++) _gegner.Add(heer[i]);
+                _naechster = _gegner.Count - 1;
+                _leben = _schaden = _lebenSumme = _schadenSumme = 0;
             }
 
-            // Rückwärts: Fällt zwischendurch ein Gegner weg, wird dadurch keiner übersprungen.
-            _naechster = Math.Min(_naechster, gegner.Count - 1);
             for (int n = 0; n < ProBild && _naechster >= 0; n++, _naechster--)
             {
-                var t = gegner[_naechster];
+                var t = _gegner[_naechster];
                 if (t == null || !(t.CurrentHP > 0)) continue;
-                _leben = Math.Max(_leben, t.GetMaxHP());
-                _schaden = Math.Max(_schaden, t.GetAttackStrength());
+                double leben = t.GetMaxHP(), schaden = t.GetAttackStrength();
+                _leben = Math.Max(_leben, leben);
+                _schaden = Math.Max(_schaden, schaden);
+                _lebenSumme += leben;
+                _schadenSumme += schaden;
             }
             if (_naechster >= 0) return;
 
+            _gegner.Clear();
             _wiederAb = Time.unscaledTime + Pause;
             if (_leben > 0) Schreiben(); // sonst lebt keiner mehr: letzte Werte stehen lassen
         }
@@ -83,8 +88,10 @@ internal static class Truppenwerte
     {
         if (_zeile == null) _zeile = Anlegen();
         if (_zeile == null) return;
-        string leben = Zahl(_leben), schaden = Zahl(_schaden);
-        string text = Spielsprache.Deutsch ? $"Max. Leben {leben} | Max. Schaden {schaden}" : $"Max. health {leben} | Max. damage {schaden}";
+        string leben = Zahl(_leben), schaden = Zahl(_schaden), lebenSumme = Zahl(_lebenSumme), schadenSumme = Zahl(_schadenSumme);
+        string text = Spielsprache.Deutsch
+            ? $"Leben: max. {leben} | gesamt {lebenSumme}\nSchaden: max. {schaden} | gesamt {schadenSumme}"
+            : $"Health: max. {leben} | total {lebenSumme}\nDamage: max. {schaden} | total {schadenSumme}";
         if (_zeile.text != text) _zeile.text = text;
     }
 
@@ -100,12 +107,12 @@ internal static class Truppenwerte
         var go = UnityEngine.Object.Instantiate(vorlage.gameObject, balken.transform);
         go.name = ZeilenName;
         var r = go.GetComponent<RectTransform>();
-        // Der sichtbare Balken füllt nur die mittlere Hälfte der Höhe. Die Zeile beginnt knapp darunter.
+        // Der sichtbare Balken füllt nur die mittlere Hälfte der Höhe. Darunter bleiben gut 60 Einheiten bis zum Bildschirmrand.
         r.anchorMin = new Vector2(0f, 0f);
         r.anchorMax = new Vector2(1f, 0f);
         r.pivot = new Vector2(0.5f, 1f);
         r.anchoredPosition = new Vector2(0f, 12f);
-        r.sizeDelta = new Vector2(80f, 40f);
+        r.sizeDelta = new Vector2(80f, 56f);
         r.localScale = Vector3.one;
 
         var t = go.GetComponent<TMP_Text>();
@@ -114,8 +121,8 @@ internal static class Truppenwerte
         t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Overflow;
         t.enableAutoSizing = true;
-        t.fontSizeMin = 14f;
-        t.fontSizeMax = 32f;
+        t.fontSizeMin = 12f;
+        t.fontSizeMax = 28f;
         t.raycastTarget = false;
         go.SetActive(true);
         return t;
