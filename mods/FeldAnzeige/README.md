@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.77.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.78.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -21,7 +21,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 - **Extra info on hover**: with the mouse over certain plots, a small field below the game's info window shows more. From the game's own records: the fallen allies of the demon's altar, the permanently lost units of the ziggurat and the champion of the great hall. Switch it with the button **"Hover info"** or `GebaeudewerteAnzeigen`.
 - **Effects of support buildings**: with the mouse over any support building, the same field always shows two things. **Now** is the effect it applies at the moment, how often per year and on how many plots, e.g. `Now: Damage +20%, 3 times per year on 4 plots`. **So far** is what the mod has counted, e.g. `So far: 24 times on 5 plots` and `Damage per plot: +60% to +410%`, or `not applied yet`. Buildings that work permanently (cauldron, warehouse) show their effect and the number of plots. Boosts multiply in the game, therefore the gain is given per plot and not as a sum of percentages. Counting starts with version 3.36.0, continues while the display is off, and is stored in the save. It ends when the building is removed.
 - **Healing by spires** (since 3.73.0): with the mouse over a spire, the same field shows how much HP it healed in the last battle and what percentage of your army's HP at the start of the battle that is, e.g. `Healed in the last battle: 132 HP = 0.1% of army HP`. With several spires, the total is shown below. Healing beyond full health is not counted.
-- **Health and damage comparison**: with the button **"Compare health and damage"**, every plot shows how much health and damage it has as a percentage of the strongest plot in each, e.g. `HEALTH 100%` and `DAMAGE 45%`. Values of 100% are pink, so the strongest plots stand out at once. Plots with only one of the two values show just that one. Values count up to the game's limit of 1 billion. The **Wall Maker** does not count as the strongest plot for health, because it gains health much faster than troops: it shows its health as a number, with the comparison to the strongest other plot in brackets, e.g. `132M (240%)`. Wording and text size are the same on all plots, abbreviated everywhere if space is tight (`HP 100%`). The lines sit directly below the damage number the game shows after a battle. Off by default.
+- **Health and damage comparison**: with the button **"Compare health and damage"**, every plot shows how much health and damage it has as a percentage of the strongest plot in each, e.g. `HEALTH 100%` and `DAMAGE 45%`. Values of 100% are pink, so the strongest plots stand out at once. If a plot has reached the game's limit, the number is red with "(MAX)" behind it, e.g. `HP 100% (MAX)`. Plots with only one of the two values show just that one. Values count up to the game's limit of 1 billion. The **Wall Maker** does not count as the strongest plot for health, because it gains health much faster than troops: it shows its health as a number, with the comparison to the strongest other plot in brackets, e.g. `132M (240%)`. Wording and text size are the same on all plots, abbreviated everywhere if space is tight (`HP 100%`). The lines sit directly below the damage number the game shows after a battle. Off by default.
 - **Percentage view (late game)**: the button **"Values: number / Values: %"** below "Levels" (or **F2**) switches the damage number on the plots and the values in the units' hover window (health, damage, attacks per second, movement speed, stun, second attack) to percent. **100% = the plot with the highest value in that category**, so `Damage: 42%` means 42% of the damage of your strongest plot. Health and damage count only up to the game's limit of 1B, so every plot at that limit shows 100%. Critical hit chance, projectiles and effect stacks stay as they are. Turning it off restores the normal numbers immediately. The state is saved (`ProzentAn`).
 - **Damage above 2.15 billion**: the game counts damage per plot only up to 2,147,483,646. The mod keeps counting beyond that, e.g. `13.4B` or `1.23T`, also for the percentage view. After loading a save, the last battle shows at most the game's own value again.
 - **Real troop counts in battle**: both bars at the bottom show how many units are alive right now and how many there have been, including units summoned during the battle, e.g. `999 | 999` instead of `+999 | +999`. Behind your own number you see in percent how much higher or lower it is than the enemy's. At most 4,999 units of each of your plots take part in a battle. The game adds the rest to its bar and estimates how many of them are left, the mod shows only units that really exist. From 1,000 on they are written like the damage (`1,234`, `40.1M`). In single player an army starts with at most 999 troops, plus one boss in boss battles. Enemies summoned during the battle (by Warpers, or imps summoned by some bosses) come on top, so the number can go above 999.
@@ -68,7 +68,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.77.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.78.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -111,7 +111,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.77.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.78.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

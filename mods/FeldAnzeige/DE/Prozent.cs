@@ -270,13 +270,16 @@ internal static class PercentMode
         try { return TerrainPopup.GetDisplayedAttackSpeed(raw); } catch { return raw; }
     }
 
-    /// <summary>Gesundheit und Schaden eines Felds als Anteil am stärksten Feld (1 = das stärkste), NaN = das Feld hat diesen Wert nicht. mauer = Gesundheit eines Mauerbauers als Zahl, sonst NaN.</summary>
-    public static void Feldanteile(KingdomArea area, out double gesundheit, out double schaden, out double mauer)
+    /// <summary>Gesundheit und Schaden eines Felds als Anteil am stärksten Feld (1 = das stärkste), NaN = das Feld hat diesen Wert nicht. mauer = Gesundheit eines Mauerbauers als Zahl, sonst NaN. …Max = Obergrenze des Spiels erreicht.</summary>
+    public static void Feldanteile(KingdomArea area, out double gesundheit, out double schaden, out double mauer, out bool gesundheitMax, out bool schadenMax)
     {
         gesundheit = schaden = mauer = double.NaN;
+        gesundheitMax = schadenMax = false;
         if (area == null || _tryGetPopupData == IntPtr.Zero || _popupDataBroken) return;
         if (Time.realtimeSinceStartup - _statMaxAt > 0.5f) RefreshStatMax();
         if (!_feldwerte.TryGetValue(area.Pointer, out var w)) return;
+        gesundheitMax = w.Health >= Grenze(Health); // NaN ergibt false
+        schadenMax = w.Attack >= Grenze(Attack);
         if (w.Mauerbauer) mauer = Anrechenbar(Health, w.Health);
         if (_statMax[Health] > 0) gesundheit = Anrechenbar(Health, w.Health) / _statMax[Health];
         if (_statMax[Attack] > 0) schaden = Anrechenbar(Attack, w.Attack) / _statMax[Attack];

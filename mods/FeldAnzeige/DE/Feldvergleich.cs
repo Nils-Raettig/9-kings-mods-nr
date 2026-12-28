@@ -9,7 +9,8 @@ namespace NineKingsFeldAnzeige;
 /// <summary>
 /// "Vergleich Gesundheit und Schaden": Auf jedem Feld mit solchen Werten steht, wie viel Prozent vom stärksten Feld
 /// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie,
-/// Werte von 100 % pink, damit die stärksten Felder auffallen. Schreibweise
+/// Werte von 100 % pink, damit die stärksten Felder auffallen. Hat ein Feld die Obergrenze des Spiels erreicht, steht
+/// die Zahl rot da, dahinter „(MAX)“. Schreibweise
 /// und Schriftgröße sind auf allen Feldern gleich: Es gilt die größte, die überall zwischen die übrigen Anzeigen passt,
 /// aber nie mehr als der Anteil am Feld, der auch in einem voll bebauten Königreich frei bleibt. Sonst würde der
 /// Vergleich mit wenigen bebauten Feldern viel zu groß und rutschte über die Schadenszahl.
@@ -22,6 +23,8 @@ internal static class Feldvergleich
     private const float RandX = 4f, RandY = 1f;
     private const string Abstand = "  ";
     private const string Spitze = "#FF66D9";  // Schrift bei 100 %
+    private const string Rot = "#FF4B3E";     // Zahl an der Obergrenze des Spiels
+    private const string Max = "(MAX)";
     private const float Ziffernhoehe = 0.64f; // sichtbare Höhe der Schadenszahl als Vielfaches ihrer Schriftgröße
 
     private const float MaxBreite = 0.52f, MaxHoehe = 0.27f; // Anteil am Feld
@@ -62,12 +65,13 @@ internal static class Feldvergleich
         public KingdomArea Feld;
         public double Gesundheit, Schaden; // Anteil am stärksten Feld, NaN = nicht vorhanden
         public double Mauer;               // Leben eines Mauerbauers als Zahl, sonst NaN
+        public bool GesundheitMax, SchadenMax; // Obergrenze des Spiels erreicht
         public float Mitte, MitteY, Breite, Hoehe; // Feld
         public float Oben, Unten;                  // Schadenszahl
         public bool Zahl;                          // Schadenszahl sichtbar
     }
 
-    /// <summary>Schreibweise und Größe für alle Felder. Form: 0 = ausgeschrieben, 1 = abgekürzt, 2 = alles in einer Zeile.</summary>
+    /// <summary>Schreibweise und Größe für alle Felder. Form: 0 = ausgeschrieben, 1 = abgekürzt, 2 = alles in einer Zeile, 3 = abgekürzt mit „(MAX)“ statt „100 % (MAX)“.</summary>
     private struct Plan
     {
         public int Form, Schrift;
@@ -79,6 +83,7 @@ internal static class Feldvergleich
     private static readonly List<Eintrag> _eintraege = new();
     private static Plan? _plan;
     private static float _planBreite, _planHoehe; // Feldmaße, für die der Plan gilt
+    private static bool _planMax, _max;           // Platz für „(MAX)“ eingeplant / jetzt nötig
     private static readonly List<Flaeche> _belegt = new();
 
     public static void NeuesBild()
@@ -94,9 +99,9 @@ internal static class Feldvergleich
     {
         bool sichtbar = Schadenszahl(cam, feld, area, out var zahl);
         if (sichtbar) Belegen(zahl);
-        PercentMode.Feldanteile(area, out double gesundheit, out double schaden, out double mauer);
+        PercentMode.Feldanteile(area, out double gesundheit, out double schaden, out double mauer, out bool gesundheitMax, out bool schadenMax);
         if (double.IsNaN(gesundheit) && double.IsNaN(schaden) && double.IsNaN(mauer)) return;
-        _eintraege.Add(new Eintrag { Feld = area, Gesundheit = gesundheit, Schaden = schaden, Mauer = mauer, Mitte = feld.center.x, MitteY = feld.center.y, Breite = feld.width, Hoehe = feld.height, Zahl = sichtbar, Oben = zahl.yMin, Unten = zahl.yMax });
+        _eintraege.Add(new Eintrag { Feld = area, Gesundheit = gesundheit, Schaden = schaden, Mauer = mauer, GesundheitMax = gesundheitMax, SchadenMax = schadenMax, Mitte = feld.center.x, MitteY = feld.center.y, Breite = feld.width, Hoehe = feld.height, Zahl = sichtbar, Oben = zahl.yMin, Unten = zahl.yMax });
     }
 
     /// <summary>
@@ -173,11 +178,12 @@ internal static class Feldvergleich
         Angleichen(out float feldBreite, out float feldHoehe);
         // Nach einem Zoom oder in einem neuen Spiel passt der alte Plan nicht mehr, auch wenn die Maus auf einem Feld steht.
         bool andereMasse = Math.Abs(feldBreite - _planBreite) > feldBreite * 0.02f || Math.Abs(feldHoehe - _planHoehe) > feldHoehe * 0.02f;
-        if (neuPlanen || _plan == null || andereMasse)
+        if (neuPlanen || _plan == null || andereMasse || _max != _planMax)
         {
             _plan = Planen(Math.Max((int)Math.Round(Grundschrift * faktor), KleinsteSchrift), feldBreite, feldHoehe);
             _planBreite = feldBreite;
             _planHoehe = feldHoehe;
+            _planMax = _max;
         }
         var plan = _plan.Value;
 
@@ -211,7 +217,12 @@ internal static class Feldvergleich
         breite = Mittlerer(e => e.Breite, _ => true);
         hoehe = Mittlerer(e => e.Hoehe, _ => true);
         bool zahl = false;
-        foreach (var e in _eintraege) zahl |= e.Zahl;
+        _max = false;
+        foreach (var e in _eintraege)
+        {
+            zahl |= e.Zahl;
+            _max |= e.SchadenMax || (e.GesundheitMax && double.IsNaN(e.Mauer));
+        }
         float oben = Mittlerer(e => (e.MitteY - e.Oben) / e.Hoehe, e => e.Zahl || !zahl);
         float unten = Mittlerer(e => (e.Unten - e.MitteY) / e.Hoehe, e => e.Zahl || !zahl);
         oben = Math.Clamp(oben, ZahlMin, ZahlMax) * hoehe;
@@ -251,10 +262,12 @@ internal static class Feldvergleich
     private static Plan Planen(int wunsch, float feldBreite, float feldHoehe, bool darueber, out int meiste)
     {
         // Passt nirgends etwas, gilt die kleinste Schrift.
-        var bester = Entwurf(1, KleinsteSchrift, darueber);
+        var bester = Entwurf(_max ? 3 : 1, KleinsteSchrift, darueber);
         meiste = Passende(bester);
-        for (int form = 0; form <= 2; form++)
-            for (int px = wunsch; px >= (form == 0 ? KleinsteAusgeschrieben : KleinsteSchrift); px--)
+        // Lieber abgekürzt als ausgeschrieben in sehr kleiner Schrift, auch auf hoch aufgelösten Bildschirmen.
+        int kleinsteAusgeschrieben = Math.Max(KleinsteAusgeschrieben, (int)Math.Round(feldHoehe * 0.095f));
+        foreach (int form in _max ? FormenMax : Formen)
+            for (int px = wunsch; px >= (form == 0 ? kleinsteAusgeschrieben : KleinsteSchrift); px--)
             {
                 var plan = Entwurf(form, px, darueber);
                 if (plan.Breite > feldBreite * MaxBreite || plan.Hoehe > feldHoehe * MaxHoehe) continue;
@@ -266,6 +279,8 @@ internal static class Feldvergleich
             }
         return bester;
     }
+
+    private static readonly int[] Formen = { 0, 1, 2 }, FormenMax = { 0, 1, 3, 2 };
 
     private static Plan Entwurf(int form, int px, bool darueber)
     {
@@ -294,27 +309,28 @@ internal static class Feldvergleich
     private static void Namen(int form, out string gesundheit, out string schaden)
     {
         bool de = Spielsprache.Deutsch;
-        gesundheit = form switch { 0 => de ? "GESUNDHEIT" : "HEALTH", 1 => de ? "GES." : "HP", _ => de ? "G" : "H" };
-        schaden = form switch { 0 => de ? "SCHADEN" : "DAMAGE", 1 => de ? "SCH." : "DMG", _ => de ? "S" : "D" };
+        gesundheit = form switch { 0 => de ? "GESUNDHEIT" : "HEALTH", 1 or 3 => de ? "GES." : "HP", _ => de ? "G" : "H" };
+        schaden = form switch { 0 => de ? "SCHADEN" : "DAMAGE", 1 or 3 => de ? "SCH." : "DMG", _ => de ? "S" : "D" };
     }
 
     /// <summary>Breite einer vollen Zeile bei der gesetzten Schriftgröße.</summary>
     private static float Musterbreite(int form)
     {
         Namen(form, out string g, out string s);
-        g += " " + Prozent(1);
-        s += " " + Prozent(1);
+        g += " " + Anteil(1, _max, form);
+        s += " " + Anteil(1, _max, form);
         return form == 2 ? Breite(g + Abstand + s) : Math.Max(Breite(g), Breite(s));
     }
 
     private static void Zeilen(int form, Eintrag e, out string oben, out string unten)
     {
         Namen(form, out string g, out string s);
-        string schaden = double.IsNaN(e.Schaden) ? null : s + " " + Prozent(e.Schaden);
+        string schaden = double.IsNaN(e.Schaden) ? null : s + " " + Anteil(e.Schaden, e.SchadenMax, form);
         if (!double.IsNaN(e.Mauer))
         {
             // Mauerbauer: Leben als Zahl, dahinter der Vergleich mit dem stärksten anderen Feld (auch über 100 %)
-            string zahl = PercentMode.FormatNumber(e.Mauer), anteil = double.IsNaN(e.Gesundheit) ? null : "(" + Prozent(e.Gesundheit) + ")";
+            // An der Obergrenze entfällt der Vergleich, dort zählt nur noch das Maximum.
+            string zahl = Mauerzahl(e), anteil = e.GesundheitMax || double.IsNaN(e.Gesundheit) ? null : "(" + Prozent(e.Gesundheit) + ")";
             if (form == 2 || schaden != null || anteil == null)
             {
                 oben = g + " " + zahl + (anteil == null ? "" : " " + anteil);
@@ -325,7 +341,7 @@ internal static class Feldvergleich
         }
         else
         {
-            oben = double.IsNaN(e.Gesundheit) ? schaden : g + " " + Prozent(e.Gesundheit);
+            oben = double.IsNaN(e.Gesundheit) ? schaden : g + " " + Anteil(e.Gesundheit, e.GesundheitMax, form);
             unten = double.IsNaN(e.Gesundheit) ? null : schaden;
         }
         if (form != 2 || unten == null) return;
@@ -368,16 +384,29 @@ internal static class Feldvergleich
     private static string Prozent(double anteil)
         => anteil > 0 && anteil < 0.001 ? "<" + PercentMode.FormatPercent(0.001) : PercentMode.FormatPercent(anteil);
 
-    /// <summary>Text mit pinken Werten, wo ein Feld 100 % erreicht. Der Mauerbauer nimmt am Vergleich nicht teil und bleibt weiß.</summary>
+    /// <summary>Anteil, an der Obergrenze des Spiels mit „(MAX)“ dahinter.</summary>
+    private static string Anteil(double anteil, bool max, int form)
+        => !max ? Prozent(anteil) : form == 3 ? Max : Prozent(anteil) + " " + Max;
+
+    /// <summary>Leben eines Mauerbauers als Zahl, an der Obergrenze „1 Mrd (MAX)“.</summary>
+    private static string Mauerzahl(Eintrag e) => e.GesundheitMax ? Heereswerte.Maximal(e.Mauer) : PercentMode.FormatNumber(e.Mauer);
+
+    /// <summary>
+    /// Text mit roter Zahl an der Obergrenze des Spiels und sonst mit pinken Werten, wo ein Feld 100 % erreicht.
+    /// Der Mauerbauer nimmt am Vergleich nicht teil und bleibt unterhalb der Obergrenze weiß.
+    /// </summary>
     private static string Gefaerbt(string text, int form, Eintrag e)
     {
         Namen(form, out string g, out string s);
         string voll = Prozent(1);
-        if (double.IsNaN(e.Mauer) && e.Gesundheit > 0 && Prozent(e.Gesundheit) == voll) text = Pink(text, g + " " + voll);
-        if (e.Schaden > 0 && Prozent(e.Schaden) == voll) text = Pink(text, s + " " + voll);
+        if (e.GesundheitMax) text = Rote(text, g, double.IsNaN(e.Mauer) ? Anteil(e.Gesundheit, true, form) : Mauerzahl(e));
+        else if (double.IsNaN(e.Mauer) && e.Gesundheit > 0 && Prozent(e.Gesundheit) == voll) text = Pink(text, g + " " + voll);
+        if (e.SchadenMax) text = Rote(text, s, Anteil(e.Schaden, true, form));
+        else if (e.Schaden > 0 && Prozent(e.Schaden) == voll) text = Pink(text, s + " " + voll);
         return text;
 
         static string Pink(string text, string teil) => text.Replace(teil, "<color=" + Spitze + ">" + teil + "</color>");
+        static string Rote(string text, string name, string zahl) => text.Replace(name + " " + zahl, name + " <color=" + Rot + ">" + zahl + "</color>");
     }
 
     /// <summary>Eine oder zwei Zeilen auf dunklem, leicht durchsichtigem Grund.</summary>
