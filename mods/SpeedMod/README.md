@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.18.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.19.0)
 
 Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
@@ -7,7 +7,7 @@ Three rows to speed the game up and one to slow the battle down, right in the ga
  Battle speed  1x 2x 3x 5x 10x 15x 20x 30x 50x
   Slow battle  –2x –3x –5x –10x –15x –20x –30x –50x
 Everything else  1x 2x 3x 5x 10x 15x 20x 30x 50x
-Instant effects  off on    Skip battle  off on
+Skip battle  off on    Fast-forward battle  off on
 Pause battle  now  before start  after 1 s  after 2 s
 ```
 
@@ -25,14 +25,14 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 
 At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
 
-Two switches below the rows save even more time. They work independently of each other and are remembered:
+Two switches below the rows shorten the battle. In both cases the game calculates it as usual: victory, defeat, losses, rewards and statistics come from the real battle. A note at the top shows how it ended. At most one of them is on, and the choice is remembered:
 
 | Switch | What it does |
 |---|---|
-| **Instant effects** | Effects before and after a battle and blessings are applied at once instead of being shown one after another. The order and the result stay the same. |
-| **Skip battle** | The battle is calculated by the game as usual but not played out. Victory, defeat, losses, rewards and statistics come from the real battle. A note at the top shows that a battle took place and how it ended. |
+| **Skip battle** | The battle is not shown. The picture stands still until it is over. This is the fastest way. |
+| **Fast-forward battle** | The battle runs as fast as possible and stays visible at about ten pictures per second. |
 
-While a battle is skipped, the picture stands still and the note at the top shows every two seconds how many enemies are left. The picture also stands still briefly while instant effects are applied. The game's fixed delays before and after the battle are left out, and a boss's death scene runs fast-forward. During a pause, in windows and in the card selection you see the game as usual.
+With Skip battle, the note at the top shows every two seconds how many enemies are left. The game's fixed delays before and after the battle are left out, and a boss's death scene passes quickly. Fast-forward battle leaves the delays and the death scene as they are. During a pause, in windows and in the card selection you see the game as usual.
 
 **Pause battle:** `now` pauses the current battle and then reads `resume`, the **Pause** key does the same. Unlike in the pause menu everything stays visible, e.g. to read the strength of the enemy army. With `after 1 s` and `after 2 s` every battle pauses by itself after one or two seconds of battle time. If both are on, it pauses twice. This counts game time at normal speed, so the battle stops at the same point at any speed step and also with Skip battle on. After `resume` skipping continues. Not available in multiplayer.
 
@@ -56,7 +56,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.18.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.19.0 loaded.`
 
 ## Changing the steps
 
@@ -71,7 +71,7 @@ Stufen = 1, 4, 8, 20
 
 Save and press **F9** in the game. The button rows are rebuilt with the new steps. The row for slowing down uses all steps above 1 from the battle section.
 
-`OhneAblauf` in section `[1 - Tiles (effects and upgrades)]` and `Ueberspringen` in section `[2 - Battle]` hold the state of the two switches. With `OhneAblaufTaste` and `UeberspringenTaste` you can assign keys to them (default: none).
+`Ueberspringen` and `Zeitraffer` in section `[2 - Battle]` hold the state of the two switches. With `UeberspringenTaste` and `ZeitrafferTaste` you can assign keys to them (default: none).
 
 `PauseTaste` (key), `PauseVonSelbst` (switch) and `PauseNachSekunden` (default 2), plus `FruehePause` and `FruehePauseNachSekunden` (default 1) for the early pause and `PauseVorKampf` for the pause before the battle, in section `[2 - Battle]` belong to pausing the battle.
 
@@ -81,7 +81,6 @@ Under `[4 - Display]` you can adjust the look:
 - `Groesse`: 1 = matching the game's speed buttons, e.g. 1.3 for larger
 - `VerschiebungX` / `VerschiebungY`: fine-tune the position (in game pixels, positive Y = up)
 - `VerlangsamenAnzeigen = false` hides the row for slowing the battle down
-- `Standbild = false` keeps the picture moving while skipping
 - `KnoepfeAnzeigen = false` hides the buttons (keys still work)
 - `SchriftSchalterAnzeigen = true` adds a TEXT row with A- and A+ below the speed rows to change the text size of the buttons (saved as `Schriftgroesse`)
 - `SegenMarkierungVerlaengern` turns the longer blessing highlight on or off, `SegenMarkierungMaxSekunden` limits how long it stays (default 4)
@@ -101,8 +100,7 @@ Delete `NineKingsSpeedMod.dll` from `BepInEx\plugins`.
 - Every frame the mod reads the speed the game wants (`Core.Game.GetGameSpeed()`) and sets `Time.timeScale` = game speed × active step.
 - Battle speed applies while `Core.Wave.Data.CombatOn` is set. It already ends when all enemies are defeated (`Wave.m_EndBatleTime`), before the units start cheering.
 - The effects before battle are detected by reading along with the game's own sequence (`WaveEffectProcessor.ProcessStartEffects()`, via Harmony). If a different game version lacks this sequence, effect speed only starts when the troops line up, and the log says so.
-- Instant effects: the mod steps through the game's own effect coroutines (`ProcessStartEffects`, `ProcessEndEffects`, `ProcessCataclismEffects`) itself and leaves out their `WaitForSeconds` pauses. It still waits for everything the game really waits for (shop or chest open, level-ups, new units).
-- Skip battle: the game's normal battle simulation runs as fast as the computer can calculate it, without a frame rate limit and almost without rendering (one picture every two seconds). Each step covers 0.05 s of game time, up to 1/3 s with very large armies (more only if the selected battle speed takes larger steps anyway).
+- Skip battle and Fast-forward battle: the game's normal battle simulation runs as fast as the computer can calculate it, without a frame rate limit. Each step covers 0.05 s of game time. With very large armies it is up to 0.25 s for Fast-forward battle and up to 1/3 s for Skip battle (more only if the selected battle speed takes larger steps anyway).
 - If `Time.timeScale` is 0 (pause), the mod doesn't interfere.
 - The buttons are normal uGUI objects (TextMeshPro text + button), attached as children of `Core.GameplayUI_ChangeSpeedView` and placed below its buttons. Font and font material are taken from an existing HUD text.
 - Blessing highlight: Harmony intercepts `Cataclysm.ShowTerrains()` and `HideTerrains()` (also for Cornucopia and Reclamation). If the highlight was only visible briefly (under 2 s, i.e. played automatically), hiding is delayed by the missing time: visible time × current step. Longer displays (e.g. preview with the mouse) stay unchanged. Nothing applies in battle or at 1x.

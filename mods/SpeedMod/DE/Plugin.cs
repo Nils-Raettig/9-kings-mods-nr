@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.18.0";
+    public const string Version = "1.19.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -32,7 +32,6 @@ public class Plugin : BasePlugin
         SegenMarkierung.Binden(Config);
         SegenMarkierung.Patchen(Guid);
         KampfPhase.Patchen(Guid);
-        OhneAblauf.Patchen(Guid);
         KampfSprung.Patchen(Guid);
         KampfPause.Patchen(Guid);
         Standbild.Patchen(Guid);
@@ -50,13 +49,13 @@ internal class SpeedSettings
     public ConfigEntry<KeyCode> EffectKey;
     public ConfigEntry<string> EffectLevelsRaw;
     public ConfigEntry<string> EffectLabel;
-    public ConfigEntry<bool> EffectsInstant;
-    public ConfigEntry<KeyCode> EffectsInstantKey;
     public ConfigEntry<KeyCode> CombatKey;
     public ConfigEntry<string> CombatLevelsRaw;
     public ConfigEntry<string> CombatLabel;
     public ConfigEntry<bool> CombatSkip;
     public ConfigEntry<KeyCode> CombatSkipKey;
+    public ConfigEntry<bool> CombatFast;
+    public ConfigEntry<KeyCode> CombatFastKey;
     public ConfigEntry<KeyCode> PauseKey;
     public ConfigEntry<bool> PauseBefore;
     public ConfigEntry<bool> EarlyPause;
@@ -73,7 +72,6 @@ internal class SpeedSettings
     public ConfigEntry<float> OffsetX;
     public ConfigEntry<float> OffsetY;
     public ConfigEntry<bool> SlowRows;
-    public ConfigEntry<bool> FreezePicture;
     public ConfigEntry<bool> FontButtons;
     public ConfigEntry<bool> Tooltips;
 
@@ -94,10 +92,6 @@ internal class SpeedSettings
             "Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.");
         EffectLabel = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Beschriftung", "Effekttempo",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
-        EffectsInstant = config.Bind("1 - Felder (Effekte und Verbesserungen)", "OhneAblauf", false,
-            "true = Effekte (Karten, Gebäude, Segen usw.) werden sofort angewendet, ohne sie nacheinander vorzuführen. Lässt sich im Spiel umschalten.");
-        EffectsInstantKey = config.Bind("1 - Felder (Effekte und Verbesserungen)", "OhneAblaufTaste", KeyCode.None,
-            "Taste zum Umschalten von Effekte ohne Ablauf. None = keine Taste.");
 
         CombatKey = config.Bind("2 - Kampf", "Taste", KeyCode.F7,
             "Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) eine Stufe runter, unter 1x wird verlangsamt.");
@@ -106,9 +100,13 @@ internal class SpeedSettings
         CombatLabel = config.Bind("2 - Kampf", "Beschriftung", "Kampftempo",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
         CombatSkip = config.Bind("2 - Kampf", "Ueberspringen", false,
-            "true = der Kampf wird normal berechnet, aber nicht vorgeführt: Er läuft so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.");
+            "true = der Kampf wird normal berechnet, aber nicht gezeigt: Das Bild steht, bis er vorbei ist. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.");
         CombatSkipKey = config.Bind("2 - Kampf", "UeberspringenTaste", KeyCode.None,
             "Taste zum Umschalten von Kampf überspringen. None = keine Taste.");
+        CombatFast = config.Bind("2 - Kampf", "Zeitraffer", false,
+            "true = der Kampf läuft so schnell, wie der Rechner ihn berechnen kann, und bleibt dabei mit etwa zehn Bildern pro Sekunde zu sehen. Schließt Ueberspringen aus: Sind beide true, gilt Ueberspringen. Lässt sich im Spiel umschalten.");
+        CombatFastKey = config.Bind("2 - Kampf", "ZeitrafferTaste", KeyCode.None,
+            "Taste zum Umschalten von Kampf im Zeitraffer. None = keine Taste.");
         PauseKey = config.Bind("2 - Kampf", "PauseTaste", KeyCode.Pause,
             "Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.");
         PauseBefore = config.Bind("2 - Kampf", "PauseVorKampf", false,
@@ -145,8 +143,6 @@ internal class SpeedSettings
 
         SlowRows = config.Bind("4 - Darstellung", "VerlangsamenAnzeigen", true,
             "true = unter der Reihe Kampftempo steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo. false = der Kampf lässt sich nicht verlangsamen.");
-        FreezePicture = config.Bind("4 - Darstellung", "Standbild", true,
-            "true = beim Überspringen des Kampfs und bei Effekte ohne Ablauf bleibt das Bild kurz stehen, statt Bruchstücke zu zeigen. Das ist auch schneller. false = das Bild läuft weiter.");
         FontButtons = config.Bind("4 - Darstellung", "SchriftSchalterAnzeigen", true,
             "true = unter den Knopfreihen steht eine Zeile SCHRIFT mit A- und A+, mit der sich die Schriftgröße der Knöpfe im Spiel ändern lässt.");
         Tooltips = config.Bind("4 - Darstellung", "ErklaerungenAnzeigen", true,
@@ -261,11 +257,24 @@ public class SpeedController : MonoBehaviour
     internal void SetCombatIndex(int i) { _combatIndex = Limit(i, S.CombatLevels, S.CombatSlow); Announce(); }
     internal void SetGameIndex(int i) { _gameIndex = Mathf.Clamp(i, 0, S.GameLevels.Count - 1); Announce(); }
 
-    internal void SetEffectsInstant(bool an) { S.EffectsInstant.Value = an; AnnounceSwitches(); }
     internal void SetPauseBefore(bool an) { S.PauseBefore.Value = an; AnnounceSwitches(); }
     internal void SetEarlyPause(bool an) { S.EarlyPause.Value = an; AnnounceSwitches(); }
     internal void SetAutoPause(bool an) { S.AutoPause.Value = an; AnnounceSwitches(); }
-    internal void SetCombatSkip(bool an) { S.CombatSkip.Value = an; AnnounceSwitches(); }
+
+    // Die beiden Arten, den Kampf abzukürzen, schließen sich aus: Wer eine einschaltet, schaltet die andere aus.
+    internal void SetCombatSkip(bool an)
+    {
+        S.CombatSkip.Value = an;
+        if (an) S.CombatFast.Value = false;
+        AnnounceSwitches();
+    }
+
+    internal void SetCombatFast(bool an)
+    {
+        S.CombatFast.Value = an;
+        if (an) S.CombatSkip.Value = false;
+        AnnounceSwitches();
+    }
 
     private void Update()
     {
@@ -286,8 +295,8 @@ public class SpeedController : MonoBehaviour
             _gameIndex = Step(_gameIndex, S.GameLevels.Count, 0, shift);
             Announce();
         }
-        if (Pressed(S.EffectsInstantKey)) SetEffectsInstant(!S.EffectsInstant.Value);
         if (Pressed(S.CombatSkipKey)) SetCombatSkip(!S.CombatSkip.Value);
+        if (Pressed(S.CombatFastKey)) SetCombatFast(!KampfSprung.Zeitraffer);
         if (Pressed(S.PauseKey)) KampfPause.Umschalten();
         if (Input.GetKeyDown(S.ResetKey.Value))
         {
@@ -337,9 +346,7 @@ public class SpeedController : MonoBehaviour
             _weChangedTimeScale = true;
             return;
         }
-        // Zwischen den Effekten wartet das Spiel noch auf Stufenaufstiege und neue Einheiten: so kurz wie möglich.
-        float factor = OhneAblauf.Eilig ? 100f
-            : KampfPause.VorKampf ? 1f // hier schaut sich der Spieler um
+        float factor = KampfPause.VorKampf ? 1f // hier schaut sich der Spieler um
             : ActiveFactor;
 
         // Spiel ist pausiert (Pausemenü, Pause-Knopf): nie anfassen.
@@ -475,14 +482,14 @@ public class SpeedController : MonoBehaviour
 
     private void AnnounceSwitches()
     {
-        Plugin.Logger.LogInfo($"Effekte ohne Ablauf: {(S.EffectsInstant.Value ? "an" : "aus")}  |  Kampf überspringen: {(S.CombatSkip.Value ? "an" : "aus")}  |  Pause vor dem Kampf: {(S.PauseBefore.Value ? "an" : "aus")}  |  nach {KampfPause.Sekunden(0)} s: {(S.EarlyPause.Value ? "an" : "aus")}  |  nach {KampfPause.Sekunden(1)} s: {(S.AutoPause.Value ? "an" : "aus")}");
+        Plugin.Logger.LogInfo($"Kampf überspringen: {(S.CombatSkip.Value ? "an" : "aus")}  |  Kampf im Zeitraffer: {(KampfSprung.Zeitraffer ? "an" : "aus")}  |  Pause vor dem Kampf: {(S.PauseBefore.Value ? "an" : "aus")}  |  nach {KampfPause.Sekunden(0)} s: {(S.EarlyPause.Value ? "an" : "aus")}  |  nach {KampfPause.Sekunden(1)} s: {(S.AutoPause.Value ? "an" : "aus")}");
     }
 
     internal static string Fmt(float f) => f.ToString("0.##", CultureInfo.InvariantCulture) + "x";
 }
 
 /// <summary>Die drei Tempo-Reihen und die Schalter darunter.</summary>
-internal enum SpeedRow { None, Effect, Combat, Game, CombatSlow, EffectsInstant, CombatSkip, Pause }
+internal enum SpeedRow { None, Effect, Combat, Game, CombatSlow, CombatSkip, CombatFast, Pause }
 
 /// <summary>
 /// Drei Knopfreihen (Effekttempo / Kampftempo / Sonstiges Spiel) direkt unter den Tempo-Knöpfen des Spiels.
@@ -523,9 +530,9 @@ internal class SpeedPanel
     // Reihe zum Verlangsamen. Der Titel fehlt, wenn sie ausgeschaltet ist oder es keine Stufe über 1 gibt.
     private readonly List<SpeedButton> _combatSlowButtons = new();
     private TMP_Text _combatSlowLabel;
-    private readonly List<SpeedButton> _instantButtons = new();
+    private readonly List<SpeedButton> _fastButtons = new();
     private readonly List<SpeedButton> _skipButtons = new();
-    private TMP_Text _instantLabel;
+    private TMP_Text _fastLabel;
     private TMP_Text _skipLabel;
     private readonly List<SpeedButton> _pauseButtons = new(); // jetzt/weiter, vor Beginn, nach 1 s, nach 2 s
     private TMP_Text _pauseLabel;
@@ -595,10 +602,10 @@ internal class SpeedPanel
         _combatButtons.Clear();
         _gameButtons.Clear();
         _combatSlowButtons.Clear();
-        _instantButtons.Clear();
+        _fastButtons.Clear();
         _skipButtons.Clear();
         _pauseButtons.Clear();
-        _effectLabel = _combatLabel = _gameLabel = _combatSlowLabel = _instantLabel = _skipLabel = _pauseLabel = null;
+        _effectLabel = _combatLabel = _gameLabel = _combatSlowLabel = _fastLabel = _skipLabel = _pauseLabel = null;
         _tip = null;
         _tipText = null;
         _tipRow = SpeedRow.None;
@@ -681,10 +688,10 @@ internal class SpeedPanel
         string[] switchTexts = de ? new[] { "aus", "an" } : new[] { "off", "on" };
         // Beide Schalter teilen sich eine Zeile, damit die Leiste möglichst wenig vom Spielfeld verdeckt.
         var pair = NewRow(root, "Schalter", fontSize * 0.8f);
-        _instantLabel = BuildRow(pair, de ? "Effekte ohne Ablauf" : "Instant effects", switchTexts, _instantButtons,
-            i => ctrl.SetEffectsInstant(i == 1), reference, fontSize);
         _skipLabel = BuildRow(pair, de ? "Kampf überspringen" : "Skip battle", switchTexts, _skipButtons,
             i => ctrl.SetCombatSkip(i == 1), reference, fontSize);
+        _fastLabel = BuildRow(pair, de ? "Kampf im Zeitraffer" : "Fast-forward battle", switchTexts, _fastButtons,
+            i => ctrl.SetCombatFast(i == 1), reference, fontSize);
         _pauseLabel = BuildRow(root, de ? "Kampf pausieren" : "Pause battle",
             new[] { PauseText(), de ? "vor Beginn" : "before start", PauseText(0), PauseText(1) }, _pauseButtons,
             i =>
@@ -717,11 +724,11 @@ internal class SpeedPanel
             MarkRow(_combatButtons, ctrl.CombatIndex);
             MarkRow(_gameButtons, ctrl.GameIndex);
             MarkRow(_combatSlowButtons, -ctrl.CombatIndex - 1, SlowColor);
-            MarkRow(_instantButtons, Plugin.Settings.EffectsInstant.Value ? 1 : 0);
             MarkRow(_skipButtons, Plugin.Settings.CombatSkip.Value ? 1 : 0);
+            MarkRow(_fastButtons, KampfSprung.Zeitraffer ? 1 : 0);
             MarkPause();
-            SetColor(_instantLabel, OhneAblauf.Laeuft ? LabelActiveColor : LabelInactiveColor);
-            SetColor(_skipLabel, KampfSprung.Aktiv ? LabelActiveColor : LabelInactiveColor);
+            SetColor(_skipLabel, KampfSprung.Aktiv && !KampfSprung.Zeitraffer ? LabelActiveColor : LabelInactiveColor);
+            SetColor(_fastLabel, KampfSprung.Aktiv && KampfSprung.Zeitraffer ? LabelActiveColor : LabelInactiveColor);
             var row = ctrl.ActiveRow;
             SetColor(_effectLabel, row == SpeedRow.Effect ? LabelActiveColor : LabelInactiveColor);
             MarkTitles(_combatLabel, _combatSlowLabel, row == SpeedRow.Combat, ctrl.CombatIndex < 0);
@@ -907,12 +914,12 @@ internal class SpeedPanel
             SpeedRow.CombatSlow => de
                 ? $"Verlangsamt den Kampf: {Minus()}2x heißt halb so schnell. Ein Klick auf die gewählte Stufe stellt wieder normales Tempo ein. Ein übersprungener Kampf wird nicht verlangsamt."
                 : $"Slows the battle down: {Minus()}2x means half speed. Click the selected step again to return to normal speed. Skipped battles are not slowed down.",
-            SpeedRow.EffectsInstant => de
-                ? "An: Effekte werden sofort angewendet, ohne sie nacheinander zu zeigen. An ihrer Wirkung ändert sich nichts."
-                : "On: all effects are applied at once instead of being shown one by one. The result is the same.",
             SpeedRow.CombatSkip => de
-                ? "An: Der Kampf wird ganz normal berechnet, aber nicht gezeigt. Danach steht oben kurz, ob du gewonnen hast."
-                : "On: the battle is fully calculated but not shown. A short message at the top then tells you whether you won.",
+                ? "An: Der Kampf wird ganz normal berechnet, aber nicht gezeigt. Das Bild bleibt so lange stehen, oben siehst du die Zahl der übrigen Gegner. Schaltet den Zeitraffer aus."
+                : "On: the battle is fully calculated but not shown. The picture stands still meanwhile, and the top shows how many enemies are left. Turns fast-forward off.",
+            SpeedRow.CombatFast => de
+                ? "An: Der Kampf wird ganz normal berechnet und läuft so schnell wie möglich ab. Du siehst ihn dabei mit wenigen Bildern pro Sekunde. Schaltet Kampf überspringen aus."
+                : "On: the battle is fully calculated and runs as fast as possible. You still see it at a low frame rate. Turns Skip battle off.",
             SpeedRow.Pause => de
                 ? $"\"jetzt\" hält den laufenden Kampf an, \"weiter\" setzt ihn fort. Mit \"vor Beginn\" wartet das Spiel nach der letzten Karte, bis du auf \"weiter\" klickst. Mit \"{PauseText(0)}\" und \"{PauseText(1)}\" hält jeder Kampf von selbst an, auch wenn er übersprungen wird. Alles lässt sich kombinieren."
                 : $"\"now\" pauses the current battle, \"resume\" continues it. With \"before start\" the game waits after your last card until you click \"resume\". With \"{PauseText(0)}\" and \"{PauseText(1)}\" every battle pauses automatically, even if it is skipped. You can combine them.",
@@ -987,8 +994,8 @@ internal class SpeedPanel
             : Hovered(_combatLabel) ? SpeedRow.Combat
             : Hovered(_gameLabel) ? SpeedRow.Game
             : Hovered(_combatSlowLabel) ? SpeedRow.CombatSlow
-            : Hovered(_instantLabel) ? SpeedRow.EffectsInstant
             : Hovered(_skipLabel) ? SpeedRow.CombatSkip
+            : Hovered(_fastLabel) ? SpeedRow.CombatFast
             : Hovered(_pauseLabel) ? SpeedRow.Pause
             : SpeedRow.None;
         if (row == _tipRow) return;

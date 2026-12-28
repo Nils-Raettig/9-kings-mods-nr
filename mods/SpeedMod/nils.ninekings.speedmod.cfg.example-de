@@ -13,12 +13,6 @@ Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 ## Text vor der Knopfreihe im Spiel.
 Beschriftung = Effekttempo
 
-## true = Effekte (Karten, Gebäude, Segen usw.) werden sofort angewendet, ohne sie nacheinander vorzuführen. Lässt sich im Spiel umschalten.
-OhneAblauf = false
-
-## Taste zum Umschalten von Effekte ohne Ablauf. None = keine Taste.
-OhneAblaufTaste = None
-
 [2 - Kampf]
 
 ## Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.
@@ -30,11 +24,17 @@ Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 ## Text vor der Knopfreihe im Spiel.
 Beschriftung = Kampftempo
 
-## true = der Kampf wird normal berechnet, aber nicht vorgeführt: Er läuft so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.
+## true = der Kampf wird normal berechnet, aber nicht gezeigt: Das Bild steht, bis er vorbei ist. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.
 Ueberspringen = false
 
 ## Taste zum Umschalten von Kampf überspringen. None = keine Taste.
 UeberspringenTaste = None
+
+## true = der Kampf läuft so schnell, wie der Rechner ihn berechnen kann, und bleibt dabei mit etwa zehn Bildern pro Sekunde zu sehen. Schließt Ueberspringen aus: Sind beide true, gilt Ueberspringen. Lässt sich im Spiel umschalten.
+Zeitraffer = false
+
+## Taste zum Umschalten von Kampf im Zeitraffer. None = keine Taste.
+ZeitrafferTaste = None
 
 ## Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.
 PauseTaste = Pause
@@ -78,9 +78,6 @@ VerschiebungY = 0
 
 ## true = unter der Reihe Kampftempo steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo. false = der Kampf lässt sich nicht verlangsamen.
 VerlangsamenAnzeigen = true
-
-## true = beim Überspringen des Kampfs und bei Effekte ohne Ablauf bleibt das Bild kurz stehen, statt Bruchstücke zu zeigen. Das ist auch schneller. false = das Bild läuft weiter.
-Standbild = true
 
 [5 - Spieltempo]
 
