@@ -80,7 +80,7 @@ BeiAugenansichtSichtbar = true
 # Default value: true
 NichtBelegbarMarkieren = true
 
-## true = solange eine Karte mit der linken Maustaste gezogen wird, ist jedes Feld markiert: rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich dort anwenden, hellblau = das Feld steigt dadurch eine Stufe auf. Gilt unabhängig vom Knopf "Felder". false = beim Ziehen gelten nur Feldmarkierungen und GleicheKarteMarkieren.
+## true = solange eine Karte mit der linken Maustaste gezogen wird, ist jedes Feld markiert: rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich dort anwenden, gelb = das Feld steigt dadurch eine Stufe auf. Gilt unabhängig vom Knopf "Felder". false = beim Ziehen gelten nur Feldmarkierungen und GleicheKarteMarkieren.
 # Setting type: Boolean
 # Default value: true
 BeimZiehenMarkieren = true

@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.83.0";
+    public const string Version = "3.84.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -267,11 +267,13 @@ internal class FieldSettings
         // Bis 3.80.0 gab es die Markierung nur für Wildcards: den alten Eintrag entfernen
         config.Remove(config.Bind("2 - Anzeige", "WildcardMarkieren", true, "").Definition);
         MarkDrag = config.Bind("2 - Anzeige", "BeimZiehenMarkieren", true,
-            "true = solange eine Karte mit der linken Maustaste gezogen wird, ist jedes Feld markiert: rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich dort anwenden, hellblau = das Feld steigt dadurch eine Stufe auf. Gilt unabhängig vom Knopf \"Felder\". false = beim Ziehen gelten nur Feldmarkierungen und GleicheKarteMarkieren.");
+            "true = solange eine Karte mit der linken Maustaste gezogen wird, ist jedes Feld markiert: rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich dort anwenden, gelb = das Feld steigt dadurch eine Stufe auf. Gilt unabhängig vom Knopf \"Felder\". false = beim Ziehen gelten nur Feldmarkierungen und GleicheKarteMarkieren.");
         ColorDragOk = config.Bind("3 - Farben", "ZiehenAnwendbar", SameGreen,
             "Farbe beim Ziehen für Felder, auf die sich die Karte anwenden lässt. Für die übrigen Felder gilt NichtBelegbar.");
-        ColorDragRaise = config.Bind("3 - Farben", "ZiehenAufstieg", "#5CC8FF",
+        ColorDragRaise = config.Bind("3 - Farben", "ZiehenAufstieg", "#FFE600",
             "Farbe beim Ziehen für Felder, die durch die Karte in der Stufe steigen.");
+        // Bis 3.83.0 war der Aufstieg hellblau. Wer die Farbe nicht selbst geändert hat, bekommt das Gelb.
+        if (string.Equals(ColorDragRaise.Value?.Trim(), "#5CC8FF", StringComparison.OrdinalIgnoreCase)) ColorDragRaise.Value = "#FFE600";
         ColorSame = config.Bind("3 - Farben", "GleicheKarte", SameGreen,
             "Farbe der grünen Unterlegung für Felder mit identischer Karte beim Ziehen und beim Mausover.");
         // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
@@ -403,7 +405,7 @@ internal class BadgeLogic
     private Core.Itens.CardSo _drag;                     // gezogene Karte, solange BeimZiehenMarkieren an ist, sonst null
     private bool _dragRaises;                            // sie lässt belegte Felder, auf die sie passt, aufsteigen
     private IntPtr _lastDrag;
-    private readonly List<FieldBadge> _dragNo = new(), _dragOk = new(), _dragRaise = new(); // passt nicht (rot), passt (grün), Aufstieg (hellblau)
+    private readonly List<FieldBadge> _dragNo = new(), _dragOk = new(), _dragRaise = new(); // passt nicht (rot), passt (grün), Aufstieg (gelb)
     private bool MarksActive => _markMode != 0 || SameName != null || _drag != null;
     private bool _expansion;                             // Erweiterungsmodus ist offen
     private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau)
@@ -451,7 +453,7 @@ internal class BadgeLogic
         _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
         _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0f, 1f, 0.16f));
         _cDragOk = FieldSettings.ParseColor(S.ColorDragOk.Value, new Color(0f, 1f, 0.16f));
-        _cDragRaise = FieldSettings.ParseColor(S.ColorDragRaise.Value, new Color(0.36f, 0.78f, 1f));
+        _cDragRaise = FieldSettings.ParseColor(S.ColorDragRaise.Value, new Color(1f, 0.9f, 0f));
         _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
         for (int v = 0; v < _typeColors.Length; v++)
         {

@@ -65,7 +65,7 @@ namespace NineKingsLauncher
                     "• Red effect: switch the red tint of the endless mode on and off directly in the game with \"Red effect\".\n" +
                     "• Extra info on hover: for support buildings, the area below the info window always shows which effect they currently apply, how often and on how many tiles, " +
                     "e.g. \"Damage +20 %, 3 times per year on 4 tiles\". Below that is what they have done so far.\n" +
-                    "• Colours while dragging: red = the card can't be used there, green = it can be used, light blue = the tile goes up a level.\n" +
+                    "• Colours while dragging: red = the card can't be used there, green = it can be used, yellow = the tile goes up a level.\n" +
                     "• Tile highlights: without dragging, locked tiles are red and free ones blue. When you hover over a tile or a hand card, tiles with the same card are green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +

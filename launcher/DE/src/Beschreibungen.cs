@@ -65,7 +65,7 @@ namespace NineKingsLauncher
                     "• Roteffekt: Die rote Färbung im Endlosmodus lässt sich mit \"Roteffekt\" direkt im Spiel ein- und ausschalten.\n" +
                     "• Zusätzliche Infos beim Mausover: Bei Unterstützungsgebäuden steht unter dem Info-Fenster immer, welchen Effekt sie zurzeit anwenden, wie oft und auf wie vielen Feldern, " +
                     "z.B. \"Schaden +20 %, 3-mal pro Jahr auf 4 Feldern\". Darunter steht, was sie bisher bewirkt haben.\n" +
-                    "• Farben beim Ziehen: Rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich anwenden, hellblau = das Feld steigt eine Stufe auf.\n" +
+                    "• Farben beim Ziehen: Rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich anwenden, gelb = das Feld steigt eine Stufe auf.\n" +
                     "• Feldmarkierungen: Ohne Ziehen sind gesperrte Felder rot und freie blau. Fährst du mit der Maus über ein Feld oder eine Handkarte, sind Felder mit derselben Karte grün. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +

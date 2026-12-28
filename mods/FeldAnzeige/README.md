@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.83.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.84.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -34,7 +34,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 - **Only on the normal map**: as soon as effects are applied before a battle, the displays hide by themselves. During the pause before a battle ("before start" switch in the Speed Mod, 1.16.0 or later) they are visible until the battle begins. They come back after the battle and the card selection. If you switched them off by hand, they stay off.
 - **Menus**: while a game menu covers the map (reward selection after a battle, merchant, decrees, diplomat, prophet, year summary, cataclysms, pause menu, end of game), the displays are hidden. They come back when you place a card you just picked. When you leave a run (save and quit, end run, quick restart), they disappear at once, before the screen fades out.
 - **Eye view**: when you look at your plots via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
-- **Colours while dragging**: while you drag a card from your hand with the left mouse button, every plot is highlighted with a solid outline. **Red** = the card cannot be used there (locked or otherwise occupied plot, maximum level reached, spell does not fit this kind of card). **Green** = it can be used there: free plots for troops, towers and buildings, suitable occupied plots for spells. **Light blue** = the plot goes up a level, i.e. plots with the same card and, for a wildcard, every plot it can raise. This is independent of the "Plots" button. Turn off with `BeimZiehenMarkieren = false`, colours `NichtBelegbar`, `ZiehenAnwendbar` and `ZiehenAufstieg`.
+- **Colours while dragging**: while you drag a card from your hand with the left mouse button, every plot is highlighted with a solid outline. **Red** = the card cannot be used there (locked or otherwise occupied plot, maximum level reached, spell does not fit this kind of card). **Green** = it can be used there: free plots for troops, towers and buildings, suitable occupied plots for spells. **Yellow** = the plot goes up a level, i.e. plots with the same card and, for a wildcard, every plot it can raise. This is independent of the "Plots" button. Turn off with `BeimZiehenMarkieren = false`, colours `NichtBelegbar`, `ZiehenAnwendbar` and `ZiehenAufstieg`.
 - **Highlights without dragging**: with the mouse over a plot or a card in your hand, all other plots holding the same card turn bright green with a solid outline. In expansion mode (unlocking new plots) the plots you can unlock are blue.
 - **Hand cards while unlocking plots**: in expansion mode, including when the game opens it by itself in certain years, there is a `View cards` button at the bottom centre. It shows your hand cards, which enlarge under the mouse as usual but cannot be played. Clicking `Hide cards` or a plot hides them again, only the next click unlocks a plot. Turn off with `HandkartenBeimErweitern = false`.
 - **Turquoise blessing highlight**: after you choose a blessing, everything it affects stays highlighted in turquoise until it takes effect. Usually these are plots. If the blessing changes your gold, the coin in the gold display turns turquoise; if it is about sacrificed cards, the well (both in their own shape); and if it duplicates hand cards, the affected cards in your hand (as a frame around the outside of the card). The extra blessing from the Grace decree is highlighted the same way. Turn off with `SegenMarkieren = false`, colour `Segen`.
@@ -68,7 +68,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.83.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.84.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -88,7 +88,7 @@ After the first start you will find `...\9 Kings\BepInEx\config\nils.ninekings.f
 - `Feldmarkierungen`: red (locked) and blue (free) plot highlights `Immer` (always, default), `WieBisher` (while dragging, in eye view and in expansion mode) or `Aus` (off)
 - `BeiAugenansichtMarkieren`: `true` = in eye view, locked plots are red and free plots blue, as while dragging a card
 - `GleicheKarteMarkieren`: `true` = while dragging a card or hovering over a plot or a hand card, the (other) plots with an identical card are green (colour `GleicheKarte`)
-- `BeimZiehenMarkieren`: `true` = while dragging a card, all plots are red (not usable, colour `NichtBelegbar`), green (usable, colour `ZiehenAnwendbar`) or light blue (level up, colour `ZiehenAufstieg`), independent of `Feldmarkierungen`. `false` = the other switches apply while dragging: locked plots red, free ones blue, identical cards green
+- `BeimZiehenMarkieren`: `true` = while dragging a card, all plots are red (not usable, colour `NichtBelegbar`), green (usable, colour `ZiehenAnwendbar`) or yellow (level up, colour `ZiehenAufstieg`), independent of `Feldmarkierungen`. `false` = the other switches apply while dragging: locked plots red, free ones blue, identical cards green
 - `SegenMarkieren`: `true` = the targets of a chosen blessing are turquoise until it takes effect (colour `Segen`). Independent of `Feldmarkierungen`
 - `FreieFelderMarkieren`: `true` = while dragging a card, free plots are blue (colour `FreiesFeld`)
 - `NichtBelegbarMarkieren`, `ErweiterungMarkieren`: red highlights while dragging and blue highlights in expansion mode on/off (colours `NichtBelegbar`, `Erweiterung`)
@@ -111,7 +111,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.83.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.84.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
