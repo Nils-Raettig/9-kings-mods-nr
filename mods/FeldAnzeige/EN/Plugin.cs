@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.80.0";
+    public const string Version = "3.81.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -87,7 +87,8 @@ internal class FieldSettings
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
-    public ConfigEntry<bool> MarkWildcard;
+    public ConfigEntry<bool> MarkDrag;
+    public ConfigEntry<string> ColorDragOk, ColorDragRaise;
     public ConfigEntry<string> ColorBlocked;
     public ConfigEntry<bool> MarkExpansion;
     public ConfigEntry<string> ColorExpansion;
@@ -266,8 +267,14 @@ internal class FieldSettings
             "true = when you look at your own plots via the eye icon during card selection, plots not unlocked yet are highlighted red and free plots blue, as when dragging a card.");
         MarkSame = config.Bind("2 - Display", "GleicheKarteMarkieren", true,
             "true = while a card is dragged or the mouse is over a plot or a hand card, the (other) plots that hold an identical card are highlighted green.");
-        MarkWildcard = config.Bind("2 - Display", "WildcardMarkieren", true,
-            "true = while a wildcard (card that raises the level) is being dragged, plots whose level can be raised are green and all others are red. Also applies when Feldmarkierungen is set to Aus (then without the locked plots). Colours: GleicheKarte and NichtBelegbar.");
+        // Bis 3.80.0 gab es die Markierung nur für Wildcards: den alten Eintrag entfernen
+        config.Remove(config.Bind("2 - Display", "WildcardMarkieren", true, "").Definition);
+        MarkDrag = config.Bind("2 - Display", "BeimZiehenMarkieren", true,
+            "true = while a card is being dragged with the left mouse button, every plot is highlighted: red = the card cannot be used there, green = it can be used there, light blue = the plot goes up a level. Independent of the \"Plots\" button. false = while dragging, only Feldmarkierungen and GleicheKarteMarkieren apply.");
+        ColorDragOk = config.Bind("3 - Colours", "ZiehenAnwendbar", SameGreen,
+            "Colour while dragging for plots the card can be used on. The other plots use NichtBelegbar.");
+        ColorDragRaise = config.Bind("3 - Colours", "ZiehenAufstieg", "#5CC8FF",
+            "Colour while dragging for plots that go up a level through the card.");
         ColorSame = config.Bind("3 - Colours", "GleicheKarte", SameGreen,
             "Colour of the green highlight for plots with an identical card when dragging and hovering.");
         // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
@@ -396,11 +403,11 @@ internal class BadgeLogic
     private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
     private readonly List<FieldBadge> _blocked = new(); // Felder, auf die die gerade gespielte Karte nicht passt
     private readonly BlessingMarks _blessing = new();   // Ziele eines gewählten, noch nicht eingetroffenen Segens (türkis)
-    private Core.Itens.SpellSo _wildcard;                // gezogene Wildcard, sonst null
-    private IntPtr _lastWildcard;
-    private readonly List<FieldBadge> _raise = new();   // Felder, deren Stufe die gezogene Wildcard erhöhen kann (grün)
-    private readonly List<FieldBadge> _maxed = new();   // belegte Felder, die sie nicht erhöhen kann (rot)
-    private bool MarksActive => _markMode != 0 || SameName != null || _wildcard != null;
+    private Core.Itens.CardSo _drag;                     // gezogene Karte, solange BeimZiehenMarkieren an ist, sonst null
+    private bool _dragRaises;                            // sie lässt belegte Felder, auf die sie passt, aufsteigen
+    private IntPtr _lastDrag;
+    private readonly List<FieldBadge> _dragNo = new(), _dragOk = new(), _dragRaise = new(); // passt nicht (rot), passt (grün), Aufstieg (hellblau)
+    private bool MarksActive => _markMode != 0 || SameName != null || _drag != null;
     private readonly List<FieldBadge> _used = new();    // belegte Felder im Feldüberblick (gelb)
     private bool _expansion;                             // Erweiterungsmodus ist offen
     private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau), 3 = Feldüberblick
@@ -448,6 +455,8 @@ internal class BadgeLogic
         _cUsed = FieldSettings.ParseColor(S.ColorUsed.Value, new Color(0.95f, 0.72f, 0.02f));
         _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
         _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0f, 1f, 0.16f));
+        _cDragOk = FieldSettings.ParseColor(S.ColorDragOk.Value, new Color(0f, 1f, 0.16f));
+        _cDragRaise = FieldSettings.ParseColor(S.ColorDragRaise.Value, new Color(0.36f, 0.78f, 1f));
         _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
         for (int v = 0; v < _typeColors.Length; v++)
         {
@@ -458,7 +467,7 @@ internal class BadgeLogic
         }
     }
     private readonly Color[][] _typeColors = new Color[3][]; // je Variante: Truppe, Turm, Gebäude, Basis, Zauber
-    private Color _cBlessing, _cSame, _cFree;
+    private Color _cBlessing, _cSame, _cFree, _cDragOk, _cDragRaise;
 
     public void Update()
     {
@@ -558,10 +567,10 @@ internal class BadgeLogic
                 _expansion = IsExpansionMode();
                 if (Feldueberblick.An && !(_expansion && S.OverviewButton.Value)) Feldueberblick.Setzen(false, _expansion);
                 int mode = MarkMode();
-                var wildcard = _wildcard == null ? IntPtr.Zero : _wildcard.Pointer;
-                if (mode != _markMode || _dragName != _lastDragName || wildcard != _lastWildcard)
+                var dragged = _drag == null ? IntPtr.Zero : _drag.Pointer;
+                if (mode != _markMode || _dragName != _lastDragName || dragged != _lastDrag)
                 {
-                    _lastWildcard = wildcard;
+                    _lastDrag = dragged;
                     _lastDragName = _dragName;
                     _markMode = mode;
                     _markColor = mode == 2 ? _cExpansion : _cBlocked;
@@ -661,9 +670,13 @@ internal class BadgeLogic
     private int MarkMode()
     {
         _dragName = null;
-        _wildcard = null;
+        _drag = null;
         var drag = FindPlacingCard(out _placingSource);
-        if (drag != null && S.MarkWildcard.Value) _wildcard = WildcardMarkierung.Aus(drag);
+        if (drag != null && S.MarkDrag.Value)
+        {
+            _dragRaises = Ziehmarkierung.ErhoehtStufe(drag);
+            _drag = drag;
+        }
         if (drag != null && S.MarkSame.Value) _dragName = GleicheKarte.NameOf(drag);
         if (Feldueberblick.An) return 3;
         var m = S.Marking.Value;
@@ -695,8 +708,9 @@ internal class BadgeLogic
         _free.Clear();
         _used.Clear();
         _same.Clear();
-        _raise.Clear();
-        _maxed.Clear();
+        _dragNo.Clear();
+        _dragOk.Clear();
+        _dragRaise.Clear();
         if (!active) return;
         var areas = KingdomAreaManager.areas;
         if (areas == null) return;
@@ -708,12 +722,15 @@ internal class BadgeLogic
             try
             {
                 if (!area.gameObject.activeInHierarchy) continue;
-                if (_wildcard != null && _markMode != 3)
+                if (_drag != null && _markMode != 3)
                 {
-                    // Nur Rot und Grün: weder freie Felder blau noch Felder mit gleicher Karte grün.
-                    if (!area.Unlocked && _markMode == 0) continue;
-                    var target = WildcardMarkierung.KannAufsteigen(_wildcard, area) ? _raise
-                               : area.Unlocked && area.HasPlaced ? _maxed : _blocked;
+                    // Beim Ziehen nur diese drei Farben, sonst widersprächen sich die Bedeutungen.
+                    var target = Ziehmarkierung.Pruefen(_drag, area, _dragRaises) switch
+                    {
+                        Ziehwirkung.Aufstieg => _dragRaise,
+                        Ziehwirkung.Moeglich => _dragOk,
+                        _ => _dragNo,
+                    };
                     var wb = new FieldBadge { Area = area };
                     FillWorldBounds(area, wb);
                     target.Add(wb);
@@ -1482,7 +1499,7 @@ internal class BadgeLogic
         if (S.ShowButton.Value) DrawToggleButton();
         DrawVictoryInfo();
 
-        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _raise.Count == 0 && _maxed.Count == 0 && _used.Count == 0 && !_expansion && !_blessing.Any)) return;
+        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _dragNo.Count == 0 && _dragOk.Count == 0 && _dragRaise.Count == 0 && _used.Count == 0 && !_expansion && !_blessing.Any)) return;
         if (Event.current.type != EventType.Repaint) return;
 
         var cam = _cam;
@@ -1520,16 +1537,9 @@ internal class BadgeLogic
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
                 DrawStrong(plot, _cSame, MarkSize(b));
             }
-            foreach (var b in _raise)
-            {
-                if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawStrong(plot, _cSame, MarkSize(b));
-            }
-            foreach (var b in _maxed)
-            {
-                if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawStrong(plot, _cBlocked, MarkSize(b));
-            }
+            DrawDragMarks(cam, _dragNo, _cBlocked);
+            DrawDragMarks(cam, _dragOk, _cDragOk);
+            DrawDragMarks(cam, _dragRaise, _cDragRaise);
             var hovered = HoveredArea();
             if (!(hovered != null && S.HideOnHover.Value == HoverMode.Alle))
             {
@@ -2538,6 +2548,12 @@ internal class BadgeLogic
         GUI.BeginClip(part);
         try { GUI.DrawTexture(new Rect(r.x - part.x, r.y - part.y, r.width, r.height), tex); }
         finally { GUI.EndClip(); }
+    }
+
+    private void DrawDragMarks(Camera cam, List<FieldBadge> fields, Color c)
+    {
+        foreach (var b in fields)
+            if (TryGetScreenRect(cam, b, out var plot)) DrawStrong(plot, c, MarkSize(b));
     }
 
     /// <summary>Feld mit derselben Karte: kräftiger gefüllt als die übrigen Markierungen und mit deckendem Rand.</summary>
