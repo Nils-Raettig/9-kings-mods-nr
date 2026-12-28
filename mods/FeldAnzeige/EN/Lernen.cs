@@ -25,7 +25,7 @@ internal static class Lernen
 
     private static readonly List<Kampfergebnis> _kaempfe = new();
     private static readonly List<string> _offen = new(); // noch nicht gespeichert, z.B. weil die Datei in Excel offen ist
-    private static readonly Dictionary<(string, string), double> _faktoren = new();
+    private static Lernregel.Gelerntes _gelernt; // null = seit dem letzten Kampf noch nicht ausgewertet
     private static bool _geladen;
     private static (string Eigener, int Kaempfe, bool Deutsch) _berichtFuer;
     private static string _bericht = "";
@@ -45,9 +45,10 @@ internal static class Lernen
         Laden();
         var paar = Paarung;
         if (paar.Eigener.Length == 0 || paar.Gegner.Length == 0) return 1;
-        if (!_faktoren.TryGetValue(paar, out double f)) _faktoren[paar] = f = Lernregel.Faktor(_kaempfe, paar.Eigener, paar.Gegner);
-        return f;
+        return Gelernt.Faktor(paar.Eigener, paar.Gegner);
     }
+
+    private static Lernregel.Gelerntes Gelernt => _gelernt ??= Lernregel.Auswerten(_kaempfe);
 
     /// <summary>Hinweis unter der Gesamtstärke, null = noch nichts gelernt.</summary>
     public static string Hinweis(bool kurz)
@@ -72,10 +73,10 @@ internal static class Lernen
         {
             Eigener = paar.Eigener, Gegner = paar.Gegner, Jahr = jahr, Grundwert = grundwert, Angezeigt = angezeigt, Gewonnen = gewonnen, Rest = Math.Clamp(rest, 0, 1),
         };
-        double vorher = Lernregel.Faktor(_kaempfe, k.Eigener, k.Gegner);
+        double vorher = Gelernt.Faktor(k.Eigener, k.Gegner);
         _kaempfe.Add(k);
-        _faktoren.Clear();
-        double jetzt = Lernregel.Faktor(_kaempfe, k.Eigener, k.Gegner);
+        _gelernt = null;
+        double jetzt = Gelernt.Faktor(k.Eigener, k.Gegner);
         _offen.Add(string.Join(";", zeit, Plugin.Version, jahr.ToString(Zahlen), k.Eigener, k.Gegner, Rechnung, Zahl(k.Grundwert), Zahl(k.Angezeigt),
             gewonnen ? "gewonnen" : "verloren", Zahl(k.Rest), Zahl(k.Gewicht)));
         Plugin.Logger.LogInfo($"Kampf ausgewertet ({k.Eigener} gegen {k.Gegner}): vorhergesagt {Prozent(angezeigt)}, laut Ausgang etwa {Prozent(Lernregel.Tatsaechlich(gewonnen, k.Rest))}, "
@@ -141,7 +142,7 @@ internal static class Lernen
         {
             yield return Reihe(Name(eigene.Key), T("alle", "all"), eigene.ToList(), double.NaN);
             foreach (var paar in eigene.GroupBy(k => k.Gegner).OrderByDescending(g => g.Count()))
-                yield return Reihe(Name(eigene.Key), Name(paar.Key), paar.ToList(), Lernregel.Faktor(_kaempfe, eigene.Key, paar.Key));
+                yield return Reihe(Name(eigene.Key), Name(paar.Key), paar.ToList(), Gelernt.Faktor(eigene.Key, paar.Key));
         }
         foreach (var gegner in _kaempfe.GroupBy(k => k.Gegner).OrderByDescending(g => g.Count()))
             yield return Reihe(T("alle", "all"), Name(gegner.Key), gegner.ToList(), double.NaN);
@@ -183,7 +184,7 @@ internal static class Lernen
         foreach (var g in liste.GroupBy(k => k.Gegner).OrderByDescending(g => g.Count()))
         {
             int siege = g.Count(k => k.Gewonnen);
-            text.Append('\n').Append(Name(g.Key)).Append(": ").Append(Prozent(Lernregel.Faktor(_kaempfe, eigener, g.Key)))
+            text.Append('\n').Append(Name(g.Key)).Append(": ").Append(Prozent(Gelernt.Faktor(eigener, g.Key)))
                 .Append(T($" ({siege} von {g.Count()} gewonnen)", $" (won {siege} of {g.Count()})"));
         }
         return text.ToString();

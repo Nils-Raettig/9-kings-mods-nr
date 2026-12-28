@@ -54,54 +54,83 @@ internal static class Lernregel
         return Math.Clamp(fehler, -GroessterFehler, GroessterFehler);
     }
 
-    /// <summary>Faktor für die Gesamtstärke in einem Kampf dieser beiden Könige, 1 = nichts gelernt.</summary>
+    /// <summary>
+    /// Wertet alle Kämpfe in einem Durchgang aus. Das Ergebnis gilt für jede Paarung, deshalb genügt einmal je neuem Kampf.
+    /// Könige und Paarungen sind dabei durchnummeriert, denn mit Texten als Schlüssel stockte das Spiel nach jedem Kampf.
+    /// </summary>
     /// <param name="kaempfe">Alle ausgewerteten Kämpfe, der älteste zuerst.</param>
-    public static double Faktor(IReadOnlyList<Kampfergebnis> kaempfe, string eigener, string gegner)
+    public static Gelerntes Auswerten(IReadOnlyList<Kampfergebnis> kaempfe)
     {
         int n = kaempfe.Count;
-        if (n == 0) return 1;
-        var fehler = new double[n];
-        var gewicht = new double[n];
+        var ergebnis = new Gelerntes();
+        if (n == 0) return ergebnis;
+        double[] fehler = new double[n], gewicht = new double[n];
+        int[] eigener = new int[n], gegner = new int[n], paar = new int[n];
         for (int i = 0; i < n; i++)
         {
-            fehler[i] = Fehler(kaempfe[i]);
-            gewicht[i] = kaempfe[i].Gewicht * Math.Pow(0.5, (n - 1 - i) / Halbwert);
+            var k = kaempfe[i];
+            fehler[i] = Fehler(k);
+            gewicht[i] = k.Gewicht * Math.Pow(0.5, (n - 1 - i) / Halbwert);
+            eigener[i] = Nummer(ergebnis.Koenige, k.Eigener);
+            gegner[i] = Nummer(ergebnis.Feinde, k.Gegner);
+            paar[i] = Nummer(ergebnis.Paare, (k.Eigener, k.Gegner));
         }
         double alle = 0;
-        Dictionary<string, double> koenige = new(), feinde = new(), paare = new();
+        double[] koenige = new double[ergebnis.Koenige.Count], feinde = new double[ergebnis.Feinde.Count], paare = new double[ergebnis.Paare.Count];
         // Die vier Anteile reihum anpassen, bis sie zueinander passen
         for (int runde = 0; runde < 60; runde++)
         {
             double summe = 0, menge = 0;
             for (int i = 0; i < n; i++)
             {
-                var k = kaempfe[i];
-                summe += gewicht[i] * (fehler[i] - Wert(koenige, k.Eigener) - Wert(feinde, k.Gegner) - Wert(paare, Paar(k)));
+                summe += gewicht[i] * (fehler[i] - koenige[eigener[i]] - feinde[gegner[i]] - paare[paar[i]]);
                 menge += gewicht[i];
             }
             alle = summe / (menge + Vorsicht(FuerAlle));
-            Anpassen(koenige, JeKoenig, k => k.Eigener, k => Wert(feinde, k.Gegner) + Wert(paare, Paar(k)));
-            Anpassen(feinde, JeGegner, k => k.Gegner, k => Wert(koenige, k.Eigener) + Wert(paare, Paar(k)));
-            Anpassen(paare, JePaar, Paar, k => Wert(koenige, k.Eigener) + Wert(feinde, k.Gegner));
+            Anpassen(koenige, eigener, JeKoenig, feinde, gegner, paare, paar);
+            Anpassen(feinde, gegner, JeGegner, koenige, eigener, paare, paar);
+            Anpassen(paare, paar, JePaar, koenige, eigener, feinde, gegner);
         }
-        double gesamt = alle + Wert(koenige, eigener) + Wert(feinde, gegner) + Wert(paare, eigener + "|" + gegner);
-        return Math.Exp(Math.Clamp(gesamt, -GroessteAnpassung, GroessteAnpassung));
+        ergebnis.Alle = alle;
+        ergebnis.JeKoenig = koenige;
+        ergebnis.JeFeind = feinde;
+        ergebnis.JePaar = paare;
+        return ergebnis;
 
-        void Anpassen(Dictionary<string, double> anteile, double erwartet, Func<Kampfergebnis, string> gruppe, Func<Kampfergebnis, double> uebrige)
+        void Anpassen(double[] anteile, int[] gruppe, double erwartet, double[] a, int[] gruppeA, double[] b, int[] gruppeB)
         {
-            var summen = new Dictionary<string, (double Summe, double Menge)>();
+            double[] summen = new double[anteile.Length], mengen = new double[anteile.Length];
             for (int i = 0; i < n; i++)
             {
-                var k = kaempfe[i];
-                string g = gruppe(k);
-                summen.TryGetValue(g, out var s);
-                summen[g] = (s.Summe + gewicht[i] * (fehler[i] - alle - uebrige(k)), s.Menge + gewicht[i]);
+                summen[gruppe[i]] += gewicht[i] * (fehler[i] - alle - a[gruppeA[i]] - b[gruppeB[i]]);
+                mengen[gruppe[i]] += gewicht[i];
             }
-            foreach (var (g, s) in summen) anteile[g] = s.Summe / (s.Menge + Vorsicht(erwartet));
+            for (int g = 0; g < anteile.Length; g++) anteile[g] = summen[g] / (mengen[g] + Vorsicht(erwartet));
         }
     }
 
+    /// <summary>Was aus allen Kämpfen zusammen gelernt ist, als Logarithmen.</summary>
+    internal sealed class Gelerntes
+    {
+        internal readonly Dictionary<string, int> Koenige = new(), Feinde = new();
+        internal readonly Dictionary<(string, string), int> Paare = new();
+        internal double Alle;
+        internal double[] JeKoenig = Array.Empty<double>(), JeFeind = Array.Empty<double>(), JePaar = Array.Empty<double>();
+
+        /// <summary>Faktor für die Gesamtstärke in einem Kampf dieser beiden Könige, 1 = nichts gelernt.</summary>
+        public double Faktor(string eigener, string gegner)
+        {
+            double gesamt = Alle + (Koenige.TryGetValue(eigener, out int k) ? JeKoenig[k] : 0) + (Feinde.TryGetValue(gegner, out int f) ? JeFeind[f] : 0)
+                + (Paare.TryGetValue((eigener, gegner), out int p) ? JePaar[p] : 0);
+            return Math.Exp(Math.Clamp(gesamt, -GroessteAnpassung, GroessteAnpassung));
+        }
+    }
+
+    private static int Nummer<T>(Dictionary<T, int> nummern, T schluessel)
+    {
+        if (!nummern.TryGetValue(schluessel, out int nummer)) nummern[schluessel] = nummer = nummern.Count;
+        return nummer;
+    }
+
     private static double Vorsicht(double erwartet) => Streuung * Streuung / (erwartet * erwartet);
-    private static double Wert(Dictionary<string, double> anteile, string name) => anteile.TryGetValue(name, out double w) ? w : 0;
-    private static string Paar(Kampfergebnis k) => k.Eigener + "|" + k.Gegner;
 }
