@@ -189,8 +189,7 @@ namespace NineKingsLauncher
                     "• Slow battle slows the battle down in the same steps: –2x is half speed.\n" +
                     "• Keys: F6 effect speed, F7 battle speed, F1 everything else one step up, with Shift one step down, F8 all to the first step, F9 reload config.\n" +
                     "• Very high steps can look choppier. The total speed is capped at 100x.\n" +
-                    "• Fast-forward battle switch: shows the battle as fast as the computer can calculate it. Only one of the two switches applies at a time.\n" +
-                    "• Skip battle switch: calculates the battle as usual but does not show it. Afterwards a short note at the top says how it ended.\n" +
+                    "• Skip battle switch: calculates the battle as usual but as fast as possible. Afterwards a short note at the top says how it ended.\n" +
                     "• Pause battle: pauses the battle by button (or Pause key), or if you like every battle before it starts or after 1 or 2 seconds of battle time, e.g. to compare both armies.\n" +
                     "• Below that the TEXT SIZE row with A- and A+: makes the text of the speed buttons smaller or larger.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.speedmod.cfg (own steps, labels, size, position, keys).")

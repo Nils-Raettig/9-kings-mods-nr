@@ -24,17 +24,11 @@ Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 ## Text vor der Knopfreihe im Spiel.
 Beschriftung = Kampftempo
 
-## true = der Kampf wird normal berechnet, aber nicht gezeigt: Das Bild steht, bis er vorbei ist. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.
+## true = der Kampf wird normal berechnet, läuft aber so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.
 Ueberspringen = false
 
 ## Taste zum Umschalten von Kampf überspringen. None = keine Taste.
 UeberspringenTaste = None
-
-## true = der Kampf läuft so schnell, wie der Rechner ihn berechnen kann, und bleibt dabei mit etwa zehn Bildern pro Sekunde zu sehen. Schließt Ueberspringen aus: Sind beide true, gilt Ueberspringen. Lässt sich im Spiel umschalten.
-Zeitraffer = false
-
-## Taste zum Umschalten von Kampf im Zeitraffer. None = keine Taste.
-ZeitrafferTaste = None
 
 ## Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.
 PauseTaste = Pause

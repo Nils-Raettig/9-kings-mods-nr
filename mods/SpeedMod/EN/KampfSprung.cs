@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using Core;
 using GameplayInterface;
@@ -10,28 +9,27 @@ using UnityEngine.Rendering;
 namespace NineKingsSpeedMod;
 
 /// <summary>
-/// Zwei Schalter, die sich ausschließen. In beiden Fällen berechnet das Spiel den Kampf ganz normal:
-/// "Kampf überspringen" zeigt ihn nicht (siehe Standbild), "Kampf im Zeitraffer" zeigt ihn mit etwa zehn Bildern pro
-/// Sekunde und lässt die festen Wartezeiten und die Sterbeszene eines Bosses, wie sie sind.
+/// Schalter "Kampf überspringen": Der Kampf wird vom Spiel ganz normal berechnet, nur nicht vorgeführt.
 ///
-/// Dafür läuft der Kampf so schnell, wie der Rechner ihn berechnen kann: ohne Bildratenbegrenzung und fast ohne
-/// Bildausgabe. Jeder Rechenschritt umfasst nur kurze Spielzeit, damit Einheiten,
+/// Dafür läuft der Kampf so schnell, wie der Rechner ihn berechnen kann: ohne Bildratenbegrenzung und mit weniger
+/// Bildausgabe (nur jeder zweite bis vierte Rechenschritt wird gezeichnet). Jeder Rechenschritt umfasst nur kurze Spielzeit, damit Einheiten,
 /// Geschosse und Angriffe genauso aufeinandertreffen wie in einem Kampf, den man ansieht. Sieg, Niederlage,
 /// Verluste, Belohnungen und Statistik kommen unverändert vom Spiel.
 /// </summary>
 internal static class KampfSprung
 {
-    // Spielzeit pro Rechenschritt. Normal ist der kleine Wert, das entspricht dem schnellen Spieltempo bei üblicher
-    // Bildrate. Dauert ein Schritt bei sehr großen Heeren lange, wächst er bis zum großen Wert, den auch das
-    // Spiel selbst auf langsamen Rechnern pro Bild zulässt. Verpasste Angriffe holt es innerhalb eines Schritts nach.
+    // Spielzeit pro Rechenschritt. Je länger der Rechner für einen Schritt braucht, desto mehr Spielzeit umfasst er, bis
+    // zum großen Wert: So viel lässt auch das Spiel selbst pro Bild höchstens zu. Verpasste Angriffe holt es innerhalb
+    // eines Schritts nach. Darüber geht es nur, wenn das gewählte Kampftempo ohnehin größere Schritte macht, damit
+    // Überspringen nie länger dauert als Zusehen.
     private const float KleinerSchritt = 0.05f;
-    // Größer nur, wenn das gewählte Kampftempo auf diesem Rechner ohnehin größere Schritte macht: Überspringen soll nie
-    // länger dauern als Zusehen.
     private const float GrosserSchritt = 1f / 3f;
-    private const float Mindesttempo = 50f;
-    private const float GrosserSchrittZeitraffer = 0.25f;
-    private const float MindesttempoZeitraffer = 30f;
+    private const float GroessterSchritt = 1f;
+    private const float Mindesttempo = 100f;
     private const float BildAbstand = 0.1f;
+    // Zeichnet Unity seltener, bleiben Zwischenspeicher zu lange belegt. Das füllt das Protokoll mit Warnungen, und der
+    // Kampf ruckelt sichtbar.
+    private const int HoechsterBildAbstand = 4;
 
     private static bool _aktiv;
     private static bool _lief;       // die Welle hat begonnen (Aufmarsch, Kampf, danach Jubel)
@@ -40,21 +38,14 @@ internal static class KampfSprung
     private static int _gegner;
     private static float _schrittDauer = 1f / 60f;
     private static float _naechsteAnpassung;
-    private static float _naechsterHinweis;
 
     private static int _vSync, _bildrate;
     private static float _maxDelta;
     private static bool _bildausgabeGebremst;
     private static bool _fehlerGemeldet;
 
-    /// <summary>Kampf im Zeitraffer. Stehen beide Schalter in der Konfiguration auf true, gilt Kampf überspringen.</summary>
-    public static bool Zeitraffer => Plugin.Settings.CombatFast.Value && !Plugin.Settings.CombatSkip.Value;
-
-    /// <summary>true = gerade läuft ein Kampf, der übersprungen wird oder im Zeitraffer läuft.</summary>
+    /// <summary>true = gerade läuft ein Kampf, der übersprungen wird.</summary>
     public static bool Aktiv => _aktiv;
-
-    /// <summary>true = der Hinweis ist in diesem Bild neu erschienen.</summary>
-    public static bool HinweisNeu { get; private set; }
 
     public static void Patchen(string harmonyId)
     {
@@ -90,13 +81,10 @@ internal static class KampfSprung
             }
             if (!_aktiv) return false;
             Rechnen(grundtempo * gewaehlteStufe);
-            HinweisNeu = false;
-            if ((_gekaempft || _gegner > 0) && Wave.Data.Running && (!_hinweisSteht || Time.realtimeSinceStartup >= _naechsterHinweis))
+            if (!_hinweisSteht && _gekaempft && Wave.Data.Running)
             {
-                HinweisNeu = !_hinweisSteht;
                 _hinweisSteht = true;
-                _naechsterHinweis = Time.realtimeSinceStartup + 0.25f;
-                KampfHinweis.Zeigen(Stand(Wave.Data.SpawningEnemies ? 0 : Wave.EnemiesAlive), 0f);
+                KampfHinweis.Zeigen(Spielsprache.Deutsch ? "Kampf wird übersprungen ..." : "Skipping battle ...", 0f);
             }
             return true;
         }
@@ -112,17 +100,6 @@ internal static class KampfSprung
         }
     }
 
-    /// <summary>Steht das Bild, zeigt der Hinweis, wie weit der Kampf ist.</summary>
-    private static string Stand(int gegner)
-    {
-        bool de = Spielsprache.Deutsch;
-        if (Zeitraffer) return de ? "Kampf im Zeitraffer ..." : "Fast-forwarding battle ...";
-        string text = de ? "Kampf wird übersprungen ..." : "Skipping battle ...";
-        if (gegner <= 0) return text;
-        string zahl = gegner.ToString("#,0", CultureInfo.InvariantCulture);
-        return text + (de ? " noch " + zahl.Replace(',', '.') + " Gegner" : " " + zahl + (gegner == 1 ? " enemy left" : " enemies left"));
-    }
-
     /// <summary>Vom Aufmarsch bis zur Kartenauswahl bzw. zum Sieges- oder Niederlagenbildschirm.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool Ansteht()
@@ -136,10 +113,9 @@ internal static class KampfSprung
             _gekaempft |= data.CombatOn;
             _gegner = data.SpawningEnemies ? 1 : Wave.EnemiesAlive;
         }
-        if (!_lief || (!Plugin.Settings.CombatSkip.Value && !Zeitraffer)) return false;
-        if (Zeitraffer && data.isBossDeathAnimationPlaying) return false; // eine eigene Szene
-        // Pause und Fenster gehören dem Spieler.
-        return Time.timeScale > 0.0001f && !GameplayUI.ShowingSingleUI;
+        if (!_lief || !Plugin.Settings.CombatSkip.Value) return false;
+        // Pause und Fenster gehören dem Spieler, der Tod eines Bosses ist eine eigene Szene.
+        return Time.timeScale > 0.0001f && !GameplayUI.ShowingSingleUI && !data.isBossDeathAnimationPlaying;
     }
 
     private static void Beginnen()
@@ -182,29 +158,34 @@ internal static class KampfSprung
     {
         bool de = Spielsprache.Deutsch;
         bool sieg = _gegner <= 0;
-        string was = Zeitraffer ? (de ? "Kampf im Zeitraffer: " : "Battle fast-forwarded: ") : (de ? "Kampf übersprungen: " : "Battle skipped: ");
-        KampfHinweis.Zeigen(was + (de ? (sieg ? "Sieg" : "Niederlage") : (sieg ? "victory" : "defeat")), 3f);
-        Plugin.Logger.LogInfo((Zeitraffer ? "Battle fast-forwarded: " : "Battle skipped: ") + (sieg ? "victory" : "defeat"));
+        KampfHinweis.Zeigen(sieg
+            ? (de ? "Kampf übersprungen: Sieg" : "Battle skipped: victory")
+            : (de ? "Kampf übersprungen: Niederlage" : "Battle skipped: defeat"), 3f);
+        Plugin.Logger.LogInfo("Battle skipped: " + (sieg ? "victory" : "defeat"));
     }
 
     private static void Rechnen(float gewaehltesTempo)
     {
+        // Jedes Bild: Der Low-PC-Modus der Notebook-Mod begrenzt die Bildrate sonst sofort wieder auf 60. Dann wäre ein
+        // übersprungener Kampf nicht schneller als ein angesehener.
+        if (QualitySettings.vSyncCount != 0) QualitySettings.vSyncCount = 0;
+        if (Application.targetFrameRate != -1) Application.targetFrameRate = -1;
+
         // Gleitender Mittelwert, einzelne Hänger zählen nur begrenzt.
         float dauer = Mathf.Clamp(Time.unscaledDeltaTime, 0.0005f, 0.25f);
         _schrittDauer = Mathf.Lerp(_schrittDauer, dauer, 0.1f);
 
-        float schritt = Schritt(_schrittDauer, gewaehltesTempo, Zeitraffer);
+        float schritt = Schritt(_schrittDauer, gewaehltesTempo);
         Time.maximumDeltaTime = schritt;
         Time.timeScale = Mathf.Clamp(schritt / _schrittDauer, 1f, 100f);
 
-        if (Standbild.Aktiv || Time.realtimeSinceStartup < _naechsteAnpassung) return;
+        if (Time.realtimeSinceStartup < _naechsteAnpassung) return;
         _naechsteAnpassung = Time.realtimeSinceStartup + 0.25f;
-        OnDemandRendering.renderFrameInterval = Mathf.Clamp(Mathf.RoundToInt(BildAbstand / _schrittDauer), 1, 100);
+        OnDemandRendering.renderFrameInterval = Mathf.Clamp(Mathf.RoundToInt(BildAbstand / _schrittDauer), 1, HoechsterBildAbstand);
     }
 
     /// <summary>Spielzeit für einen Rechenschritt, der so viele echte Sekunden dauert.</summary>
-    internal static float Schritt(float dauer, float gewaehltesTempo, bool zeitraffer) => zeitraffer
-        ? Mathf.Clamp(dauer * Mathf.Max(MindesttempoZeitraffer, gewaehltesTempo), KleinerSchritt, GrosserSchrittZeitraffer)
-        : Mathf.Clamp(dauer * Mathf.Max(Mindesttempo, gewaehltesTempo), KleinerSchritt,
-            Mathf.Clamp(dauer * gewaehltesTempo, GrosserSchritt, 1f));
+    internal static float Schritt(float dauer, float gewaehltesTempo) =>
+        Mathf.Clamp(dauer * Mathf.Max(Mindesttempo, gewaehltesTempo), KleinerSchritt,
+            Mathf.Clamp(dauer * gewaehltesTempo, GrosserSchritt, GroessterSchritt));
 }

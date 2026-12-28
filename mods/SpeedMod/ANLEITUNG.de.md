@@ -7,7 +7,7 @@ Drei Tempo-Reihen zum Beschleunigen und eine zum Verlangsamen des Kampfs, direkt
      Kampftempo  1x 2x 3x 5x 10x 15x 20x 30x 50x
 Kampf langsamer  –2x –3x –5x –10x –15x –20x –30x –50x
 Sonstiges Spiel  1x 2x 3x 5x 10x 15x 20x 30x 50x
-Kampf überspringen  aus an    Kampf im Zeitraffer  aus an
+Kampf überspringen  aus an
 Kampf pausieren  jetzt  vor Beginn  nach 1 s  nach 2 s
 ```
 
@@ -23,14 +23,7 @@ Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunkle
 
 Bei 1x lässt eine Reihe das normale Tempo des Spiels unverändert. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
 
-Zwei Schalter unter den Reihen kürzen den Kampf ab. Das Spiel berechnet ihn in beiden Fällen ganz normal: Sieg, Niederlage, Verluste, Belohnungen und Statistik kommen aus dem echten Kampf. Ein Hinweis oben zeigt, wie es ausging. Es ist immer höchstens einer an, und die Wahl bleibt gespeichert:
-
-| Schalter | Was er macht |
-|---|---|
-| **Kampf überspringen** | Der Kampf ist nicht zu sehen. Das Bild bleibt stehen, bis er vorbei ist. Das ist die schnellste Art. |
-| **Kampf im Zeitraffer** | Der Kampf läuft so schnell wie möglich ab und bleibt dabei mit etwa zehn Bildern pro Sekunde zu sehen. |
-
-Bei „Kampf überspringen“ zeigt der Hinweis oben alle zwei Sekunden, wie viele Gegner noch übrig sind. Die festen Wartezeiten des Spiels vor und nach dem Kampf entfallen, auch die Sterbeszene eines Bosses läuft schnell durch. „Kampf im Zeitraffer“ lässt die Wartezeiten und die Sterbeszene, wie sie sind. Bei einer Pause, einem Fenster und in der Kartenauswahl ist das Spiel wie gewohnt zu sehen.
+**Kampf überspringen:** Ist dieser Schalter an, schwenkt das Spiel nur kurz zum Schlachtfeld, und der Kampf ist so schnell vorbei, wie der Rechner ihn berechnen kann. Das Spiel berechnet ihn dabei ganz normal: Sieg, Niederlage, Verluste, Belohnungen und Statistik kommen aus dem echten Kampf. Ein Hinweis oben zeigt, wie es ausging. Die festen Wartezeiten des Spiels vor und nach dem Kampf entfallen, die Sterbeszene eines Bosses läuft normal. Der Schalter bleibt gespeichert.
 
 **Kampf pausieren:** „jetzt“ hält den laufenden Kampf an und heißt dann „weiter“, die Taste **Pause** macht dasselbe. Anders als im Pausemenü bleibt alles sichtbar, z.B. um die Stärke der gegnerischen Armee abzulesen. Mit „nach 1 s“ und „nach 2 s“ hält jeder Kampf nach einer bzw. zwei Sekunden Kampfzeit von selbst an. Sind beide eingeschaltet, hält er zweimal an. Gezählt wird die Spielzeit bei normalem Tempo. Der Kampf hält also bei jeder Tempostufe an derselben Stelle an, auch wenn „Kampf überspringen“ an ist. Nach „weiter“ wird er dann weiter übersprungen. Im Mehrspielermodus gibt es die Pause nicht.
 
@@ -60,7 +53,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.19.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.20.0 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 
@@ -77,7 +70,7 @@ Stufen = 1, 4, 8, 20
 
 Speichern, im Spiel **F9** drücken, fertig. Die Knopfreihen werden dabei mit den neuen Stufen neu gebaut. Die Reihe zum Verlangsamen übernimmt alle Stufen über 1 aus dem Abschnitt Kampf.
 
-`Ueberspringen` und `Zeitraffer` in Abschnitt 2 enthalten den Stand der beiden Schalter. Mit `UeberspringenTaste` und `ZeitrafferTaste` lassen sich Tasten dafür festlegen (Standard: keine).
+`Ueberspringen` in Abschnitt 2 enthält den Stand des Schalters. Mit `UeberspringenTaste` lässt sich eine Taste dafür festlegen (Standard: keine).
 
 Zur Pause gehören in Abschnitt 2 `PauseTaste`, `PauseVonSelbst` (Stand des Schalters) und `PauseNachSekunden` (Standard 2), für die frühe Pause `FruehePause` und `FruehePauseNachSekunden` (Standard 1), für die Pause vor dem Kampf `PauseVorKampf`.
 
@@ -104,7 +97,7 @@ Hinweis: Damit 30x und 50x wirklich greifen, erlaubt die Mod Unity bei hohen Stu
 - Jedes Bild liest die Mod das vom Spiel gewünschte Tempo (`Core.Game.GetGameSpeed()`) und setzt `Time.timeScale` = Spieltempo × aktive Stufe.
 - Das Kampftempo gilt, solange `Core.Wave.Data.CombatOn` gesetzt ist. Es endet schon, wenn alle Gegner besiegt sind (`Wave.m_EndBatleTime`), also vor dem Jubel der Einheiten.
 - Die Effekte vor dem Kampf erkennt die Mod am Ablauf des Spiels (`WaveEffectProcessor.ProcessStartEffects()`, per Harmony mitgelesen). Fehlt dieser Ablauf in einer anderen Spielversion, beginnt das Effekttempo erst mit dem Aufmarsch, und das Log weist darauf hin.
-- Kampf überspringen und Kampf im Zeitraffer: Die normale Kampfberechnung des Spiels läuft so schnell, wie der Rechner sie schafft, ohne Bildratenbegrenzung. Ein Rechenschritt umfasst 0,05 s Spielzeit. Bei sehr großen Heeren sind es im Zeitraffer bis zu 0,25 s, beim Überspringen bis zu 1/3 s (mehr nur, wenn das gewählte Kampftempo ohnehin größere Schritte macht).
+- Kampf überspringen: Die normale Kampfberechnung des Spiels läuft so schnell, wie der Rechner sie schafft, ohne Bildratenbegrenzung (auch die des Low-PC-Modus der Notebook-Mod ruht so lange). Nur jeder zweite bis vierte Rechenschritt wird gezeichnet. Ein Schritt umfasst 0,05 bis 1/3 s Spielzeit, mehr nur, wenn das gewählte Kampftempo ohnehin größere Schritte macht.
 - Ist `Time.timeScale` 0 (Pause), greift die Mod nicht ein.
 - Die Knöpfe sind normale uGUI-Objekte (TextMeshPro-Text + Button), als Kind an `Core.GameplayUI_ChangeSpeedView` gehängt und unter dessen Knöpfen (`m_AutoShootControl` bis `m_SuperFastControl`) positioniert. Schrift und Schrift-Material werden von einem vorhandenen Text im HUD übernommen (bevorzugt die umrandete Variante).
 - Keine Änderung an Spieldateien.
