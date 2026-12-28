@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.79.0";
+    public const string Version = "3.80.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -41,8 +41,9 @@ public class Plugin : BasePlugin
 public enum TypeColorMode
 {
     Aus,
-    An,
-    Alternativ
+    Variante1,
+    Variante2,
+    Variante3
 }
 
 public enum MarkingMode
@@ -92,15 +93,23 @@ internal class FieldSettings
     public ConfigEntry<string> ColorExpansion;
     public ConfigEntry<bool> OverviewButton; // Augensymbol im Erweiterungsmodus
     public ConfigEntry<string> ColorUsed;
-    public ConfigEntry<bool> MarkFree, TypeColors, MarkInTerrainView, MarkSame;
+    public ConfigEntry<bool> MarkFree, MarkInTerrainView, MarkSame;
     public ConfigEntry<TypeColorMode> TypeColorModeCfg;
-    public ConfigEntry<string> AltTroop, AltTower, AltBuilding, AltBase, AltSpell;
+    /// <summary>Farben nach Kartenart: je Variante Truppe, Turm, Gebäude, Basis, Zauber. Innerhalb einer Variante so verschieden wie möglich.</summary>
+    private static readonly string[][] TypePalettes =
+    {
+        new[] { "#FF8000", "#0080FF", "#FFFF00", "#00FFFF", "#FF0080" },
+        new[] { "#FF3333", "#00AAFF", "#00FF00", "#FFBB33", "#DD33FF" },
+        new[] { "#00FF00", "#FF33FF", "#FF8000", "#FFFFFF", "#3399FF" },
+    };
+    private static readonly string[] TypeKeys = { "Truppe", "Turm", "Gebaeude", "Basis", "Zauber" };
+    public readonly ConfigEntry<string>[][] TypePalette = new ConfigEntry<string>[TypePalettes.Length][];
     public ConfigEntry<string> ColorSame;
     private const string SameGreen = "#00FF2A";
     public ConfigEntry<bool> MarkBlessing;
     public ConfigEntry<string> ColorBlessing;
     public ConfigEntry<MarkingMode> Marking;
-    public ConfigEntry<string> ColorFree, ColorTroop, ColorTower, ColorBuilding, ColorBase, ColorSpell;
+    public ConfigEntry<string> ColorFree;
     public ConfigEntry<bool> ShowText;
     public ConfigEntry<bool> ShowName;
     public ConfigEntry<bool> ShowButton;
@@ -271,22 +280,21 @@ internal class FieldSettings
             "Farbe der Hervorhebung für alles, was ein ausstehender Segen betrifft.");
         MarkFree = config.Bind("2 - Anzeige", "FreieFelderMarkieren", true,
             "true = solange eine Karte gezogen wird, sind die freigeschalteten, noch leeren Felder blau unterlegt.");
-        TypeColors = config.Bind("2 - Anzeige", "TypFarben", true,
-            "true = jede Anzeige (Rahmen, Hintergrund, Sterne, Zahl, Name und Art) ist in der Farbe ihrer Kartenart gehalten (Truppe, Turm, Gebäude, Basis, Zauber); false = Standardfarben. Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\".");
-        TypeColorModeCfg = config.Bind("2 - Anzeige", "FarbenNachTyp", TypeColors.Value ? TypeColorMode.An : TypeColorMode.Aus,
-            "Farben nach Kartenart: Aus = Standardfarben; An = Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Alternativ = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben (Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett). Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\". Ersetzt TypFarben.");
-        AltTroop = config.Bind("3 - Farben", "AltTruppe", "#FF9F40", "Alternativ-Farbe für Truppen.");
-        AltTower = config.Bind("3 - Farben", "AltTurm", "#40E0C8", "Alternativ-Farbe für Türme.");
-        AltBuilding = config.Bind("3 - Farben", "AltGebaeude", "#FFE14D", "Alternativ-Farbe für Gebäude.");
-        AltBase = config.Bind("3 - Farben", "AltBasis", "#E8E8F0", "Alternativ-Farbe für die Basis.");
-        AltSpell = config.Bind("3 - Farben", "AltZauber", "#C68CFF", "Alternativ-Farbe für Zauber.");
+        // Bis 3.79.0 hieß die Einstellung FarbenNachTyp (Aus, An, Alternativ): die bisherige Wahl übernehmen, den alten Eintrag entfernen
+        var oldMode = config.Bind("2 - Anzeige", "FarbenNachTyp", "An", "");
+        var startMode = oldMode.Value switch { "Aus" => TypeColorMode.Aus, "Alternativ" => TypeColorMode.Variante2, _ => TypeColorMode.Variante1 };
+        config.Remove(oldMode.Definition);
+        TypeColorModeCfg = config.Bind("2 - Anzeige", "Typfarben", startMode,
+            "Farben nach Kartenart im Feld mit Name und Art: Aus = Standardfarben; Variante1 = Truppe orange, Turm blau, Gebäude gelb, Basis türkis, Zauber pink; Variante2 = Truppe rot, Turm hellblau, Gebäude grün, Basis goldgelb, Zauber violett; Variante3 = Truppe grün, Turm magenta, Gebäude orange, Basis weiß, Zauber blau. Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\".");
+        for (int v = 0; v < TypePalettes.Length; v++)
+        {
+            TypePalette[v] = new ConfigEntry<string>[TypeKeys.Length];
+            for (int k = 0; k < TypeKeys.Length; k++)
+                TypePalette[v][k] = config.Bind("3 - Farben", $"Variante{v + 1}{TypeKeys[k]}", TypePalettes[v][k],
+                    $"Farbe in Variante #{v + 1} (Truppe, Turm, Gebäude, Basis, Zauber je nach Name der Einstellung).");
+        }
         ColorFree = config.Bind("3 - Farben", "FreiesFeld", "#2F7DE1",
             "Farbe der blauen Unterlegung für freie Felder beim Ziehen einer Karte.");
-        ColorTroop = config.Bind("3 - Farben", "Truppe", "#FF9E80", "Schriftfarbe für Truppen.");
-        ColorTower = config.Bind("3 - Farben", "Turm", "#80D8FF", "Schriftfarbe für Türme.");
-        ColorBuilding = config.Bind("3 - Farben", "Gebaeude", "#B9F6CA", "Schriftfarbe für Gebäude.");
-        ColorBase = config.Bind("3 - Farben", "Basis", "#FFE57F", "Schriftfarbe für die Basis (Burg).");
-        ColorSpell = config.Bind("3 - Farben", "Zauber", "#EA80FC", "Schriftfarbe für Zauber.");
     }
 
     public void Reload() => _config.Reload();
@@ -438,22 +446,19 @@ internal class BadgeLogic
         _cBlocked = FieldSettings.ParseColor(S.ColorBlocked.Value, new Color(0.88f, 0.19f, 0.19f));
         _cExpansion = FieldSettings.ParseColor(S.ColorExpansion.Value, new Color(0.18f, 0.49f, 0.88f));
         _cUsed = FieldSettings.ParseColor(S.ColorUsed.Value, new Color(0.95f, 0.72f, 0.02f));
-        _aTroop = FieldSettings.ParseColor(S.AltTroop.Value, new Color(1f, 0.62f, 0.25f));
-        _aTower = FieldSettings.ParseColor(S.AltTower.Value, new Color(0.25f, 0.88f, 0.78f));
-        _aBuilding = FieldSettings.ParseColor(S.AltBuilding.Value, new Color(1f, 0.88f, 0.3f));
-        _aBase = FieldSettings.ParseColor(S.AltBase.Value, new Color(0.91f, 0.91f, 0.94f));
-        _aSpell = FieldSettings.ParseColor(S.AltSpell.Value, new Color(0.78f, 0.55f, 1f));
         _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
         _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0f, 1f, 0.16f));
         _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
-        _cTroop = FieldSettings.ParseColor(S.ColorTroop.Value, new Color(1f, 0.62f, 0.5f));
-        _cTower = FieldSettings.ParseColor(S.ColorTower.Value, new Color(0.5f, 0.85f, 1f));
-        _cBuilding = FieldSettings.ParseColor(S.ColorBuilding.Value, new Color(0.73f, 0.96f, 0.79f));
-        _cBase = FieldSettings.ParseColor(S.ColorBase.Value, new Color(1f, 0.9f, 0.5f));
-        _cSpell = FieldSettings.ParseColor(S.ColorSpell.Value, new Color(0.92f, 0.5f, 0.99f));
+        for (int v = 0; v < _typeColors.Length; v++)
+        {
+            var entries = S.TypePalette[v];
+            _typeColors[v] = new Color[entries.Length];
+            for (int k = 0; k < entries.Length; k++)
+                _typeColors[v][k] = FieldSettings.ParseColor(entries[k].Value, FieldSettings.ParseColor((string)entries[k].DefaultValue, Color.white));
+        }
     }
-    private Color _aTroop, _aTower, _aBuilding, _aBase, _aSpell;
-    private Color _cBlessing, _cSame, _cFree, _cTroop, _cTower, _cBuilding, _cBase, _cSpell;
+    private readonly Color[][] _typeColors = new Color[3][]; // je Variante: Truppe, Turm, Gebäude, Basis, Zauber
+    private Color _cBlessing, _cSame, _cFree;
 
     public void Update()
     {
@@ -1015,23 +1020,11 @@ internal class BadgeLogic
         return k;
     }
 
-    private Color KindColor(int kind) => S.TypeColorModeCfg.Value == TypeColorMode.Alternativ ? kind switch
+    private Color KindColor(int kind)
     {
-        1 => _aTroop,
-        2 => _aTower,
-        3 => _aBuilding,
-        4 => _aBase,
-        5 => _aSpell,
-        _ => Color.white,
-    } : kind switch
-    {
-        1 => _cTroop,
-        2 => _cTower,
-        3 => _cBuilding,
-        4 => _cBase,
-        5 => _cSpell,
-        _ => Color.white,
-    };
+        int v = (int)S.TypeColorModeCfg.Value - 1;
+        return v >= 0 && v < _typeColors.Length && kind >= 1 && kind <= _typeColors[v].Length ? _typeColors[v][kind - 1] : Color.white;
+    }
 
     private string CardType(Core.Itens.CardSo card)
     {
@@ -1850,8 +1843,7 @@ internal class BadgeLogic
         }
         else if (_btnColors.Contains(p))
         {
-            S.TypeColorModeCfg.Value = S.TypeColorModeCfg.Value switch { TypeColorMode.Aus => TypeColorMode.An, TypeColorMode.An => TypeColorMode.Alternativ, _ => TypeColorMode.Aus };
-            S.TypeColors.Value = S.TypeColorModeCfg.Value != TypeColorMode.Aus;
+            S.TypeColorModeCfg.Value = (TypeColorMode)(((int)S.TypeColorModeCfg.Value + 1) % 4);
             _kindPanels.Clear();
             Plugin.Logger.LogInfo("Farben nach Kartenart: " + S.TypeColorModeCfg.Value);
         }
@@ -2136,7 +2128,7 @@ internal class BadgeLogic
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
             float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal"))).x + 2f * pad));
-            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colors by type: off"))).x + 2f * pad));
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ:" : "Colors by type:"))).x + 2f * pad));
             bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Vergleich Gesundheit" : "Compare health"))).x + 2f * pad));
             // Zweizeilig, damit die Spalte nicht breiter wird
             _btnCompare = new Rect(x, _btnPercent.yMax + Mathf.Round(6f * ui), bw, Mathf.Round(h * 1.55f));
@@ -2144,8 +2136,11 @@ internal class BadgeLogic
                 Hover(_btnCompare) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             DrawDivider(x, _btnCompare.yMax + sp, colW, ui);
             float by = _btnCompare.yMax + 2f * sp;
-            _btnColors = new Rect(x, by, bw, h);
-            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colors by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colors by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colors by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            // Zweizeilig, damit die Spalte nicht breiter wird
+            _btnColors = new Rect(x, by, bw, Mathf.Round(h * 1.55f));
+            int variant = (int)S.TypeColorModeCfg.Value;
+            GUI.Box(_btnColors, (Spielsprache.Deutsch ? "Farben nach Typ:\n" : "Colors by type:\n") + (variant == 0 ? (Spielsprache.Deutsch ? "Aus" : "Off") : (Spielsprache.Deutsch ? "Variante #" : "Variant #") + variant),
+                Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);
             _btnMarks = new Rect(x, by, bw, h);
             GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Plots: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Plots: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
@@ -2280,8 +2275,8 @@ internal class BadgeLogic
             ? "Zeigt auf den Feldern, wie viel Prozent Gesundheit und Schaden sie im Vergleich zum jeweils stärksten Feld haben."
             : "Shows on the plots how much health and damage they have as a percentage of the strongest plot in each.", true);
         if (Hover(_btnColors)) return (_btnColors, de
-            ? "Färbt die Anzeigen nach der Art der Karte, z.B. Truppe, Turm oder Gebäude.\n\"alt.\" nutzt Farben, die sich besser von den Feldmarkierungen abheben."
-            : "Colors the displays by card type, e.g. troop, tower or building.\n\"alt.\" uses colors that stand out better from the plot highlights.", true);
+            ? "Färbt die Anzeigen nach der Art der Karte, z.B. Truppe, Turm oder Gebäude.\nDrei Varianten mit kräftigen, klar verschiedenen Farben stehen zur Wahl."
+            : "Colors the displays by card type, e.g. troop, tower or building.\nThere are three variants with vivid, clearly different colors.", true);
         if (Hover(_btnMarks)) return (_btnMarks, de
             ? "Markiert gesperrte Felder rot und freie Felder blau.\nNormal: nur, wenn es gerade hilft, z.B. beim Ziehen einer Karte."
             : "Highlights locked plots in red and free plots in blue.\nNormal: only when it helps, e.g. while dragging a card.", true);
@@ -3059,7 +3054,7 @@ internal class BadgeLogic
     private void Panel(Rect r, int kind)
     {
         if (kind <= 0) { Panel(r); return; }
-        int pk = kind + (S.TypeColorModeCfg.Value == TypeColorMode.Alternativ ? 10 : 0);
+        int pk = kind + 10 * (int)S.TypeColorModeCfg.Value;
         if (!_kindPanels.TryGetValue(pk, out var st) || st == null || st.normal.background == null)
         {
             var c = KindColor(kind);

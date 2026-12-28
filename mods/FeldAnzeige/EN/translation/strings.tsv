@@ -83,39 +83,28 @@
 89	Plugin.cs	FreieFelderMarkieren
 90	Plugin.cs	true = solange eine Karte gezogen wird, sind die freigeschalteten, noch leeren Felder blau unterlegt.
 91	Plugin.cs	TypFarben
-92	Plugin.cs	true = jede Anzeige (Rahmen, Hintergrund, Sterne, Zahl, Name und Art) ist in der Farbe ihrer Kartenart gehalten (Truppe, Turm, Gebäude, Basis, Zauber); false = Standardfarben. Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\".
-93	Plugin.cs	FarbenNachTyp
-94	Plugin.cs	Farben nach Kartenart: Aus = Standardfarben; An = Truppe hellrot, Turm hellblau, Gebäude hellgrün, Basis hellgelb, Zauber hellviolett; Alternativ = Farben, die sich klar von den roten, blauen und grünen Feldmarkierungen abheben (Truppe orange, Turm türkis, Gebäude gelb, Basis silberweiß, Zauber violett). Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\". Ersetzt TypFarben.
+93	Plugin.cs	Typfarben
+94	Plugin.cs	Farben nach Kartenart im Feld mit Name und Art: Aus = Standardfarben; Variante1 = Truppe orange, Turm blau, Gebäude gelb, Basis türkis, Zauber pink; Variante2 = Truppe rot, Turm hellblau, Gebäude grün, Basis goldgelb, Zauber violett; Variante3 = Truppe grün, Turm magenta, Gebäude orange, Basis weiß, Zauber blau. Im Spiel umschaltbar mit dem Knopf \"Farben nach Typ\".
 95	Plugin.cs	AltTruppe
 96	Plugin.cs	#FF9F40
-97	Plugin.cs	Alternativ-Farbe für Truppen.
 98	Plugin.cs	AltTurm
-99	Plugin.cs	Alternativ-Farbe für Türme.
 100	Plugin.cs	AltGebaeude
 101	Plugin.cs	#FFE14D
-102	Plugin.cs	Alternativ-Farbe für Gebäude.
 103	Plugin.cs	AltBasis
-104	Plugin.cs	Alternativ-Farbe für die Basis.
 105	Plugin.cs	AltZauber
 106	Plugin.cs	#C68CFF
-107	Plugin.cs	Alternativ-Farbe für Zauber.
 108	Plugin.cs	FreiesFeld
 109	Plugin.cs	Farbe der blauen Unterlegung für freie Felder beim Ziehen einer Karte.
 110	Plugin.cs	Truppe
 111	Plugin.cs	#FF9E80
-112	Plugin.cs	Schriftfarbe für Truppen.
 113	Plugin.cs	Turm
 114	Plugin.cs	#80D8FF
-115	Plugin.cs	Schriftfarbe für Türme.
 116	Plugin.cs	Gebaeude
 117	Plugin.cs	#B9F6CA
-118	Plugin.cs	Schriftfarbe für Gebäude.
 119	Plugin.cs	Basis
 120	Plugin.cs	#FFE57F
-121	Plugin.cs	Schriftfarbe für die Basis (Burg).
 122	Plugin.cs	Zauber
 123	Plugin.cs	#EA80FC
-124	Plugin.cs	Schriftfarbe für Zauber.
 125	Plugin.cs	Name · Art
 126	Plugin.cs	Feldanzeige aktiv.
 127	Plugin.cs	Fehler in Update: 
@@ -269,9 +258,9 @@
 275	Plugin.cs	Werte: %
 276	Plugin.cs	Werte: Zahl
 277	Plugin.cs	Felder: normal
-278	Plugin.cs	Farben nach Typ: aus
-279	Plugin.cs	Farben nach Typ: an
-280	Plugin.cs	Farben nach Typ: alt.
+278	Plugin.cs	Farben nach Typ:\n
+279	Plugin.cs	Aus
+280	Plugin.cs	Variante #
 281	Plugin.cs	Felder: immer
 282	Plugin.cs	Felder: aus
 283	Plugin.cs	 + src.name : 

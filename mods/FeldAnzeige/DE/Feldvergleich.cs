@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Core.Kingdoms;
 using TMPro;
@@ -10,7 +10,7 @@ namespace NineKingsFeldAnzeige;
 /// "Vergleich Gesundheit und Schaden": Auf jedem Feld mit solchen Werten steht, wie viel Prozent vom stärksten Feld
 /// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie,
 /// Werte von 100 % pink, damit die stärksten Felder auffallen. Hat ein Feld die Obergrenze des Spiels erreicht, steht
-/// die Zahl rot da, dahinter „(MAX)“. Schreibweise
+/// die ganze Angabe knallrot da, hinter der Zahl „(MAX)“. Schreibweise
 /// und Schriftgröße sind auf allen Feldern gleich: Es gilt die größte, die überall zwischen die übrigen Anzeigen passt,
 /// aber nie mehr als der Anteil am Feld, der auch in einem voll bebauten Königreich frei bleibt. Sonst würde der
 /// Vergleich mit wenigen bebauten Feldern viel zu groß und rutschte über die Schadenszahl.
@@ -23,7 +23,7 @@ internal static class Feldvergleich
     private const float RandX = 4f, RandY = 1f;
     private const string Abstand = "  ";
     private const string Spitze = "#FF66D9";  // Schrift bei 100 %
-    private const string Rot = "#FF8A7A";     // Zahl an der Obergrenze des Spiels
+    private const string Rot = "#FF2020";     // Angabe an der Obergrenze des Spiels
     private const string Max = "(MAX)";
     private const float Ziffernhoehe = 0.64f; // sichtbare Höhe der Schadenszahl als Vielfaches ihrer Schriftgröße
 
@@ -392,7 +392,7 @@ internal static class Feldvergleich
     private static string Mauerzahl(Eintrag e) => e.GesundheitMax ? Heereswerte.Maximal(e.Mauer) : PercentMode.FormatNumber(e.Mauer);
 
     /// <summary>
-    /// Text mit roter Zahl an der Obergrenze des Spiels und sonst mit pinken Werten, wo ein Feld 100 % erreicht.
+    /// Text mit knallroter Angabe an der Obergrenze des Spiels und sonst mit pinken Werten, wo ein Feld 100 % erreicht.
     /// Der Mauerbauer nimmt am Vergleich nicht teil und bleibt unterhalb der Obergrenze weiß.
     /// </summary>
     private static string Gefaerbt(string text, int form, Eintrag e)
@@ -406,7 +406,7 @@ internal static class Feldvergleich
         return text;
 
         static string Pink(string text, string teil) => text.Replace(teil, "<color=" + Spitze + ">" + teil + "</color>");
-        static string Rote(string text, string name, string zahl) => text.Replace(name + " " + zahl, name + " <color=" + Rot + ">" + zahl + "</color>");
+        static string Rote(string text, string name, string zahl) => text.Replace(name + " " + zahl, "<color=" + Rot + ">" + name + " " + zahl + "</color>");
     }
 
     /// <summary>Eine oder zwei Zeilen auf dunklem, leicht durchsichtigem Grund.</summary>

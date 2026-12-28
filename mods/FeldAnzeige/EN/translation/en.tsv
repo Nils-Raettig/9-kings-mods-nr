@@ -41,19 +41,8 @@
 85	true = while a card is dragged or the mouse is over a tile or a hand card, the (other) tiles that hold an identical card are highlighted green.
 88	Colour of the green highlight for tiles with an identical card when dragging and hovering.
 90	true = while a card is dragged, unlocked empty tiles are highlighted blue.
-92	true = every display (frame, background, stars, number, name and type) is kept in the colour of its card type (troop, tower, building, base, spell); false = default colours. Can be toggled in the game with the \"Colours by type\" button.
-94	Colours by card type: Aus = default colours; An = troop light red, tower light blue, building light green, base light yellow, spell light violet; Alternativ = colours that stand out clearly from the red, blue and green tile highlights (troop orange, tower turquoise, building yellow, base silver-white, spell violet). Can be toggled in the game with the \"Colours by type\" button. Replaces TypFarben.
-97	Alternative colour for troops.
-99	Alternative colour for towers.
-102	Alternative colour for buildings.
-104	Alternative colour for the base.
-107	Alternative colour for spells.
+94	Colours by card type in the field with name and type: Aus = default colours; Variante1 = troop orange, tower blue, building yellow, base cyan, spell pink; Variante2 = troop red, tower light blue, building green, base golden yellow, spell violet; Variante3 = troop green, tower magenta, building orange, base white, spell blue. Can be toggled in the game with the \"Colors by type\" button.
 109	Colour of the blue highlight for free tiles when dragging a card.
-112	Text colour for troops.
-115	Text colour for towers.
-118	Text colour for buildings.
-121	Text colour for the base (castle).
-124	Text colour for spells.
 132	 (key)
 162	Error: 
 195	Castle
@@ -71,9 +60,9 @@
 275	Values: %
 276	Values: number
 277	Tiles: normal
-278	Colours by type: off
-279	Colours by type: on
-280	Colours by type: alt.
+278	Colors by type:\n
+279	Off
+280	Variant #
 281	Tiles: always
 282	Tiles: off
 322	M
