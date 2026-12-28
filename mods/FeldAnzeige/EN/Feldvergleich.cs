@@ -10,7 +10,9 @@ namespace NineKingsFeldAnzeige;
 /// "Vergleich Gesundheit und Schaden": Auf jedem Feld mit solchen Werten steht, wie viel Prozent vom stärksten Feld
 /// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie,
 /// Werte von 100 % pink, damit die stärksten Felder auffallen. Schreibweise
-/// und Schriftgröße sind auf allen Feldern gleich: Es gilt die größte, die überall zwischen die übrigen Anzeigen passt.
+/// und Schriftgröße sind auf allen Feldern gleich: Es gilt die größte, die überall zwischen die übrigen Anzeigen passt,
+/// aber nie mehr als der Anteil am Feld, der auch in einem voll bebauten Königreich frei bleibt. Sonst würde der
+/// Vergleich mit wenigen bebauten Feldern viel zu groß und rutschte über die Schadenszahl.
 /// </summary>
 internal static class Feldvergleich
 {
@@ -21,6 +23,9 @@ internal static class Feldvergleich
     private const string Abstand = "  ";
     private const string Spitze = "#FF66D9";  // Schrift bei 100 %
     private const float Ziffernhoehe = 0.64f; // sichtbare Höhe der Schadenszahl als Vielfaches ihrer Schriftgröße
+
+    private const float MaxBreite = 0.52f, MaxHoehe = 0.27f; // Anteil am Feld
+    private const float ZahlMin = 0.08f, ZahlMax = 0.2f;     // Abstand der Zahlenkanten von der Feldmitte als Anteil der Feldhöhe
 
     private static readonly Dictionary<(string, int), float> _breiten = new();
 
@@ -57,18 +62,23 @@ internal static class Feldvergleich
         public KingdomArea Feld;
         public double Gesundheit, Schaden; // Anteil am stärksten Feld, NaN = nicht vorhanden
         public double Mauer;               // Leben eines Mauerbauers als Zahl, sonst NaN
-        public float Mitte, Oben, Unten;
+        public float Mitte, MitteY, Breite, Hoehe; // Feld
+        public float Oben, Unten;                  // Schadenszahl
+        public bool Zahl;                          // Schadenszahl sichtbar
     }
 
     /// <summary>Schreibweise und Größe für alle Felder. Form: 0 = ausgeschrieben, 1 = abgekürzt, 2 = alles in einer Zeile.</summary>
     private struct Plan
     {
         public int Form, Schrift;
+        public bool Darueber;              // alle Felder: über statt unter der Schadenszahl
         public float Breite, Zeile;
+        public float Hoehe => (Form == 2 ? 1 : 2) * Zeile + 2f * RandY;
     }
 
     private static readonly List<Eintrag> _eintraege = new();
     private static Plan? _plan;
+    private static float _planBreite, _planHoehe; // Feldmaße, für die der Plan gilt
     private static readonly List<Flaeche> _belegt = new();
 
     public static void NeuesBild()
@@ -86,7 +96,7 @@ internal static class Feldvergleich
         if (sichtbar) Belegen(zahl);
         PercentMode.Feldanteile(area, out double gesundheit, out double schaden, out double mauer);
         if (double.IsNaN(gesundheit) && double.IsNaN(schaden) && double.IsNaN(mauer)) return;
-        _eintraege.Add(new Eintrag { Feld = area, Gesundheit = gesundheit, Schaden = schaden, Mauer = mauer, Mitte = feld.center.x, Oben = zahl.yMin, Unten = zahl.yMax });
+        _eintraege.Add(new Eintrag { Feld = area, Gesundheit = gesundheit, Schaden = schaden, Mauer = mauer, Mitte = feld.center.x, MitteY = feld.center.y, Breite = feld.width, Hoehe = feld.height, Zahl = sichtbar, Oben = zahl.yMin, Unten = zahl.yMax });
     }
 
     /// <summary>
@@ -160,7 +170,15 @@ internal static class Feldvergleich
             _breiten.Clear();
             _plan = null;
         }
-        if (neuPlanen || _plan == null) _plan = Planen(Math.Max((int)Math.Round(Grundschrift * faktor), KleinsteSchrift));
+        Angleichen(out float feldBreite, out float feldHoehe);
+        // Nach einem Zoom oder in einem neuen Spiel passt der alte Plan nicht mehr, auch wenn die Maus auf einem Feld steht.
+        bool andereMasse = Math.Abs(feldBreite - _planBreite) > feldBreite * 0.02f || Math.Abs(feldHoehe - _planHoehe) > feldHoehe * 0.02f;
+        if (neuPlanen || _plan == null || andereMasse)
+        {
+            _plan = Planen(Math.Max((int)Math.Round(Grundschrift * faktor), KleinsteSchrift), feldBreite, feldHoehe);
+            _planBreite = feldBreite;
+            _planHoehe = feldHoehe;
+        }
         var plan = _plan.Value;
 
         foreach (var e in _eintraege)
@@ -169,35 +187,79 @@ internal static class Feldvergleich
             Zeilen(plan.Form, e, out string oben, out string unten);
             // Nur die Zahl eines Mauerbauers kann breiter sein als vorgesehen: dort zur Not etwas kleiner schreiben.
             var eigen = plan;
-            float y;
             while (true)
             {
                 SchriftSetzen(eigen.Schrift);
                 eigen.Breite = Math.Max(plan.Breite, Math.Max(Breite(oben), unten == null ? 0f : Breite(unten)) + 2f * RandX);
-                if (Passt(eigen, e, out y) || eigen.Breite <= plan.Breite || eigen.Schrift <= KleinsteSchrift) break;
+                if (Passt(eigen, e) || eigen.Breite <= plan.Breite || eigen.Schrift <= KleinsteSchrift) break;
                 eigen.Schrift--;
             }
             int zeilen = unten == null ? 1 : 2;
             float hoehe = zeilen * eigen.Zeile + 2f * RandY;
-            if (y < e.Oben) y = e.Oben - 1f - hoehe; // über der Zahl: auch eine einzelne Zeile direkt an sie heran
+            float y = Oberkante(plan.Darueber, e, hoehe); // auch eine einzelne Zeile direkt an die Zahl heran
             var r = new Rect(Mathf.Round(e.Mitte - eigen.Breite / 2f), Mathf.Round(y), eigen.Breite, hoehe);
             if (!verdeckt(r)) Tafel(r, oben, unten, plan.Form, e);
         }
     }
 
-    /// <summary>Größte Schrift und vollständigste Schreibweise, die auf allen Feldern passt, sonst auf möglichst vielen.</summary>
-    private static Plan Planen(int wunsch)
+    /// <summary>
+    /// Übliche Feldmaße bestimmen und die Schadenszahl auf allen Feldern gleich weit von der Feldmitte annehmen. So steht der
+    /// Vergleich überall an derselben Stelle, auch auf einem abweichend großen Feld oder wenn eine Zahl gerade fehlt oder sich bewegt.
+    /// </summary>
+    private static void Angleichen(out float breite, out float hoehe)
     {
-        Plan bester = default;
-        int meiste = -1;
+        breite = Mittlerer(e => e.Breite, _ => true);
+        hoehe = Mittlerer(e => e.Hoehe, _ => true);
+        bool zahl = false;
+        foreach (var e in _eintraege) zahl |= e.Zahl;
+        float oben = Mittlerer(e => (e.MitteY - e.Oben) / e.Hoehe, e => e.Zahl || !zahl);
+        float unten = Mittlerer(e => (e.Unten - e.MitteY) / e.Hoehe, e => e.Zahl || !zahl);
+        oben = Math.Clamp(oben, ZahlMin, ZahlMax) * hoehe;
+        unten = Math.Clamp(unten, ZahlMin, ZahlMax) * hoehe;
+        for (int i = 0; i < _eintraege.Count; i++)
+        {
+            var e = _eintraege[i];
+            e.Oben = e.MitteY - oben;
+            e.Unten = e.MitteY + unten;
+            _eintraege[i] = e;
+        }
+    }
+
+    private static readonly List<float> _werte = new();
+
+    /// <summary>Mittlerer Wert (Median, bei gerader Anzahl der kleinere) der ausgewählten Einträge.</summary>
+    private static float Mittlerer(Func<Eintrag, float> wert, Func<Eintrag, bool> auswahl)
+    {
+        _werte.Clear();
+        foreach (var e in _eintraege) if (auswahl(e)) _werte.Add(wert(e));
+        _werte.Sort();
+        return _werte[(_werte.Count - 1) / 2];
+    }
+
+    /// <summary>
+    /// Größte Schrift und vollständigste Schreibweise, die auf allen Feldern passt, sonst auf möglichst vielen. Über der
+    /// Schadenszahl nur, wenn darunter auf den meisten Feldern selbst die kleinste Schrift keinen Platz hat.
+    /// </summary>
+    private static Plan Planen(int wunsch, float feldBreite, float feldHoehe)
+    {
+        var unten = Planen(wunsch, feldBreite, feldHoehe, false, out int passtUnten);
+        if (passtUnten * 2 >= _eintraege.Count) return unten;
+        var oben = Planen(wunsch, feldBreite, feldHoehe, true, out int passtOben);
+        return passtOben > passtUnten ? oben : unten;
+    }
+
+    private static Plan Planen(int wunsch, float feldBreite, float feldHoehe, bool darueber, out int meiste)
+    {
+        // Passt nirgends etwas, gilt die kleinste Schrift.
+        var bester = Entwurf(1, KleinsteSchrift, darueber);
+        meiste = Passende(bester);
         for (int form = 0; form <= 2; form++)
             for (int px = wunsch; px >= (form == 0 ? KleinsteAusgeschrieben : KleinsteSchrift); px--)
             {
-                SchriftSetzen(px);
-                var plan = new Plan { Form = form, Schrift = px, Breite = Musterbreite(form) + 2f * RandX, Zeile = (float)Math.Ceiling(px * Zeilenhoehe) };
-                int passend = 0;
-                foreach (var e in _eintraege) if (Passt(plan, e, out _)) passend++;
-                if (passend == _eintraege.Count) return plan;
+                var plan = Entwurf(form, px, darueber);
+                if (plan.Breite > feldBreite * MaxBreite || plan.Hoehe > feldHoehe * MaxHoehe) continue;
+                int passend = Passende(plan);
+                if (passend == _eintraege.Count) { meiste = passend; return plan; }
                 if (passend <= meiste) continue;
                 meiste = passend;
                 bester = plan;
@@ -205,22 +267,28 @@ internal static class Feldvergleich
         return bester;
     }
 
-    /// <summary>Passt der Vergleich unter oder sonst über die Schadenszahl? y = Oberkante, ohne freien Platz direkt darunter.</summary>
-    private static bool Passt(Plan plan, Eintrag e, out float y)
+    private static Plan Entwurf(int form, int px, bool darueber)
     {
-        float hoehe = (plan.Form == 2 ? 1 : 2) * plan.Zeile + 2f * RandY, links = e.Mitte - plan.Breite / 2f, rechts = e.Mitte + plan.Breite / 2f;
-        y = e.Oben - 1f - hoehe;
-        float darunter = e.Unten + 1f;
-        if (Frei(darunter)) { y = darunter; return true; }
-        if (Frei(y)) return true;
-        y = darunter;
-        return false;
+        SchriftSetzen(px);
+        return new Plan { Form = form, Schrift = px, Darueber = darueber, Breite = Musterbreite(form) + 2f * RandX, Zeile = (float)Math.Ceiling(px * Zeilenhoehe) };
+    }
 
-        bool Frei(float oben)
-        {
-            foreach (var f in _belegt) if (f.Schneidet(links, oben, rechts, oben + hoehe)) return false;
-            return true;
-        }
+    private static int Passende(Plan plan)
+    {
+        int n = 0;
+        foreach (var e in _eintraege) if (Passt(plan, e)) n++;
+        return n;
+    }
+
+    /// <summary>Oberkante des Vergleichs direkt unter oder über der Schadenszahl.</summary>
+    private static float Oberkante(bool darueber, Eintrag e, float hoehe) => darueber ? e.Oben - 1f - hoehe : e.Unten + 1f;
+
+    /// <summary>Ist der Platz für den Vergleich auf diesem Feld frei?</summary>
+    private static bool Passt(Plan plan, Eintrag e)
+    {
+        float hoehe = plan.Hoehe, oben = Oberkante(plan.Darueber, e, hoehe), links = e.Mitte - plan.Breite / 2f, rechts = e.Mitte + plan.Breite / 2f;
+        foreach (var f in _belegt) if (f.Schneidet(links, oben, rechts, oben + hoehe)) return false;
+        return true;
     }
 
     private static void Namen(int form, out string gesundheit, out string schaden)
