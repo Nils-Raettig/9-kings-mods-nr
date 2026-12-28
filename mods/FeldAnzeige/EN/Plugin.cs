@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.76.0";
+    public const string Version = "3.77.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -124,8 +124,8 @@ internal class FieldSettings
     public ConfigEntry<string> IgnoredMenus;
     public ConfigEntry<Position> Place;
     public ConfigEntry<float> Scale;
-    public ConfigEntry<int> MaxPips;
-    public ConfigEntry<string> ColorLow, ColorMid, ColorTop; // Sternenfeld je nach erreichter Stufe
+    public ConfigEntry<int> MaxPips, HighLimitFrom;
+    public ConfigEntry<string> ColorLow, ColorMid, ColorTop, ColorOver, ColorHigh; // Sternenfeld je nach erreichter Stufe
     public ConfigEntry<bool> ShowLabels, ShowStars, Isometric;
 
     public FieldSettings(ConfigFile config)
@@ -234,9 +234,15 @@ internal class FieldSettings
         ColorLow = config.Bind("3 - Colours", "StufeNiedrig", "#FF2A2A",
             "Colour of the star field while less than half of the maximum level is reached (HTML colour code).");
         ColorMid = config.Bind("3 - Colours", "StufeMittel", "#FFE600",
-            "Colour of the star field from half of the maximum level on, and for cards without a level limit.");
+            "Colour of the star field from half of the maximum level on.");
         ColorTop = config.Bind("3 - Colours", "StufeMaximal", "#1EFF3C",
             "Colour of the star field when the maximum level is reached.");
+        ColorOver = config.Bind("3 - Colours", "StufeUeberMaximum", "#3F8CFF",
+            "Colour of the star field when the level is above the maximum level, e.g. through a Chaos wildcard. Takes precedence over StufeHoheGrenze.");
+        ColorHigh = config.Bind("3 - Colours", "StufeHoheGrenze", "#19E3DC",
+            "Colour of the star field for cards that can level up especially high (see HoheGrenzeAb) or have no level limit.");
+        HighLimitFrom = config.Bind("2 - Display", "HoheGrenzeAb", 11,
+            "From this maximum level on, a card counts as able to level up especially high (e.g. 99) and its star field gets the colour StufeHoheGrenze. Cards without a level limit always count.");
         ColorBlocked = config.Bind("3 - Colours", "NichtBelegbar", "#E03131",
             "Colour of the red highlight for plots not unlocked yet when dragging a card.");
         OverviewButton = config.Bind("2 - Display", "AugensymbolBeimErweitern", true,
@@ -407,7 +413,7 @@ internal class BadgeLogic
     private Texture2D _starOutline; // nur der Rand eines Sterns
     private GUIStyle _textStyle;
     private static readonly Color ButtonOn = new(0.95f, 0.76f, 0.19f), ButtonOff = new(0.45f, 0.45f, 0.45f);
-    private Color _cLow, _cMid, _cTop, _cBlocked, _cExpansion, _cUsed;
+    private Color _cLow, _cMid, _cTop, _cOver, _cHigh, _cBlocked, _cExpansion, _cUsed;
     private Color _markColor;
 
     private static FieldSettings S => Plugin.Settings;
@@ -427,6 +433,8 @@ internal class BadgeLogic
         _cLow = FieldSettings.ParseColor(S.ColorLow.Value, new Color(1f, 0.16f, 0.16f));
         _cMid = FieldSettings.ParseColor(S.ColorMid.Value, new Color(1f, 0.9f, 0f));
         _cTop = FieldSettings.ParseColor(S.ColorTop.Value, new Color(0.12f, 1f, 0.24f));
+        _cOver = FieldSettings.ParseColor(S.ColorOver.Value, new Color(0.25f, 0.55f, 1f));
+        _cHigh = FieldSettings.ParseColor(S.ColorHigh.Value, new Color(0.10f, 0.89f, 0.86f));
         _cBlocked = FieldSettings.ParseColor(S.ColorBlocked.Value, new Color(0.88f, 0.19f, 0.19f));
         _cExpansion = FieldSettings.ParseColor(S.ColorExpansion.Value, new Color(0.18f, 0.49f, 0.88f));
         _cUsed = FieldSettings.ParseColor(S.ColorUsed.Value, new Color(0.95f, 0.72f, 0.02f));
@@ -2732,7 +2740,7 @@ internal class BadgeLogic
         public int Font, Level, Max;
         public bool Pips, Single;
         public float Pip, Gap, Pad, Sep, Symbols, Width, Height;
-        public int State; // 0 = unter der Hälfte, 1 = ab der Hälfte, 2 = Höchststufe
+        public int State; // siehe LevelState
     }
 
     /// <summary>Maße des Felds mit Name und Art (eine oder zwei Zeilen).</summary>
@@ -2880,7 +2888,7 @@ internal class BadgeLogic
         var f = new StarField { Level = Mathf.Max(0, b.Level), Max = b.MaxLevel };
         f.Pips = f.Max > 0 && f.Max <= Mathf.Max(1, S.MaxPips.Value);
         f.Single = f.Max <= 0; // ohne Stufengrenze: ein Stern + Zahl
-        f.State = f.Max <= 0 ? 1 : f.Level >= f.Max ? 2 : f.Level * 2 >= f.Max ? 1 : 0;
+        f.State = LevelState(f.Level, f.Max, S.HighLimitFrom.Value);
 
         if (S.ShowText.Value) f.Text = f.Max > 0 ? $"{f.Level}/{f.Max}" : (Spielsprache.Deutsch ? $"St. {f.Level}" : $"Lv. {f.Level}");
         if (b.Troops >= 0) f.Text = (f.Text == null ? "" : f.Text + "  ") + "×" + b.Troops;
@@ -2890,6 +2898,18 @@ internal class BadgeLogic
         // Nie breiter als erlaubt: notfalls alles gemeinsam verkleinern.
         if (f.Width > limit && f.Width > 0f) Size(ref f, scale * limit / f.Width, 7f);
         return f;
+    }
+
+    /// <summary>
+    /// Farbe des Sternenfelds: 0 = unter der Hälfte, 1 = ab der Hälfte, 2 = Höchststufe, 3 = über der Höchststufe,
+    /// 4 = Karte mit besonders hoher oder ohne Stufengrenze (max = 0).
+    /// </summary>
+    internal static int LevelState(int level, int max, int highFrom)
+    {
+        if (max <= 0) return 4;
+        if (level > max) return 3;
+        if (max >= highFrom) return 4;
+        return level == max ? 2 : level * 2 >= max ? 1 : 0;
     }
 
     private void Size(ref StarField f, float scale, float minFont)
@@ -2928,7 +2948,7 @@ internal class BadgeLogic
     }
 
     /// <summary>
-    /// Sternenfeld: Die Fläche selbst leuchtet rot, gelb oder grün, Sterne und Zahl sind dunkel darauf.
+    /// Sternenfeld: Die Fläche selbst leuchtet rot, gelb, grün, blau oder türkis, Sterne und Zahl sind dunkel darauf.
     /// So hebt es sich immer vom dunklen Namensfeld ab, auch mit "Farben nach Typ".
     /// </summary>
     private void DrawStarField(StarField f, float x, float y)
@@ -3008,12 +3028,12 @@ internal class BadgeLogic
 
     private readonly Dictionary<int, GUIStyle> _levelPanels = new();
 
-    /// <summary>Leuchtende Fläche des Sternenfelds: 0 = rot, 1 = gelb, 2 = grün.</summary>
+    /// <summary>Leuchtende Fläche des Sternenfelds: 0 = rot, 1 = gelb, 2 = grün, 3 = blau, 4 = türkis.</summary>
     private void LevelPanel(Rect r, int state)
     {
         if (!_levelPanels.TryGetValue(state, out var st) || st == null || st.normal.background == null)
         {
-            Color32 fill = state switch { 2 => _cTop, 1 => _cMid, _ => _cLow };
+            Color32 fill = state switch { 4 => _cHigh, 3 => _cOver, 2 => _cTop, 1 => _cMid, _ => _cLow };
             fill.a = 245;
             st = new GUIStyle();
             st.normal.background = PanelTexture.Create(fill, fill, new Color32(10, 10, 10, 255));

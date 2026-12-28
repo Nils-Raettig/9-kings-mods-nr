@@ -212,6 +212,11 @@ Groesse = 1
 # Default value: 10
 MaxSterne = 10
 
+## Ab dieser Höchststufe gilt eine Karte als besonders hoch aufstiegsfähig (z.B. 99) und ihr Sternenfeld bekommt die Farbe StufeHoheGrenze. Karten ohne Stufengrenze zählen immer dazu.
+# Setting type: Int32
+# Default value: 11
+HoheGrenzeAb = 11
+
 [3 - Farben]
 
 ## Farbe des Sternenfelds, solange weniger als die Hälfte der Höchststufe erreicht ist (HTML-Farbcode).
@@ -219,7 +224,7 @@ MaxSterne = 10
 # Default value: #FF2A2A
 StufeNiedrig = #FF2A2A
 
-## Farbe des Sternenfelds ab der Hälfte der Höchststufe und bei Karten ohne Stufengrenze.
+## Farbe des Sternenfelds ab der Hälfte der Höchststufe.
 # Setting type: String
 # Default value: #FFE600
 StufeMittel = #FFE600
@@ -228,6 +233,16 @@ StufeMittel = #FFE600
 # Setting type: String
 # Default value: #1EFF3C
 StufeMaximal = #1EFF3C
+
+## Farbe des Sternenfelds, wenn die Stufe über der Höchststufe liegt, z.B. durch eine Chaos-Wildcard. Hat Vorrang vor StufeHoheGrenze.
+# Setting type: String
+# Default value: #3F8CFF
+StufeUeberMaximum = #3F8CFF
+
+## Farbe des Sternenfelds bei Karten, die besonders hoch aufsteigen können (siehe HoheGrenzeAb) oder keine Stufengrenze haben.
+# Setting type: String
+# Default value: #19E3DC
+StufeHoheGrenze = #19E3DC
 
 ## Farbe der roten Unterlegung für noch nicht freigeschaltete Felder beim Ziehen einer Karte.
 # Setting type: String

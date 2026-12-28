@@ -8,7 +8,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 ★ ★ ★ ☆ ☆  3/5
 ```
 
-- **Sterne**: Ein Stern pro Stufe bis zur Höchststufe. Gefüllte Sterne = erreicht, Umrisse = noch offen. Das Sternenfeld selbst ist knallig gefärbt und hebt sich so vom dunklen Feld mit Name und Art ab: **rot** = weniger als die Hälfte der Höchststufe, **gelb** = ab der Hälfte, **grün** = Höchststufe erreicht. Karten ohne Stufengrenze sind gelb.
+- **Sterne**: Ein Stern pro Stufe bis zur Höchststufe. Gefüllte Sterne = erreicht, Umrisse = noch offen. Das Sternenfeld selbst ist knallig gefärbt und hebt sich so vom dunklen Feld mit Name und Art ab: **rot** = weniger als die Hälfte der Höchststufe, **gelb** = ab der Hälfte, **grün** = Höchststufe erreicht, **blau** = Stufe über der Höchststufe (etwa durch eine Chaos-Wildcard, z.B. `5/3`), **türkis** = Karte kann besonders hoch aufsteigen (Höchststufe ab 11, etwa 99) oder hat keine Stufengrenze. Blau hat Vorrang vor Türkis.
 - **Aussehen**: Die Beschriftungen und die Schaltfläche nutzen die Schrift des Spiels und dunkle Petrol-Felder mit hellem Rand wie die Spieloberfläche. Eine andere Schrift lässt sich mit `Schriftart` wählen (die verfügbaren Namen stehen nach dem Start im Log).
 - **Name und Art**: Über den Sternen steht in einer eigenen Zeile der Name der Karte und ihre Art, z.B. `Bauernhof · Gebäude`, in der Sprache des Spiels. Abschalten mit `NameAnzeigen = false` bzw. `ArtAnzeigen = false`.
 - **Einheiten**: Auf Truppenfeldern steht dahinter die Zahl der Einheiten, z.B. `★★★☆☆ 3/5  ×12`. Gebäude und Burg haben keine Einheitenzahl, dort steht nur die Stufe.
@@ -76,7 +76,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.76.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.77.0 geladen.`
 
 ## Einstellungen
 
@@ -104,7 +104,8 @@ Nach dem ersten Start gibt es `...\9 Kings\BepInEx\config\nils.ninekings.feldanz
 - `MenuesIgnorieren`: einzelne Menüs, bei denen die Anzeigen trotzdem sichtbar bleiben (siehe unten)
 - `ImKampfSichtbar = true`, wenn die Anzeigen auch rund um den Kampf zu sehen sein sollen (Standard: nur auf der normalen Karte)
 - `MaxSterne`: bis zu welcher Höchststufe Sterne statt Balken gezeigt werden
-- Farben des Sternenfelds `StufeNiedrig`, `StufeMittel`, `StufeMaximal` als HTML-Farbcode (z.B. `#FFE600`)
+- Farben des Sternenfelds `StufeNiedrig`, `StufeMittel`, `StufeMaximal`, `StufeUeberMaximum` (blau), `StufeHoheGrenze` (türkis) als HTML-Farbcode (z.B. `#FFE600`)
+- `HoheGrenzeAb`: ab welcher Höchststufe das Sternenfeld türkis ist (Standard 11)
 - `NamensfeldAnzeigen`, `SternenfeldAnzeigen`, `IsometrischeAnsicht`: Zustand der Knöpfe „Name/Typ“, „Stufen“ und „Iso-Ansicht“
 - `VerschiebungIsoX` / `VerschiebungIsoY`: wie `VerschiebungX` / `VerschiebungY`, für die isometrische Ansicht
 - die Tasten (Namen wie `F10`, `L`, `Keypad5`)
@@ -115,7 +116,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.76.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.77.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 
