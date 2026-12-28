@@ -21,6 +21,30 @@ internal struct Turmstand
     public double Mauer;
     /// <summary>Türme und Basis mit ihrer Reichweite, für den Kampfverlauf.</summary>
     public List<Trupp> Trupps;
+    /// <summary>Gebäude, die im Kampf laufend Truppen herbeirufen.</summary>
+    public List<Rufer> Rufer;
+
+    /// <summary>
+    /// Verstärkung durch die Rufer, für den Kampfverlauf. Als Maß dient wie bei der Kampfstärke die Wurzel aus Angriffen mal
+    /// Haltbarkeit, Angriffe im Vergleich zum durchschnittlichen eigenen Treffer.
+    /// </summary>
+    /// <param name="gegnerTreffer">Durchschnittlicher Schaden eines Treffers der anderen Seite.</param>
+    /// <param name="gegnerLeben">Durchschnittliches Leben eines Gegners, 0 = unbekannt.</param>
+    /// <param name="eigenerTreffer">Durchschnittlicher Schaden eines eigenen Treffers, Türme eingeschlossen.</param>
+    public readonly List<Trupp> Verstaerkung(double gegnerTreffer, double gegnerLeben, double eigenerTreffer)
+    {
+        // Aus 95 Kämpfen des Königs des Blutes angepasst: Anteil, den ein herbeigerufener Troll im Kampf wirklich ausrichtet.
+        const double Wirkung = 0.015;
+        var liste = new List<Trupp>();
+        if (!(gegnerTreffer > 0) || !(eigenerTreffer > 0)) return liste;
+        foreach (var r in Rufer)
+        {
+            double angriffe = r.Angriffe * Math.Min(r.Schaden, gegnerLeben > 0 ? gegnerLeben : double.MaxValue) / eigenerTreffer;
+            double nachschub = Wirkung * r.JeSekunde * Math.Sqrt(Kampfstaerke.Haltbar(r.Leben, 0, gegnerTreffer) * angriffe);
+            if (nachschub > 0 && !double.IsInfinity(nachschub)) liste.Add(new Trupp { Reichweite = r.Tempo > 0 ? 0 : 1000, Tempo = r.Tempo, SummeX = r.X, SummeY = r.Y, Nachschub = nachschub });
+        }
+        return liste;
+    }
 
     /// <summary>„Basis: 5,2 Treffer/s, Schaden 1 Mrd (MAX)“</summary>
     public readonly string BasisText(double grenze)
@@ -41,17 +65,31 @@ internal struct Turmstand
         => Heereswerte.Zahl(treffer) + (Spielsprache.Deutsch ? " Treffer/s, Schaden " : " hits/s, damage ") + Heereswerte.Hoechster(schaden, grenze);
 }
 
+/// <summary>Ein Gebäude, das laufend Truppen herbeiruft, mit den Werten einer solchen Truppe.</summary>
+internal readonly struct Rufer
+{
+    /// <summary>Schaden mit kritischen Treffern, Angriffe pro Sekunde einer Truppe, JeSekunde = herbeigerufene Truppen.</summary>
+    public double Leben { get; init; }
+    public double Schaden { get; init; }
+    public double Angriffe { get; init; }
+    public double Tempo { get; init; }
+    public double JeSekunde { get; init; }
+    public double X { get; init; }
+    public double Y { get; init; }
+}
+
 /// <summary>
 /// Zählt die eigenen Gebäude, die selbst Schaden austeilen. Sie nehmen im Kampf keinen Schaden, erhöhen also nur die
 /// Treffer pro Sekunde. Ein Geschoss zählt in der Anzeige als ein Treffer. Wie viele Gegner ein Flächenangriff erfasst, hängt
 /// davon ab, wie dicht sie gerade stehen, das rechnet erst die Gesamtstärke ein. Nur die Sanduhr trifft immer alle Gegner.
-/// Gebäude, die Truppen herbeirufen oder heilen, zählen hier nicht. Ihre Truppen zählen im Kampf, sobald es sie gibt.
+/// Der Fleischwolf ruft laufend Fleischtrolle, die mit seinen Werten kämpfen. Sie zählen als Verstärkung in die Gesamtstärke.
+/// Andere Gebäude, die Truppen herbeirufen oder heilen, zählen hier nicht. Ihre Truppen zählen im Kampf, sobald es sie gibt.
 /// Die Wirkung einer Burg auf Truppen (Banner des Kriegsherrn, Heilung) steckt im Kampf in deren Werten. Vorher lässt sie
 /// sich nicht angeben, weil sie davon abhängt, wer gerade im Umkreis steht.
 /// </summary>
 internal static class Tuerme
 {
-    private enum Art { Keine, EinTreffer, Geschosse, Schmied, AlleGegner, Mauerbauer, Wiesen, Turmbauer }
+    private enum Art { Keine, EinTreffer, Geschosse, Schmied, AlleGegner, Mauerbauer, Wiesen, Turmbauer, Fleischwolf }
 
     private static readonly Dictionary<IntPtr, Art> _arten = new(); // Klasse des Spiels -> Art
 
@@ -60,7 +98,7 @@ internal static class Tuerme
     /// <param name="gegnerOrte">Wo die Gegner stehen, null = ohne Flächenangriffe.</param>
     public static Turmstand Zaehlen(bool imKampf, double grenzeLeben, double grenzeSchaden, double gegnerLeben, double gegnerAnzahl, Dichte gegnerOrte)
     {
-        var stand = new Turmstand { Trupps = new List<Trupp>() };
+        var stand = new Turmstand { Trupps = new List<Trupp>(), Rufer = new List<Rufer>() };
         var felder = KingdomAreaManager.areas;
         if (felder == null) return stand;
         double kritisch = Erlasse.Kritisch();
@@ -85,6 +123,17 @@ internal static class Tuerme
                 var daten = imKampf ? g.PlayData : g.GetPlayData(false);
                 if (daten == null) continue;
                 double takt = Kampfstaerke.Angriffe(daten.attackDelay), staerke = daten.attackStrength;
+                if (art == Art.Fleischwolf)
+                {
+                    if (gegnerOrte == null) continue; // Verstärkung ist abgeschaltet
+                    var platz = feld.transform.position;
+                    stand.Rufer.Add(new Rufer
+                    {
+                        Leben = Math.Min(g.GetMaxHP(), grenzeLeben), Angriffe = g.GetAttackSpeed(), Tempo = g.GetMoveSpeed(), JeSekunde = takt * Erlasse.Fleischtrolle, X = platz.x, Y = platz.y,
+                        Schaden = Kampfstaerke.MitKritisch(Math.Min(g.GetAttackStrength(), grenzeSchaden), daten.criticalChance, daten.critMultiplier * kritisch, grenzeSchaden, gegnerLeben),
+                    });
+                    continue;
+                }
                 if (art == Art.Wiesen)
                 {
                     // Jede Wiese schlägt in einem festen Takt zu, unabhängig vom Angriffstempo der Burg.
@@ -181,6 +230,7 @@ internal static class Tuerme
             "Ent" => Art.Wiesen,
             "Stronghold" => Art.Turmbauer,
             "WallMaker" => Art.Mauerbauer,
+            "Mangler" => Art.Fleischwolf,
             _ => Art.Keine,
         };
         return _arten[klasse] = art;

@@ -123,10 +123,12 @@ internal static class Truppenwerte
             {
                 double mauer = tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, _trefferGegner) : 0;
                 var alle = eigene.Verlauf;
-                if (mitWeg && tuerme.Treffer > 0)
+                var verstaerkung = tuerme.Verstaerkung(_trefferGegner, gegner.LebenJeZiel, _trefferEigene);
+                if (mitWeg && (tuerme.Treffer > 0 || verstaerkung.Count > 0))
                 {
                     alle = new Kampfverlauf().Dazu(eigene.Verlauf);
                     foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
+                    foreach (var t in verstaerkung) alle.Dazu(0, 0, 0, 0, 0, t.Nachschub);
                 }
                 double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor();
                 staerke = Kampfstaerke.Abstand(verhaeltnis);

@@ -53,6 +53,8 @@ internal static class Kampfprotokoll
     private static string _gegner = "";
     private static (string Eigener, string Gegner) _paarung;
     private static bool _mehrspieler;
+    private static Core.WaveProperties _welle; // darin vermerkt das Spiel den Ausgang dieses Jahres
+    private static bool _welleOffen;
     private static int _eigeneZuBeginn, _gegnerZuBeginn;
 
     private static string Datei => Path.Combine(Paths.BepInExRootPath, "Kampfprotokoll.csv");
@@ -95,6 +97,8 @@ internal static class Kampfprotokoll
             _beimBeginn = 0;
             _jahr = data.Wave + 1;
             _gegner = Gegnervorschau.Koenig();
+            _welle = Core.Wave.GetCurrentWaveType();
+            _welleOffen = _welle != null && _welle.Status == WaveStatus.Not_Started;
         }
         _lief = laeuft;
 
@@ -129,17 +133,29 @@ internal static class Kampfprotokoll
         Schreiben();
     }
 
+    /// <summary>
+    /// Ausgang, wie ihn das Spiel wertet, null = unbekannt. Die gezählten Überlebenden reichen dafür nicht: Burg, Türme und
+    /// herbeigerufene Truppen zählt das Spiel mit, deshalb stehen nach einer Niederlage oft noch einige eigene.
+    /// </summary>
+    private static bool? Sieg()
+    {
+        if (_welleOffen && _welle.Status == WaveStatus.Won) return true;
+        if (_welleOffen && _welle.Status == WaveStatus.Lost) return _eigeneUebrig <= Math.Max(HoechstensNachNiederlage, _eigeneZuBeginn * AnteilNachNiederlage) ? false : null; // sonst aufgegeben
+        return _gegnerUebrig <= 0 ? true : _eigeneUebrig <= 0 ? false : null;
+    }
+
+    private const int HoechstensNachNiederlage = 20;
+    private const double AnteilNachNiederlage = 0.1;
+
     private static void Schreiben()
     {
         int eigene = _eigeneUebrig, gegner = _gegnerUebrig;
-        string ergebnis = gegner <= 0 ? "gewonnen" : eigene <= 0 ? "verloren" : "abgebrochen";
+        bool? sieg = Sieg();
+        string ergebnis = sieg switch { true => "gewonnen", false => "verloren", _ => "abgebrochen" };
         var v = _vorher ?? new Vorschauwerte();
         string zeit = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
-        if (ergebnis != "abgebrochen" && !_mehrspieler)
-        {
-            bool sieg = gegner <= 0;
-            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, sieg, sieg ? (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn));
-        }
+        if (sieg is { } gewonnen && !_mehrspieler)
+            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, gewonnen, gewonnen ? (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn));
         if (!Plugin.Settings.BattleRecord.Value) return;
         double dauer = _ende - _beginn; // Spielzeit, unabhängig vom eingestellten Tempo
         var zeile = new StringBuilder();

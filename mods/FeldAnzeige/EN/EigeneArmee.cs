@@ -178,6 +178,7 @@ internal static class EigeneArmee
         {
             var alleAngreifer = new System.Collections.Generic.List<Trupp>(trupps);
             alleAngreifer.AddRange(tuerme.Trupps);
+            alleAngreifer.AddRange(tuerme.Verstaerkung(x.SchadenJeTreffer, x.LebenJeZiel, schadenJeTreffer));
             Kampfverlauf eigene = Kampfverlauf.Planen(alleAngreifer, x.Trupps), sie = Kampfverlauf.Planen(x.Trupps, trupps).Mal(x.AngriffeAnteil);
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
             gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, false, kampf.Ziele, x.Anzahl);
