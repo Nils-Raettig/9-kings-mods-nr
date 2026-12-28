@@ -23,7 +23,7 @@ internal static class Feldvergleich
     private const float RandX = 4f, RandY = 1f;
     private const string Abstand = "  ";
     private const string Spitze = "#FF66D9";  // Schrift bei 100 %
-    private const string Rot = "#FF4B3E";     // Zahl an der Obergrenze des Spiels
+    private const string Rot = "#FF8A7A";     // Zahl an der Obergrenze des Spiels
     private const string Max = "(MAX)";
     private const float Ziffernhoehe = 0.64f; // sichtbare Höhe der Schadenszahl als Vielfaches ihrer Schriftgröße
 
