@@ -10,6 +10,7 @@ internal static class KampfHinweis
 {
     private static GameObject _wurzel;
     private static TMP_Text _text;
+    private static CanvasGroup _sichtbarkeit;
     private static float _bis;
     private static Vector2 _bildschirm;
 
@@ -33,6 +34,12 @@ internal static class KampfHinweis
         }
     }
 
+    /// <summary>Gibt den Blick auf die Maus-Over-Texte des Spiels frei.</summary>
+    public static void Platzmachen()
+    {
+        if (_wurzel != null && !_wurzel.WasCollected) Spieltexte.Platzmachen(_sichtbarkeit, bedienbar: false);
+    }
+
     public static void Ausblenden() => _bis = 0f;
 
     public static void Tick()
@@ -54,6 +61,7 @@ internal static class KampfHinweis
         try { if (!_wurzel.WasCollected) UnityEngine.Object.Destroy(_wurzel); } catch { }
         _wurzel = null;
         _text = null;
+        _sichtbarkeit = null;
     }
 
     private static void Bauen()
@@ -69,6 +77,7 @@ internal static class KampfHinweis
         float groesse = Schrift.Px(20f);
         int rand = Mathf.RoundToInt(groesse * 0.4f);
         var feld = SpeedPanel.CreateBox(wurzel, "Feld", SpeedPanel.PlateColor, rand);
+        _sichtbarkeit = feld.AddComponent<CanvasGroup>();
         var rt = feld.GetComponent<RectTransform>();
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 1f);
         // Direkt unter der Jahresanzeige des Spiels: Hier verdeckt der Hinweis höchstens die obere Spitze des Spielfelds.

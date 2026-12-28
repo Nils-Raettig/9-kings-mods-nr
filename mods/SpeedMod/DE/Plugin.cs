@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.20.0";
+    public const string Version = "1.20.1";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -35,6 +35,7 @@ public class Plugin : BasePlugin
         KampfSprung.Patchen(Guid);
         KampfPause.Patchen(Guid);
         Wartezeiten.Patchen(Guid);
+        Spieltexte.Patchen(Guid);
         Log.LogInfo($"{Name} {Version} geladen. Effekttempo: {Settings.EffectKey.Value}, Kampftempo: {Settings.CombatKey.Value}, Sonstiges Spiel: {Settings.GameKey.Value}");
     }
 }
@@ -314,6 +315,10 @@ public class SpeedController : MonoBehaviour
         SetSpeed();
         if (KampfPause.Pausiert) KampfPause.ZeitAnhalten();
         else KampfPause.GrenzeSetzen();
+
+        Spieltexte.Tick();
+        _panel.Platzmachen();
+        KampfHinweis.Platzmachen();
     }
 
     private void SetSpeed()
@@ -527,6 +532,7 @@ internal class SpeedPanel
 
     private GameObject _tip;
     private TMP_Text _tipText;
+    private CanvasGroup _sichtbarkeit;
     private SpeedRow _tipRow;
 
     private float _nextLayout;
@@ -579,6 +585,7 @@ internal class SpeedPanel
         _effectLabel = _combatLabel = _gameLabel = _combatSlowLabel = _skipLabel = _pauseLabel = null;
         _tip = null;
         _tipText = null;
+        _sichtbarkeit = null;
         _tipRow = SpeedRow.None;
     }
 
@@ -646,6 +653,7 @@ internal class SpeedPanel
 
         _root = root;
         _view = view;
+        _sichtbarkeit = root.AddComponent<CanvasGroup>();
         _builtButtonHeight = buttonHeight;
 
         _effectLabel = BuildRow(root, Title(Plugin.Settings.EffectLabel.Value, "Effekttempo", "Effect speed", "FELDER", "TILES"), Steps(Plugin.Settings.EffectLevels), _effectButtons,
@@ -781,6 +789,12 @@ internal class SpeedPanel
     private static void SetColor(TMP_Text text, Color color)
     {
         if (text.color != color) text.color = color;
+    }
+
+    /// <summary>Gibt den Blick auf die Maus-Over-Texte des Spiels frei.</summary>
+    public void Platzmachen()
+    {
+        if (IsAlive()) Spieltexte.Platzmachen(_sichtbarkeit, bedienbar: true);
     }
 
     public void Refresh(SpeedController ctrl)

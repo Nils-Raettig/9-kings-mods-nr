@@ -23,6 +23,8 @@ Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunkle
 
 Bei 1x lässt eine Reihe das normale Tempo des Spiels unverändert. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
 
+Liegt ein Maus-Over-Text des Spiels unter der Leiste, z.B. der zur Zeitleiste oben, blendet sie sich so lange aus. Steht die Maus auf der Leiste, bleibt sie sichtbar.
+
 **Kampf überspringen:** Ist dieser Schalter an, schwenkt das Spiel nur kurz zum Schlachtfeld, und der Kampf ist so schnell vorbei, wie der Rechner ihn berechnen kann. Das Spiel berechnet ihn dabei ganz normal: Sieg, Niederlage, Verluste, Belohnungen und Statistik kommen aus dem echten Kampf. Ein Hinweis oben zeigt, wie es ausging. Die festen Wartezeiten des Spiels vor und nach dem Kampf entfallen, die Sterbeszene eines Bosses läuft normal. Der Schalter bleibt gespeichert.
 
 **Kampf pausieren:** „jetzt“ hält den laufenden Kampf an und heißt dann „weiter“, die Taste **Pause** macht dasselbe. Anders als im Pausemenü bleibt alles sichtbar, z.B. um die Stärke der gegnerischen Armee abzulesen. Mit „nach 1 s“ und „nach 2 s“ hält jeder Kampf nach einer bzw. zwei Sekunden Kampfzeit von selbst an. Sind beide eingeschaltet, hält er zweimal an. Gezählt wird die Spielzeit bei normalem Tempo. Der Kampf hält also bei jeder Tempostufe an derselben Stelle an, auch wenn „Kampf überspringen“ an ist. Nach „weiter“ wird er dann weiter übersprungen. Im Mehrspielermodus gibt es die Pause nicht.
@@ -53,7 +55,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.20.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.20.1 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 

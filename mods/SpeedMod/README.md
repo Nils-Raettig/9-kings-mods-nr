@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.20.0)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.20.1)
 
 Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
@@ -25,6 +25,8 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 
 At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
 
+If one of the game's hover texts lies under the panel, e.g. for the timeline at the top, the panel hides until the text is gone. It stays visible while the mouse is on it.
+
 **Skip battle:** with this switch on, the game only pans to the battlefield briefly, and the battle is over as fast as the computer can calculate it. The game still calculates it as usual: victory, defeat, losses, rewards and statistics come from the real battle. A note at the top shows how it ended. The game's fixed delays before and after the battle are left out, a boss's death scene plays normally. The switch is remembered.
 
 **Pause battle:** `now` pauses the current battle and then reads `resume`, the **Pause** key does the same. Unlike in the pause menu everything stays visible, e.g. to read the strength of the enemy army. With `after 1 s` and `after 2 s` every battle pauses by itself after one or two seconds of battle time. If both are on, it pauses twice. This counts game time at normal speed, so the battle stops at the same point at any speed step and also with Skip battle on. After `resume` skipping continues. Not available in multiplayer.
@@ -49,7 +51,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.20.0 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.20.1 loaded.`
 
 ## Changing the steps
 
