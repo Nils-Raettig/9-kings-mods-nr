@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.72.0";
+    public const string Version = "3.73.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -29,6 +29,7 @@ public class Plugin : BasePlugin
         SchadenZaehler.Patchen(Guid);
         Truppenzahl.Patchen(Guid);
         Wirkungszaehler.Patchen(Guid);
+        Turmheilung.Patchen(Guid);
         KampfPhase.Patchen(Guid);
         Feldueberblick.Patchen(Guid);
         Verlassen.Patchen(Guid);
@@ -452,6 +453,7 @@ internal class BadgeLogic
         Gegnervorschau.Tick();
         SiegInfo.Tick();
         Wirkungszaehler.Tick();
+        Turmheilung.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
