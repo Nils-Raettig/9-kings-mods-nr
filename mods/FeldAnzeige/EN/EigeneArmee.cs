@@ -180,8 +180,8 @@ internal static class EigeneArmee
             alleAngreifer.AddRange(tuerme.Trupps);
             Kampfverlauf eigene = Kampfverlauf.Planen(alleAngreifer, x.Trupps), sie = Kampfverlauf.Planen(x.Trupps, trupps).Mal(x.AngriffeAnteil);
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
-            gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie);
-            truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), Kampfverlauf.Planen(trupps, x.Trupps), sie);
+            gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, false, kampf.Ziele, x.Anzahl);
+            truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), Kampfverlauf.Planen(trupps, x.Trupps), sie, false, kampf.Ziele, x.Anzahl);
             Letzte = new Vorschauwerte
             {
                 Staerke = gesamtstaerke, StaerkeTruppen = truppenstaerke, OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),

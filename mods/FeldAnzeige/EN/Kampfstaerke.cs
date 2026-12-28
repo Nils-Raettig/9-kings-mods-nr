@@ -13,7 +13,7 @@ namespace NineKingsFeldAnzeige;
 /// Türme und Basis (siehe Tuerme) kommen zu den eigenen Angriffen hinzu, die Mauer zu dem, was die eigene Seite aushält.
 /// Erlasse, die erst im Kampf wirken, kommen aus Erlasse dazu. Schießt eine Einheit auf mehrere Ziele zugleich (Bogenschützen mit dem Erlass Twinshot), zählt jeder Pfeil als Angriff.
 /// Reichweite, Laufweg und Adrenalin rechnet Kampfverlauf ein: Wer weiter trifft, greift schon an, während der andere noch läuft.
-/// Flächenangriffe und herbeigerufene Truppen kommen aus Flaeche dazu.
+/// Flächenangriffe und herbeigerufene Truppen kommen aus Flaeche dazu. Angriffe, die auf ein schon besiegtes Ziel gehen, zieht Kampfverlauf ab.
 /// Nicht enthalten: Zauber wie Blitz, Gift oder Frost (siehe Hinweis).
 /// </summary>
 internal static class Kampfstaerke
@@ -53,17 +53,21 @@ internal static class Kampfstaerke
         return (1 - chance) * schaden + chance * Math.Min(Math.Min(schaden * faktor, grenze), Math.Max(schaden, gegnerLeben));
     }
 
+    private static bool Ueberschuss => Flaeche.Einrechnen && Plugin.Settings.CountWaste.Value;
+
     /// <param name="angriffe">Eigene Treffer pro Sekunde.</param>
     /// <param name="haltbar">Treffer, die die eigene Seite aushält.</param>
     /// <param name="verlauf">Wann die eigenen Angriffe einsetzen, null = alle von Beginn an.</param>
+    /// <param name="ziele">Eigene Einheiten bzw. Gruppen und gegnerische (siehe Kampfverlauf.Wirkungsgrad), 0 = unbekannt.</param>
     /// <returns>1 = gleich stark, 0 = kein Vergleich möglich.</returns>
-    public static double Verhaeltnis(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar, Kampfverlauf verlauf = null, Kampfverlauf gegnerVerlauf = null, bool einfach = false)
+    public static double Verhaeltnis(double angriffe, double haltbar, double gegnerAngriffe, double gegnerHaltbar, Kampfverlauf verlauf = null, Kampfverlauf gegnerVerlauf = null, bool einfach = false,
+        double ziele = 0, double gegnerZiele = 0)
     {
         double wir = angriffe * haltbar, sie = gegnerAngriffe * gegnerHaltbar;
         if (!(wir > 0) || !(sie > 0)) return 0;
         if (verlauf == null || gegnerVerlauf == null || verlauf.Leer || gegnerVerlauf.Leer || !Plugin.Settings.CountReach.Value) return Math.Sqrt(wir / sie);
         var (jeStapel, abstand) = Adrenalin;
-        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand, einfach);
+        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand, einfach, Ueberschuss ? ziele : 0, gegnerZiele);
     }
 
     /// <summary>Verhältnis als Abstand zum Gegner, auf ganze Prozent. Mehr gibt die Schätzung nicht her.</summary>

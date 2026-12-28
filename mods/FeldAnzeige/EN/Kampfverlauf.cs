@@ -158,11 +158,14 @@ internal sealed class Kampfverlauf
     /// kommt genau die Wurzel aus Kampfstaerke heraus.
     /// </summary>
     /// <param name="einfach">true = ohne Flächenangriffe und Verstärkung.</param>
-    public static double Verhaeltnis(Kampfverlauf eigene, double haltbar, Kampfverlauf gegner, double gegnerHaltbar, double jeStapel, double abstand, bool einfach = false)
+    /// <param name="ziele">Eigene Einheiten bzw. Gruppen und gegnerische, für vergeudete Angriffe. 0 = jeder Angriff trifft ein lebendes Ziel.</param>
+    public static double Verhaeltnis(Kampfverlauf eigene, double haltbar, Kampfverlauf gegner, double gegnerHaltbar, double jeStapel, double abstand, bool einfach = false,
+        double ziele = 0, double gegnerZiele = 0)
     {
         if (eigene.Leer || gegner.Leer || !(haltbar > 0) || !(gegnerHaltbar > 0)) return 0;
-        var wir = new Seite(eigene, haltbar, jeStapel, abstand, einfach);
-        var sie = new Seite(gegner, gegnerHaltbar, jeStapel, abstand, einfach);
+        bool vergeudet = !einfach && ziele > 0 && gegnerZiele > 0;
+        var wir = new Seite(eigene, haltbar, jeStapel, abstand, einfach, vergeudet ? Wirkungsgrad(eigene, ziele, gegnerHaltbar / gegnerZiele, Zielwechsel) : 1, vergeudet);
+        var sie = new Seite(gegner, gegnerHaltbar, jeStapel, abstand, einfach, vergeudet ? Wirkungsgrad(gegner, gegnerZiele, haltbar / ziele, ZielwechselGegner) : 1, vergeudet);
         double mitte = Math.Log(Math.Sqrt(eigene._gesamt * haltbar / (gegner._gesamt * gegnerHaltbar)));
         double unten = mitte - 14, oben = mitte + 14;
         for (int i = 0; i < 16; i++)
@@ -174,17 +177,42 @@ internal sealed class Kampfverlauf
         return Math.Exp((unten + oben) / 2);
     }
 
+    // Aus 28 protokollierten Kämpfen (Jahr 41 bis 66) angepasst: Sekunden, die eine Einheit je besiegtem Ziel nichts ausrichtet,
+    // mal der Zahl der Einheiten, die dasselbe Ziel angreifen. Gegner stürzen sich alle auf die wenigen vordersten eigenen Einheiten.
+    private const double Zielwechsel = 9, ZielwechselGegner = 55;
+    // Wer Verstärkung ruft, steht hinten und lebt laut Aufzeichnung fast bis zum Schluss, der Nachschub bleibt also gleich.
+    // Gerufene Einheiten halten neben ihrer eigenen Haltbarkeit auch Angriffe auf, die sonst die Truppen dahinter träfen. Ebenfalls angepasst.
+    private const double AblenkungNachschub = 3;
+
+    /// <summary>
+    /// Anteil der Angriffe, der im Kampf etwas ausrichtet. Viele Einheiten greifen zugleich dasselbe, nächste Ziel an. Fällt es,
+    /// verfallen die übrigen Angriffe, und jede braucht einen Augenblick für ein neues Ziel. Wer mit wenigen Treffern tötet und
+    /// schnell angreift, vergeudet deshalb das meiste.
+    /// </summary>
+    /// <param name="treffer">So viele Treffer hält ein Ziel im Durchschnitt aus.</param>
+    private static double Wirkungsgrad(Kampfverlauf angreifer, double einheiten, double treffer, double zielwechsel)
+        => 1 / (1 + angreifer._gesamt / einheiten * Math.Sqrt(Math.Max(1, angreifer.JeAngriff)) * zielwechsel / treffer);
+
     private readonly struct Seite
     {
         public readonly double Haltbar;
+        /// <summary>true = die Rufer der Verstärkung fallen erst zum Schluss, sonst im selben Maß wie die ganze Seite.</summary>
+        public readonly bool RuferBleiben;
         public readonly double[] Angriffe, Weitere, Nachschub;
 
-        public Seite(Kampfverlauf verlauf, double haltbar, double jeStapel, double abstand, bool einfach)
+        public Seite(Kampfverlauf verlauf, double haltbar, double jeStapel, double abstand, bool einfach, double wirkungsgrad, bool ablenkung)
         {
             Haltbar = haltbar;
+            RuferBleiben = ablenkung;
             (Angriffe, Weitere) = verlauf.Angriffe(jeStapel, abstand);
             Nachschub = einfach ? new double[Schritte] : verlauf.Nachschub(haltbar);
             if (einfach) Weitere = new double[Schritte];
+            for (int i = 0; i < Schritte; i++)
+            {
+                Angriffe[i] *= wirkungsgrad;
+                Weitere[i] *= wirkungsgrad;
+                if (ablenkung) Nachschub[i] *= AblenkungNachschub;
+            }
         }
     }
 
@@ -213,8 +241,8 @@ internal sealed class Kampfverlauf
                 y1 = y - b * x * Schritt;
             }
             if (x1 <= 0 || y1 <= 0) break;
-            rx *= x1 / x;
-            ry *= y1 / y;
+            if (!wir.RuferBleiben) rx *= x1 / x;
+            if (!sie.RuferBleiben) ry *= y1 / y;
             x = x1 + wir.Nachschub[i] * rx;
             y = y1 + sie.Nachschub[i] * ry;
         }
