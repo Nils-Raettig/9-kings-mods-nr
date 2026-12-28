@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.71.0";
+    public const string Version = "3.72.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -162,7 +162,7 @@ internal class FieldSettings
         CountArea = config.Bind("2 - Display", "FlaecheUndVerstaerkungEinrechnen", true,
             "true = the estimated total strength also takes into account how many units an area attack hits (boss, ballista, bomber etc., estimated from the formation) and that warpers keep calling new units in battle. Needs ReichweiteEinrechnen. false = estimate as in 3.69.0.");
         BattleRecord = config.Bind("2 - Display", "KampfProtokoll", true,
-            "true = after every battle, one line is added to BepInEx\\Kampfprotokoll.csv: estimated strength, values of both armies, result, duration and survivors.");
+            "true = after every battle, one line is added to BepInEx\\Kampfprotokoll.csv: estimated strength, values of both armies, result, duration and survivors. BepInEx\\Kampfverlauf.csv also gets one line per second of the battle with what both armies are doing.");
         BattleInfo = config.Bind("2 - Display", "KampfInfoAnzeigen", true,
             "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated total strength (troops, towers and base) and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
         Comparison = config.Bind("2 - Display", "VergleichAnzeigen", false,

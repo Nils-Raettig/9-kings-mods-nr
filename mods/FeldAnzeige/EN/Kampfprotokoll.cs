@@ -101,6 +101,7 @@ internal static class Kampfprotokoll
             _beginn = _ende = Time.time;
             _eigeneZuBeginn = _eigeneUebrig = Core.Wave.AlliesAlive;
             _gegnerZuBeginn = _gegnerUebrig = Core.Wave.EnemiesAlive;
+            Kampfaufnahme.Beginnen();
             return;
         }
         if (laeuft)
@@ -108,6 +109,7 @@ internal static class Kampfprotokoll
             _eigeneUebrig = Core.Wave.AlliesAlive;
             _gegnerUebrig = Core.Wave.EnemiesAlive;
             _ende = Time.time;
+            Kampfaufnahme.Tick();
         }
         else
         {
@@ -136,7 +138,8 @@ internal static class Kampfprotokoll
             Zahl(s.Anzahl); Zahl(s.Leben); Zahl(s.Schaden); Zahl(s.Angriffe); Zahl(s.JeTreffer); Zahl(s.Haltbar); Zahl(s.Beginn); Zahl(s.Verzauberungen);
             Zahl(s.HoechstesLeben); Zahl(s.JeAngriff); Zahl(s.Verstaerkung); Feld(s.Arten ?? "");
         }
-        Feld(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+        string zeit = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+        Feld(zeit);
         Feld(Plugin.Version);
         Zahl(_jahr);
         Feld(_gegner);
@@ -158,6 +161,7 @@ internal static class Kampfprotokoll
             if (neu) datei.WriteLine(Kopf);
             datei.WriteLine(zeile.ToString());
         }
+        Kampfaufnahme.Schreiben(zeit, _jahr);
         string Kurz(double x) => x > 0 ? Math.Round((x - 1) * 100).ToString("+0;-0;0", CultureInfo.InvariantCulture) + " %" : "unbekannt";
         Plugin.Logger.LogInfo($"Kampf im Jahr {_jahr} {ergebnis} nach {dauer:0.0} s. Geschätzte Stärke {Kurz(v.Staerke)} (ohne Reichweite {Kurz(v.OhneReichweite)}, bei Kampfbeginn {Kurz(_beimBeginn)}), "
             + $"eigene {_eigeneZuBeginn} -> {eigene}, Gegner {_gegnerZuBeginn} -> {gegner}.");

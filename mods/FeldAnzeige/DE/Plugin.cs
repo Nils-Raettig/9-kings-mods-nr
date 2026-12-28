@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.71.0";
+    public const string Version = "3.72.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -162,7 +162,7 @@ internal class FieldSettings
         CountArea = config.Bind("2 - Anzeige", "FlaecheUndVerstaerkungEinrechnen", true,
             "true = die geschätzte Gesamtstärke berücksichtigt auch, wie viele Einheiten ein Flächenangriff trifft (Boss, Balliste, Bomber usw., geschätzt aus der Aufstellung) und dass Warper im Kampf laufend neue Einheiten rufen. Braucht ReichweiteEinrechnen. false = Schätzung wie in 3.69.0.");
         BattleRecord = config.Bind("2 - Anzeige", "KampfProtokoll", true,
-            "true = nach jedem Kampf kommt eine Zeile in BepInEx\\Kampfprotokoll.csv: geschätzte Stärke, Werte beider Armeen, Ausgang, Dauer und Überlebende.");
+            "true = nach jedem Kampf kommt eine Zeile in BepInEx\\Kampfprotokoll.csv: geschätzte Stärke, Werte beider Armeen, Ausgang, Dauer und Überlebende. Dazu kommt in BepInEx\\Kampfverlauf.csv für jede Sekunde des Kampfs eine Zeile, was beide Armeen gerade tun.");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
             "true = im Kampf stehen unter den beiden Balken laufend das verbleibende Leben und der Schaden beider Armeen, bei der eigenen mit geschätzter Gesamtstärke (Truppen, Türme und Basis) und Vergleich zum Gegner. false = die Mod zählt im Kampf nicht mit und braucht dafür keine Rechenzeit. Im Spiel umschaltbar mit dem Knopf \"Live Kampf-Info\", auch im Kampf.");
         Comparison = config.Bind("2 - Anzeige", "VergleichAnzeigen", false,

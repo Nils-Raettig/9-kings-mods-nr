@@ -47,7 +47,7 @@ internal struct Heeresstand
 /// Das Spiel fasst auf großen Feldern mehrere Einheiten zu einer Gruppe zusammen (clusterSize = Einheiten außer der
 /// ersten). Leben und Schaden der Gruppe stehen schon zusammengerechnet in ihren Werten.
 /// </summary>
-internal static unsafe class Kampfzaehler
+internal static unsafe partial class Kampfzaehler
 {
     // Aufbau von Il2CppSystem.Collections.Generic.List und Arrays (64 Bit)
     private const int ListeInhalt = 0x10, ListeAnzahl = 0x18, FeldAnzahl = 0x18, FeldErstes = 0x20;
