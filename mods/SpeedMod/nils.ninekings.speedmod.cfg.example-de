@@ -79,6 +79,9 @@ VerschiebungY = 0
 ## true = unter der Reihe Kampftempo steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo. false = der Kampf lässt sich nicht verlangsamen.
 VerlangsamenAnzeigen = true
 
+## true = solange ein Kampf übersprungen wird, liegt eine dunkle Fläche über dem Spielfeld. Mit Effekte ohne Ablauf auch schon über den Effekten vor diesem Kampf. false = das Spielfeld bleibt sichtbar.
+FeldVerdecken = true
+
 [5 - Spieltempo]
 
 ## Schaltet die Reihe Sonstiges Spiel eine Stufe hoch. Sie wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) geht es eine Stufe runter.

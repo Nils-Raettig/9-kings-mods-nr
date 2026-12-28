@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using Core;
 using GameplayInterface;
@@ -33,6 +34,7 @@ internal static class KampfSprung
     private static int _gegner;
     private static float _schrittDauer = 1f / 60f;
     private static float _naechsteAnpassung;
+    private static float _naechsterHinweis;
 
     private static int _vSync, _bildrate;
     private static float _maxDelta;
@@ -41,6 +43,9 @@ internal static class KampfSprung
 
     /// <summary>true = gerade läuft ein Kampf, der übersprungen wird.</summary>
     public static bool Aktiv => _aktiv;
+
+    /// <summary>true = der Hinweis oben gehört zum übersprungenen Kampf.</summary>
+    public static bool HinweisSteht => _hinweisSteht;
 
     public static void Patchen(string harmonyId)
     {
@@ -77,10 +82,11 @@ internal static class KampfSprung
             }
             if (!_aktiv) return false;
             Rechnen(grundtempo * gewaehlteStufe);
-            if (!_hinweisSteht && _gekaempft && Wave.Data.Running)
+            if (_gekaempft && Wave.Data.Running && (!_hinweisSteht || Time.realtimeSinceStartup >= _naechsterHinweis))
             {
                 _hinweisSteht = true;
-                KampfHinweis.Zeigen(Spielsprache.Deutsch ? "Kampf wird übersprungen ..." : "Skipping battle ...", 0f);
+                _naechsterHinweis = Time.realtimeSinceStartup + 0.25f;
+                KampfHinweis.Zeigen(Stand(Wave.Data.SpawningEnemies ? 0 : Wave.EnemiesAlive), 0f);
             }
             return true;
         }
@@ -94,6 +100,16 @@ internal static class KampfSprung
             }
             return false;
         }
+    }
+
+    /// <summary>Das Feld ist verdeckt, deshalb zeigt der Hinweis, wie weit der Kampf ist.</summary>
+    private static string Stand(int gegner)
+    {
+        bool de = Spielsprache.Deutsch;
+        string text = de ? "Kampf wird übersprungen ..." : "Skipping battle ...";
+        if (gegner <= 0) return text;
+        string zahl = gegner.ToString("#,0", CultureInfo.InvariantCulture);
+        return text + (de ? " noch " + zahl.Replace(',', '.') + " Gegner" : " " + zahl + (gegner == 1 ? " enemy left" : " enemies left"));
     }
 
     /// <summary>Vom Aufmarsch bis zur Kartenauswahl bzw. zum Sieges- oder Niederlagenbildschirm.</summary>
@@ -110,8 +126,8 @@ internal static class KampfSprung
             _gegner = data.SpawningEnemies ? 1 : Wave.EnemiesAlive;
         }
         if (!_lief || !Plugin.Settings.CombatSkip.Value) return false;
-        // Pause und Fenster gehören dem Spieler, der Tod eines Bosses ist eine eigene Szene.
-        return Time.timeScale > 0.0001f && !GameplayUI.ShowingSingleUI && !data.isBossDeathAnimationPlaying;
+        // Pause und Fenster gehören dem Spieler.
+        return Time.timeScale > 0.0001f && !GameplayUI.ShowingSingleUI;
     }
 
     private static void Beginnen()

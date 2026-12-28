@@ -32,6 +32,7 @@ internal static class OhneAblauf
     private static readonly Dictionary<IntPtr, Stack<Ablauf>> _offen = new();
     private static IntPtr _innen;
     private static int _letztesBild = -10;
+    private static float _vorKampfZuletzt = -100f;
     private static float _letzterSchritt; // echte Zeit, zu der zuletzt ein Ablauf begann oder fertig wurde
 
     // Wartet ein Effekt länger (echte Sekunden), dann auf den Spieler und nicht auf etwas, das schneller gehen kann.
@@ -57,7 +58,7 @@ internal static class OhneAblauf
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool FensterOffen()
+    internal static bool FensterOffen()
     {
         if (GameplayUI.ShowingSingleUI || GameplayUI_ShopView.OnScreen) return true;
         var laden = GameplayUI.ShopView;
@@ -66,6 +67,19 @@ internal static class OhneAblauf
         if (!GameplayUI.ShowingUI) return false;
         var data = Core.Wave.Data;
         return data == null || (data.AreasSpawningAllies <= 0 && !KingdomAreaManager.LevelingUpTerrains);
+    }
+
+    /// <summary>
+    /// true = die Effekte vor dem Kampf werden angewendet oder sind gerade fertig geworden. Kommt danach kein Kampf
+    /// oder wartet ein Effekt auf den Spieler, endet das nach kurzer Zeit.
+    /// </summary>
+    public static bool VorKampf
+    {
+        get
+        {
+            float jetzt = Time.realtimeSinceStartup;
+            return jetzt - _vorKampfZuletzt < 1f && jetzt - _letzterSchritt < HoechstensEilig;
+        }
     }
 
     /// <summary>true = der Aufruf kommt aus einem Effekt, der gerade ohne Ablauf angewendet wird.</summary>
@@ -116,8 +130,11 @@ internal static class OhneAblauf
 
     private static void Gestoppt() => _offen.Clear();
 
-    private static bool SchrittVorKampf(VorKampf __instance, ref bool __result) =>
-        Schritt(__instance, __instance.__1__state == 0, () => __instance.MoveNext(), () => __instance.__2__current, o => __instance.__2__current = o, ref __result);
+    private static bool SchrittVorKampf(VorKampf __instance, ref bool __result)
+    {
+        _vorKampfZuletzt = Time.realtimeSinceStartup;
+        return Schritt(__instance, __instance.__1__state == 0, () => __instance.MoveNext(), () => __instance.__2__current, o => __instance.__2__current = o, ref __result);
+    }
 
     private static bool SchrittNachKampf(NachKampf __instance, ref bool __result) =>
         Schritt(__instance, __instance.__1__state == 0, () => __instance.MoveNext(), () => __instance.__2__current, o => __instance.__2__current = o, ref __result);
