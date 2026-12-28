@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.17.0";
+    public const string Version = "1.18.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -35,7 +35,7 @@ public class Plugin : BasePlugin
         OhneAblauf.Patchen(Guid);
         KampfSprung.Patchen(Guid);
         KampfPause.Patchen(Guid);
-        Vorhang.Patchen(Guid);
+        Standbild.Patchen(Guid);
         Log.LogInfo($"{Name} {Version} loaded. Effect speed: {Settings.EffectKey.Value}, battle speed: {Settings.CombatKey.Value}, everything else: {Settings.GameKey.Value}");
     }
 }
@@ -73,7 +73,7 @@ internal class SpeedSettings
     public ConfigEntry<float> OffsetX;
     public ConfigEntry<float> OffsetY;
     public ConfigEntry<bool> SlowRows;
-    public ConfigEntry<bool> CoverField;
+    public ConfigEntry<bool> FreezePicture;
     public ConfigEntry<bool> FontButtons;
     public ConfigEntry<bool> Tooltips;
 
@@ -145,8 +145,8 @@ internal class SpeedSettings
 
         SlowRows = config.Bind("4 - Display", "VerlangsamenAnzeigen", true,
             "true = below the battle speed row there is a second row for slowing down, with the same steps and a minus sign in front. -2x = half speed. false = the battle cannot be slowed down.");
-        CoverField = config.Bind("4 - Display", "FeldVerdecken", true,
-            "true = a dark cover lies over the battlefield while a battle is skipped. With Instant effects it also covers the effects before that battle. false = the battlefield stays visible.");
+        FreezePicture = config.Bind("4 - Display", "Standbild", true,
+            "true = while a battle is skipped and while instant effects are applied, the picture briefly stands still instead of showing fragments. This is also faster. false = the picture keeps moving.");
         FontButtons = config.Bind("4 - Display", "SchriftSchalterAnzeigen", true,
             "true = below the button rows there is a TEXT SIZE row with A- and A+ to change the text size of the buttons in the game.");
         Tooltips = config.Bind("4 - Display", "ErklaerungenAnzeigen", true,
@@ -324,7 +324,7 @@ public class SpeedController : MonoBehaviour
         // Nach den Farbübergängen der Knöpfe und nach dem Spiel: die Markierung hat immer das letzte Wort.
         _panel.Mark(this);
         SetSpeed();
-        Vorhang.Tick();
+        Standbild.Tick();
         if (KampfPause.Pausiert) KampfPause.ZeitAnhalten();
         else KampfPause.GrenzeSetzen();
     }
@@ -376,7 +376,11 @@ public class SpeedController : MonoBehaviour
             Time.maximumDeltaTime = wanted;
     }
 
-    private void OnDestroy() => KampfSprung.Beenden();
+    private void OnDestroy()
+    {
+        KampfSprung.Beenden();
+        Standbild.Beenden();
+    }
 
     private void RestoreMaxDeltaTime()
     {
@@ -529,9 +533,6 @@ internal class SpeedPanel
     /// <summary>Text des Spiels, dessen Schrift die Mod übernimmt.</summary>
     internal static TMP_Text Reference { get; private set; }
 
-    /// <summary>Oberfläche des Spiels, in der die Knopfreihen liegen.</summary>
-    internal static Canvas Leinwand { get; private set; }
-
     // Schrift selbst merken: Den Text, von dem sie stammt, kann das Spiel inzwischen gelöscht haben. Ohne Schrift
     // nimmt TextMeshPro die leere Standardschrift des Spiels ("EmptySans") und der Text bliebe unsichtbar.
     private static TMP_FontAsset _schriftart;
@@ -623,8 +624,6 @@ internal class SpeedPanel
 
         var reference = FindReferenceText(view);
         Reference = reference;
-        var leinwand = view.GetComponentInParent<Canvas>(true);
-        Leinwand = leinwand == null ? null : leinwand.rootCanvas;
         if (reference != null && reference.font != null)
         {
             _schriftart = reference.font;

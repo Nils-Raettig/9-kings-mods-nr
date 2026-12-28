@@ -13,18 +13,20 @@ namespace NineKingsSpeedMod;
 /// Schalter "Kampf überspringen": Der Kampf wird vom Spiel ganz normal berechnet, nur nicht vorgeführt.
 ///
 /// Dafür läuft der Kampf so schnell, wie der Rechner ihn berechnen kann: ohne Bildratenbegrenzung und fast ohne
-/// Bildausgabe (etwa zehn Bilder pro Sekunde). Jeder Rechenschritt umfasst nur kurze Spielzeit, damit Einheiten,
+/// Bildausgabe (siehe Standbild). Jeder Rechenschritt umfasst nur kurze Spielzeit, damit Einheiten,
 /// Geschosse und Angriffe genauso aufeinandertreffen wie in einem Kampf, den man ansieht. Sieg, Niederlage,
 /// Verluste, Belohnungen und Statistik kommen unverändert vom Spiel.
 /// </summary>
 internal static class KampfSprung
 {
     // Spielzeit pro Rechenschritt. Normal ist der kleine Wert, das entspricht dem schnellen Spieltempo bei üblicher
-    // Bildrate. Dauert ein Schritt bei sehr großen Heeren lange, wächst er bis zum großen Wert: so oft suchen
-    // Einheiten im Spiel ein neues Ziel, und verpasste Angriffe holt das Spiel innerhalb eines Schritts nach.
+    // Bildrate. Dauert ein Schritt bei sehr großen Heeren lange, wächst er bis zum großen Wert, den auch das
+    // Spiel selbst auf langsamen Rechnern pro Bild zulässt. Verpasste Angriffe holt es innerhalb eines Schritts nach.
     private const float KleinerSchritt = 0.05f;
-    private const float GrosserSchritt = 0.25f;
-    private const float Mindesttempo = 30f;
+    // Größer nur, wenn das gewählte Kampftempo auf diesem Rechner ohnehin größere Schritte macht: Überspringen soll nie
+    // länger dauern als Zusehen.
+    private const float GrosserSchritt = 1f / 3f;
+    private const float Mindesttempo = 50f;
     private const float BildAbstand = 0.1f;
 
     private static bool _aktiv;
@@ -46,6 +48,9 @@ internal static class KampfSprung
 
     /// <summary>true = der Hinweis oben gehört zum übersprungenen Kampf.</summary>
     public static bool HinweisSteht => _hinweisSteht;
+
+    /// <summary>true = der Hinweis ist in diesem Bild neu erschienen.</summary>
+    public static bool HinweisNeu { get; private set; }
 
     public static void Patchen(string harmonyId)
     {
@@ -82,8 +87,10 @@ internal static class KampfSprung
             }
             if (!_aktiv) return false;
             Rechnen(grundtempo * gewaehlteStufe);
-            if (_gekaempft && Wave.Data.Running && (!_hinweisSteht || Time.realtimeSinceStartup >= _naechsterHinweis))
+            HinweisNeu = false;
+            if ((_gekaempft || _gegner > 0) && Wave.Data.Running && (!_hinweisSteht || Time.realtimeSinceStartup >= _naechsterHinweis))
             {
+                HinweisNeu = !_hinweisSteht;
                 _hinweisSteht = true;
                 _naechsterHinweis = Time.realtimeSinceStartup + 0.25f;
                 KampfHinweis.Zeigen(Stand(Wave.Data.SpawningEnemies ? 0 : Wave.EnemiesAlive), 0f);
@@ -102,7 +109,7 @@ internal static class KampfSprung
         }
     }
 
-    /// <summary>Das Feld ist verdeckt, deshalb zeigt der Hinweis, wie weit der Kampf ist.</summary>
+    /// <summary>Das Bild steht, deshalb zeigt der Hinweis, wie weit der Kampf ist.</summary>
     private static string Stand(int gegner)
     {
         bool de = Spielsprache.Deutsch;
@@ -186,12 +193,13 @@ internal static class KampfSprung
         Time.maximumDeltaTime = schritt;
         Time.timeScale = Mathf.Clamp(schritt / _schrittDauer, 1f, 100f);
 
-        if (Time.realtimeSinceStartup < _naechsteAnpassung) return;
+        if (Standbild.Aktiv || Time.realtimeSinceStartup < _naechsteAnpassung) return;
         _naechsteAnpassung = Time.realtimeSinceStartup + 0.25f;
         OnDemandRendering.renderFrameInterval = Mathf.Clamp(Mathf.RoundToInt(BildAbstand / _schrittDauer), 1, 100);
     }
 
     /// <summary>Spielzeit für einen Rechenschritt, der so viele echte Sekunden dauert.</summary>
     internal static float Schritt(float dauer, float gewaehltesTempo) =>
-        Mathf.Clamp(dauer * Mathf.Max(Mindesttempo, gewaehltesTempo), KleinerSchritt, GrosserSchritt);
+        Mathf.Clamp(dauer * Mathf.Max(Mindesttempo, gewaehltesTempo), KleinerSchritt,
+            Mathf.Clamp(dauer * gewaehltesTempo, GrosserSchritt, 1f));
 }

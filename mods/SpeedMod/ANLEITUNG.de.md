@@ -30,7 +30,7 @@ Zwei Schalter unter den Reihen sparen noch mehr Zeit. Sie wirken unabhängig von
 | **Effekte ohne Ablauf** | Effekte vor und nach dem Kampf und Segen werden sofort angewendet, statt nacheinander gezeigt zu werden. Reihenfolge und Wirkung bleiben gleich. |
 | **Kampf überspringen** | Das Spiel berechnet den Kampf ganz normal, zeigt ihn aber nicht. Sieg, Niederlage, Verluste, Belohnungen und Statistik kommen aus dem echten Kampf. Ein Hinweis oben zeigt, dass gekämpft wurde und wie es ausging. |
 
-Solange der Kampf übersprungen wird, verdeckt eine dunkle Fläche das Spielfeld, und der Hinweis oben zählt die verbliebenen Gegner herunter. Sind beide Schalter an, gilt das schon ab den Effekten vor dem Kampf. Die festen Wartezeiten des Spiels vor und nach dem Kampf entfallen, auch die Sterbeszene eines Bosses läuft im Zeitraffer hinter der Fläche. Bei einer Pause, einem Fenster und in der Kartenauswahl ist das Spiel wie gewohnt zu sehen.
+Solange der Kampf übersprungen wird, bleibt das Bild stehen, und alle zwei Sekunden zeigt der Hinweis oben, wie viele Gegner noch übrig sind. Auch während Effekte ohne Ablauf angewendet werden, steht das Bild kurz. Die festen Wartezeiten des Spiels vor und nach dem Kampf entfallen, auch die Sterbeszene eines Bosses läuft im Zeitraffer. Bei einer Pause, einem Fenster und in der Kartenauswahl ist das Spiel wie gewohnt zu sehen.
 
 **Kampf pausieren:** „jetzt“ hält den laufenden Kampf an und heißt dann „weiter“, die Taste **Pause** macht dasselbe. Anders als im Pausemenü bleibt alles sichtbar, z.B. um die Stärke der gegnerischen Armee abzulesen. Mit „nach 1 s“ und „nach 2 s“ hält jeder Kampf nach einer bzw. zwei Sekunden Kampfzeit von selbst an. Sind beide eingeschaltet, hält er zweimal an. Gezählt wird die Spielzeit bei normalem Tempo. Der Kampf hält also bei jeder Tempostufe an derselben Stelle an, auch wenn „Kampf überspringen“ an ist. Nach „weiter“ wird er dann weiter übersprungen. Im Mehrspielermodus gibt es die Pause nicht.
 
@@ -60,7 +60,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.17.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.18.0 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 
@@ -86,7 +86,7 @@ Unter `[4 - Darstellung]` lässt sich die Optik anpassen:
 - `VerschiebungX` / `VerschiebungY`: Position feinjustieren (in Spiel-Pixeln, Y positiv = nach oben)
 - `KnoepfeAnzeigen = false` blendet die Knöpfe aus (Tasten gehen weiter)
 - `VerlangsamenAnzeigen = false` blendet die Reihe „Kampf langsamer“ aus
-- `FeldVerdecken = false` lässt das Spielfeld beim Überspringen sichtbar
+- `Standbild = false` lässt das Bild beim Überspringen weiterlaufen
 - `ErklaerungenAnzeigen = false` schaltet die Erklärungen beim Darüberfahren aus
 - `Beschriftung` in Abschnitt 1, 2 und 5 ändert die Titel der Reihen (die Standardtitel folgen der Spielsprache, ein eigener Text gilt immer)
 

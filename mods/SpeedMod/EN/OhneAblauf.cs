@@ -13,6 +13,8 @@ using Segen = Core.Controllers.WaveEffectProcessor.__c__DisplayClass6_0.ObjectCo
 using VorKampf = Core.Controllers.WaveEffectProcessor.__c__DisplayClass7_0.ObjectCompilerGeneratedNPrivateSealedIEnumerator1ObjectIEnumeratorIDisposableInObBoEn1KiKiObObUnique;
 using NachKampf = Core.Controllers.WaveEffectProcessor.__c__DisplayClass8_0.ObjectCompilerGeneratedNPrivateSealedIEnumerator1ObjectIEnumeratorIDisposableInObEn1KiKiObObUnique;
 
+using Effektfolge = Core.Controllers.WaveEffectProcessor._ProcessEffectSequence_d__4;
+
 namespace NineKingsSpeedMod;
 
 /// <summary>
@@ -92,6 +94,8 @@ internal static class OhneAblauf
         Versuche("effects after battle", () => NachKampfPatchen(h));
         Versuche("blessings", () => SegenPatchen(h));
         Versuche("texts above the tiles", () => AnzeigePatchen(h));
+        Versuche("level-up texts", () => StufentextPatchen(h));
+        Versuche("effect sequences", () => FolgePatchen(h));
     }
 
     private static void Versuche(string was, Action patchen)
@@ -125,8 +129,41 @@ internal static class OhneAblauf
         h.Patch(AccessTools.Method(typeof(KingdomArea), nameof(KingdomArea.Blink)), prefix: Eigene(nameof(NurMitAblauf)));
     }
 
-    /// <summary>Texte und Aufblinken der Felder gehören zum sichtbaren Ablauf und entfallen mit ihm.</summary>
-    private static bool NurMitAblauf() => !WendetAn;
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void StufentextPatchen(Harmony h) =>
+        h.Patch(AccessTools.Method(typeof(KingdomArea), nameof(KingdomArea.RequestLevelUpText)), prefix: Eigene(nameof(NurMitAblauf)));
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void FolgePatchen(Harmony h) =>
+        h.Patch(AccessTools.Method(typeof(Effektfolge), "MoveNext"), postfix: Eigene(nameof(NachFolgeschritt)));
+
+    /// <summary>
+    /// Texte und Aufblinken der Felder gehören zum sichtbaren Ablauf und entfallen mit ihm, auch wenn das Spiel sie erst
+    /// später anfordert (Stufenaufstiege, neue Einheiten, Zauber).
+    /// </summary>
+    private static bool NurMitAblauf() => !An && !WendetAn;
+
+    // Manche Karten (z. B. Surge, Trashmaker) starten eine Folge von Effekten außerhalb der drei Coroutinen.
+    private static bool _inFolge;
+
+    private static void NachFolgeschritt(Effektfolge __instance, ref bool __result)
+    {
+        if (_inFolge || _innen != IntPtr.Zero || !An || !__result) return;
+        _inFolge = true;
+        try
+        {
+            var uhr = Stopwatch.StartNew();
+            while (__result && IstPause(__instance.__2__current))
+            {
+                if (uhr.ElapsedMilliseconds >= BudgetMs) { __instance.__2__current = null; break; }
+                __result = __instance.MoveNext();
+            }
+        }
+        finally { _inFolge = false; }
+    }
+
+    internal static bool IstPause(Il2CppSystem.Object worauf) =>
+        worauf != null && (worauf.TryCast<WaitForSeconds>() != null || worauf.TryCast<WaitForSecondsRealtime>() != null);
 
     private static void Gestoppt() => _offen.Clear();
 
@@ -215,7 +252,7 @@ internal static class OhneAblauf
 
             if (wunsch != null)
             {
-                bool pause = wunsch.TryCast<WaitForSeconds>() != null || wunsch.TryCast<WaitForSecondsRealtime>() != null;
+                bool pause = IstPause(wunsch);
                 if (!pause)
                 {
                     var tiefer = wunsch.TryCast<Ablauf>();
