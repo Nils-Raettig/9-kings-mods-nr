@@ -8,7 +8,8 @@ namespace NineKingsFeldAnzeige;
 
 /// <summary>
 /// "Vergleich Gesundheit und Schaden": Auf jedem Feld mit solchen Werten steht, wie viel Prozent vom stärksten Feld
-/// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie. Schreibweise
+/// es dabei erreicht. Die Zeilen stehen direkt unter der Schadenszahl des Spiels, weiß und umrandet wie sie,
+/// Werte von 100 % pink, damit die stärksten Felder auffallen. Schreibweise
 /// und Schriftgröße sind auf allen Feldern gleich: Es gilt die größte, die überall zwischen die übrigen Anzeigen passt.
 /// </summary>
 internal static class Feldvergleich
@@ -18,6 +19,7 @@ internal static class Feldvergleich
     private const float Zeilenhoehe = 1.04f;  // Vielfaches der Schriftgröße, genug für Großbuchstaben
     private const float RandX = 4f, RandY = 1f;
     private const string Abstand = "  ";
+    private const string Spitze = "#FF66D9";  // Schrift bei 100 %
     private const float Ziffernhoehe = 0.64f; // sichtbare Höhe der Schadenszahl als Vielfaches ihrer Schriftgröße
 
     private static readonly Dictionary<(string, int), float> _breiten = new();
@@ -153,6 +155,7 @@ internal static class Feldvergleich
             var schriftart = Suchen() ?? ersatz;
             _schrift = Gegnervorschau.Stil(schriftart, Color.white, TextAnchor.MiddleCenter);
             _umriss = Gegnervorschau.Stil(schriftart, new Color(0f, 0f, 0f, 0.95f), TextAnchor.MiddleCenter);
+            _schrift.richText = true; // nur für die Farbe, gemessen wird ohne
             _schrift.clipping = _umriss.clipping = TextClipping.Overflow;
             _breiten.Clear();
             _plan = null;
@@ -178,7 +181,7 @@ internal static class Feldvergleich
             float hoehe = zeilen * eigen.Zeile + 2f * RandY;
             if (y < e.Oben) y = e.Oben - 1f - hoehe; // über der Zahl: auch eine einzelne Zeile direkt an sie heran
             var r = new Rect(Mathf.Round(e.Mitte - eigen.Breite / 2f), Mathf.Round(y), eigen.Breite, hoehe);
-            if (!verdeckt(r)) Tafel(r, oben, unten);
+            if (!verdeckt(r)) Tafel(r, oben, unten, plan.Form, e);
         }
     }
 
@@ -297,19 +300,31 @@ internal static class Feldvergleich
     private static string Prozent(double anteil)
         => anteil > 0 && anteil < 0.001 ? "<" + PercentMode.FormatPercent(0.001) : PercentMode.FormatPercent(anteil);
 
+    /// <summary>Text mit pinken Werten, wo ein Feld 100 % erreicht. Der Mauerbauer nimmt am Vergleich nicht teil und bleibt weiß.</summary>
+    private static string Gefaerbt(string text, int form, Eintrag e)
+    {
+        Namen(form, out string g, out string s);
+        string voll = Prozent(1);
+        if (double.IsNaN(e.Mauer) && e.Gesundheit > 0 && Prozent(e.Gesundheit) == voll) text = Pink(text, g + " " + voll);
+        if (e.Schaden > 0 && Prozent(e.Schaden) == voll) text = Pink(text, s + " " + voll);
+        return text;
+
+        static string Pink(string text, string teil) => text.Replace(teil, "<color=" + Spitze + ">" + teil + "</color>");
+    }
+
     /// <summary>Eine oder zwei Zeilen auf dunklem, leicht durchsichtigem Grund.</summary>
-    private static void Tafel(Rect r, string oben, string unten)
+    private static void Tafel(Rect r, string oben, string unten, int form, Eintrag e)
     {
         GUI.color = new Color(0.03f, 0.05f, 0.06f, 0.75f);
         GUI.DrawTexture(r, Texture2D.whiteTexture);
         GUI.color = Color.white;
         float h = (r.height - 2f * RandY) / (unten == null ? 1 : 2);
-        Schreiben(new Rect(r.x, r.y + RandY, r.width, h), oben);
-        if (unten != null) Schreiben(new Rect(r.x, r.y + RandY + h, r.width, h), unten);
+        Schreiben(new Rect(r.x, r.y + RandY, r.width, h), oben, Gefaerbt(oben, form, e));
+        if (unten != null) Schreiben(new Rect(r.x, r.y + RandY + h, r.width, h), unten, Gefaerbt(unten, form, e));
     }
 
-    /// <summary>Weiß mit dunklem Umriss wie die Schadenszahl des Spiels.</summary>
-    private static void Schreiben(Rect r, string text)
+    /// <summary>Weiß (oder in den Farben von gefaerbt) mit dunklem Umriss wie die Schadenszahl des Spiels.</summary>
+    private static void Schreiben(Rect r, string text, string gefaerbt)
     {
         // Großbuchstaben brauchen weniger Höhe als die Schrift insgesamt: oben und unten Luft geben, damit nichts abgeschnitten wird.
         float luft = Mathf.Ceil(_schrift.fontSize * 0.4f);
@@ -317,6 +332,6 @@ internal static class Feldvergleich
         for (int dx = -1; dx <= 1; dx++)
             for (int dy = -1; dy <= 1; dy++)
                 if (dx != 0 || dy != 0) GUI.Label(new Rect(r.x + dx, r.y + dy, r.width, r.height), text, _umriss);
-        GUI.Label(r, text, _schrift);
+        GUI.Label(r, gefaerbt, _schrift);
     }
 }
