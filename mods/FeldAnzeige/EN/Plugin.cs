@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.81.0";
+    public const string Version = "3.82.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -31,7 +31,7 @@ public class Plugin : BasePlugin
         Wirkungszaehler.Patchen(Guid);
         Turmheilung.Patchen(Guid);
         KampfPhase.Patchen(Guid);
-        Feldueberblick.Patchen(Guid);
+        Handkartenblick.Patchen(Guid);
         Verlassen.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
@@ -92,8 +92,7 @@ internal class FieldSettings
     public ConfigEntry<string> ColorBlocked;
     public ConfigEntry<bool> MarkExpansion;
     public ConfigEntry<string> ColorExpansion;
-    public ConfigEntry<bool> OverviewButton; // Augensymbol im Erweiterungsmodus
-    public ConfigEntry<string> ColorUsed;
+    public ConfigEntry<bool> HandButton; // Handkarten im Erweiterungsmodus ansehen
     public ConfigEntry<bool> MarkFree, MarkInTerrainView, MarkSame;
     public ConfigEntry<TypeColorMode> TypeColorModeCfg;
     /// <summary>Farben nach Kartenart: je Variante Truppe, Turm, Gebäude, Basis, Zauber. Innerhalb einer Variante so verschieden wie möglich.</summary>
@@ -255,10 +254,8 @@ internal class FieldSettings
             "From this maximum level on, a card counts as able to level up especially high (e.g. 99) and its star field gets the colour StufeHoheGrenze. Cards without a level limit always count.");
         ColorBlocked = config.Bind("3 - Colours", "NichtBelegbar", "#E03131",
             "Colour of the red highlight for plots not unlocked yet when dragging a card.");
-        OverviewButton = config.Bind("2 - Display", "AugensymbolBeimErweitern", true,
-            "true = in expansion mode (unlocking new plots) there is an eye icon at the bottom centre. Clicking it shows the normal plot view and highlights occupied, free and locked plots, another click leads back to unlocking.");
-        ColorUsed = config.Bind("3 - Colours", "Belegt", "#F2B705",
-            "Colour of the highlight for occupied plots when you click the eye icon in expansion mode.");
+        HandButton = config.Bind("2 - Display", "HandkartenBeimErweitern", true,
+            "true = in expansion mode (unlocking new plots) there is a button 'View cards' at the bottom centre. It shows your hand cards, another click or a click on a plot hides them again.");
         ColorExpansion = config.Bind("3 - Colours", "Erweiterung", "#2F7DE1",
             "Colour of the blue highlight for plots not unlocked yet in expansion mode.");
         Marking = config.Bind("2 - Display", "Feldmarkierungen", MarkingMode.Immer,
@@ -408,9 +405,8 @@ internal class BadgeLogic
     private IntPtr _lastDrag;
     private readonly List<FieldBadge> _dragNo = new(), _dragOk = new(), _dragRaise = new(); // passt nicht (rot), passt (grün), Aufstieg (hellblau)
     private bool MarksActive => _markMode != 0 || SameName != null || _drag != null;
-    private readonly List<FieldBadge> _used = new();    // belegte Felder im Feldüberblick (gelb)
     private bool _expansion;                             // Erweiterungsmodus ist offen
-    private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau), 3 = Feldüberblick
+    private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau)
     private float _nextPlacingCheck;
     private string _placingSource = "-";
 
@@ -428,7 +424,7 @@ internal class BadgeLogic
     private Texture2D _starOutline; // nur der Rand eines Sterns
     private GUIStyle _textStyle;
     private static readonly Color ButtonOn = new(0.95f, 0.76f, 0.19f), ButtonOff = new(0.45f, 0.45f, 0.45f);
-    private Color _cLow, _cMid, _cTop, _cOver, _cHigh, _cBlocked, _cExpansion, _cUsed;
+    private Color _cLow, _cMid, _cTop, _cOver, _cHigh, _cBlocked, _cExpansion;
     private Color _markColor;
 
     private static FieldSettings S => Plugin.Settings;
@@ -452,7 +448,6 @@ internal class BadgeLogic
         _cHigh = FieldSettings.ParseColor(S.ColorHigh.Value, new Color(0.10f, 0.89f, 0.86f));
         _cBlocked = FieldSettings.ParseColor(S.ColorBlocked.Value, new Color(0.88f, 0.19f, 0.19f));
         _cExpansion = FieldSettings.ParseColor(S.ColorExpansion.Value, new Color(0.18f, 0.49f, 0.88f));
-        _cUsed = FieldSettings.ParseColor(S.ColorUsed.Value, new Color(0.95f, 0.72f, 0.02f));
         _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
         _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0f, 1f, 0.16f));
         _cDragOk = FieldSettings.ParseColor(S.ColorDragOk.Value, new Color(0f, 1f, 0.16f));
@@ -530,7 +525,7 @@ internal class BadgeLogic
         HandleButtonClicks();
         if (!_visible)
         {
-            if (Feldueberblick.An) Feldueberblick.Setzen(false, IsExpansionMode());
+            if (Handkartenblick.An) Handkartenblick.Setzen(false, IsExpansionMode());
             _expansion = false;
             // Ausgeschaltet: nur so viel prüfen, wie die Schaltfläche braucht (Menü/Kampf).
             if (S.ShowButton.Value && Time.realtimeSinceStartup >= _nextMenuCheck)
@@ -565,7 +560,7 @@ internal class BadgeLogic
             try
             {
                 _expansion = IsExpansionMode();
-                if (Feldueberblick.An && !(_expansion && S.OverviewButton.Value)) Feldueberblick.Setzen(false, _expansion);
+                if (Handkartenblick.An && !(_expansion && S.HandButton.Value)) Handkartenblick.Setzen(false, _expansion);
                 int mode = MarkMode();
                 var dragged = _drag == null ? IntPtr.Zero : _drag.Pointer;
                 if (mode != _markMode || _dragName != _lastDragName || dragged != _lastDrag)
@@ -666,7 +661,7 @@ internal class BadgeLogic
         catch { return null; }
     }
 
-    /// <summary>1 = Karte wird gezogen, 2 = Erweiterungsmodus, 3 = Feldüberblick im Erweiterungsmodus, sonst 0.</summary>
+    /// <summary>1 = Karte wird gezogen, 2 = Erweiterungsmodus im Erweiterungsmodus, sonst 0.</summary>
     private int MarkMode()
     {
         _dragName = null;
@@ -678,7 +673,6 @@ internal class BadgeLogic
             _drag = drag;
         }
         if (drag != null && S.MarkSame.Value) _dragName = GleicheKarte.NameOf(drag);
-        if (Feldueberblick.An) return 3;
         var m = S.Marking.Value;
         if (m == MarkingMode.Aus) return 0;
         if (m == MarkingMode.Immer)
@@ -706,7 +700,6 @@ internal class BadgeLogic
     {
         _blocked.Clear();
         _free.Clear();
-        _used.Clear();
         _same.Clear();
         _dragNo.Clear();
         _dragOk.Clear();
@@ -722,7 +715,7 @@ internal class BadgeLogic
             try
             {
                 if (!area.gameObject.activeInHierarchy) continue;
-                if (_drag != null && _markMode != 3)
+                if (_drag != null)
                 {
                     // Beim Ziehen nur diese drei Farben, sonst widersprächen sich die Bedeutungen.
                     var target = Ziehmarkierung.Pruefen(_drag, area, _dragRaises) switch
@@ -744,13 +737,13 @@ internal class BadgeLogic
                         // das Feld unter der Maus selbst nicht
                         bool equal = same != null && (_dragName != null || area.Pointer != _hover.Area)
                                      && string.Equals(GleicheKarte.NameOf(area.Placed), same, StringComparison.Ordinal);
-                        if (!equal && _markMode != 3) continue;
+                        if (!equal) continue;
                         var sb = new FieldBadge { Area = area };
                         FillWorldBounds(area, sb);
-                        (equal ? _same : _used).Add(sb);
+                        _same.Add(sb);
                         continue;
                     }
-                    if (_markMode != 3 && (_markMode != 1 || !S.MarkFree.Value)) continue;
+                    if (_markMode != 1 || !S.MarkFree.Value) continue;
                     free = true;
                 }
                 else if (_markMode == 0) continue;
@@ -1411,7 +1404,7 @@ internal class BadgeLogic
             Val("HandCard", () => { var hc = GameplayUI.HandCards; var c = hc == null ? null : hc.SelectedCard; return c == null ? "-" : (c.Card == null ? "?" : c.Card.name) + (c.Selected ? " (ausgewählt)" : ""); });
             Val("GespielteKarte", () => { var c = FindPlacingCard(out var src); return c == null ? "-" : c.name + " / " + src; });
             Val("Erweiterungsmodus", () => IsExpansionMode());
-            Val("MarkierteFelder", () => _blocked.Count + (_markMode == 2 ? " (blau)" : _markMode is 1 or 3 ? " (rot)" : ""));
+            Val("MarkierteFelder", () => _blocked.Count + (_markMode == 2 ? " (blau)" : _markMode == 1 ? " (rot)" : ""));
             Plugin.Logger.LogInfo(sb.ToString());
         }
         catch (Exception e)
@@ -1499,7 +1492,7 @@ internal class BadgeLogic
         if (S.ShowButton.Value) DrawToggleButton();
         DrawVictoryInfo();
 
-        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _dragNo.Count == 0 && _dragOk.Count == 0 && _dragRaise.Count == 0 && _used.Count == 0 && !_expansion && !_blessing.Any)) return;
+        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _dragNo.Count == 0 && _dragOk.Count == 0 && _dragRaise.Count == 0 && !_expansion && !_blessing.Any)) return;
         if (Event.current.type != EventType.Repaint) return;
 
         var cam = _cam;
@@ -1526,11 +1519,6 @@ internal class BadgeLogic
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
                 DrawBlocked(plot, _cFree, MarkSize(b));
-            }
-            foreach (var b in _used)
-            {
-                if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawBlocked(plot, _cUsed, MarkSize(b));
             }
             foreach (var b in _same)
             {
@@ -1562,7 +1550,7 @@ internal class BadgeLogic
                 badgesDone:;
             }
             if (S.ShowBuildingValues.Value && _dragName == null) DrawBuildingValues(cam);
-            if (_expansion && S.OverviewButton.Value) DrawOverviewButton(cam);
+            if (_expansion && S.HandButton.Value && Handkartenblick.Moeglich) DrawHandButton(cam);
         }
         catch (Exception e)
         {
@@ -1617,78 +1605,60 @@ internal class BadgeLogic
         _textStyle.alignment = oldAlign;
     }
 
-    // ---------- Augensymbol im Erweiterungsmodus ----------
+    // ---------- Handkarten im Erweiterungsmodus ansehen ----------
 
-    private Texture2D _eye;
-    private GUIStyle _eyeStyle, _eyeStyleHover;
+    private GUIStyle _handStyle, _handStyleHover;
 
     /// <summary>
-    /// Augensymbol über dem Titel des Erweiterungsmodus, an derselben Stelle wie das Auge des Spiels bei der
-    /// Kartenauswahl. Eingeschaltet steht darüber, welche Farbe was bedeutet, mit der Anzahl der Felder.
+    /// Schaltfläche über dem Titel des Erweiterungsmodus. Sind die Karten eingeblendet, rückt sie über deren Oberkante
+    /// und macht einer groß hervorgehobenen Karte Platz.
     /// </summary>
-    private void DrawOverviewButton(Camera cam)
+    private void DrawHandButton(Camera cam)
     {
-        if (_eye == null) _eye = Feldueberblick.AugeErzeugen(128, 80);
-        if (_eyeStyle == null || _eyeStyle.normal.background == null)
+        if (_handStyle == null || _handStyle.normal.background == null)
         {
-            _eyeStyle = EyeStyle(PanelTexture.Create(new Color32(16, 42, 44, 235), new Color32(70, 140, 130, 255), new Color32(8, 22, 24, 255)));
-            _eyeStyleHover = EyeStyle(PanelTexture.Create(new Color32(28, 66, 68, 245), new Color32(120, 210, 190, 255), new Color32(8, 22, 24, 255)));
+            _handStyle = HandButtonStyle(PanelTexture.Create(new Color32(16, 42, 44, 235), new Color32(70, 140, 130, 255), new Color32(8, 22, 24, 255)));
+            _handStyleHover = HandButtonStyle(PanelTexture.Create(new Color32(28, 66, 68, 245), new Color32(120, 210, 190, 255), new Color32(8, 22, 24, 255)));
         }
 
-        bool on = Feldueberblick.An;
-        float ui = Screen.height / 1080f;
-        float w = Mathf.Round(84f * ui), h = Mathf.Round(60f * ui), gap = Mathf.Round(8f * ui);
-        var r = new Rect(Mathf.Round((Screen.width - w) / 2f), Mathf.Round(Feldueberblick.TitelOben(cam) - h - gap), w, h);
-        Feldueberblick.Gezeichnet(r);
-        GUI.color = Color.white;
-        GUI.Box(r, "", Hover(r) ? _eyeStyleHover : _eyeStyle);
-        float ew = Mathf.Round(56f * ui), eh = Mathf.Round(35f * ui);
-        GUI.color = on ? ButtonOn : Color.white;
-        GUI.DrawTexture(Snap(new Rect(r.center.x - ew / 2f, r.center.y - eh / 2f, ew, eh)), _eye);
-        GUI.color = Color.white;
-        if (on) DrawOverviewLegend(r, ui, gap);
+        bool on = Handkartenblick.An, de = Spielsprache.Deutsch;
+        string text = on ? (de ? "Karten ausblenden" : "Hide cards") : (de ? "Karten ansehen" : "View cards");
+        float ui = Screen.height / 1080f, gap = Mathf.Round(8f * ui);
+        int oldSize = _textStyle.fontSize;
+        var oldAlign = _textStyle.alignment;
+        _textStyle.fontSize = Mathf.RoundToInt(20f * ui);
+        _textStyle.alignment = TextAnchor.MiddleCenter;
+        float w = Mathf.Ceil(_textStyle.CalcSize(new GUIContent(text)).x) + Mathf.Round(40f * ui), h = Mathf.Round(46f * ui);
+        var r = new Rect(Mathf.Round((Screen.width - w) / 2f), Mathf.Round(Handkartenblick.TitelOben(cam) - h - gap), w, h);
+        bool covered = false;
+        if (on)
+        {
+            foreach (var card in _cards.Karten)
+            {
+                if (_cards.Hervorgehoben.Contains(card) || card.xMax < r.xMin || card.xMin > r.xMax) continue;
+                r.y = Mathf.Min(r.y, Mathf.Round(card.yMin - h - gap));
+            }
+            r.y = Mathf.Max(r.y, Mathf.Round(Screen.height * 0.3f));
+            foreach (var card in _cards.Hervorgehoben) covered |= card.Overlaps(r);
+        }
+        if (covered) Handkartenblick.NichtGezeichnet();
+        else
+        {
+            Handkartenblick.Gezeichnet(r);
+            GUI.color = Color.white;
+            GUI.Box(r, "", Hover(r) ? _handStyleHover : _handStyle);
+            SharpLabel(r, text, _textStyle);
+        }
+        _textStyle.fontSize = oldSize;
+        _textStyle.alignment = oldAlign;
     }
 
-    private static GUIStyle EyeStyle(Texture2D background)
+    private static GUIStyle HandButtonStyle(Texture2D background)
     {
         var style = new GUIStyle();
         style.normal.background = background;
         style.border = new RectOffset(4, 4, 4, 4);
         return style;
-    }
-
-    private void DrawOverviewLegend(Rect button, float ui, float gap)
-    {
-        bool de = Spielsprache.Deutsch;
-        int used = _used.Count + _same.Count; // Felder mit derselben Karte wie unter der Maus sind grün statt gelb
-        var texts = new[] { $"{(de ? "Belegt" : "Occupied")}: {used}", $"{(de ? "Frei" : "Free")}: {_free.Count}", $"{(de ? "Gesperrt" : "Locked")}: {_blocked.Count}" };
-        var colors = new[] { _cUsed, _cFree, _cBlocked };
-
-        int oldSize = _textStyle.fontSize;
-        var oldAlign = _textStyle.alignment;
-        _textStyle.fontSize = Mathf.RoundToInt(16f * ui);
-        _textStyle.alignment = TextAnchor.MiddleLeft;
-        float h = Mathf.Round(34f * ui), iconW = Mathf.Round(28f * ui), pad = Mathf.Round(14f * ui), w = pad;
-        var widths = new float[texts.Length];
-        for (int i = 0; i < texts.Length; i++)
-        {
-            widths[i] = Mathf.Ceil(_textStyle.CalcSize(new GUIContent(texts[i])).x);
-            w += iconW + gap + widths[i] + pad;
-        }
-        var box = new Rect(Mathf.Round(button.center.x - w / 2f), button.y - gap - h, w, h);
-        GUI.Box(box, "", _eyeStyle);
-        float x = box.x + pad;
-        for (int i = 0; i < texts.Length; i++)
-        {
-            GUI.color = colors[i];
-            if (_diamond != null) GUI.DrawTexture(new Rect(x, box.center.y - iconW / 4f, iconW, iconW / 2f), _diamond);
-            GUI.color = Color.white;
-            x += iconW + gap;
-            SharpLabel(new Rect(x, box.y, widths[i] + 2f, h), texts[i], _textStyle);
-            x += widths[i] + pad;
-        }
-        _textStyle.fontSize = oldSize;
-        _textStyle.alignment = oldAlign;
     }
 
     // ---------- Schaltfläche ----------
@@ -1802,11 +1772,10 @@ internal class BadgeLogic
     private void HandleButtonClicks()
     {
         if (!Input.GetMouseButtonDown(0) || Verlassen.Laeuft) return;
-        if (Feldueberblick.MausAufKnopf)
+        if (Handkartenblick.MausAufKnopf)
         {
             _expansion = IsExpansionMode();
-            Feldueberblick.Setzen(_expansion && !Feldueberblick.An, _expansion);
-            _nextPlacingCheck = 0f; // Markierungen sofort umstellen
+            Handkartenblick.Setzen(_expansion && !Handkartenblick.An, _expansion);
             return;
         }
         if (!S.ShowButton.Value) return;

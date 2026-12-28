@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.81.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.82.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -36,7 +36,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 - **Eye view**: when you look at your plots via the eye icon (card selection, merchant, decree, diplomat), the displays are visible. Turn off with `BeiAugenansichtSichtbar = false`.
 - **Colours while dragging**: while you drag a card from your hand with the left mouse button, every plot is highlighted with a solid outline. **Red** = the card cannot be used there (locked or otherwise occupied plot, maximum level reached, spell does not fit this kind of card). **Green** = it can be used there: free plots for troops, towers and buildings, suitable occupied plots for spells. **Light blue** = the plot goes up a level, i.e. plots with the same card and, for a wildcard, every plot it can raise. This is independent of the "Plots" button. Turn off with `BeimZiehenMarkieren = false`, colours `NichtBelegbar`, `ZiehenAnwendbar` and `ZiehenAufstieg`.
 - **Highlights without dragging**: with the mouse over a plot or a card in your hand, all other plots holding the same card turn bright green with a solid outline. In expansion mode (unlocking new plots) the plots you can unlock are blue.
-- **Eye icon while unlocking plots**: in expansion mode, including when the game opens it by itself in certain years, there is an eye icon at the bottom centre. Clicking it shows the normal plot view with occupied plots yellow, free plots blue and locked plots red, plus the number of each. While the overview is on, clicking a plot does not unlock anything. Click the eye again to return to unlocking. Turn off with `AugensymbolBeimErweitern = false`, colour of occupied plots `Belegt`.
+- **Hand cards while unlocking plots**: in expansion mode, including when the game opens it by itself in certain years, there is a `View cards` button at the bottom centre. It shows your hand cards, which enlarge under the mouse as usual but cannot be played. Clicking `Hide cards` or a plot hides them again, only the next click unlocks a plot. Turn off with `HandkartenBeimErweitern = false`.
 - **Turquoise blessing highlight**: after you choose a blessing, everything it affects stays highlighted in turquoise until it takes effect. Usually these are plots. If the blessing changes your gold, the coin in the gold display turns turquoise; if it is about sacrificed cards, the well (both in their own shape); and if it duplicates hand cards, the affected cards in your hand (as a frame around the outside of the card). The extra blessing from the Grace decree is highlighted the same way. Turn off with `SegenMarkieren = false`, colour `Segen`.
 
 | Key / button | Effect |
@@ -68,7 +68,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.81.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.82.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -111,7 +111,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.81.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.82.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 
@@ -133,7 +133,7 @@ Delete `NineKingsFeldAnzeige.dll` from `BepInEx\plugins`.
 - Colours while dragging: while `GameplayUI.HoverCardView.IsDragging` is true and the left mouse button is held, `KingdomArea.CanPlace` decides for every plot, the same function the game uses to allow placing a card.
 - Locked plots without dragging: all `KingdomArea` without `Unlocked` (red), in expansion mode `GameplayUI.ConstructionView.IsActive()` (blue).
 - Eye view: `m_IsTerrainViewActive` of `ShopView`, `MerchantView`, `PolicyView` and `DiplomatView`.
-- Overview while unlocking: `KingdomArea.OnSwitchConstructionMode` only switches how the plots look, `ConstructionView` stays active. A Harmony prefix on `KingdomArea.MouseDown` holds back clicks on plots.
+- Hand cards while unlocking: `GameplayUI_HandCards.Show` and `Hide`, `ConstructionView` stays active. Harmony prefixes on `KingdomArea.MouseDown` and the click methods of `HandCard` hold back clicks while the cards are visible.
 - Percent: plot damage from `KingdomArea.TotalDamage` (text `m_DamageTxt`, intercepted with a Harmony postfix on `UpdateTotalDamageText` and refreshed four times per second), unit values from `TerrainPopup` (`m_HealthVal` etc.), maximum values via `KingdomArea.TryGetPopupData` of all occupied plots. Only the displayed text is replaced, not the value.
 - Damage above 2.15B: `KingdomArea.AddDamage` clamps `TotalDamage` to 2,147,483,646. A Harmony prefix on it adds up the passed damage in a separate sum per plot once the limit is reached. The game's value stays unchanged.
 - Enemy troop count: `GameplayUI_BattleBar.UpdateBars_Internal` writes `+{0}` when a count equals `WaveOptionsSo.MaxUnits`. For your own army it adds `m_ExtraAlliedTroops`, the units above `WaveOptionsSo.KingdomAreaPhysicalTroopCap`, which are never spawned. A Harmony postfix rewrites both texts from `Wave.EnemiesAlive`, `Wave.TotalEnemies`, `Wave.AlliesAlive`, `Wave.TotalAllies` and the counters for display-only troops.

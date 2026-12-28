@@ -69,7 +69,7 @@ namespace NineKingsLauncher
                     "• Tile highlights: without dragging, locked tiles are red and free ones blue. When you hover over a tile or a hand card, tiles with the same card are green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
-                    "• Unlocking tiles: the eye icon at the bottom centre shows the normal tile view, occupied tiles yellow, free ones blue and locked ones red. Clicks unlock nothing until you click the eye again.\n" +
+                    "• Unlocking tiles: the 'View cards' button at the bottom centre shows your hand cards. A click on a tile first hides them again and unlocks nothing yet.\n" +
                     "• Enlarged or dragged hand cards stay in front of the displays, and the coloured highlights don't cover the info window.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
                     "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +

@@ -69,7 +69,7 @@ namespace NineKingsLauncher
                     "• Feldmarkierungen: Ohne Ziehen sind gesperrte Felder rot und freie blau. Fährst du mit der Maus über ein Feld oder eine Handkarte, sind Felder mit derselben Karte grün. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
-                    "• Felder freischalten: Das Augensymbol unten in der Mitte zeigt die normale Feldansicht, belegte Felder gelb, freie blau und gesperrte rot. Klicks schalten nichts frei, bis du das Auge noch einmal anklickst.\n" +
+                    "• Felder freischalten: Die Schaltfläche „Karten ansehen“ unten in der Mitte blendet deine Handkarten ein. Ein Klick auf ein Feld blendet sie erst wieder aus und schaltet noch nichts frei.\n" +
                     "• Vergrößerte oder gezogene Handkarten bleiben vor den Anzeigen, und die farbigen Markierungen verdecken das Info-Fenster nicht.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
                     "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
