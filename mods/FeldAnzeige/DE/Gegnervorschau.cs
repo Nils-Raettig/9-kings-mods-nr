@@ -326,7 +326,7 @@ internal static class Gegnervorschau
         float x = Mathf.Clamp(Mathf.Round(Mathf.Clamp01(S.EnemyPreviewX.Value) * Screen.width - w), 0f, Mathf.Max(0f, Screen.width - w));
         float y = Mathf.Clamp(Mathf.Round(unten - h), 0f, Mathf.Max(0f, Screen.height - h));
         var tafel = new Rect(x, y, w, h);
-        if (!zeichnen) return tafel;
+        if (!zeichnen || Spieltexte.Verdeckt(tafel)) return tafel;
 
         // Unter der Maus fast durchsichtig, damit man die Einheiten dahinter sieht.
         var maus = Input.mousePosition;

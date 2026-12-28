@@ -33,7 +33,8 @@ internal static class TempoSchalter
             _unten = new Vector2(bildschirm.x * 0.988f, bildschirm.y * 0.1f);
             _naechste = 0f;
         }
-        if (Time.realtimeSinceStartup < _naechste) return _unten;
+        // Auch die Speed-Mod blendet ihre Reihen aus, wenn sie einen Maus-Over-Text überdecken. So lange gilt die letzte Lage.
+        if (Time.realtimeSinceStartup < _naechste || Spieltexte.Offen) return _unten;
         _naechste = Time.realtimeSinceStartup + Pause;
         try { Messen(); }
         catch (Exception e)

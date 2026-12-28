@@ -15,6 +15,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 - **Isometrische Ansicht**: Mit dem Knopf **„Iso-Ansicht“** folgen die Felder der Perspektive des Spiels: Name und Art verlaufen an der linken Kante des Feldes, die Sterne an der rechten. Größe, Position und alle anderen Einstellungen wirken in beiden Ansichten. Die mit den Pfeilen eingestellte Lage merkt sich jede Ansicht für sich.
 - **Balken statt Sterne**: Bei Karten mit sehr hoher Höchststufe (über 10) gibt es einen anteilig gefüllten Balken. Bei Karten ohne Stufengrenze steht ein einzelner Stern mit z.B. `St. 12`.
 - **Karten im Vordergrund**: Hebt das Spiel eine Handkarte groß hervor oder ziehst du sie, verschwinden die Infofelder, die sie oder ihr Werte-Fenster überdecken würden. Farbige Feldmarkierungen enden an den Handkarten und am Info-Fenster der Karte unter der Maus, damit alle Angaben lesbar bleiben.
+- **Maus-Over-Texte des Spiels** (seit 3.86.0): Zeigt das Spiel einen Maus-Over-Text, z.B. an der Zeitleiste oben, verschwinden so lange die Knöpfe, Tafeln und Feldanzeigen, die ihn überdecken würden.
 - Die Anzeige wandert mit, wenn die Kamera sich bewegt oder zoomt. Sie wird höchstens doppelt so breit wie das Feld (einstellbar mit `MaxBreite`).
 - **Lesbare Schadenszahlen**: Die Schadenszahl, die das Spiel auf den Feldern zeigt, steht mit Tausenderpunkten (`1.450.000` statt `1450000`), ab 10 Millionen als `40,1 Mio`, `2,15 Mrd`, `1,23 Bio` usw. statt `4,01E+7`. Zahlen über 999 Trd stehen als `5,2 x 10^45` da. `10^300 (MAX)` bedeutet, dass die Rechengrenze des Spiels erreicht ist. Dasselbe gilt für die Werte im Maus-Over-Fenster ab 1.000, z.B. `Gesundheit: 407.359`, `Schaden: 89.187,1`. Kleinere Werte wie Angriffe/Sek. bleiben, wie das Spiel sie zeigt. Abschalten mit `ZahlenLesbar = false`.
 - **Grenze bei Leben und Schaden**: Das Spiel wendet höchstens 1 Mrd Leben und 1 Mrd Schaden pro Treffer an, speichert und zeigt aber auch höhere Werte. Ab dieser Grenze steht in seinem Info-Fenster, in der Vorschau auf den nächsten Wert und im Fenster einer gezogenen Karte `1 Mrd (MAX)`. Das ändert nur die Anzeige, die gespeicherten Werte bleiben. Die Schadenszahl auf den Feldern ist der gesamte im Kampf verursachte Schaden und hat keine solche Grenze.
@@ -75,7 +76,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.85.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.86.0 geladen.`
 
 ## Einstellungen
 
@@ -115,7 +116,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.85.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.86.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

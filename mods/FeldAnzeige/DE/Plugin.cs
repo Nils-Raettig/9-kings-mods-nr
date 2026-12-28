@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.85.0";
+    public const string Version = "3.86.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -33,6 +33,7 @@ public class Plugin : BasePlugin
         KampfPhase.Patchen(Guid);
         Handkartenblick.Patchen(Guid);
         Verlassen.Patchen(Guid);
+        Spieltexte.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
     }
@@ -1481,7 +1482,12 @@ internal class BadgeLogic
     public void OnGUI()
     {
         if (_broken || Event.current == null || Verlassen.Laeuft) return;
-        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f, S.ShowButton.Value && _btnBattle.height > 0f ? _btnBattle.yMax : TempoSchalter.UntenRechts().y); } // unabhängig von F10
+        if (Event.current.type == EventType.Repaint)
+        {
+            if (_cam == null) _cam = Camera.main;
+            Spieltexte.Erfassen(_cam);
+        }
+        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f, S.ShowButton.Value && _rightButtonsBottom > 0f ? _rightButtonsBottom : TempoSchalter.UntenRechts().y); } // unabhängig von F10
         if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
         DrawMain();
         DrawButtonHint(); // zuletzt, damit nichts darüber liegt
@@ -1698,6 +1704,7 @@ internal class BadgeLogic
     }
     private float _buttonsSeenAt = -10f;             // wann die Schaltflächen zuletzt gezeichnet wurden
     private float _battleButtonSeenAt = -1f;
+    private float _rightButtonsBottom;               // Unterkante der Knöpfe oben rechts, auch solange sie einem Maus-Over-Text Platz machen
     private readonly Dictionary<GUIStyle, GUIStyle> _hoverStyles = new();
 
     private static Vector2 MouseGui()
@@ -1985,8 +1992,8 @@ internal class BadgeLogic
         var tempo = TempoSchalter.UntenRechts();
         if (TempoSchalter.ErklaerungOffen) return;
         float gap = 8f * Schrift.Aufloesung;
-        bool knoepfe = S.ShowButton.Value && _btnBattle.height > 0f;
-        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _btnBattle.yMax : tempo.y) + gap));
+        bool knoepfe = S.ShowButton.Value && _rightButtonsBottom > 0f;
+        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _rightButtonsBottom : tempo.y) + gap));
     }
 
     private float _leftSize = 1f; // Größe der Schalter links, kleiner als 1 nur, wenn sie sonst Felder verdecken
@@ -2053,9 +2060,11 @@ internal class BadgeLogic
         float erlasse = Erlassspalte.Rechts;
         if (erlasse > 0f) x = Mathf.Max(x, Mathf.Round(erlasse + 45f * ui)); // auch die Stapelzahl am Erlass bleibt frei
         x = Mathf.Min(x, Screen.width - w); y = Mathf.Min(y, Screen.height - h);
-        if (Erlassspalte.MausDarauf && _smallButtonStyle != null)
+        // Bis wohin die Spalte reicht, steht vom letzten Zeichnen fest.
+        var spalte = Rect.MinMaxRect(x, y, Mathf.Max(x + w, _btnHints.xMax, _btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax), Mathf.Max(y + h, _btnHints.yMax));
+        if ((Erlassspalte.MausDarauf || Spieltexte.Verdeckt(spalte)) && _smallButtonStyle != null)
         {
-            DrawTopRightButtons(); // links ist jetzt Platz für die Erklärung des Erlasses
+            DrawTopRightButtons(); // links ist jetzt Platz für die Erklärung des Erlasses oder einen anderen Maus-Over-Text
             return;
         }
         var r = new Rect(x, y, w, h);
@@ -2162,12 +2171,17 @@ internal class BadgeLogic
         _smallButtonStyle.fontSize = (int)Mathf.Round(16f * ui) + 2;
         var tempo = TempoSchalter.UntenRechts();
         _btnEnemy = _btnOwn = _btnVictory = _btnBattle = default;
+        _rightButtonsBottom = 0f;
         if (!TempoSchalter.ErklaerungOffen)
         {
             float ew = 0f, ey = Mathf.Round(tempo.y + 8f * ui), abstand = Mathf.Round(6f * ui);
             bool links = true;
             foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info", "Live Kampf-Info" } : new[] { "Enemy info", "Army info", "Victory info", "Live battle info" })
                 ew = Mathf.Max(ew, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(name + (de ? ": aus" : ": off"))).x + 2f * pad));
+            _rightButtonsBottom = ey + 2f * h + abstand;
+            // Im Kampf steht dort nur der Knopf unten rechts.
+            float breite = nurKampf ? ew : 2f * ew + abstand, hoehe = nurKampf ? h : 2f * h + abstand;
+            if (Spieltexte.Verdeckt(new Rect(Mathf.Round(tempo.x - ew) + ew - breite, _rightButtonsBottom - hoehe, breite, hoehe))) return;
             _btnEnemy = SwitchButton(de ? "Gegner-Info" : "Enemy info", S.EnemyPreview.Value);
             _btnOwn = SwitchButton(de ? "Armee-Info" : "Army info", S.OwnPreview.Value);
             _btnVictory = SwitchButton(de ? "Sieg-Info" : "Victory info", S.VictoryInfo.Value);
@@ -2213,6 +2227,7 @@ internal class BadgeLogic
         float x = left ? button.xMax + abstand : button.xMax - w, y = left ? button.y : button.yMax + abstand;
         h += 2f * rand;
         var tafel = new Rect(Mathf.Clamp(x, 0f, Mathf.Max(0f, Screen.width - w)), Mathf.Clamp(y, 0f, Mathf.Max(0f, Screen.height - h)), w, h);
+        if (Spieltexte.Verdeckt(tafel)) return;
         GUI.Box(tafel, "", Gegnervorschau.Feld);
         Gegnervorschau.Schreiben(new Rect(tafel.x + rand, tafel.y + rand, innen, h - 2f * rand), text, _hintStyle);
     }
@@ -2452,6 +2467,7 @@ internal class BadgeLogic
     {
         _obstacles.Clear();
         _obstacles.AddRange(_cards.Karten);
+        _obstacles.AddRange(Spieltexte.Hinweise);
         // Das Info-Fenster gehört zur Karte auf dem Feld unter der Maus und erscheint auch beim Ziehen einer Karte über
         // ein Feld. Nach dem Verlassen weiter prüfen, bis es zu ist.
         if (!PopupOpen() && !AnyFieldHovered() && _popupVisible.Count == 0) return;
@@ -2652,6 +2668,7 @@ internal class BadgeLogic
     private bool CoversForeground(Rect r)
     {
         foreach (var c in _cards.Hervorgehoben) if (c.Overlaps(r)) return true;
+        if (Spieltexte.VerdecktHinweis(r)) return true;
         // Auch ohne Feld unter der Maus kann das Info-Fenster offen sein, etwa beim Ziehen einer Karte.
         if (S.HideOnHover.Value == HoverMode.Ueberdeckt)
             foreach (var p in _popupVisible) if (p.Overlaps(r)) return true;

@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.85.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.86.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -15,6 +15,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 - **Isometric view**: with the button **"Iso view"** the fields follow the perspective of the game: name and type run along the left edge of the plot, the stars along the right edge. Size, position and all other settings work in both views; each view remembers its own offset from the arrow buttons.
 - **Bar instead of stars**: cards with a very high maximum level (above 10) get a proportionally filled bar. Cards without a level limit show a single star with e.g. `Lv. 12`.
 - **Cards in front**: when the game enlarges a hand card or you drag it, the displays that would cover it or its stats window are hidden. Coloured plot highlights stop at the hand cards and at the info window of the card under the mouse, so all their details stay readable.
+- **Hover texts of the game** (since 3.86.0): while the game shows a hover text, e.g. on the timeline at the top, the buttons, panels and plot displays that would cover it are hidden.
 - The displays follow the camera when it moves or zooms. A display is at most twice as wide as the plot (`MaxBreite`).
 - **Readable damage numbers**: the damage number the game shows on the plots is written with thousands separators (`1,450,000` instead of `1450000`), and from 10 million on as `40.1M`, `2.15B`, `1.23T` and so on instead of `4.01E+7`. The same applies to values from 1,000 in the hover window, e.g. `Health: 407,359`, `Damage: 89,187.1`. Smaller values such as attacks per second stay as the game shows them. Turn off with `ZahlenLesbar = false`.
 - **Limit for health and damage**: the game applies at most 1 billion health and 1 billion damage per hit, but stores and shows higher values. From that limit on, its hover window, the preview of the next value and the window of a dragged card show `1B (MAX)`. Only the display changes, the stored values stay as they are. The damage number on the plots is the total dealt in battle and has no such limit.
@@ -68,7 +69,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.85.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.86.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -111,7 +112,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.85.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.86.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

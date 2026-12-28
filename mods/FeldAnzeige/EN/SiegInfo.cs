@@ -151,6 +151,8 @@ internal static class SiegInfo
         if (obenRechts.y + hTitel + abstand + hText + 2f * rand > Gegnervorschau.Oben) return; // die Tafeln sind gerade nach oben ausgewichen
         var tafel = new Rect(Mathf.Max(0f, Mathf.Round(obenRechts.x - w)), Mathf.Round(obenRechts.y), w, hTitel + abstand + hText + 2f * rand);
 
+        if (Spieltexte.Verdeckt(tafel)) return;
+
         // Unter der Maus fast durchsichtig, damit man das Spiel dahinter sieht.
         var maus = Input.mousePosition;
         var farbe = GUI.color;
