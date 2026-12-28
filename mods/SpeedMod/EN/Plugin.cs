@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.20.1";
+    public const string Version = "1.20.2";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;

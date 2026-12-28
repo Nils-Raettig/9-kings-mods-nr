@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Core;
 using Core.Popups;
+using GameplayInterface;
 using HarmonyLib;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
@@ -11,28 +12,42 @@ using UnityEngine.UI;
 namespace NineKingsSpeedMod;
 
 /// <summary>
-/// Hält die Maus-Over-Texte des Spiels frei: Solange einer davon (Zeitleiste, Segen, Währungen, Info-Fenster eines Felds)
+/// Hält die Maus-Over-Texte des Spiels frei: Solange einer davon (Zeitleiste, Segen, Währungen, Erlasse, Info-Fenster eines Felds)
 /// unter der Leiste oder dem Hinweis der Mod läge, sind diese unsichtbar.
 /// </summary>
 internal static class Spieltexte
 {
     private static readonly List<CalendarPopup> _zeitleiste = new();
+    private static readonly List<GameplayUI_DescriptionPopup> _erklaerungen = new();
     private static readonly List<Rect> _flaechen = new(); // Bildschirmpixel, y nach oben
     private static readonly Il2CppStructArray<Vector3> _ecken = new(4);
     private static bool _fehlerGemeldet;
 
     public static void Patchen(string harmonyId)
     {
-        try { ZeitleistePatchen(new Harmony(harmonyId + ".spieltexte")); }
-        catch (Exception e) { Plugin.Logger.LogWarning("Hover texts of the timeline are not detected (different game version?). " + e.Message); }
+        var h = new Harmony(harmonyId + ".spieltexte");
+        Versuche(() => ZeitleistePatchen(h));
+        Versuche(() => ErklaerungenPatchen(h));
     }
 
-    // Eigene Methode: Fehlt die Klasse in einer anderen Spielversion, fängt Patchen() den Fehler ab.
+    private static void Versuche(Action patchen)
+    {
+        try { patchen(); }
+        catch (Exception e) { Plugin.Logger.LogWarning("Some hover texts of the game are not detected (different game version?). " + e.Message); }
+    }
+
+    // Eigene Methoden: Fehlt eine Klasse in einer anderen Spielversion, fängt Versuche() den Fehler ab.
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void ZeitleistePatchen(Harmony h) =>
         h.Patch(AccessTools.Method(typeof(CalendarPopup), nameof(CalendarPopup.Initialize)), postfix: new HarmonyMethod(typeof(Spieltexte), nameof(Merken)));
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ErklaerungenPatchen(Harmony h) =>
+        h.Patch(AccessTools.Method(typeof(GameplayUI_DescriptionPopup), "Awake"), postfix: new HarmonyMethod(typeof(Spieltexte), nameof(ErklaerungMerken)));
+
     private static void Merken(CalendarPopup __instance) => _zeitleiste.Add(__instance);
+
+    private static void ErklaerungMerken(GameplayUI_DescriptionPopup __instance) => _erklaerungen.Add(__instance);
 
     /// <summary>Einmal pro Bild, bevor die Leiste und der Hinweis ihre Sichtbarkeit setzen.</summary>
     public static void Tick()
@@ -55,6 +70,12 @@ internal static class Spieltexte
         {
             var text = _zeitleiste[i];
             if (text.WasCollected || text == null) { _zeitleiste.RemoveAt(i); continue; } // neuer Durchlauf, neue Texte
+            if (text.isActiveAndEnabled) Aufnehmen(text, text.m_CanvasGroup);
+        }
+        for (int i = _erklaerungen.Count - 1; i >= 0; i--)
+        {
+            var text = _erklaerungen[i];
+            if (text.WasCollected || text == null) { _erklaerungen.RemoveAt(i); continue; }
             if (text.isActiveAndEnabled) Aufnehmen(text, text.m_CanvasGroup);
         }
         var info = TerrainPopup.Instance;
