@@ -94,7 +94,7 @@ internal static class Gegnervorschau
         try
         {
             bool frei = VorKampf() && !Verdeckt();
-            bool protokoll = S.BattleRecord.Value;
+            bool protokoll = S.BattleRecord.Value || Lernen.An;
             bool gegner = frei && (S.EnemyPreview.Value || S.OwnPreview.Value || protokoll) && Zaehlen(); // die eigene Tafel vergleicht damit
             _zeigeGegner = gegner && S.EnemyPreview.Value;
             _zeigeEigene = frei && (S.OwnPreview.Value || protokoll) && EigeneArmee.Bereit() && S.OwnPreview.Value;

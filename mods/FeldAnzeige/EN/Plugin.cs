@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.74.0";
+    public const string Version = "3.75.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -81,7 +81,7 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
-    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, CountArea, CountWaste, BattleRecord;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, CountArea, CountWaste, Learn, BattleRecord;
     public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
     public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
@@ -164,6 +164,8 @@ internal class FieldSettings
             "true = the estimated total strength also takes into account how many units an area attack hits (boss, ballista, bomber etc., estimated from the formation) and that warpers keep calling new units in battle. Needs ReichweiteEinrechnen. false = estimate as in 3.69.0.");
         CountWaste = config.Bind("2 - Display", "VergeudeteAngriffeEinrechnen", true,
             "true = the estimated total strength also takes into account that many units attack the same target at once, so part of the attacks is wasted (fitted to recorded battles). Needs FlaecheUndVerstaerkungEinrechnen. false = estimate as in 3.73.0.");
+        Learn = config.Bind("2 - Display", "AusKaempfenLernen", true,
+            "true = the mod evaluates every battle and uses it to make the estimated total strength more and more accurate, separately by your own king and the enemy. The battles are in BepInEx\\Kampfwissen.csv, the overview in BepInEx\\Kampfauswertung.csv. Needs VergeudeteAngriffeEinrechnen. false = estimate without what was learned.");
         BattleRecord = config.Bind("2 - Display", "KampfProtokoll", true,
             "true = after every battle, one line is added to BepInEx\\Kampfprotokoll.csv: estimated strength, values of both armies, result, duration and survivors. BepInEx\\Kampfverlauf.csv also gets one line per second of the battle with what both armies are doing.");
         BattleInfo = config.Bind("2 - Display", "KampfInfoAnzeigen", true,
@@ -2282,8 +2284,8 @@ internal class BadgeLogic
             ? "Zeigt vor dem Kampf den gegnerischen König mit Zahl, Leben und Schaden seiner Truppen."
             : "Shows the enemy king before a battle, with the number, health and damage of their troops.", false);
         if (Hover(_btnOwn)) return (_btnOwn, de
-            ? "Zeigt vor dem Kampf die Werte deiner Armee und den Vergleich mit dem Gegner."
-            : "Shows your army's values before a battle, compared with the enemy.", false);
+            ? "Zeigt vor dem Kampf die Werte deiner Armee und den Vergleich mit dem Gegner." + Lernen.Bericht()
+            : "Shows your army's values before a battle, compared with the enemy." + Lernen.Bericht(), false);
         if (Hover(_btnVictory)) return (_btnVictory, de
             ? "Zeigt einen Hinweis, sobald gegnerische Truppen nicht mehr stärker werden (Truppengröße, maximaler Schaden und maximale Gesundheit)."
             : "Shows a note once enemy troops no longer get stronger (army size, maximum damage and maximum health).", false);

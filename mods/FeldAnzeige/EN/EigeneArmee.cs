@@ -182,8 +182,12 @@ internal static class EigeneArmee
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
             gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, false, kampf.Ziele, x.Anzahl);
             truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), Kampfverlauf.Planen(trupps, x.Trupps), sie, false, kampf.Ziele, x.Anzahl);
+            double grundwert = gesamtstaerke, gelernt = Lernen.Faktor();
+            gesamtstaerke *= gelernt;
+            truppenstaerke *= gelernt;
             Letzte = new Vorschauwerte
             {
+                Grundwert = grundwert,
                 Staerke = gesamtstaerke, StaerkeTruppen = truppenstaerke, OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),
                 OhneFlaeche = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, true),
                 Eigene = new Vorschauwerte.Seite { Anzahl = anzahl, Leben = lebenSumme, Schaden = schadenSumme, Angriffe = angriffe, JeTreffer = schadenJeTreffer, Haltbar = haltbar, Beginn = eigene.Beginn, Verzauberungen = jeEinheit,

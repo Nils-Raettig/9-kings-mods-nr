@@ -52,7 +52,7 @@ internal static class Truppenwerte
     }
 
     /// <summary>true = gekämpft wird gegen die Armee eines anderen Spielers, dort gelten dessen Erlasse.</summary>
-    private static bool Mehrspieler
+    public static bool Mehrspieler
     {
         get
         {
@@ -128,9 +128,9 @@ internal static class Truppenwerte
                     alle = new Kampfverlauf().Dazu(eigene.Verlauf);
                     foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
                 }
-                double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele);
+                double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor();
                 staerke = Kampfstaerke.Abstand(verhaeltnis);
-                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Abstand(Kampfstaerke.Verhaeltnis(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme, eigene.Verlauf, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele));
+                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Abstand(Kampfstaerke.Verhaeltnis(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme, eigene.Verlauf, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor());
                 _staerke = staerke;
                 _nurTruppen = nurTruppen;
                 Kampfprotokoll.Kampfstand(verhaeltnis);
@@ -155,7 +155,7 @@ internal static class Truppenwerte
                 + verzauberungen + ": " + Heereswerte.Zahl(gegner.VerzauberungenJeEinheit));
             Schreiben(ref _zeileEigene, _balken.m_AllySliderKingName, _balken.m_PlayerSlider,
                 "<size=120%>" + (de ? "Gesamtstärke zum Gegner: " : "Total strength vs. enemy: ") + (string.IsNullOrEmpty(staerke.Text) ? "-" : (de ? "ca. " : "approx. ") + Farbig(staerke)) + "</size>"
-                + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "  " + Kampfstaerke.Hinweis + "\n"
+                + (string.IsNullOrEmpty(nurTruppen.Text) ? "" : (de ? "  (nur Truppen " : "  (troops only ") + Farbig(nurTruppen) + ")") + "  " + Kampfstaerke.HinweisKurz + "\n"
                 + (mitTuermen ? (de ? "Truppen: " : "Troops: ") : "") + Eigene(leben, eigene.LebenSumme, gegner.LebenSumme) + " | " + Eigene(schaden, eigene.SchadenSumme, gegner.SchadenSumme)
                 + " | " + verzauberungen + ": " + Heereswerte.Zahl(eigeneVerzauberungen) + (mehrVerzauberungen.Text.Length == 0 ? "" : " " + Farbig(mehrVerzauberungen))
                 + (mitTuermen ? "\n" + tuerme.BasisText(grenzeSchaden) + " | " + tuerme.TurmText(grenzeSchaden) : ""));

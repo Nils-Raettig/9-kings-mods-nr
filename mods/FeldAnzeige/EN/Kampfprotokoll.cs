@@ -24,6 +24,8 @@ internal sealed class Vorschauwerte
 
     /// <summary>Verhältnis zum Gegner, 1 = gleich stark, 0 = unbekannt.</summary>
     public double Staerke, StaerkeTruppen, OhneReichweite, OhneFlaeche;
+    /// <summary>Gesamtstärke ohne das, was aus früheren Kämpfen gelernt ist.</summary>
+    public double Grundwert;
     public Seite Eigene, Gegner;
 }
 
@@ -49,6 +51,8 @@ internal static class Kampfprotokoll
     private static float _beginn;
     private static int _jahr;
     private static string _gegner = "";
+    private static (string Eigener, string Gegner) _paarung;
+    private static bool _mehrspieler;
     private static int _eigeneZuBeginn, _gegnerZuBeginn;
 
     private static string Datei => Path.Combine(Paths.BepInExRootPath, "Kampfprotokoll.csv");
@@ -62,7 +66,7 @@ internal static class Kampfprotokoll
     /// <summary>Einmal pro Bild, vor den Tafeln.</summary>
     public static void Tick()
     {
-        if (!Plugin.Settings.BattleRecord.Value) { _lief = _gekaempft = false; return; }
+        if (!Plugin.Settings.BattleRecord.Value && !Lernen.An) { _lief = _gekaempft = false; return; }
         try { Pruefen(); }
         catch (Exception e)
         {
@@ -101,7 +105,9 @@ internal static class Kampfprotokoll
             _beginn = _ende = Time.time;
             _eigeneZuBeginn = _eigeneUebrig = Core.Wave.AlliesAlive;
             _gegnerZuBeginn = _gegnerUebrig = Core.Wave.EnemiesAlive;
-            Kampfaufnahme.Beginnen();
+            _paarung = Lernen.Paarung;
+            _mehrspieler = Truppenwerte.Mehrspieler;
+            if (Plugin.Settings.BattleRecord.Value) Kampfaufnahme.Beginnen();
             return;
         }
         if (laeuft)
@@ -109,7 +115,7 @@ internal static class Kampfprotokoll
             _eigeneUebrig = Core.Wave.AlliesAlive;
             _gegnerUebrig = Core.Wave.EnemiesAlive;
             _ende = Time.time;
-            Kampfaufnahme.Tick();
+            if (Plugin.Settings.BattleRecord.Value) Kampfaufnahme.Tick();
         }
         else
         {
@@ -128,6 +134,13 @@ internal static class Kampfprotokoll
         int eigene = _eigeneUebrig, gegner = _gegnerUebrig;
         string ergebnis = gegner <= 0 ? "gewonnen" : eigene <= 0 ? "verloren" : "abgebrochen";
         var v = _vorher ?? new Vorschauwerte();
+        string zeit = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+        if (ergebnis != "abgebrochen" && !_mehrspieler)
+        {
+            bool sieg = gegner <= 0;
+            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, sieg, sieg ? (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn));
+        }
+        if (!Plugin.Settings.BattleRecord.Value) return;
         double dauer = _ende - _beginn; // Spielzeit, unabhängig vom eingestellten Tempo
         var zeile = new StringBuilder();
         void Feld(string text) => zeile.Append(zeile.Length > 0 ? ";" : "").Append(text.Replace(';', ','));
@@ -138,7 +151,6 @@ internal static class Kampfprotokoll
             Zahl(s.Anzahl); Zahl(s.Leben); Zahl(s.Schaden); Zahl(s.Angriffe); Zahl(s.JeTreffer); Zahl(s.Haltbar); Zahl(s.Beginn); Zahl(s.Verzauberungen);
             Zahl(s.HoechstesLeben); Zahl(s.JeAngriff); Zahl(s.Verstaerkung); Feld(s.Arten ?? "");
         }
-        string zeit = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         Feld(zeit);
         Feld(Plugin.Version);
         Zahl(_jahr);

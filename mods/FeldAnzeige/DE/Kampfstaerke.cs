@@ -22,7 +22,12 @@ internal static class Kampfstaerke
     public static double Angriffe(double pause) => pause > 0 ? 1 / pause : 0;
 
     /// <summary>Kurzer Hinweis für die Anzeigen, was die Schätzung nicht berücksichtigt.</summary>
-    public static string Hinweis => Plugin.Settings.CountReach.Value
+    public static string Hinweis => Lernen.Hinweis(false) ?? Offen;
+
+    /// <summary>Dasselbe für die Zeile unter dem Balken im Kampf.</summary>
+    public static string HinweisKurz => Lernen.Hinweis(true) ?? Offen;
+
+    private static string Offen => Plugin.Settings.CountReach.Value
         ? Spielsprache.Deutsch ? "ohne Gift, Blitz, Frost usw." : "without venom, lightning, freeze etc."
         : Spielsprache.Deutsch ? "ohne Reichweite, Gift, Blitz usw." : "without range, venom, lightning etc.";
 
@@ -53,7 +58,8 @@ internal static class Kampfstaerke
         return (1 - chance) * schaden + chance * Math.Min(Math.Min(schaden * faktor, grenze), Math.Max(schaden, gegnerLeben));
     }
 
-    private static bool Ueberschuss => Flaeche.Einrechnen && Plugin.Settings.CountWaste.Value;
+    /// <summary>true = alle Teile der Rechnung sind eingeschaltet, vergeudete Angriffe eingeschlossen.</summary>
+    public static bool Vollstaendig => Flaeche.Einrechnen && Plugin.Settings.CountWaste.Value;
 
     /// <param name="angriffe">Eigene Treffer pro Sekunde.</param>
     /// <param name="haltbar">Treffer, die die eigene Seite aushält.</param>
@@ -67,7 +73,7 @@ internal static class Kampfstaerke
         if (!(wir > 0) || !(sie > 0)) return 0;
         if (verlauf == null || gegnerVerlauf == null || verlauf.Leer || gegnerVerlauf.Leer || !Plugin.Settings.CountReach.Value) return Math.Sqrt(wir / sie);
         var (jeStapel, abstand) = Adrenalin;
-        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand, einfach, Ueberschuss ? ziele : 0, gegnerZiele);
+        return Kampfverlauf.Verhaeltnis(verlauf, haltbar, gegnerVerlauf, gegnerHaltbar, jeStapel, abstand, einfach, Vollstaendig ? ziele : 0, gegnerZiele);
     }
 
     /// <summary>Verhältnis als Abstand zum Gegner, auf ganze Prozent. Mehr gibt die Schätzung nicht her.</summary>
