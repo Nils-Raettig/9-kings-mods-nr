@@ -11,7 +11,7 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyProduct("9 Kings Mod-Launcher")]
 [assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.29.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.29.1.0")]
 
 namespace NineKingsLauncher
 {
@@ -428,7 +428,7 @@ namespace NineKingsLauncher
             // Mod-Check: Liste mit den Dateien abgleichen, wenn sich in plugins/plugins_aus etwas ändert
             // oder das Fenster wieder in den Vordergrund kommt (Versionen nachtragen, fehlende Mods entfernen).
             _abgleichUhr.Tick += delegate { _abgleichUhr.Stop(); ListeAbgleichen(); };
-            Activated += delegate { ListeAbgleichen(); };
+            Activated += delegate { ListeAbgleichen(); SpielstaendeAbgleichen(); };
             FormClosed += delegate
             {
                 _abgleichUhr.Stop();

@@ -160,17 +160,17 @@ namespace NineKingsLauncher
                     "Save Backup",
                     "Backs up your save automatically every time the game starts and every time it saves, " +
                     "so a lost or broken run doesn't cost you everything.\n\n" +
-                    "The five newest backups of every run in progress are kept, including parked runs. " +
+                    "The backups of the five newest years of every run in progress are kept, including parked runs. " +
                     "You can restore them in the \"Saves\" tab.",
                     "Backs up your save automatically, so a lost or reset run doesn't cost you everything.\n\n" +
                     "• Every time the game starts and every time it saves, the mod copies the save into its own folder with date, time and wave.\n" +
                     "• Location: the folder Sicherungen in the save folder in use, normally C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen.\n" +
-                    "• The five newest backups of every run in progress are kept, older ones are removed automatically.\n" +
+                    "• The backups of the five newest years of every run in progress are kept, at most three per year. Older ones are removed automatically.\n" +
                     "• Saves that differ only in play time (e.g. just reloading) don't push out an older backup.\n" +
                     "• Saves in which the troops' stats are 0 are marked as broken. They don't count and never push out a healthy backup.\n" +
                     "• Quests and multiplayer matches are not backed up.\n" +
                     "• Restore them in the launcher in the \"Saves\" tab.\n\n" +
-                    "Settings: BepInEx\\config\\nils.ninekings.sicherung.cfg (e.g. how many backups are kept).")
+                    "Settings: BepInEx\\config\\nils.ninekings.sicherung.cfg (e.g. how many years keep their backups).")
             },
             {
                 "NineKingsSpeedMod", new ModBeschreibung(

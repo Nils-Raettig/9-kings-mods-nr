@@ -296,8 +296,47 @@ namespace NineKingsLauncher
             b.FlatAppearance.BorderSize = nutzbar ? 2 : 1;
         }
 
+        private string _standSpur;  // Zustand der Dateien beim letzten Einlesen
+
+        private static string StandSpur()
+        {
+            string stand = SpielstandOrdner();
+            var sb = new StringBuilder(stand);
+            try
+            {
+                foreach (var o in new[] { stand, Path.Combine(stand, "Runs"), Path.Combine(stand, "Runs", "Quests") })
+                    if (Directory.Exists(o))
+                        foreach (var f in new DirectoryInfo(o).GetFiles("*.json").OrderBy(x => x.Name, StringComparer.Ordinal))
+                            sb.Append('|').Append(f.Name).Append(f.LastWriteTimeUtc.Ticks).Append(',').Append(f.Length);
+                if (Directory.Exists(SicherungsOrdner()))
+                    foreach (var d in Directory.GetDirectories(SicherungsOrdner()).OrderBy(x => x, StringComparer.Ordinal)) sb.Append('|').Append(Path.GetFileName(d));
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            return sb.ToString();
+        }
+
+        // Während der Launcher offen ist, legt das Spiel neue Sicherungen an und löscht alte. Kommt das Fenster wieder nach vorn,
+        // wird die Liste deshalb neu eingelesen, aber nur, wenn sich etwas geändert hat.
+        private void SpielstaendeAbgleichen()
+        {
+            if (_o == null || _tabs.SelectedIndex != 2 || _standSpur == null || _standSpur == StandSpur()) return;
+            var gewaehlt = GewaehlteSicherung();
+            SpielstaendeLaden();
+            if (gewaehlt == null) return;
+            foreach (ListViewItem it in _standListe.Items)
+            {
+                var s = it.Tag as Spielstand;
+                if (s == null || s.Ordner != gewaehlt.Ordner) continue;
+                it.Selected = true;
+                it.EnsureVisible();
+                break;
+            }
+        }
+
         private void SpielstaendeLaden()
         {
+            _standSpur = StandSpur();
             string stand = SpielstandOrdner();
             var aktuell = RunAblage.Aktiver(stand);
             string geparkt = RunAblage.GeparktText(stand);
@@ -375,6 +414,16 @@ namespace NineKingsLauncher
             return _standListe.SelectedItems.Count == 0 ? null : _standListe.SelectedItems[0].Tag as Spielstand;
         }
 
+        // Gibt es die gewählte Sicherung noch? Wenn nicht, wird nichts angefasst und die Liste neu eingelesen.
+        private bool SicherungFehlt(Spielstand s)
+        {
+            if (Spielstand.SpielstandDatei(s.Ordner) != null) return false;
+            SpielstaendeLaden();
+            MessageBox.Show(this, "This backup no longer exists. The Save Backup mod deletes older backups while you play to make room for new ones.\n\nThe list has been reloaded, your save is unchanged.",
+                Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return true;
+        }
+
         private void Wiederherstellen()
         {
             var s = GewaehlteSicherung();
@@ -389,6 +438,7 @@ namespace NineKingsLauncher
                     Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (SicherungFehlt(s)) return;
             string ziel = SpielstandOrdner();
             var aktuell = RunAblage.Aktiver(ziel);
             bool andererRun = aktuell != null && !aktuell.Mehrspieler && (aktuell.Kennung == null || aktuell.Kennung != s.Kennung);
@@ -404,6 +454,7 @@ namespace NineKingsLauncher
             if (alterStand != null) frage += "\n\nThis run is currently parked (" + alterStand.Kurz()
                 + "). Its parked state is replaced by the backup and is backed up in the same folder first.";
             if (MessageBox.Show(this, frage, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (SicherungFehlt(s)) return;
 
             try
             {

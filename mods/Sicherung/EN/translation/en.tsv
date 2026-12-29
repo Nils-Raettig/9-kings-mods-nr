@@ -1,12 +1,12 @@
 1	9 Kings Save Backup
 9	General
-11	How many backups are kept per run (the newest).
+11	How many years per run keep their backups (the newest years, at most three backups per year).
 13	Target folder of the backups. Empty = subfolder 'Sicherungen' in the save folder in use (default: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, with a separate save the folder of this version)
 14	Backup contains zeroed stats and no longer counts: 
 15	game start
 16	save
-17	9 Kings Save Backup 1.4.1 loaded. Keeping 
-18	 backups per run in 
+17	9 Kings Save Backup 1.4.2 loaded. Keeping 
+18	 years per run in 
 19	Backup could not start: 
 26	Save read incompletely, backup skipped.
 33	The save contains zeroed stats (troops at 0). Backed up as 
