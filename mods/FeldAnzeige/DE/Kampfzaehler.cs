@@ -30,12 +30,18 @@ internal struct Heeresstand
     public Kampfverlauf Verlauf;
     /// <summary>Zusätzliche Treffer pro Sekunde und Verstärkung je Sekunde (nur vor dem Kampf gezählt, siehe Flaeche).</summary>
     public double Weitere, Nachschub;
+    /// <summary>Einmaliger Schaden der Bomber (siehe Flaeche.Explosion, nur vor dem Kampf gezählt) und Treffer, die sie aushielten.</summary>
+    public double Einmal, EinmalWeitere, BomberHaltbar, BomberHaltbarOhneTuerme;
+    /// <summary>Was gegnerische Bomber zu AngriffeSchaden und Angriffe beitrügen, wenn sie laufend angriffen. Nur für den durchschnittlichen Schaden.</summary>
+    public double BomberAngriffe, BomberSchaden;
+    /// <summary>Eigene Verteidiger: Treffer, die sie zusammen aushalten, und ihr Leben (siehe Kampfverlauf.Schild).</summary>
+    public double Schild, Rueckwurf;
     /// <summary>Alle Einheiten nach ihrer Art und die, die gerade kein Ziel haben (nur im Kampf gezählt).</summary>
     public System.Collections.Generic.Dictionary<IntPtr, Trupp> Trupps, OhneZiel;
 
     public readonly double VerzauberungenJeEinheit => Lebend > 0 ? Verzauberungen / Lebend : 0;
     /// <summary>Durchschnittlicher Schaden eines Treffers.</summary>
-    public readonly double SchadenJeTreffer => Angriffe > 0 ? AngriffeSchaden / Angriffe : 0;
+    public readonly double SchadenJeTreffer => Angriffe + BomberAngriffe > 0 ? (AngriffeSchaden + BomberSchaden) / (Angriffe + BomberAngriffe) : 0;
     /// <summary>Durchschnittliches Leben eines Ziels.</summary>
     public readonly double LebenJeZiel => Ziele > 0 ? LebenSumme / Ziele : 0;
 }
@@ -57,7 +63,7 @@ internal static unsafe partial class Kampfzaehler
     private static int _ort, _ziel, _vorlage, _tempo, _adrenalin, _kuerzestePause;
     private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _reichweiten = new(); // Vorlage der Einheit, Gegner -> Reichweite
     private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _radien = new(); // ebenso -> Umkreis eines Flächenangriffs
-    private static IntPtr _balliste, _warper; // Klasse des Spiels
+    private static IntPtr _balliste, _warper, _bomber, _verteidiger; // Klasse des Spiels
 
     /// <summary>Verzauberungen, die das Spiel in Stapeln zählt. Vampirismus und Verstärken sind dort Prozentwerte und fehlen deshalb.</summary>
     private static readonly string[] StapelFelder =
@@ -90,6 +96,8 @@ internal static unsafe partial class Kampfzaehler
         _kuerzestePause = Abstand(daten, "m_AttackDelayCap");
         _balliste = Il2CppClassPointerStore<Balista>.NativeClassPtr;
         _warper = Il2CppClassPointerStore<Warper>.NativeClassPtr;
+        _bomber = Il2CppClassPointerStore<Exploder>.NativeClassPtr;
+        _verteidiger = Il2CppClassPointerStore<Defender>.NativeClassPtr;
         for (int i = 0; i < StapelFelder.Length; i++) _stapel[i] = Abstand(daten, StapelFelder[i]);
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
         _merkmale = Abstand(einheit, "_data") + Abstand(Il2CppClassPointerStore<EntityJobData>.NativeClassPtr, "flags") - 0x10;
@@ -160,8 +168,24 @@ internal static unsafe partial class Kampfzaehler
             stand.Verzauberungen += Stapel(werte);
             long stahlmantel = *(long*)(werte + _stahlmantel);
             leben = Kampfstaerke.Wirksam(leben, *(float*)(werte + _schadenFaktor));
-            stand.Haltbar += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTreffer);
-            stand.HaltbarOhneTuerme += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTrefferOhneTuerme);
+            double haltbar = Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTreffer), haltbarOhneTuerme = Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTrefferOhneTuerme);
+            bool bomber = gegnerOrte != null && *(IntPtr*)e == _bomber;
+            if (bomber)
+            {
+                stand.BomberHaltbar += haltbar;
+                stand.BomberHaltbarOhneTuerme += haltbarOhneTuerme;
+            }
+            else
+            {
+                stand.Haltbar += haltbar;
+                stand.HaltbarOhneTuerme += haltbarOhneTuerme;
+            }
+            if (gegnerOrte != null && !istGegner && *(IntPtr*)e == _verteidiger)
+            {
+                stand.Schild += haltbar;
+                stand.Rueckwurf += *(double*)(e + _leben);
+                continue; // greift nicht selbst an
+            }
             double schaden = *(double*)(werte + _schaden);
             if (!(schaden > 0)) continue;
             schaden = Math.Min(schaden, grenzeSchaden);
@@ -175,12 +199,23 @@ internal static unsafe partial class Kampfzaehler
                 angriffe = 0;
             }
             if (balliste != 1 && *(IntPtr*)e == _balliste) schaden = Math.Min(schaden * balliste, grenzeSchaden);
+            double jeTreffer = Kampfstaerke.MitKritisch(schaden, *(double*)(werte + _kritChance), *(double*)(werte + _kritFaktor) * kritisch, grenzeSchaden, gegnerLeben), einmal = 0, daneben = 0;
+            if (bomber)
+            {
+                (einmal, daneben) = Flaeche.Explosion(jeTreffer, gegnerOrte.Weitere(Radius(e, istGegner)), gegnerZiele, gegnerLeben, istGegner);
+                if (istGegner)
+                {
+                    stand.BomberAngriffe += angriffe;
+                    stand.BomberSchaden += angriffe * jeTreffer;
+                }
+                angriffe = Flaeche.AngriffeBomber;
+            }
             stand.Angriffe += angriffe;
             if (mitWeg)
             {
                 double mitAdrenalin = angriffe * *(long*)(werte + _adrenalin), hoechstens = angriffe * Reserve(pause, *(double*)(werte + _kuerzestePause));
-                double weg = Laufzeit(e, werte, istGegner), weitere = gegnerOrte == null ? 0 : angriffe * gegnerOrte.Weitere(Radius(e, istGegner));
-                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens, weitere, nachschub);
+                double weg = Laufzeit(e, werte, istGegner), weitere = gegnerOrte == null || bomber ? 0 : angriffe * gegnerOrte.Weitere(Radius(e, istGegner));
+                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens, weitere, nachschub, einmal, daneben);
                 else if (gegnerOrte != null)
                 {
                     var trupp = Einordnen(stand.OhneZiel, e, werte, istGegner);
@@ -189,6 +224,8 @@ internal static unsafe partial class Kampfzaehler
                     trupp.Hoechstens += hoechstens;
                     trupp.Weitere += weitere;
                     trupp.Nachschub += nachschub;
+                    trupp.Einmal += einmal;
+                    trupp.EinmalWeitere += daneben;
                 }
                 else
                 {
@@ -197,8 +234,12 @@ internal static unsafe partial class Kampfzaehler
                     ohneZielHoechstens += hoechstens;
                 }
             }
-            stand.AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, *(double*)(werte + _kritChance), *(double*)(werte + _kritFaktor) * kritisch, grenzeSchaden, gegnerLeben);
+            stand.AngriffeSchaden += angriffe * jeTreffer;
         }
+        stand.Haltbar = Flaeche.OhneBomber(stand.Haltbar, stand.BomberHaltbar);
+        stand.HaltbarOhneTuerme = Flaeche.OhneBomber(stand.HaltbarOhneTuerme, stand.BomberHaltbarOhneTuerme);
+        stand.Verlauf.Schild = stand.Schild;
+        stand.Verlauf.Rueckwurf = stand.Rueckwurf;
         // Wer gerade ein neues Ziel sucht, braucht vermutlich so lange wie die anderen.
         if (!stand.Verlauf.Leer) stand.Verlauf.Dazu(ohneZiel, stand.Verlauf.Beginn, ohneZielAdrenalin, ohneZielHoechstens);
         return stand;
@@ -266,6 +307,7 @@ internal static unsafe partial class Kampfzaehler
         long stahlmantel = 0;
         double ziele = 1, schadenFaktor = 1, balliste = truppe?.TryCast<Balista>() != null ? Erlasse.Balliste : 1;
         bool schwaecht = false, warper = gegnerOrte != null && truppe?.TryCast<Warper>() != null;
+        bool bomber = gegnerOrte != null && truppe?.TryCast<Exploder>() != null, verteidiger = gegnerOrte != null && truppe?.TryCast<Defender>() != null;
         double weitere = gegnerOrte?.Weitere(Flaeche.Radius(truppe)) ?? 0;
         int zieleFuer = 0;
         double stapel = 0; // gilt wie der Stahlmantel schon für die ganze Gruppe
@@ -292,7 +334,15 @@ internal static unsafe partial class Kampfzaehler
             stand.Verzauberungen += stapel;
             stand.LebenSumme += lebenGruppe;
             stand.SchadenSumme += schadenGruppe;
-            stand.Haltbar += Kampfstaerke.Haltbar(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), stahlmantel, gegnerTreffer);
+            double haltbar = Kampfstaerke.Haltbar(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), stahlmantel, gegnerTreffer);
+            if (bomber) stand.BomberHaltbar += haltbar;
+            else stand.Haltbar += haltbar;
+            if (verteidiger)
+            {
+                stand.Schild += haltbar;
+                stand.Rueckwurf += lebenGruppe;
+                continue; // greift nicht selbst an
+            }
             if (!(schadenGruppe > 0)) continue;
             if (warper)
             {
@@ -304,6 +354,16 @@ internal static unsafe partial class Kampfzaehler
                 // Hängt nur von der Gruppengröße ab, und die ist auf einem Feld fast immer gleich.
                 zieleFuer = groesse;
                 ziele = Kampfstaerke.Ziele(Erlasse.WeitereZiele(truppe, groesse), gegnerZiele);
+            }
+            if (bomber)
+            {
+                double explosion = Kampfstaerke.MitKritisch(schadenGruppe, kritChance, kritFaktor, grenzeSchaden, gegnerLeben);
+                var (einmal, daneben) = Flaeche.Explosion(explosion, weitere, gegnerZiele, gegnerLeben, false);
+                stand.Einmal += einmal;
+                stand.EinmalWeitere += daneben;
+                stand.Angriffe += Flaeche.AngriffeBomber;
+                stand.AngriffeSchaden += Flaeche.AngriffeBomber * explosion;
+                continue;
             }
             stand.Angriffe += angriffe * ziele;
             stand.Weitere += angriffe * ziele * weitere;

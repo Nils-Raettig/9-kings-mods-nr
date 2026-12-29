@@ -29,7 +29,10 @@ internal sealed class Heereswerte
     /// <summary>Stapel aller Verzauberungen zusammen (siehe Kampfzaehler.Stapel).</summary>
     public double Verzauberungen { get; private set; }
     /// <summary>Leben (geteilt durch den Faktor auf erlittenen Schaden) und Stahlmantel jedes Gegners. Jeder Durchgang legt eine neue Liste an.</summary>
-    public List<(double Leben, long Stahlmantel)> Einheiten { get; private set; }
+    public List<(double Leben, long Stahlmantel, bool Bomber)> Einheiten { get; private set; }
+    /// <summary>Was die Bomber zu AngriffeSchaden und Angriffe beitrügen, wenn sie laufend angriffen. Nur für den durchschnittlichen Schaden.</summary>
+    public double AngriffeBomber { get; private set; }
+    public double BomberSchaden { get; private set; }
     /// <summary>Gegner nach Reichweite und Lauftempo, mit ihrer Aufstellung. Jeder Durchgang legt eine neue Liste an.</summary>
     public List<Trupp> Trupps { get; private set; }
     /// <summary>Plätze der Gegner in ihrer Aufstellung und ihre Anzahl nach Art. Jeder Durchgang legt neue an.</summary>
@@ -58,7 +61,7 @@ internal sealed class Heereswerte
         // Entity.Damage kürzt jeden Treffer auf StrengthCap, auch die der Gegner. EnemyStrengthCap nutzt das Spiel dort nicht.
         _grenzeSchaden = regeln != null && regeln.StrengthCap > 0 ? regeln.StrengthCap : double.MaxValue;
         Anzahl = 0;
-        Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = Verzauberungen = 0;
+        Leben = Schaden = LebenSumme = SchadenSumme = Angriffe = AngriffeSchaden = Verzauberungen = AngriffeBomber = BomberSchaden = 0;
         Einheiten = new(_gegner.Count);
         Trupps = new();
         Orte = new();
@@ -82,7 +85,8 @@ internal sealed class Heereswerte
             var daten = t.GetPlayData(false);
             if (daten == null) continue;
             Verzauberungen += Kampfzaehler.Stapel(daten);
-            Einheiten.Add((Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), daten.steelCoatPower));
+            bool bomber = Flaeche.Einrechnen && t.TryCast<Exploder>() != null;
+            Einheiten.Add((Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), daten.steelCoatPower, bomber));
             string art = t._config?.name ?? "?";
             Arten[art] = Arten.GetValueOrDefault(art) + 1;
             var trupp = TruppVon(t, daten);
@@ -95,12 +99,22 @@ internal sealed class Heereswerte
             }
             double angriffe = Kampfstaerke.Angriffe(daten.attackDelay)
                 * Kampfstaerke.Ziele(Erlasse.WeitereZiele(t, 1 + t.clusterSize), EigeneArmee.Ziele);
+            double jeTreffer = Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * Erlasse.Kritisch(t.IsMultiplayerEnemy), _grenzeSchaden, EigeneArmee.LebenJeZiel);
+            if (bomber)
+            {
+                var (einmal, daneben) = Flaeche.Explosion(jeTreffer, EigeneArmee.Orte?.Weitere(Flaeche.Radius(t)) ?? 0, EigeneArmee.Ziele, EigeneArmee.LebenJeZiel, true);
+                trupp.Einmal += einmal;
+                trupp.EinmalWeitere += daneben;
+                AngriffeBomber += angriffe;
+                BomberSchaden += angriffe * jeTreffer;
+                angriffe = Flaeche.AngriffeBomber;
+            }
             Angriffe += angriffe;
             trupp.Angriffe += angriffe;
-            if (Flaeche.Einrechnen && EigeneArmee.Orte != null) trupp.Weitere += angriffe * EigeneArmee.Orte.Weitere(Flaeche.Radius(t));
+            if (!bomber && Flaeche.Einrechnen && EigeneArmee.Orte != null) trupp.Weitere += angriffe * EigeneArmee.Orte.Weitere(Flaeche.Radius(t));
             trupp.MitAdrenalin += angriffe * daten.adrenalinePower;
             trupp.Hoechstens += angriffe * Kampfzaehler.TempoReserve(daten);
-            AngriffeSchaden += angriffe * Kampfstaerke.MitKritisch(schaden, daten.criticalChance, daten.critMultiplier * Erlasse.Kritisch(t.IsMultiplayerEnemy), _grenzeSchaden, EigeneArmee.LebenJeZiel);
+            AngriffeSchaden += angriffe * jeTreffer;
         }
         if (_naechster >= 0) return false;
         _gegner.Clear();

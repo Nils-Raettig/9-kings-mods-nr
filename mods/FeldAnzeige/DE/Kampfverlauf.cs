@@ -15,6 +15,8 @@ internal sealed class Trupp
     public double Angriffe, MitAdrenalin, Hoechstens;
     /// <summary>Zusätzliche Treffer pro Sekunde durch Flächenangriffe und Verstärkung je Sekunde (siehe Flaeche).</summary>
     public double Weitere, Nachschub;
+    /// <summary>Schaden aller Explosionen, die es nur einmal im Kampf gibt (siehe Explosion), am Ziel und bei allen, die daneben stehen.</summary>
+    public double Einmal, EinmalWeitere;
 
     public double X => SummeX / Math.Max(1, Ziele);
     public double Y => SummeY / Math.Max(1, Ziele);
@@ -32,6 +34,7 @@ internal sealed class Kampfverlauf
 
     private readonly double[] _ab = new double[Schritte]; // Angriffe pro Sekunde, die in diesem Schritt einsetzen
     private readonly double[] _weitere = new double[Schritte], _nachschub = new double[Schritte];
+    private readonly double[] _einmal = new double[Schritte], _einmalWeitere = new double[Schritte]; // Schaden, der in diesem Schritt einmalig entsteht
     private double _gesamt, _mitAdrenalin, _hoechstens, _sekunden;
 
     /// <summary>Sekunden, bis ein Angriff im Durchschnitt einsetzt.</summary>
@@ -42,6 +45,14 @@ internal sealed class Kampfverlauf
     /// <summary>Verstärkung in Prozent der eigenen Seite je Sekunde.</summary>
     public double Verstaerkung(double haltbar) => _gesamt > 0 && haltbar > 0 ? System.Linq.Enumerable.Sum(_nachschub) / Math.Sqrt(haltbar * _gesamt) * 100 : 0;
 
+    /// <summary>Durchschnittlicher Schaden eines Treffers dieser Seite. Damit wird einmaliger und zurückgeworfener Schaden in Treffer umgerechnet, 0 = beides zählt nicht.</summary>
+    public double JeTreffer;
+    /// <summary>
+    /// Eigene Verteidiger: Sie greifen nicht an (Defender.Attack), sondern werfen jeden erlittenen Schaden auf den Angreifer zurück
+    /// (Defender.Damage). Treffer, die sie zusammen aushalten, und ihr Leben. Solange sie vorne stehen, greifen die anderen ungestört an.
+    /// </summary>
+    public double Schild, Rueckwurf;
+
     /// <summary>Alle Angriffe mit demselben Faktor, z.B. wenn ein Teil der Gegner den Kampf geschwächt beginnt.</summary>
     public Kampfverlauf Mal(double faktor)
     {
@@ -50,6 +61,8 @@ internal sealed class Kampfverlauf
             _ab[i] *= faktor;
             _weitere[i] *= faktor;
             _nachschub[i] *= faktor;
+            _einmal[i] *= faktor;
+            _einmalWeitere[i] *= faktor;
         }
         _gesamt *= faktor;
         _mitAdrenalin *= faktor;
@@ -58,14 +71,16 @@ internal sealed class Kampfverlauf
         return this;
     }
 
-    public void Dazu(double angriffe, double sekunden, double mitAdrenalin, double hoechstens, double weitere = 0, double nachschub = 0)
+    public void Dazu(double angriffe, double sekunden, double mitAdrenalin, double hoechstens, double weitere = 0, double nachschub = 0, double einmal = 0, double einmalWeitere = 0)
     {
-        if (!(angriffe > 0) && !(nachschub > 0)) return;
+        if (!(angriffe > 0) && !(nachschub > 0) && !(einmal > 0)) return;
         sekunden = sekunden > 0 ? Math.Min(sekunden, Schritt * (Schritte - 1)) : 0;
         int schritt = (int)(sekunden / Schritt);
         _ab[schritt] += angriffe;
         _weitere[schritt] += weitere;
         _nachschub[schritt] += nachschub;
+        _einmal[schritt] += einmal;
+        _einmalWeitere[schritt] += einmalWeitere;
         _gesamt += angriffe;
         _mitAdrenalin += mitAdrenalin;
         _hoechstens += Math.Max(angriffe, hoechstens);
@@ -79,7 +94,12 @@ internal sealed class Kampfverlauf
             _ab[i] += weiterer._ab[i];
             _weitere[i] += weiterer._weitere[i];
             _nachschub[i] += weiterer._nachschub[i];
+            _einmal[i] += weiterer._einmal[i];
+            _einmalWeitere[i] += weiterer._einmalWeitere[i];
         }
+        JeTreffer = Math.Max(JeTreffer, weiterer.JeTreffer);
+        Schild += weiterer.Schild;
+        Rueckwurf += weiterer.Rueckwurf;
         _gesamt += weiterer._gesamt;
         _mitAdrenalin += weiterer._mitAdrenalin;
         _hoechstens += weiterer._hoechstens;
@@ -98,13 +118,13 @@ internal sealed class Kampfverlauf
         foreach (var g in gegner) alle += g.Ziele;
         foreach (var a in angreifer)
         {
-            if (alle == 0) { verlauf.Dazu(a.Angriffe, 0, a.MitAdrenalin, a.Hoechstens, a.Weitere, a.Nachschub); continue; }
+            if (alle == 0) { verlauf.Dazu(a.Angriffe, 0, a.MitAdrenalin, a.Hoechstens, a.Weitere, a.Nachschub, a.Einmal, a.EinmalWeitere); continue; }
             foreach (var g in gegner)
             {
                 if (g.Ziele == 0) continue;
                 double teil = (double)g.Ziele / alle, dx = a.X - g.X, dy = a.Y - g.Y;
                 verlauf.Dazu(a.Angriffe * teil, Kontakt(Math.Sqrt(dx * dx + dy * dy), a.Reichweite, a.Tempo, g.Reichweite, g.Tempo), a.MitAdrenalin * teil, a.Hoechstens * teil,
-                    a.Weitere * teil, a.Nachschub * teil);
+                    a.Weitere * teil, a.Nachschub * teil, a.Einmal * teil, a.EinmalWeitere * teil);
             }
         }
         return verlauf;
@@ -199,6 +219,11 @@ internal sealed class Kampfverlauf
         /// <summary>true = die Rufer der Verstärkung fallen erst zum Schluss, sonst im selben Maß wie die ganze Seite.</summary>
         public readonly bool RuferBleiben;
         public readonly double[] Angriffe, Weitere, Nachschub;
+        /// <summary>Einmaliger Schaden in Treffern je Schritt und zurückgeworfener für die ganze Seite.</summary>
+        public readonly double[] Einmal, EinmalWeitere;
+        public readonly double Rueckwurf;
+        /// <summary>Anteil der Seite, der angreift. Der Rest steht als Schild davor.</summary>
+        public readonly double Angreifer;
 
         public Seite(Kampfverlauf verlauf, double haltbar, double jeStapel, double abstand, bool einfach, double wirkungsgrad, bool ablenkung)
         {
@@ -207,6 +232,16 @@ internal sealed class Kampfverlauf
             (Angriffe, Weitere) = verlauf.Angriffe(jeStapel, abstand);
             Nachschub = einfach ? new double[Schritte] : verlauf.Nachschub(haltbar);
             if (einfach) Weitere = new double[Schritte];
+            bool mitEinmal = !einfach && verlauf.JeTreffer > 0;
+            Einmal = new double[Schritte];
+            EinmalWeitere = new double[Schritte];
+            Rueckwurf = mitEinmal ? verlauf.Rueckwurf / verlauf.JeTreffer : 0;
+            Angreifer = einfach ? 1 : 1 - Math.Clamp(verlauf.Schild / haltbar, 0, 0.95);
+            for (int i = 0; mitEinmal && i < Schritte; i++)
+            {
+                Einmal[i] = verlauf._einmal[i] / verlauf.JeTreffer;
+                EinmalWeitere[i] = verlauf._einmalWeitere[i] / verlauf.JeTreffer;
+            }
             for (int i = 0; i < Schritte; i++)
             {
                 Angriffe[i] *= wirkungsgrad;
@@ -226,6 +261,9 @@ internal sealed class Kampfverlauf
         {
             a = (sie.Angriffe[i] + sie.Weitere[i] * Math.Min(1, x)) * groesse / wir.Haltbar;
             b = (wir.Angriffe[i] + wir.Weitere[i] * Math.Min(1, y)) / (sie.Haltbar * groesse);
+            // Solange der Schild steht, greifen alle dahinter weiter an.
+            a *= Math.Min(1 / Math.Max(1e-6, y), 1 / sie.Angreifer);
+            b *= Math.Min(1 / Math.Max(1e-6, x), 1 / wir.Angreifer);
             double w = Math.Sqrt(a * b);
             if (w * Schritt > 20) break; // sofort entschieden
             double x1, y1;
@@ -241,6 +279,11 @@ internal sealed class Kampfverlauf
                 y1 = y - b * x * Schritt;
             }
             if (x1 <= 0 || y1 <= 0) break;
+            double x2 = x1 - (sie.Einmal[i] + sie.EinmalWeitere[i] * Math.Min(1, x) + sie.Rueckwurf * (y - y1)) * groesse / wir.Haltbar;
+            double y2 = y1 - (wir.Einmal[i] + wir.EinmalWeitere[i] * Math.Min(1, y) + wir.Rueckwurf * (x - x1)) / (sie.Haltbar * groesse);
+            if (x2 <= 0 || y2 <= 0) return y2 <= 0 && (x2 > 0 || x2 * (y - y2) > y2 * (x - x2)); // wer zuerst fällt, verliert
+            x1 = x2;
+            y1 = y2;
             if (!wir.RuferBleiben) rx *= x1 / x;
             if (!sie.RuferBleiben) ry *= y1 / y;
             x = x1 + wir.Nachschub[i] * rx;

@@ -46,6 +46,9 @@ internal static class Erlasse
     /// <summary>Faktor auf den Umkreis eigener Flächenangriffe.</summary>
     public static double Flaeche => Von(false) is { } e && e.AREA_DAMAGE_SIZE_BOOST > 0 ? e.AREA_DAMAGE_SIZE_BOOST : 1;
 
+    /// <summary>Faktor auf den Umkreis, in dem eigene Bomber explodieren (Exploder.ExploderAttack).</summary>
+    public static double Explosion => Von(false) is { } e && e.EXPLODER_EXPLODE_RANGE_MULTIPLIER > 0 ? e.EXPLODER_EXPLODE_RANGE_MULTIPLIER : 1;
+
     /// <summary>Faktor auf den Schaden, den vergiftete oder gefrorene Gegner nehmen. Im Kampf steht er schon in ihren Werten.</summary>
     public static double Schwachstelle => 1 + SchwachstelleJeStapel * Math.Max(0, Von(false)?.WEAKSPOT_STACKS ?? 0);
 

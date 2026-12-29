@@ -40,7 +40,7 @@ internal static class Gegnervorschau
         public double Verzauberungen; // je Einheit
         public readonly double LebenJeZiel => Anzahl > 0 ? LebenSumme / Anzahl : 0;
         public double Froesche, Kinder; // Anteile, siehe Erlasse
-        public System.Collections.Generic.List<(double Leben, long Stahlmantel)> Einheiten;
+        public System.Collections.Generic.List<(double Leben, long Stahlmantel, bool Bomber)> Einheiten;
         public System.Collections.Generic.List<Trupp> Trupps;
         public Dichte Orte;
         public string Arten; // „Soldier 120, Warper 8“
@@ -49,12 +49,15 @@ internal static class Gegnervorschau
         /// <summary>Treffer, die alle Gegner zusammen aushalten, wenn jeder so viel Schaden macht.</summary>
         public readonly double Haltbar(double schadenJeTreffer)
         {
-            double summe = 0;
+            double summe = 0, bomber = 0;
             foreach (var e in Einheiten)
             {
                 double voll = Kampfstaerke.Haltbar(e.Leben, e.Stahlmantel, schadenJeTreffer);
-                summe += Kinder > 0 ? (1 - Kinder) * voll + Kinder * Kampfstaerke.Haltbar(e.Leben / 2, e.Stahlmantel, schadenJeTreffer) : voll;
+                double haltbar = Kinder > 0 ? (1 - Kinder) * voll + Kinder * Kampfstaerke.Haltbar(e.Leben / 2, e.Stahlmantel, schadenJeTreffer) : voll;
+                if (e.Bomber) bomber += haltbar;
+                else summe += haltbar;
             }
+            summe = Flaeche.OhneBomber(summe, bomber);
             // Ein Frosch hält einen Treffer aus.
             return (1 - Froesche) * summe + Froesche * Einheiten.Count;
         }
@@ -153,12 +156,14 @@ internal static class Gegnervorschau
         if (!_bereit) return false;
         // Wer den Kampf mit halben Werten beginnt, greift halb so oft mit halbem Schaden an. Frösche zählen nicht als Angreifer.
         double froesche = Erlasse.Froesche, kinder = Erlasse.Kinder;
-        double anteil = (1 - froesche) * (1 - kinder / 2), angriffe = _zaehler.Angriffe * anteil, schadenSumme = _zaehler.AngriffeSchaden * (1 - froesche) * (1 - kinder * 3 / 4);
+        double anteil = (1 - froesche) * (1 - kinder / 2), angriffe = _zaehler.Angriffe * anteil, minderung = (1 - froesche) * (1 - kinder * 3 / 4);
+        // Die Bomber zählen beim durchschnittlichen Schaden mit, als griffen sie laufend an.
+        double schnittAngriffe = angriffe + _zaehler.AngriffeBomber * anteil, schadenSumme = (_zaehler.AngriffeSchaden + _zaehler.BomberSchaden) * minderung;
         _gegner.Werte = new Zahlen
         {
             Anzahl = _zaehler.Anzahl, Leben = _zaehler.Leben, Schaden = _zaehler.Schaden,
             LebenSumme = _zaehler.LebenSumme, SchadenSumme = _zaehler.SchadenSumme,
-            Angriffe = angriffe, SchadenJeTreffer = angriffe > 0 ? schadenSumme / angriffe : 0, Froesche = froesche, Kinder = kinder,
+            Angriffe = angriffe, SchadenJeTreffer = schnittAngriffe > 0 ? schadenSumme / schnittAngriffe : 0, Froesche = froesche, Kinder = kinder,
             Einheiten = _zaehler.Einheiten, Trupps = _zaehler.Trupps, Orte = _zaehler.Orte,
             Arten = string.Join(", ", System.Linq.Enumerable.Select(_zaehler.Arten, a => a.Key + " " + a.Value)), AngriffeAnteil = anteil, Verzauberungen = _zaehler.Verzauberungen / _zaehler.Anzahl,
         };
