@@ -101,6 +101,7 @@ internal static class EigeneArmee
         double grenzeLeben = regeln.HPCap, grenzeSchaden = regeln.StrengthCap;
         double leben = 0, schaden = 0, lebenSumme = 0, schadenSumme = 0;
         long anzahl = 0, alle = 0;
+        double fallensteller = 0;
         var kampf = new Heeresstand(); // nur die Werte für die Kampfstärke
         var gegner = Gegnervorschau.Gegner;
         var gegnerOrte = Flaeche.Einrechnen ? gegner?.Orte ?? new Dichte() : null;
@@ -121,6 +122,7 @@ internal static class EigeneArmee
             if (orte != null) OrteDazu(orte, feld.InPlot);
             string art = einheit._config?.name ?? "?";
             arten[art] = System.Collections.Generic.CollectionExtensions.GetValueOrDefault(arten, art) + stand.Lebend;
+            fallensteller += Fallen.Stufen(einheit.TryCast<Core.Entities.Troop>(), stand.Lebend);
             alle += Math.Max(stand.Lebend, (long)feld.GetTroopCount()); // auch die, die nicht mehr aufs Schlachtfeld passen
             leben = Math.Max(leben, stand.Leben);
             schaden = Math.Max(schaden, stand.Schaden);
@@ -191,12 +193,13 @@ internal static class EigeneArmee
             eigene.Rueckwurf = nurTruppen.Rueckwurf = kampf.Rueckwurf;
             eigene.JeTreffer = schadenJeTreffer;
             eigene.MitMauer(mauer, tuerme.Mauer, kampf.AngriffeSchaden, tuerme.TrefferSchaden);
+            if (mauer > 0) eigene.Betaeubung = Fallen.JeGegner(Fallen.Sekunden(fallensteller), x.Anzahl);
             nurTruppen.JeTreffer = kampf.SchadenJeTreffer;
             sie.JeTreffer = x.SchadenJeTreffer;
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
             gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, false, kampf.Ziele, x.Anzahl);
             truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), nurTruppen, sie, false, kampf.Ziele, x.Anzahl);
-            double grundwert = gesamtstaerke, gelernt = Lernen.Faktor();
+            double grundwert = gesamtstaerke, gelernt = Lernen.Faktor(mauer > 0);
             gesamtstaerke *= gelernt;
             truppenstaerke *= gelernt;
             Letzte = new Vorschauwerte

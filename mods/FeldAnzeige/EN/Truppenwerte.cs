@@ -133,10 +133,12 @@ internal static class Truppenwerte
                     foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
                     foreach (var t in verstaerkung) alle.Dazu(0, 0, 0, 0, 0, t.Nachschub, 0, 0, t.NachschubAdrenalin);
                 }
+                double gelernt = Lernen.Faktor(tuerme.Mauer > 0 || Kampfprotokoll.MitMauer);
                 alle.MitMauer(mauer, tuerme.Mauer, eigene.AngriffeSchaden, tuerme.TrefferSchaden);
-                double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor();
+                if (mauer > 0) alle.Betaeubung = Fallen.JeGegner(Fallen.Sekunden(0), gegner.Lebend);
+                double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * gelernt;
                 staerke = Kampfstaerke.Abstand(verhaeltnis);
-                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Abstand(Kampfstaerke.Verhaeltnis(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme, eigene.Verlauf, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor());
+                if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Abstand(Kampfstaerke.Verhaeltnis(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme, eigene.Verlauf, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * gelernt);
                 _staerke = staerke;
                 _nurTruppen = nurTruppen;
                 Kampfprotokoll.Kampfstand(verhaeltnis);

@@ -38,40 +38,39 @@ internal static class Lernen
     /// <summary>Die beiden Könige des anstehenden Kampfs, wie das Spiel sie intern nennt.</summary>
     public static (string Eigener, string Gegner) Paarung => (Wave.PlayerKing?.Owner.ToString() ?? "", Wave.WaveKing?.Owner.ToString() ?? "");
 
-    /// <summary>Damit ist die gerechnete Gesamtstärke malzunehmen, 1 = nichts gelernt.</summary>
-    public static double Faktor()
+    /// <summary>Damit ist die gerechnete Gesamtstärke malzunehmen, 1 = nichts gelernt. Kämpfe mit Mauer verlaufen anders als alle anderen, dort gilt das Gelernte nicht.</summary>
+    public static double Faktor(bool mitMauer)
     {
-        if (!An || Truppenwerte.Mehrspieler) return 1;
+        if (!An || mitMauer || Truppenwerte.Mehrspieler) return 1;
         Laden();
         var paar = Paarung;
         if (paar.Eigener.Length == 0 || paar.Gegner.Length == 0) return 1;
         return Gelernt.Faktor(paar.Eigener, paar.Gegner);
     }
 
-    private static Lernregel.Gelerntes Gelernt => _gelernt ??= Lernregel.Auswerten(_kaempfe);
+    private static Lernregel.Gelerntes Gelernt => _gelernt ??= Lernregel.Auswerten(_kaempfe.Where(k => k.Gewicht > 0).ToList());
 
     /// <summary>Hinweis unter der Gesamtstärke, null = noch nichts gelernt.</summary>
-    public static string Hinweis(bool kurz)
+    public static string Hinweis()
     {
         if (!An || Truppenwerte.Mehrspieler) return null;
         Laden();
-        int n = _kaempfe.Count;
+        int n = _kaempfe.Count(k => k.Gewicht > 0);
         if (n == 0) return null;
         string text = n == 1 ? T("gelernt aus 1 Kampf", "learned from 1 battle") : T("gelernt aus ", "learned from ") + PercentMode.FormatNumber(n) + T(" Kämpfen", " battles");
-        if (kurz) return text;
         var (eigener, gegner) = Paarung;
-        int paar = _kaempfe.Count(k => k.Eigener == eigener && k.Gegner == gegner);
+        int paar = _kaempfe.Count(k => k.Gewicht > 0 && k.Eigener == eigener && k.Gegner == gegner);
         return text + T($", davon {paar} in dieser Paarung", $", {paar} of them in this matchup");
     }
 
     /// <summary>Nach einem Kampf. grundwert und angezeigt = Schätzung davor ohne und mit Gelerntem, rest = überlebender Anteil des Siegers.</summary>
-    public static void Merken(string zeit, int jahr, (string Eigener, string Gegner) paar, double grundwert, double angezeigt, bool gewonnen, double rest)
+    public static void Merken(string zeit, int jahr, (string Eigener, string Gegner) paar, double grundwert, double angezeigt, bool gewonnen, double rest, bool mitMauer)
     {
         if (!An || !(grundwert > 0) || double.IsInfinity(grundwert) || paar.Eigener.Length == 0 || paar.Gegner.Length == 0) return;
         Laden();
         var k = new Kampfergebnis
         {
-            Eigener = paar.Eigener, Gegner = paar.Gegner, Jahr = jahr, Grundwert = grundwert, Angezeigt = angezeigt, Gewonnen = gewonnen, Rest = Math.Clamp(rest, 0, 1),
+            Eigener = paar.Eigener, Gegner = paar.Gegner, Jahr = jahr, Grundwert = grundwert, Angezeigt = angezeigt, Gewonnen = gewonnen, Rest = Math.Clamp(rest, 0, 1), Gewicht = mitMauer ? 0 : 1,
         };
         double vorher = Gelernt.Faktor(k.Eigener, k.Gegner);
         _kaempfe.Add(k);
@@ -101,7 +100,7 @@ internal static class Lernen
             {
                 if (zeile.Length == 0) continue;
                 var f = zeile.Split(';');
-                if (f.Length < 11 || !Lies(f[6], out double grund) || !(grund > 0) || !Lies(f[9], out double rest) || !Lies(f[10], out double gewicht) || !(gewicht > 0)
+                if (f.Length < 11 || !Lies(f[6], out double grund) || !(grund > 0) || !Lies(f[9], out double rest) || !Lies(f[10], out double gewicht) || !(gewicht >= 0)
                     || f[8] is not ("gewonnen" or "verloren")) { unlesbar++; continue; }
                 if (f[5] != Rechnung) continue;
                 Lies(f[7], out double angezeigt);
@@ -166,9 +165,11 @@ internal static class Lernen
         if (!An) return "";
         Laden();
         string eigener = Paarung.Eigener;
-        var fuer = (eigener, _kaempfe.Count, Spielsprache.Deutsch);
+        bool mauer = EigeneArmee.Letzte?.Mauer > 0;
+        var fuer = (eigener, mauer ? -_kaempfe.Count : _kaempfe.Count, Spielsprache.Deutsch);
         if (_berichtFuer == fuer) return _bericht;
         _bericht = Bericht(eigener);
+        if (mauer && _bericht.Length > 0) _bericht += "\n" + T("Mit einer Mauer gilt diese Anpassung nicht.", "This adjustment does not apply with a wall.");
         _berichtFuer = fuer;
         return _bericht;
     }

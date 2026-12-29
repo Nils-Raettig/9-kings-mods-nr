@@ -62,6 +62,9 @@ internal static class Kampfprotokoll
     /// <summary>Hält die Mauer, sagt die Zahl der Überlebenden nichts darüber, wie knapp der Sieg war: Die Truppen davor fallen immer zuerst.</summary>
     private static bool _mauerSteht;
 
+    /// <summary>true = der laufende Kampf begann mit einer Mauer.</summary>
+    public static bool MitMauer => _vorher?.Mauer > 0;
+
     private static string Datei => Path.Combine(Paths.BepInExRootPath, "Kampfprotokoll.csv");
 
     /// <summary>Erster Vergleich im Kampf. Darin stecken schon die Effekte, die nach der Vorschau noch auf die Felder wirkten.</summary>
@@ -162,7 +165,7 @@ internal static class Kampfprotokoll
         var v = _vorher ?? new Vorschauwerte();
         string zeit = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         if (sieg is { } gewonnen && !_mehrspieler)
-            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, gewonnen, gewonnen ? _mauerSteht ? 1 : (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn));
+            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, gewonnen, gewonnen ? _mauerSteht ? 1 : (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn), v.Mauer > 0);
         if (!Plugin.Settings.BattleRecord.Value) return;
         double dauer = _ende - _beginn; // Spielzeit, unabhängig vom eingestellten Tempo
         var zeile = new StringBuilder();

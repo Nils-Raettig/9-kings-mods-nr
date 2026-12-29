@@ -22,10 +22,15 @@ internal static class Kampfstaerke
     public static double Angriffe(double pause) => pause > 0 ? 1 / pause : 0;
 
     /// <summary>Kurzer Hinweis für die Anzeigen, was die Schätzung nicht berücksichtigt.</summary>
-    public static string Hinweis => Lernen.Hinweis(false) ?? Offen;
+    public static string Hinweis => Lernen.An && EigeneArmee.Letzte?.Mauer > 0
+        ? Spielsprache.Deutsch ? "mit Mauer, ohne Gelerntes" : "with a wall, without learned values"
+        : Lernen.Hinweis() ?? Offen;
 
-    /// <summary>Dasselbe für die Zeile unter dem Balken im Kampf.</summary>
-    public static string HinweisKurz => Lernen.Hinweis(true) ?? Offen;
+    /// <summary>Eigene Zeile unter der Schätzung vor dem Kampf.</summary>
+    public static string NurSchaetzung => Spielsprache.Deutsch ? "Nur eine Schätzung, der Kampf kann anders ausgehen." : "Only an estimate, the battle may turn out differently.";
+
+    /// <summary>Hinweis für die Zeile unter dem Balken im Kampf.</summary>
+    public static string HinweisKurz => Spielsprache.Deutsch ? "Schätzung, kann falsch liegen" : "estimate, may be wrong";
 
     private static string Offen => Plugin.Settings.CountReach.Value
         ? Spielsprache.Deutsch ? "ohne Gift, Blitz, Frost usw." : "without venom, lightning, freeze etc."

@@ -322,9 +322,9 @@ internal static class Gegnervorschau
         float a2 = Mathf.Max(Dahinter(leben), Dahinter(lebenSumme)), a3 = Mathf.Max(Dahinter(schaden), Dahinter(schadenSumme));
         float innen = Mathf.Max(s1 + luecke + s2 + a2 + luecke + s3 + a3, Breite(_titel, t.Titel), Breite(_text, basis), Breite(_text, t.Tuerme));
         innen = Mathf.Max(innen, Breite(_text, truppen) + (inSchlacht ? 0f : Dahinter(anzahl)), Breite(_text, t.InSchlacht) + Dahinter(anzahl), Breite(_text, t.Verzauberungen) + Dahinter(verzaubert));
-        if (v != null) innen = Mathf.Max(innen, Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text), Breite(_text, Kampfstaerke.Hinweis));
+        if (v != null) innen = Mathf.Max(innen, Breite(_text, staerke) + luecke + Breite(_wert, v.Staerke.Text), Breite(_text, Kampfstaerke.Hinweis), Breite(_text, Kampfstaerke.NurSchaetzung));
 
-        int zeilen = 6 + (inSchlacht ? 1 : 0) + (v != null ? 2 : 0) + (v != null && mitTuermen ? 1 : 0) + (t.Tuerme.Length > 0 ? 1 : 0);
+        int zeilen = 6 + (inSchlacht ? 1 : 0) + (v != null ? 3 : 0) + (v != null && mitTuermen ? 1 : 0) + (t.Tuerme.Length > 0 ? 1 : 0);
         float w = innen + 2f * rand, h = kopf + zeilen * zeile + trenner + 2f * rand;
 
         // PositionX = rechter Rand: Die Tafel wächst nach links oben und lässt das Bild des Königs frei.
@@ -354,6 +354,7 @@ internal static class Gegnervorschau
                 y += zeile;
             }
             Text(Kampfstaerke.Hinweis, default);
+            Text(Kampfstaerke.NurSchaetzung, default);
         }
         Text(truppen, inSchlacht ? default : anzahl);
         if (inSchlacht) Text(t.InSchlacht, anzahl);
