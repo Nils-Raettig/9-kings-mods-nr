@@ -30,6 +30,8 @@ internal struct Heeresstand
     public Kampfverlauf Verlauf;
     /// <summary>Zusätzliche Treffer pro Sekunde und Verstärkung je Sekunde (nur vor dem Kampf gezählt, siehe Flaeche).</summary>
     public double Weitere, Nachschub;
+    /// <summary>Eigene Verteidiger: Treffer, die sie zusammen aushalten, und ihr Leben (siehe Kampfverlauf.Schild, nur vor dem Kampf gezählt).</summary>
+    public double Schild, Rueckwurf;
     /// <summary>Alle Einheiten nach ihrer Art und die, die gerade kein Ziel haben (nur im Kampf gezählt).</summary>
     public System.Collections.Generic.Dictionary<IntPtr, Trupp> Trupps, OhneZiel;
 
@@ -57,7 +59,7 @@ internal static unsafe partial class Kampfzaehler
     private static int _ort, _ziel, _vorlage, _tempo, _adrenalin, _kuerzestePause;
     private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _reichweiten = new(); // Vorlage der Einheit, Gegner -> Reichweite
     private static readonly System.Collections.Generic.Dictionary<(IntPtr, bool), double> _radien = new(); // ebenso -> Umkreis eines Flächenangriffs
-    private static IntPtr _balliste, _warper; // Klasse des Spiels
+    private static IntPtr _balliste, _warper, _verteidiger; // Klasse des Spiels
 
     /// <summary>Verzauberungen, die das Spiel in Stapeln zählt. Vampirismus und Verstärken sind dort Prozentwerte und fehlen deshalb.</summary>
     private static readonly string[] StapelFelder =
@@ -90,6 +92,7 @@ internal static unsafe partial class Kampfzaehler
         _kuerzestePause = Abstand(daten, "m_AttackDelayCap");
         _balliste = Il2CppClassPointerStore<Balista>.NativeClassPtr;
         _warper = Il2CppClassPointerStore<Warper>.NativeClassPtr;
+        _verteidiger = Il2CppClassPointerStore<Defender>.NativeClassPtr;
         for (int i = 0; i < StapelFelder.Length; i++) _stapel[i] = Abstand(daten, StapelFelder[i]);
         // Bei Strukturen zählt IL2CPP den Objektkopf (16 Byte) mit.
         _merkmale = Abstand(einheit, "_data") + Abstand(Il2CppClassPointerStore<EntityJobData>.NativeClassPtr, "flags") - 0x10;
@@ -160,8 +163,15 @@ internal static unsafe partial class Kampfzaehler
             stand.Verzauberungen += Stapel(werte);
             long stahlmantel = *(long*)(werte + _stahlmantel);
             leben = Kampfstaerke.Wirksam(leben, *(float*)(werte + _schadenFaktor));
-            stand.Haltbar += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTreffer);
+            double haltbar = Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTreffer);
+            stand.Haltbar += haltbar;
             stand.HaltbarOhneTuerme += Kampfstaerke.Haltbar(leben, stahlmantel, gegnerTrefferOhneTuerme);
+            if (gegnerOrte != null && !istGegner && *(IntPtr*)e == _verteidiger)
+            {
+                stand.Verlauf.Schild += haltbar;
+                stand.Verlauf.Rueckwurf += *(double*)(e + _leben);
+                continue; // greift nicht selbst an
+            }
             double schaden = *(double*)(werte + _schaden);
             if (!(schaden > 0)) continue;
             schaden = Math.Min(schaden, grenzeSchaden);
@@ -266,6 +276,7 @@ internal static unsafe partial class Kampfzaehler
         long stahlmantel = 0;
         double ziele = 1, schadenFaktor = 1, balliste = truppe?.TryCast<Balista>() != null ? Erlasse.Balliste : 1;
         bool schwaecht = false, warper = gegnerOrte != null && truppe?.TryCast<Warper>() != null;
+        bool verteidiger = gegnerOrte != null && truppe?.TryCast<Defender>() != null;
         double weitere = gegnerOrte?.Weitere(Flaeche.Radius(truppe)) ?? 0;
         int zieleFuer = 0;
         double stapel = 0; // gilt wie der Stahlmantel schon für die ganze Gruppe
@@ -292,7 +303,14 @@ internal static unsafe partial class Kampfzaehler
             stand.Verzauberungen += stapel;
             stand.LebenSumme += lebenGruppe;
             stand.SchadenSumme += schadenGruppe;
-            stand.Haltbar += Kampfstaerke.Haltbar(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), stahlmantel, gegnerTreffer);
+            double haltbar = Kampfstaerke.Haltbar(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), stahlmantel, gegnerTreffer);
+            stand.Haltbar += haltbar;
+            if (verteidiger)
+            {
+                stand.Schild += haltbar;
+                stand.Rueckwurf += lebenGruppe;
+                continue; // greift nicht selbst an
+            }
             if (!(schadenGruppe > 0)) continue;
             if (warper)
             {

@@ -130,6 +130,8 @@ internal static class EigeneArmee
             kampf.AngriffeSchaden += stand.AngriffeSchaden;
             kampf.AngriffeSchwaechend += stand.AngriffeSchwaechend;
             kampf.Haltbar += stand.Haltbar;
+            kampf.Schild += stand.Schild;
+            kampf.Rueckwurf += stand.Rueckwurf;
             kampf.Ziele += stand.Ziele;
             kampf.Verzauberungen += stand.Verzauberungen;
             if (daten == null) continue;
@@ -180,9 +182,14 @@ internal static class EigeneArmee
             alleAngreifer.AddRange(tuerme.Trupps);
             alleAngreifer.AddRange(tuerme.Verstaerkung(x.SchadenJeTreffer, x.LebenJeZiel, schadenJeTreffer));
             Kampfverlauf eigene = Kampfverlauf.Planen(alleAngreifer, x.Trupps), sie = Kampfverlauf.Planen(x.Trupps, trupps).Mal(x.AngriffeAnteil);
+            Kampfverlauf nurTruppen = Kampfverlauf.Planen(trupps, x.Trupps);
+            eigene.Schild = nurTruppen.Schild = kampf.Schild;
+            eigene.Rueckwurf = nurTruppen.Rueckwurf = kampf.Rueckwurf;
+            eigene.JeTreffer = schadenJeTreffer;
+            nurTruppen.JeTreffer = kampf.SchadenJeTreffer;
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
             gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, false, kampf.Ziele, x.Anzahl);
-            truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), Kampfverlauf.Planen(trupps, x.Trupps), sie, false, kampf.Ziele, x.Anzahl);
+            truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), nurTruppen, sie, false, kampf.Ziele, x.Anzahl);
             double grundwert = gesamtstaerke, gelernt = Lernen.Faktor();
             gesamtstaerke *= gelernt;
             truppenstaerke *= gelernt;

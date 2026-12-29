@@ -109,6 +109,8 @@ internal static class Truppenwerte
             _wiederAb = Time.unscaledTime + Mathf.Max(Pause, (float)_uhr.Elapsed.TotalSeconds / HoechsteLast);
             if (gegner.Lebend == 0 && eigene.Lebend == 0) return; // Kampf vorbei: letzte Werte stehen lassen
 
+            eigene.Verlauf.JeTreffer = _trefferEigene;
+            gegner.Verlauf.JeTreffer = _trefferGegner;
             // Die Haltbarkeit hängt vom Schaden der anderen Seite ab. Der steht erst nach der ersten Zählung fest.
             double angriffe = eigene.Angriffe + tuerme.Treffer;
             Anteil staerke = default, nurTruppen = default;

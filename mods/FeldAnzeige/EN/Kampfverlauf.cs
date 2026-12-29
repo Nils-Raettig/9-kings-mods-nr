@@ -42,6 +42,13 @@ internal sealed class Kampfverlauf
     /// <summary>Verstärkung in Prozent der eigenen Seite je Sekunde.</summary>
     public double Verstaerkung(double haltbar) => _gesamt > 0 && haltbar > 0 ? System.Linq.Enumerable.Sum(_nachschub) / Math.Sqrt(haltbar * _gesamt) * 100 : 0;
 
+    /// <summary>
+    /// Eigene Verteidiger greifen nicht an (Defender.Attack), sondern werfen jeden erlittenen Schaden auf den Angreifer zurück
+    /// (Defender.Damage). Schild = Treffer, die sie zusammen aushalten: So lange greifen die anderen hinter ihnen ungestört an.
+    /// Rueckwurf = ihr Leben, also der Schaden, den sie insgesamt zurückwerfen. JeTreffer rechnet ihn in durchschnittliche Treffer um.
+    /// </summary>
+    public double Schild, Rueckwurf, JeTreffer;
+
     /// <summary>Alle Angriffe mit demselben Faktor, z.B. wenn ein Teil der Gegner den Kampf geschwächt beginnt.</summary>
     public Kampfverlauf Mal(double faktor)
     {
@@ -80,6 +87,9 @@ internal sealed class Kampfverlauf
             _weitere[i] += weiterer._weitere[i];
             _nachschub[i] += weiterer._nachschub[i];
         }
+        JeTreffer = Math.Max(JeTreffer, weiterer.JeTreffer);
+        Schild += weiterer.Schild;
+        Rueckwurf += weiterer.Rueckwurf;
         _gesamt += weiterer._gesamt;
         _mitAdrenalin += weiterer._mitAdrenalin;
         _hoechstens += weiterer._hoechstens;
@@ -199,6 +209,8 @@ internal sealed class Kampfverlauf
         /// <summary>true = die Rufer der Verstärkung fallen erst zum Schluss, sonst im selben Maß wie die ganze Seite.</summary>
         public readonly bool RuferBleiben;
         public readonly double[] Angriffe, Weitere, Nachschub;
+        /// <summary>Treffer, die die Verteidiger insgesamt zurückwerfen, und der Anteil der Seite, der angreift (der Rest steht als Schild davor).</summary>
+        public readonly double Rueckwurf, Angreifer;
 
         public Seite(Kampfverlauf verlauf, double haltbar, double jeStapel, double abstand, bool einfach, double wirkungsgrad, bool ablenkung)
         {
@@ -207,6 +219,8 @@ internal sealed class Kampfverlauf
             (Angriffe, Weitere) = verlauf.Angriffe(jeStapel, abstand);
             Nachschub = einfach ? new double[Schritte] : verlauf.Nachschub(haltbar);
             if (einfach) Weitere = new double[Schritte];
+            Rueckwurf = !einfach && verlauf.JeTreffer > 0 ? verlauf.Rueckwurf / verlauf.JeTreffer : 0;
+            Angreifer = einfach ? 1 : 1 - Math.Clamp(verlauf.Schild / haltbar, 0, 0.95);
             for (int i = 0; i < Schritte; i++)
             {
                 Angriffe[i] *= wirkungsgrad;
@@ -226,6 +240,9 @@ internal sealed class Kampfverlauf
         {
             a = (sie.Angriffe[i] + sie.Weitere[i] * Math.Min(1, x)) * groesse / wir.Haltbar;
             b = (wir.Angriffe[i] + wir.Weitere[i] * Math.Min(1, y)) / (sie.Haltbar * groesse);
+            // Solange der Schild steht, greifen alle dahinter weiter an.
+            a *= Math.Min(1 / Math.Max(1e-6, y), 1 / sie.Angreifer);
+            b *= Math.Min(1 / Math.Max(1e-6, x), 1 / wir.Angreifer);
             double w = Math.Sqrt(a * b);
             if (w * Schritt > 20) break; // sofort entschieden
             double x1, y1;
@@ -241,6 +258,9 @@ internal sealed class Kampfverlauf
                 y1 = y - b * x * Schritt;
             }
             if (x1 <= 0 || y1 <= 0) break;
+            x1 -= sie.Rueckwurf * (y - y1) * groesse / wir.Haltbar;
+            y1 -= wir.Rueckwurf * (x - x1) / (sie.Haltbar * groesse);
+            if (x1 <= 0 || y1 <= 0) return y1 <= 0;
             if (!wir.RuferBleiben) rx *= x1 / x;
             if (!sie.RuferBleiben) ry *= y1 / y;
             x = x1 + wir.Nachschub[i] * rx;
