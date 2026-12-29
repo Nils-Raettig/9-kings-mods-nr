@@ -61,10 +61,33 @@ internal static class Flaeche
     {
         var vorlage = einheit?._config;
         if (vorlage == null) return 0;
-        if (vorlage.IsRanged || einheit.TryCast<Exploder>() != null)
+        if (einheit.TryCast<Exploder>() != null) return vorlage.AttackRange * (einheit.IsEnemy ? 1 : Erlasse.Flaeche * Erlasse.Explosion);
+        if (vorlage.IsRanged)
             return vorlage.AttackRange * (einheit.IsEnemy ? 1 : Erlasse.Flaeche);
         return vorlage.ProjectileRange;
     }
+
+    /// <summary>
+    /// Bomber laufen zum Gegner und explodieren dort ein einziges Mal, dabei fallen sie selbst (Exploder.TriggerExplosion).
+    /// Fallen sie vorher, explodieren sie an Ort und Stelle. Als Angreifer zählen sie deshalb nicht, nur mit diesem Schaden.
+    /// Wie viel davon ankommt, ist an 142 Kämpfen mit eigenen Bombern oder solchen des Gegners angepasst: Die Gegner drängen sich um
+    /// die eigenen Bomber, die des Gegners treffen meist nur wenige.
+    /// </summary>
+    /// <param name="schaden">Schaden der Explosion je Ziel.</param>
+    /// <param name="weitere">Einheiten, die neben dem Ziel im Umkreis stehen.</param>
+    /// <param name="vorhanden">Ziele auf der anderen Seite, 0 = unbekannt.</param>
+    public static (double Einmal, double Weitere) Explosion(double schaden, double weitere, double vorhanden, double gegnerLeben, bool istGegner)
+    {
+        if (gegnerLeben > 0) schaden = Math.Min(schaden, gegnerLeben);
+        if (vorhanden > 0) weitere = Math.Min(weitere, vorhanden - 1);
+        return istGegner ? (schaden, 0.1 * schaden * weitere) : (2 * schaden, 2 * schaden * weitere);
+    }
+
+    /// <summary>So viele Angriffe pro Sekunde zählen für einen Bomber trotzdem, damit eine Armee nur aus Bombern noch vergleichbar ist.</summary>
+    public const double AngriffeBomber = 0.01;
+
+    /// <summary>Was Bomber aushalten, zählt nicht mit. Besteht fast die ganze Seite aus ihnen, bleibt ein kleiner Teil.</summary>
+    public static double OhneBomber(double haltbar, double bomber) => Math.Max(haltbar, 0.05 * (haltbar + bomber));
 
     /// <summary>
     /// Verstärkung je Sekunde durch einen Warper: Er greift nicht selbst an, sondern ruft mit jedem Angriff eine Einheit herbei
