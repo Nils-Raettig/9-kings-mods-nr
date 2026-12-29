@@ -55,6 +55,26 @@ internal sealed class Kampfverlauf
     /// </summary>
     public double Schild, Rueckwurf;
 
+    /// <summary>
+    /// Mauer = Treffer, die sie aushält. Solange sie steht, schießen die Türme und die Burg weiter, auch wenn alle Truppen gefallen sind.
+    /// Turmanteil = ihr Anteil am eigenen Schaden. MauerRueckwurf = Schaden, den die Mauer mit „Barricade“ insgesamt zurückwirft (Walls.Damage).
+    /// </summary>
+    public double Mauer, Turmanteil, MauerRueckwurf;
+
+    /// <summary>Teil der Angriffe, der die Mauer noch erreicht, wenn davor niemand mehr steht (aus den Aufnahmen der Kämpfe).</summary>
+    private const double AnDerMauer = 0.5;
+
+    /// <param name="treffer">Treffer, die die Mauer aushält, 0 = keine Mauer.</param>
+    /// <param name="leben">Leben der Mauer.</param>
+    public void MitMauer(double treffer, double leben, double truppenSchaden, double turmSchaden)
+    {
+        if (!(treffer > 0)) return;
+        Mauer = treffer;
+        double schaden = truppenSchaden + turmSchaden;
+        Turmanteil = schaden > 0 ? Math.Clamp(turmSchaden / schaden, 0, 1) : 0;
+        MauerRueckwurf = leben * Erlasse.Mauerrueckwurf;
+    }
+
     /// <summary>Alle Angriffe mit demselben Faktor, z.B. wenn ein Teil der Gegner den Kampf geschwächt beginnt.</summary>
     public Kampfverlauf Mal(double faktor)
     {
@@ -232,6 +252,8 @@ internal sealed class Kampfverlauf
         public readonly double Rueckwurf;
         /// <summary>Anteil der Seite, der angreift. Der Rest steht als Schild davor.</summary>
         public readonly double Angreifer;
+        /// <summary>Anteil der Mauer an allem, was die Seite aushält, der Türme an ihrem Schaden und zurückgeworfener Schaden der Mauer in Treffern.</summary>
+        public readonly double Mauer, Turmanteil, MauerRueckwurf;
 
         public Seite(Kampfverlauf verlauf, double haltbar, double jeStapel, double abstand, bool einfach, double wirkungsgrad, bool ablenkung)
         {
@@ -244,6 +266,9 @@ internal sealed class Kampfverlauf
             Einmal = new double[Schritte];
             EinmalWeitere = new double[Schritte];
             Rueckwurf = mitEinmal ? verlauf.Rueckwurf / verlauf.JeTreffer : 0;
+            Mauer = einfach || !(verlauf.Mauer > 0) ? 0 : Math.Min(1, verlauf.Mauer / haltbar);
+            Turmanteil = verlauf.Turmanteil;
+            MauerRueckwurf = mitEinmal ? verlauf.MauerRueckwurf / verlauf.JeTreffer : 0;
             Angreifer = einfach ? 1 : 1 - Math.Clamp(verlauf.Schild / haltbar, 0, 0.95);
             for (int i = 0; mitEinmal && i < Schritte; i++)
             {
@@ -259,6 +284,15 @@ internal sealed class Kampfverlauf
         }
     }
 
+    /// <summary>
+    /// Anteil des Schadens, den die Seite noch austeilt. Die Truppen stehen vor der Mauer und fallen zuerst, die Türme schießen bis zum Schluss.
+    /// </summary>
+    private static double HinterMauer(in Seite wir, double x)
+    {
+        double truppen = wir.Mauer < 1 ? Math.Clamp((x - wir.Mauer) / ((1 - wir.Mauer) * wir.Angreifer), 0, 1) : 0;
+        return wir.Turmanteil + (1 - wir.Turmanteil) * truppen;
+    }
+
     /// <summary>true = die eigene Seite gewinnt gegen ein Heer, das so viel Mal größer ist.</summary>
     private static bool Gewinnt(in Seite wir, in Seite sie, double groesse)
     {
@@ -271,7 +305,8 @@ internal sealed class Kampfverlauf
             b = (wir.Angriffe[i] + wir.Weitere[i] * Math.Min(1, y)) / (sie.Haltbar * groesse);
             // Solange der Schild steht, greifen alle dahinter weiter an.
             a *= Math.Min(1 / Math.Max(1e-6, y), 1 / sie.Angreifer);
-            b *= Math.Min(1 / Math.Max(1e-6, x), 1 / wir.Angreifer);
+            if (wir.Mauer > 0 && x <= wir.Mauer * 1.0001) a *= AnDerMauer;
+            b *= wir.Mauer > 0 ? HinterMauer(wir, x) / Math.Max(1e-6, x) : Math.Min(1 / Math.Max(1e-6, x), 1 / wir.Angreifer);
             double w = Math.Sqrt(a * b);
             if (w * Schritt > 20) break; // sofort entschieden
             double x1, y1;
@@ -288,7 +323,7 @@ internal sealed class Kampfverlauf
             }
             if (x1 <= 0 || y1 <= 0) break;
             double x2 = x1 - (sie.Einmal[i] + sie.EinmalWeitere[i] * Math.Min(1, x) + sie.Rueckwurf * (y - y1)) * groesse / wir.Haltbar;
-            double y2 = y1 - (wir.Einmal[i] + wir.EinmalWeitere[i] * Math.Min(1, y) + wir.Rueckwurf * (x - x1)) / (sie.Haltbar * groesse);
+            double y2 = y1 - (wir.Einmal[i] + wir.EinmalWeitere[i] * Math.Min(1, y) + wir.Rueckwurf * (x - x1) + (wir.Mauer > 0 ? wir.MauerRueckwurf * (Math.Min(1, x / wir.Mauer) - Math.Min(1, x1 / wir.Mauer)) : 0)) / (sie.Haltbar * groesse);
             if (x2 <= 0 || y2 <= 0) return y2 <= 0 && (x2 > 0 || x2 * (y - y2) > y2 * (x - x2)); // wer zuerst fällt, verliert
             x1 = x2;
             y1 = y2;

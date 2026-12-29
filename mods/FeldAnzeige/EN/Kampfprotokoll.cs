@@ -27,6 +27,8 @@ internal sealed class Vorschauwerte
     /// <summary>Gesamtstärke ohne das, was aus früheren Kämpfen gelernt ist.</summary>
     public double Grundwert;
     public Seite Eigene, Gegner;
+    /// <summary>Treffer, die die eigene Mauer aushält, 0 = keine Mauer.</summary>
+    public double Mauer;
 }
 
 /// <summary>
@@ -56,6 +58,9 @@ internal static class Kampfprotokoll
     private static Core.WaveProperties _welle; // darin vermerkt das Spiel den Ausgang dieses Jahres
     private static bool _welleOffen;
     private static int _eigeneZuBeginn, _gegnerZuBeginn;
+
+    /// <summary>Hält die Mauer, sagt die Zahl der Überlebenden nichts darüber, wie knapp der Sieg war: Die Truppen davor fallen immer zuerst.</summary>
+    private static bool _mauerSteht;
 
     private static string Datei => Path.Combine(Paths.BepInExRootPath, "Kampfprotokoll.csv");
 
@@ -95,6 +100,7 @@ internal static class Kampfprotokoll
             EigeneArmee.Vergessen();
             _gekaempft = _geschrieben = false;
             _beimBeginn = 0;
+            _mauerSteht = false;
             _jahr = data.Wave + 1;
             _gegner = Gegnervorschau.Koenig();
             _welle = Core.Wave.GetCurrentWaveType();
@@ -119,6 +125,7 @@ internal static class Kampfprotokoll
             _eigeneUebrig = Core.Wave.AlliesAlive;
             _gegnerUebrig = Core.Wave.EnemiesAlive;
             _ende = Time.time;
+            _mauerSteht = _vorher?.Mauer > 0 && Core.Entities.Walls.Instance is var mauer && mauer != null && mauer.CurrentHP > 0;
             if (Plugin.Settings.BattleRecord.Value) Kampfaufnahme.Tick();
         }
         else
@@ -155,7 +162,7 @@ internal static class Kampfprotokoll
         var v = _vorher ?? new Vorschauwerte();
         string zeit = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
         if (sieg is { } gewonnen && !_mehrspieler)
-            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, gewonnen, gewonnen ? (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn));
+            Lernen.Merken(zeit, _jahr, _paarung, v.Grundwert, v.Staerke, gewonnen, gewonnen ? _mauerSteht ? 1 : (double)eigene / Math.Max(1, _eigeneZuBeginn) : (double)gegner / Math.Max(1, _gegnerZuBeginn));
         if (!Plugin.Settings.BattleRecord.Value) return;
         double dauer = _ende - _beginn; // Spielzeit, unabhängig vom eingestellten Tempo
         var zeile = new StringBuilder();

@@ -145,14 +145,14 @@ internal static class EigeneArmee
                 NachschubAdrenalin = stand.Nachschub * daten.adrenalinePower,
             });
         }
-        if (anzahl == 0) return false;
+        var tuerme = Tuerme.Zaehlen(false, grenzeLeben, grenzeSchaden, gegner?.LebenJeZiel ?? 0, gegner?.Anzahl ?? 0, gegnerOrte);
+        if (anzahl == 0 && !(tuerme.Mauer > 0)) return false; // hinter einer Mauer kämpfen auch Türme und Burg allein
         kampf.LebenSumme = lebenSumme;
         kampf.Haltbar = Flaeche.OhneBomber(kampf.Haltbar, kampf.BomberHaltbar);
         LebenJeZiel = kampf.LebenJeZiel;
         Ziele = kampf.Ziele;
         Orte = orte;
 
-        var tuerme = Tuerme.Zaehlen(false, grenzeLeben, grenzeSchaden, gegner?.LebenJeZiel ?? 0, gegner?.Anzahl ?? 0, gegnerOrte);
         double angriffe = kampf.Angriffe + tuerme.Treffer;
         double schadenJeTreffer = angriffe > 0 ? (kampf.AngriffeSchaden + tuerme.TrefferSchaden) / angriffe : 0;
         SchadenJeTreffer = schadenJeTreffer;
@@ -160,8 +160,9 @@ internal static class EigeneArmee
         double schwach = Erlasse.Schwachstelle - 1;
         double schwachMitTuermen = 1 + (angriffe > 0 ? schwach * kampf.AngriffeSchwaechend / angriffe : 0);
         double schwachTruppen = 1 + (kampf.Angriffe > 0 ? schwach * kampf.AngriffeSchwaechend / kampf.Angriffe : 0);
-        double haltbar = kampf.Haltbar + (tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0);
-        double jeEinheit = kampf.Verzauberungen / anzahl;
+        double mauer = tuerme.Mauer > 0 ? Kampfstaerke.Haltbar(tuerme.Mauer, 0, gegner?.SchadenJeTreffer ?? 0) : 0;
+        double haltbar = kampf.Haltbar + mauer;
+        double jeEinheit = kampf.Verzauberungen / Math.Max(1, anzahl);
         Werte.Verzauberungen = (Spielsprache.Deutsch ? "Verzauberungen: " : "Enchantments: ") + PercentMode.FormatNumber(AufFeldern(felder))
             + (Spielsprache.Deutsch ? ", je Einheit " + Heereswerte.Zahl(jeEinheit) : " (" + Heereswerte.Zahl(jeEinheit) + " per unit)");
         Werte.MitTuermen = tuerme.Treffer > 0;
@@ -189,6 +190,7 @@ internal static class EigeneArmee
             eigene.Schild = nurTruppen.Schild = kampf.Schild;
             eigene.Rueckwurf = nurTruppen.Rueckwurf = kampf.Rueckwurf;
             eigene.JeTreffer = schadenJeTreffer;
+            eigene.MitMauer(mauer, tuerme.Mauer, kampf.AngriffeSchaden, tuerme.TrefferSchaden);
             nurTruppen.JeTreffer = kampf.SchadenJeTreffer;
             sie.JeTreffer = x.SchadenJeTreffer;
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
@@ -199,7 +201,7 @@ internal static class EigeneArmee
             truppenstaerke *= gelernt;
             Letzte = new Vorschauwerte
             {
-                Grundwert = grundwert,
+                Grundwert = grundwert, Mauer = mauer,
                 Staerke = gesamtstaerke, StaerkeTruppen = truppenstaerke, OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),
                 OhneFlaeche = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, true),
                 Eigene = new Vorschauwerte.Seite { Anzahl = anzahl, Leben = lebenSumme, Schaden = schadenSumme, Angriffe = angriffe, JeTreffer = schadenJeTreffer, Haltbar = haltbar, Beginn = eigene.Beginn, Verzauberungen = jeEinheit,

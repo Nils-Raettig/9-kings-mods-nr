@@ -115,7 +115,8 @@ internal static class Truppenwerte
             double angriffe = eigene.Angriffe + tuerme.Treffer;
             Anteil staerke = default, nurTruppen = default;
             bool mitWeg = Plugin.Settings.CountReach.Value;
-            if (mitWeg && (Core.Wave.Data?.CombatOn != true || eigene.Verlauf.Leer || gegner.Verlauf.Leer))
+            bool nurMauer = eigene.Lebend == 0 && tuerme.Mauer > 0 && tuerme.Treffer > 0; // Türme und Burg kämpfen allein weiter
+            if (mitWeg && (Core.Wave.Data?.CombatOn != true || (eigene.Verlauf.Leer && !nurMauer) || gegner.Verlauf.Leer))
             {
                 // Aufmarsch oder ein Augenblick ohne Ziele: Wie lange die Wege sind, steht noch nicht fest. So lange gilt der letzte Stand.
                 staerke = _staerke ?? EigeneArmee.Werte.Vergleich?.Staerke ?? default;
@@ -132,6 +133,7 @@ internal static class Truppenwerte
                     foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
                     foreach (var t in verstaerkung) alle.Dazu(0, 0, 0, 0, 0, t.Nachschub, 0, 0, t.NachschubAdrenalin);
                 }
+                alle.MitMauer(mauer, tuerme.Mauer, eigene.AngriffeSchaden, tuerme.TrefferSchaden);
                 double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor();
                 staerke = Kampfstaerke.Abstand(verhaeltnis);
                 if (tuerme.Treffer > 0) nurTruppen = Kampfstaerke.Abstand(Kampfstaerke.Verhaeltnis(eigene.Angriffe, eigene.Haltbar, gegner.Angriffe, gegner.HaltbarOhneTuerme, eigene.Verlauf, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor());

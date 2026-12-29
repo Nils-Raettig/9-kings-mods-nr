@@ -13,6 +13,11 @@ internal static class Erlasse
     private const float SchwachstelleJeStapel = 0.5f; // EntityData.NegativeEffects
     private const float FroescheJeStapel = 0.1f, KinderJeStapel = 0.2f; // Wave.StartCombat: ApplyAbrakadabra, ApplyDevolve
 
+    private const double MauerJeStapel = 0.5; // Walls.Damage
+
+    /// <summary>Teil des Schadens an der Mauer, den sie mit dem Erlass „Barricade“ auf den Angreifer zurückwirft.</summary>
+    public static double Mauerrueckwurf => Von(false) is { } e ? MauerJeStapel * Math.Max(0, e.WALLS_REFLECT_DAMAGE_STACKS) : 0;
+
     private static PolicyVariables Von(bool mehrspielerGegner) => PolicyVariables.GetInstance(mehrspielerGegner);
 
     /// <summary>
