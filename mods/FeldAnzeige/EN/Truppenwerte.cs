@@ -130,7 +130,7 @@ internal static class Truppenwerte
                 {
                     alle = new Kampfverlauf().Dazu(eigene.Verlauf);
                     foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
-                    foreach (var t in verstaerkung) alle.Dazu(0, 0, 0, 0, 0, t.Nachschub);
+                    foreach (var t in verstaerkung) alle.Dazu(0, 0, 0, 0, 0, t.Nachschub, 0, 0, t.NachschubAdrenalin);
                 }
                 double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * Lernen.Faktor();
                 staerke = Kampfstaerke.Abstand(verhaeltnis);

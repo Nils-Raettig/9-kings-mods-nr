@@ -93,8 +93,10 @@ internal sealed class Heereswerte
             if (!(schaden > 0)) continue;
             if (Flaeche.Einrechnen && t.TryCast<Warper>() != null)
             {
-                trupp.Nachschub += Flaeche.Nachschub(Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), schaden, Kampfstaerke.Angriffe(daten.attackDelay),
-                    EigeneArmee.SchadenJeTreffer, EigeneArmee.LebenJeZiel);
+                double nachschub = Flaeche.Nachschub(Kampfstaerke.Wirksam(leben, daten.receivedDamageMultiplier), schaden, Kampfstaerke.Angriffe(daten.attackDelay),
+                    EigeneArmee.SchadenJeTreffer, EigeneArmee.LebenJeZiel, true);
+                trupp.Nachschub += nachschub;
+                trupp.NachschubAdrenalin += nachschub * daten.adrenalinePower;
                 continue;
             }
             double angriffe = Kampfstaerke.Angriffe(daten.attackDelay)

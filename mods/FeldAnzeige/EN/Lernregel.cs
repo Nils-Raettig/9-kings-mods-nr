@@ -31,7 +31,7 @@ internal static class Lernregel
 {
     private const double Streuung = 0.5;                                              // so weit schwankt der Ausgang auch bei gleichen Armeen
     private const double FuerAlle = 0.4, JeKoenig = 0.5, JeGegner = 0.5, JePaar = 0.4; // so große Fehler sind zu erwarten
-    private const double Halbwert = 80;                                               // nach so vielen Kämpfen zählt einer nur noch halb
+    private const double Halbwert = 40;                                               // nach so vielen Kämpfen zählt einer nur noch halb
     private const double GroessterFehler = 1.2, GroessteAnpassung = 1.4;               // höchstens Faktor 3,3 je Kampf und 4 insgesamt
     private const double KlarerRest = 0.9;                                            // ab diesem Rest steht nur fest, dass es mindestens so klar war
 

@@ -142,6 +142,7 @@ internal static class EigeneArmee
                 Reichweite = einheit.GetStopWalkDistance(), Tempo = daten.walkSpeed, Ziele = stand.Ziele, SummeX = (double)ort.x * stand.Ziele, SummeY = (double)ort.y * stand.Ziele,
                 Angriffe = stand.Angriffe, MitAdrenalin = stand.Angriffe * daten.adrenalinePower, Hoechstens = stand.Angriffe * Kampfzaehler.TempoReserve(daten),
                 Weitere = stand.Weitere, Nachschub = stand.Nachschub, Einmal = stand.Einmal, EinmalWeitere = stand.EinmalWeitere,
+                NachschubAdrenalin = stand.Nachschub * daten.adrenalinePower,
             });
         }
         if (anzahl == 0) return false;

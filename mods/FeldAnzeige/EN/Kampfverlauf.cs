@@ -17,6 +17,8 @@ internal sealed class Trupp
     public double Weitere, Nachschub;
     /// <summary>Schaden aller Explosionen, die es nur einmal im Kampf gibt (siehe Explosion), am Ziel und bei allen, die daneben stehen.</summary>
     public double Einmal, EinmalWeitere;
+    /// <summary>Nachschub mal den Stapeln Adrenalin derer, die ihn rufen: Auch sie werden im Kampf laufend schneller.</summary>
+    public double NachschubAdrenalin;
 
     public double X => SummeX / Math.Max(1, Ziele);
     public double Y => SummeY / Math.Max(1, Ziele);
@@ -35,7 +37,7 @@ internal sealed class Kampfverlauf
     private readonly double[] _ab = new double[Schritte]; // Angriffe pro Sekunde, die in diesem Schritt einsetzen
     private readonly double[] _weitere = new double[Schritte], _nachschub = new double[Schritte];
     private readonly double[] _einmal = new double[Schritte], _einmalWeitere = new double[Schritte]; // Schaden, der in diesem Schritt einmalig entsteht
-    private double _gesamt, _mitAdrenalin, _hoechstens, _sekunden;
+    private double _gesamt, _mitAdrenalin, _hoechstens, _sekunden, _nachschubAdrenalin;
 
     /// <summary>Sekunden, bis ein Angriff im Durchschnitt einsetzt.</summary>
     public double Beginn => _gesamt > 0 ? _sekunden / _gesamt : 0;
@@ -68,10 +70,11 @@ internal sealed class Kampfverlauf
         _mitAdrenalin *= faktor;
         _hoechstens *= faktor;
         _sekunden *= faktor;
+        _nachschubAdrenalin *= faktor;
         return this;
     }
 
-    public void Dazu(double angriffe, double sekunden, double mitAdrenalin, double hoechstens, double weitere = 0, double nachschub = 0, double einmal = 0, double einmalWeitere = 0)
+    public void Dazu(double angriffe, double sekunden, double mitAdrenalin, double hoechstens, double weitere = 0, double nachschub = 0, double einmal = 0, double einmalWeitere = 0, double nachschubAdrenalin = 0)
     {
         if (!(angriffe > 0) && !(nachschub > 0) && !(einmal > 0)) return;
         sekunden = sekunden > 0 ? Math.Min(sekunden, Schritt * (Schritte - 1)) : 0;
@@ -85,6 +88,7 @@ internal sealed class Kampfverlauf
         _mitAdrenalin += mitAdrenalin;
         _hoechstens += Math.Max(angriffe, hoechstens);
         _sekunden += angriffe * sekunden;
+        _nachschubAdrenalin += nachschubAdrenalin;
     }
 
     public Kampfverlauf Dazu(Kampfverlauf weiterer)
@@ -104,6 +108,7 @@ internal sealed class Kampfverlauf
         _mitAdrenalin += weiterer._mitAdrenalin;
         _hoechstens += weiterer._hoechstens;
         _sekunden += weiterer._sekunden;
+        _nachschubAdrenalin += weiterer._nachschubAdrenalin;
         return this;
     }
 
@@ -118,13 +123,13 @@ internal sealed class Kampfverlauf
         foreach (var g in gegner) alle += g.Ziele;
         foreach (var a in angreifer)
         {
-            if (alle == 0) { verlauf.Dazu(a.Angriffe, 0, a.MitAdrenalin, a.Hoechstens, a.Weitere, a.Nachschub, a.Einmal, a.EinmalWeitere); continue; }
+            if (alle == 0) { verlauf.Dazu(a.Angriffe, 0, a.MitAdrenalin, a.Hoechstens, a.Weitere, a.Nachschub, a.Einmal, a.EinmalWeitere, a.NachschubAdrenalin); continue; }
             foreach (var g in gegner)
             {
                 if (g.Ziele == 0) continue;
                 double teil = (double)g.Ziele / alle, dx = a.X - g.X, dy = a.Y - g.Y;
                 verlauf.Dazu(a.Angriffe * teil, Kontakt(Math.Sqrt(dx * dx + dy * dy), a.Reichweite, a.Tempo, g.Reichweite, g.Tempo), a.MitAdrenalin * teil, a.Hoechstens * teil,
-                    a.Weitere * teil, a.Nachschub * teil, a.Einmal * teil, a.EinmalWeitere * teil);
+                    a.Weitere * teil, a.Nachschub * teil, a.Einmal * teil, a.EinmalWeitere * teil, a.NachschubAdrenalin * teil);
             }
         }
         return verlauf;
@@ -163,12 +168,15 @@ internal sealed class Kampfverlauf
         return (liste, flaeche);
     }
 
+    private const double HoechstesRufen = 10; // so viel Mal schneller kann Adrenalin das Rufen höchstens machen
+
     /// <summary>Verstärkung in jedem Schritt als Anteil der ganzen Seite.</summary>
-    private double[] Nachschub(double haltbar)
+    private double[] Nachschub(double haltbar, double jeStapel, double abstand)
     {
         var liste = new double[Schritte];
-        double summe = 0, seite = Math.Sqrt(haltbar * _gesamt);
-        for (int i = 0; i < Schritte; i++) liste[i] = (summe += _nachschub[i]) / seite * Schritt;
+        double summe = 0, seite = Math.Sqrt(haltbar * _gesamt), alle = System.Linq.Enumerable.Sum(_nachschub);
+        double wachstum = alle > 0 && abstand > 0 ? Math.Pow(1 + _nachschubAdrenalin / alle * jeStapel, Schritt / abstand) : 1, faktor = 1;
+        for (int i = 0; i < Schritte; i++, faktor = Math.Min(HoechstesRufen, faktor * wachstum)) liste[i] = (summe += _nachschub[i]) * faktor / seite * Schritt;
         return liste;
     }
 
@@ -230,7 +238,7 @@ internal sealed class Kampfverlauf
             Haltbar = haltbar;
             RuferBleiben = ablenkung;
             (Angriffe, Weitere) = verlauf.Angriffe(jeStapel, abstand);
-            Nachschub = einfach ? new double[Schritte] : verlauf.Nachschub(haltbar);
+            Nachschub = einfach ? new double[Schritte] : verlauf.Nachschub(haltbar, jeStapel, abstand);
             if (einfach) Weitere = new double[Schritte];
             bool mitEinmal = !einfach && verlauf.JeTreffer > 0;
             Einmal = new double[Schritte];

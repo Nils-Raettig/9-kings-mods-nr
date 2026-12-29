@@ -49,6 +49,11 @@ internal static class Erlasse
     /// <summary>Faktor auf den Umkreis, in dem eigene Bomber explodieren (Exploder.ExploderAttack).</summary>
     public static double Explosion => Von(false) is { } e && e.EXPLODER_EXPLODE_RANGE_MULTIPLIER > 0 ? e.EXPLODER_EXPLODE_RANGE_MULTIPLIER : 1;
 
+    /// <summary>Faktor auf das Leben der Einheiten, die eigene Warper herbeirufen (Warper.SpawnEntity).</summary>
+    public static double GerufeneLeben => Von(false) is { } e && e.WARPER_SUMMONS_HP_MULTIPLIER > 0 ? e.WARPER_SUMMONS_HP_MULTIPLIER : 1;
+    /// <summary>Stapel von „Megaminion“: Warper rufen dann eine andere Einheit, und jeder Stapel verdoppelt ihr Leben und ihren Schaden.</summary>
+    public static int Megaminion => Math.Max(0, Von(false)?.MEGAMINION_STACKS ?? 0);
+
     /// <summary>Faktor auf den Schaden, den vergiftete oder gefrorene Gegner nehmen. Im Kampf steht er schon in ihren Werten.</summary>
     public static double Schwachstelle => 1 + SchwachstelleJeStapel * Math.Max(0, Von(false)?.WEAKSPOT_STACKS ?? 0);
 

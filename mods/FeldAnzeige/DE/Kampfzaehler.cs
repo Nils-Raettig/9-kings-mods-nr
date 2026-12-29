@@ -195,7 +195,7 @@ internal static unsafe partial class Kampfzaehler
             double nachschub = 0;
             if (gegnerOrte != null && *(IntPtr*)e == _warper)
             {
-                nachschub = Flaeche.Nachschub(leben, schaden, Kampfstaerke.Angriffe(pause), gegnerTreffer, gegnerLeben);
+                nachschub = Flaeche.Nachschub(leben, schaden, Kampfstaerke.Angriffe(pause), gegnerTreffer, gegnerLeben, istGegner);
                 angriffe = 0;
             }
             if (balliste != 1 && *(IntPtr*)e == _balliste) schaden = Math.Min(schaden * balliste, grenzeSchaden);
@@ -215,7 +215,7 @@ internal static unsafe partial class Kampfzaehler
             {
                 double mitAdrenalin = angriffe * *(long*)(werte + _adrenalin), hoechstens = angriffe * Reserve(pause, *(double*)(werte + _kuerzestePause));
                 double weg = Laufzeit(e, werte, istGegner), weitere = gegnerOrte == null || bomber ? 0 : angriffe * gegnerOrte.Weitere(Radius(e, istGegner));
-                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens, weitere, nachschub, einmal, daneben);
+                if (weg >= 0) stand.Verlauf.Dazu(angriffe, weg, mitAdrenalin, hoechstens, weitere, nachschub, einmal, daneben, nachschub * *(long*)(werte + _adrenalin));
                 else if (gegnerOrte != null)
                 {
                     var trupp = Einordnen(stand.OhneZiel, e, werte, istGegner);
@@ -224,6 +224,7 @@ internal static unsafe partial class Kampfzaehler
                     trupp.Hoechstens += hoechstens;
                     trupp.Weitere += weitere;
                     trupp.Nachschub += nachschub;
+                    trupp.NachschubAdrenalin += nachschub * *(long*)(werte + _adrenalin);
                     trupp.Einmal += einmal;
                     trupp.EinmalWeitere += daneben;
                 }
@@ -346,7 +347,7 @@ internal static unsafe partial class Kampfzaehler
             if (!(schadenGruppe > 0)) continue;
             if (warper)
             {
-                stand.Nachschub += Flaeche.Nachschub(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), schadenGruppe, angriffe, gegnerTreffer, gegnerLeben);
+                stand.Nachschub += Flaeche.Nachschub(Kampfstaerke.Wirksam(lebenGruppe, schadenFaktor), schadenGruppe, angriffe, gegnerTreffer, gegnerLeben, false);
                 continue;
             }
             if (groesse != zieleFuer)

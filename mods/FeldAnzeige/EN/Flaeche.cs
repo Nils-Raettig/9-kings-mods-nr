@@ -48,7 +48,7 @@ internal sealed class Dichte
 internal static class Flaeche
 {
     // Einheit eines Warpers (WarperMinnion): Grundwerte, dazu kommt die Hälfte der Werte des Warpers (WarperSO.inheritedStatsRatio)
-    private const double Erbe = 0.5, GrundLeben = 1, GrundSchaden = 1, GrundAngriffe = 0.2;
+    private const double Erbe = 0.5, GrundLeben = 1, GrundSchaden = 1, GrundAngriffe = 0.2, GrundAngriffeMega = 1;
 
     public static bool Einrechnen => Plugin.Settings.CountArea.Value && Plugin.Settings.CountReach.Value;
 
@@ -96,13 +96,16 @@ internal static class Flaeche
     /// <param name="angriffe">Angriffe pro Sekunde des Warpers.</param>
     /// <param name="gegnerTreffer">Durchschnittlicher Schaden eines Treffers der anderen Seite.</param>
     /// <param name="gegnerLeben">Durchschnittliches Leben auf der anderen Seite, 0 = unbekannt.</param>
-    public static double Nachschub(double leben, double schaden, double angriffe, double gegnerTreffer, double gegnerLeben)
+    public static double Nachschub(double leben, double schaden, double angriffe, double gegnerTreffer, double gegnerLeben, bool istGegner)
     {
         if (!(angriffe > 0)) return 0;
-        double haltbar = Kampfstaerke.Haltbar(GrundLeben + Erbe * leben, 0, gegnerTreffer), jeTreffer = GrundSchaden + Erbe * schaden;
+        // Die Erlasse gelten nur für die eigenen Warper.
+        int mega = istGegner ? 0 : Erlasse.Megaminion;
+        double staerker = Math.Pow(2, mega), lebenFaktor = istGegner ? 1 : staerker * Erlasse.GerufeneLeben, grundAngriffe = mega > 0 ? GrundAngriffeMega : GrundAngriffe;
+        double haltbar = Kampfstaerke.Haltbar((GrundLeben + Erbe * leben) * lebenFaktor, 0, gegnerTreffer), jeTreffer = (GrundSchaden + Erbe * schaden) * staerker;
         // Schwächere Treffer zählen weniger, außer sie reichen trotzdem für einen Gegner.
         double grenze = gegnerLeben > 0 ? gegnerLeben : double.MaxValue, voll = Math.Min(schaden, grenze);
-        double wert = voll > 0 ? Math.Min(1, Math.Min(jeTreffer, grenze) / voll) : 1;
-        return angriffe * Math.Sqrt(haltbar * (GrundAngriffe + Erbe * angriffe) * wert);
+        double wert = voll > 0 ? Math.Min(jeTreffer, grenze) / voll : 1;
+        return angriffe * Math.Sqrt(haltbar * (grundAngriffe + Erbe * angriffe) * wert);
     }
 }
