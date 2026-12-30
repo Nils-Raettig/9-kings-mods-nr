@@ -39,6 +39,7 @@ namespace NineKingsLauncher
                     "• Ablegen: Fähigkeit mit der Maus auf Not oder Maybe ziehen (auch direkt aus dem Raster), oder Maus darüber und N bzw. M drücken.\n" +
                     "• Zurückholen: Symbol im Feld anklicken, herausziehen oder Maus darüber und Rücktaste. Direkt aus dem Feld ins Raster ziehen geht auch.\n" +
                     "• Mausrad über einem Feld blättert, die farbige Kopfzeile verschiebt das Feld.\n" +
+                    "• Als Standard speichern / Standard laden (oben rechts): merkt sich eine Einstellung und lädt sie bei jedem König.\n" +
                     "• F5: Ablage ein/aus (nichts geht verloren). Shift+F5: Aufbau des Bildschirms ins Log schreiben.\n" +
                     "• Schrift: Die Größe richtet sich nach der Bildschirmauflösung. A– und A+ in der Kopfzeile eines Feldes machen sie kleiner oder größer.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.ablage.cfg (Größe, Schrift, Positionen, Tasten). " +
@@ -52,7 +53,7 @@ namespace NineKingsLauncher
                     "Außerdem lesbare Schadenszahlen (1.450.000 bzw. 40,1 Mio), eine Prozentanzeige im Vergleich zum besten Feld (F2) " +
                     "und farbige Feldmarkierungen beim Ziehen einer Karte. F10 schaltet die Anzeigen ein und aus.",
                     "Zeigt an jedem belegten Feld (auch an der Burg) direkt im Spiel die aktuelle Ausbaustufe und die Höchststufe.\n\n" +
-                    "• Sterne: ein Stern pro Stufe bis zur Höchststufe, gefüllt = erreicht, Umriss = offen. Das Feld ist rot (unter der Hälfte), gelb (ab der Hälfte) oder grün (Höchststufe). " +
+                    "• Sterne: ein Stern pro Stufe bis zur Höchststufe, gefüllt = erreicht, Umriss = offen. Das Feld ist rot (unter der Hälfte), gelb (ab der Hälfte), grün (Höchststufe), blau (über der Höchststufe) oder türkis (steigt besonders hoch auf). " +
                     "Bei sehr hohen Höchststufen gibt es einen Balken, bei Karten ohne Grenze z.B. \"St. 12\".\n" +
                     "• Darüber Name und Art der Karte in der Sprache des Spiels, auf Wunsch nach Kartenart eingefärbt. Bei Truppen steht die Einheitenzahl dahinter (×12).\n" +
                     "• Lesbare Zahlen: Schadenszahlen mit Tausenderpunkten, große Werte als Mio, Mrd, Bio statt 4,01E+7. Das gilt auch im Maus-Over-Fenster.\n" +
@@ -60,11 +61,14 @@ namespace NineKingsLauncher
                     "• Schaden über 2,15 Mrd: Der Zähler des Spiels bleibt dort stehen, die Mod zählt weiter.\n" +
                     "• Gegnerische Truppen: Der Balken im Kampf zeigt die genaue Zahl statt +999, darunter Leben und Schaden (Höchstwert und Summe).\n" +
                     "• Gegner vor dem Kampf: Eine Tafel rechts zeigt König, Truppenzahl sowie Leben und Schaden der stärksten Einheit und aller Truppen. Ein- und ausschalten mit \"Gegner-Info\" oben rechts unter den Tempo-Schaltern.\n" +
-                    "• Eigene Armee vor dem Kampf: Dieselbe Tafel gibt es für deine Truppen, mit Vergleich zum Gegner in Prozent. Ein- und ausschalten mit \"Armee-Info\".\n" +
-                    "• Sieg-Info: Ein Hinweis zeigt, wenn Kämpfe mit deinen aktuellen Feldern praktisch nicht mehr zu verlieren sind. Ein- und ausschalten mit \"Sieg-Info\" darunter.\n" +
+                    "• Eigene Armee vor dem Kampf: Dieselbe Tafel gibt es für deine Truppen, Türme und Basis, mit Vergleich zum Gegner in Prozent. Ein- und ausschalten mit \"Armee-Info\".\n" +
+                    "• Kampfvorhersage (IN ARBEIT): \"Gesamtstärke zum Gegner\" schätzt, wie ein Kampf ausgeht, und lernt aus jedem Kampf dazu. Sie ist noch nicht fertig, sagt den Ausgang nicht zuverlässig voraus und wird weiter verbessert. Verlass dich bei wichtigen Entscheidungen nicht allein darauf.\n" +
+                    "• Live Kampf-Info: Truppen, Leben, Schaden und geschätzte Gesamtstärke beider Seiten während des Kampfs. Ein- und ausschalten mit \"Live Kampf-Info\".\n" +
+                    "• Vergleich Gesundheit und Schaden: zeigt auf jedem Feld, wie viel Prozent es vom stärksten Feld hat. Standardmäßig aus.\n" +
+                    "• Sieg-Info: Ein Hinweis zeigt, ab wann gegnerische Truppen in diesem Durchgang nicht mehr stärker werden. Ein- und ausschalten mit \"Sieg-Info\".\n" +
                     "• Roteffekt: Die rote Färbung im Endlosmodus lässt sich mit \"Roteffekt\" direkt im Spiel ein- und ausschalten.\n" +
                     "• Zusätzliche Infos beim Mausover: Bei Unterstützungsgebäuden steht unter dem Info-Fenster immer, welchen Effekt sie zurzeit anwenden, wie oft und auf wie vielen Feldern, " +
-                    "z.B. \"Schaden +20 %, 3-mal pro Jahr auf 4 Feldern\". Darunter steht, was sie bisher bewirkt haben.\n" +
+                    "z.B. \"Schaden +20 %, 3-mal pro Jahr auf 4 Feldern\". Darunter steht, was sie bisher bewirkt haben, bei Spitztürmen auch die Heilung im letzten Kampf.\n" +
                     "• Farben beim Ziehen: Rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich anwenden, gelb = das Feld steigt eine Stufe auf.\n" +
                     "• Feldmarkierungen: Ohne Ziehen sind gesperrte Felder rot und freie blau. Fährst du mit der Maus über ein Feld oder eine Handkarte, sind Felder mit derselben Karte grün. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
@@ -72,7 +76,7 @@ namespace NineKingsLauncher
                     "• Felder freischalten: Die Schaltfläche „Karten ansehen“ unten in der Mitte blendet deine Handkarten ein. Ein Klick auf ein Feld blendet sie erst wieder aus und schaltet noch nichts frei.\n" +
                     "• Vergrößerte oder gezogene Handkarten bleiben vor den Anzeigen, und die farbigen Markierungen verdecken das Info-Fenster nicht.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
-                    "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +
+                    "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben nach Typ (drei Varianten), Felder normal/immer/aus, Vergleich, Maus-Over-Beschreibungen.\n" +
                     "• Schrift und Schaltflächen richten sich nach der Bildschirmauflösung, auch auf kleinen Bildschirmen gut lesbar.\n" +
                     "• Tasten: F10 Anzeigen ein/aus, F2 Prozent ein/aus, F11 Konfig neu einlesen, Shift+F10 bzw. Shift+F2 Daten ins Log.\n\n" +
                     "Einstellungen: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. Die Mod liest nur aus und ändert nichts am Spielverlauf.")

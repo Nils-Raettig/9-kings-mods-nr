@@ -2,6 +2,9 @@
 
 Zeigt an **jedem belegten Feld** direkt im Spiel die aktuelle Ausbaustufe und die Höchststufe. Das gilt auch für die Burg.
 
+> [!WARNING]
+> **Die Kampfvorhersage ist noch in Arbeit (Work in Progress).** Die Feldanzeige schätzt mit der Angabe „Gesamtstärke zum Gegner“, wie ein Kampf ausgeht. Eine völlig zuverlässige Vorhersage ist damit nicht möglich: Die Schätzung kann falsch liegen, auch deutlich. Sie wird noch weiter verbessert.
+
 So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 
 ```

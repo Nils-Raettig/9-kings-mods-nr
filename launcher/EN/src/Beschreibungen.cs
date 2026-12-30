@@ -39,6 +39,7 @@ namespace NineKingsLauncher
                     "• Shelve: drag a perk onto Not or Maybe (also straight from the grid), or hover over it and press N or M.\n" +
                     "• Bring back: click the icon on the shelf, drag it out, or hover over it and press Backspace. Dragging from the shelf straight into the grid works too.\n" +
                     "• The mouse wheel over a shelf scrolls it, the coloured header moves it.\n" +
+                    "• Save as default / Load default (top right): remembers a setup and loads it for any king.\n" +
                     "• F5: shelves on/off (nothing is lost). Shift+F5: write the screen layout to the log.\n" +
                     "• Text: the size follows the screen resolution. A– and A+ in a shelf's header make it smaller or larger.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.ablage.cfg (size, text, positions, keys). " +
@@ -52,7 +53,7 @@ namespace NineKingsLauncher
                     "Also readable damage numbers (1,450,000 or 40.1 M), a percentage view compared to the best tile (F2) " +
                     "and coloured tile highlights while dragging a card. F10 turns the displays on and off.",
                     "Shows the current upgrade level and the maximum level right in the game on every occupied tile (including the castle).\n\n" +
-                    "• Stars: one star per level up to the maximum, filled = reached, outline = open. The field is red (below half), yellow (half or more) or green (maximum level). " +
+                    "• Stars: one star per level up to the maximum, filled = reached, outline = open. The field is red (below half), yellow (half or more), green (maximum level), blue (above the maximum) or turquoise (can level up especially high). " +
                     "For very high maximum levels there is a bar, for cards without a limit e.g. \"Lv. 12\".\n" +
                     "• Above that the card's name and type in the game's language, optionally coloured by card type. Troops show the unit count after it (×12).\n" +
                     "• Readable numbers: damage numbers with thousands separators, large values as M, B, T instead of 4.01E+7. This also applies in the hover window.\n" +
@@ -60,11 +61,14 @@ namespace NineKingsLauncher
                     "• Damage above 2.15 B: the game's counter stops there, the mod keeps counting.\n" +
                     "• Enemy troops: the bar in battle shows the exact number instead of +999, with health and damage below (highest value and total).\n" +
                     "• Enemies before the battle: a panel on the right shows king, troop count, and health and damage of the strongest unit and of all troops. Switch it with \"Enemy info\" at the top right below the speed controls.\n" +
-                    "• Your army before the battle: the same panel for your own troops, compared with the enemy in percent. Switch it with \"Army info\".\n" +
-                    "• Victory info: a note tells you when battles practically can't be lost anymore with your current tiles. Switch it with \"Victory info\" below that.\n" +
+                    "• Your army before the battle: the same panel for your own troops, towers and base, compared with the enemy in percent. Switch it with \"Army info\".\n" +
+                    "• Battle prediction (WORK IN PROGRESS): \"Total strength vs. enemy\" estimates how a battle will turn out and learns from every battle. It is not finished, cannot predict the outcome reliably and will be improved further. Don't rely on it alone for important decisions.\n" +
+                    "• Live battle info: troops, health, damage and estimated total strength of both sides during the battle. Switch it with \"Live battle info\".\n" +
+                    "• Compare health and damage: shows on every tile how many percent of the strongest tile it has. Off by default.\n" +
+                    "• Victory info: a note tells you from when on enemy troops no longer get stronger in this run. Switch it with \"Victory info\".\n" +
                     "• Red effect: switch the red tint of the endless mode on and off directly in the game with \"Red effect\".\n" +
                     "• Extra info on hover: for support buildings, the area below the info window always shows which effect they currently apply, how often and on how many tiles, " +
-                    "e.g. \"Damage +20 %, 3 times per year on 4 tiles\". Below that is what they have done so far.\n" +
+                    "e.g. \"Damage +20 %, 3 times per year on 4 tiles\". Below that is what they have done so far, for spires also the healing in the last battle.\n" +
                     "• Colours while dragging: red = the card can't be used there, green = it can be used, yellow = the tile goes up a level.\n" +
                     "• Tile highlights: without dragging, locked tiles are red and free ones blue. When you hover over a tile or a hand card, tiles with the same card are green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
@@ -72,7 +76,7 @@ namespace NineKingsLauncher
                     "• Unlocking tiles: the 'View cards' button at the bottom centre shows your hand cards. A click on a tile first hides them again and unlocks nothing yet.\n" +
                     "• Enlarged or dragged hand cards stay in front of the displays, and the coloured highlights don't cover the info window.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
-                    "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +
+                    "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours by type (three variants), tiles normal/always/off, comparison, hover descriptions.\n" +
                     "• Text and buttons follow the screen resolution and stay readable on small screens too.\n" +
                     "• Keys: F10 displays on/off, F2 percent on/off, F11 reload config, Shift+F10 or Shift+F2 write data to the log.\n\n" +
                     "Settings: BepInEx\\config\\nils.ninekings.feldanzeige.cfg. The mod only reads and changes nothing about how the game plays.")

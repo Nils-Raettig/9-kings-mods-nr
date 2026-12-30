@@ -14,9 +14,12 @@ Zehn Mods für das Strategiespiel **9 Kings** (Sad Socket) und ein Launcher, der
 
 ## Die Mods
 
+> [!WARNING]
+> **Die Kampfvorhersage ist noch in Arbeit (Work in Progress).** Die Feldanzeige schätzt mit der Angabe „Gesamtstärke zum Gegner“, wie ein Kampf ausgeht. Eine völlig zuverlässige Vorhersage ist damit nicht möglich: Die Schätzung kann falsch liegen, auch deutlich. Sie wird noch weiter verbessert.
+
 | Mod | Datei | Version | Was sie macht |
 |---|---|---|---|
-| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.75.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), beim Mausover die aktuelle und bisherige Wirkung der Unterstützungsgebäude, farbige Feldmarkierungen beim Ziehen einer Karte, türkise Hervorhebung für alles, was ein ausstehender Segen betrifft. |
+| Feldanzeige | `NineKingsFeldAnzeige.dll` | 3.91.0 | Zeigt auf jedem belegten Feld Name, Art und Ausbaustufe als Sterne (z. B. ★★★☆☆ 3/5), bei Truppen die Einheitenzahl. Lesbare Schadenszahlen, Prozentanzeige im Vergleich zum besten Feld (F2), beim Mausover die aktuelle und bisherige Wirkung der Unterstützungsgebäude, farbige Feldmarkierungen beim Ziehen einer Karte, türkise Hervorhebung für alles, was ein ausstehender Segen betrifft. Vor und im Kampf Tafeln mit Truppen, Leben und Schaden beider Armeen samt Kampfvorhersage (in Arbeit, nicht zuverlässig). |
 | Statistik | `NineKingsStatistik.dll` | 1.27.1 | Knopf „Statistik“ im Hauptmenü, im Pause-Menü und in der Auswahl am Ende eines Durchgangs (oder F4): Stufe, höchster Sieg, Durchgänge, meiste Jahre, freigeschaltete Fähigkeiten und Spielzeit für jeden der neun Könige. Weitere Seiten zeigen eine Rangliste der Könige mit Gegnern, Schaden, Gold und meistgespielter Karte sowie den Joker. |
 | Fähigkeiten-Ablage | `NineKingsAblage.dll` | 1.14.0 | Zwei Ablagefelder „Not“ und „Maybe“ in der Fähigkeitenauswahl vor dem Durchgang, damit die lange Reihe übersichtlich bleibt. Eine Einstellung lässt sich als Standard speichern und bei jedem König laden. |
 | Low-PC-Modus | `NineKingsNotebook.dll` | 1.7.1 | Weniger Grafiklast für schwache Rechner und Notebooks: Auflösungsskala, Partikel, Bildraten-Grenze und mehr im Menü „Leistung“. F3 schaltet live um. |
@@ -48,7 +51,7 @@ Details: [`launcher/DE/ANLEITUNG.md`](launcher/DE/ANLEITUNG.md) (englisch: [`lau
 
 ### Mit dem Launcher
 
-Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.29.0_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.29.0_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
+Die fertigen Pakete stehen unter [**Releases**](../../releases/latest): `9-Kings-Mod-Launcher_1.30.0_DE.zip` (deutsch) bzw. `9-Kings-Mod-Launcher_1.30.0_EN.zip` (englisch). Ordner entpacken und `9-Kings-Mod-Launcher.exe` starten. Fehlen BepInEx und die Mods in der gewählten Spielversion, bietet der Launcher die Installation an.
 
 **Sprache im Spiel:** Die Texte der Mods folgen der Sprache, die im Menü des Spiels eingestellt ist, auch beim Umstellen im laufenden Spiel. Auf Deutsch sind sie deutsch, in jeder anderen Sprache englisch. Ob die deutsche oder die englische Fassung installiert ist, spielt dafür keine Rolle. Die Fassung bestimmt nur die Sprache des Launchers, der Konfigurationsdateien und des Logs.
 

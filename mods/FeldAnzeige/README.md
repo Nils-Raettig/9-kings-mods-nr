@@ -2,6 +2,9 @@
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
+> [!WARNING]
+> **The battle prediction is work in progress.** With "Total strength vs. enemy", Tile Info estimates how a battle will turn out. It cannot give you a fully reliable prediction: the estimate can be wrong, sometimes by a lot. It will be improved further.
+
 A display looks like this (at the bottom of the plot, on a dark background):
 
 ```
