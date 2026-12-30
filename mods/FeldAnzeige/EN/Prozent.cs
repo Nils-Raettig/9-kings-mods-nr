@@ -15,7 +15,8 @@ namespace NineKingsFeldAnzeige;
 /// <summary>
 /// Prozentanzeige: Schaltet die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster
 /// (Gesundheit, Schaden, Angriffe/Sek., Bewegungstempo, Betäubung, Zweitangriff) auf Prozent um.
-/// 100 % = das Feld mit dem höchsten Wert in dieser Disziplin.
+/// 100 % = das Feld mit dem höchsten Wert in dieser Disziplin. Leben und Schaden zählen dabei nur bis zur Grenze
+/// des Spiels (1 Mrd): Was darüber liegt, wirkt im Kampf nicht, alle Felder an der Grenze stehen also bei 100 %.
 /// Die Texte des Spiels werden nur überschrieben; ausgeschaltet stehen sofort wieder die Originalwerte da.
 /// </summary>
 internal static class PercentMode
@@ -35,6 +36,7 @@ internal static class PercentMode
     private static readonly string[] StatNames = { "Gesundheit", "Schaden", "Angriffe/Sek.", "Betäubung", "Zweitangriff/Sek.", "Bew.-Tempo" };
     private static readonly double[] _statMax = new double[StatCount];
     private static float _statMaxAt = -10f;
+    private static readonly Dictionary<IntPtr, (double Health, double Attack, bool Mauerbauer)> _feldwerte = new(); // NaN = das Feld hat diesen Wert nicht
     private static double _damageMax;
     private static int _damageMaxFrame = -1;
     private static float _nextFieldRefresh;
@@ -67,6 +69,14 @@ internal static class PercentMode
             else Plugin.Logger.LogWarning("Prozentanzeige: KingdomArea.UpdateTotalDamageText nicht gefunden, Schadenszahl wird nur regelmäßig umgerechnet.");
         }
         catch (Exception e) { Plugin.Logger.LogWarning("Prozentanzeige: Patch fehlgeschlagen, Schadenszahl wird nur regelmäßig umgerechnet: " + e.Message); }
+
+        try
+        {
+            var h = new Harmony(harmonyId);
+            h.Patch(AccessTools.Method(typeof(TerrainPopup), nameof(TerrainPopup.SetNextHealthText)), prefix: new HarmonyMethod(typeof(PercentMode), nameof(NextHealthPrefix)));
+            h.Patch(AccessTools.Method(typeof(TerrainPopup), nameof(TerrainPopup.SetNextAttackText)), prefix: new HarmonyMethod(typeof(PercentMode), nameof(NextAttackPrefix)));
+        }
+        catch (Exception e) { Plugin.Logger.LogWarning("Vorschau auf Leben und Schaden wird nicht begrenzt: " + e.Message); }
     }
 
     public static void Toggle(string source)
@@ -109,7 +119,8 @@ internal static class PercentMode
                     }
                 Prune();
             }
-            if (On || S.FormatNumbers.Value) ApplyPopup();
+            ApplyPopup();
+            ApplyKarten();
         }
         catch (Exception e) { Fail("Aktualisierung", e); }
     }
@@ -189,13 +200,69 @@ internal static class PercentMode
         if (double.IsNaN(value)) return;
         if (!On)
         {
+            if (stat is Health or Attack && value >= Grenze(stat))
+            {
+                Rewrite(txt, Heereswerte.Maximal(Grenze(stat)));
+                return;
+            }
             // kleine Werte (z.B. 99,999 Angriffe/Sek.) lässt das Spiel selbst richtig aussehen
-            if (Math.Abs(value) >= 1000) Rewrite(txt, FormatNumber(value, true));
+            if (S.FormatNumbers.Value && Math.Abs(value) >= 1000) Rewrite(txt, FormatNumber(value, true));
             return;
         }
         double max = _statMax[stat];
         if (max <= 0) return;
-        Rewrite(txt, FormatPercent(value / max));
+        Rewrite(txt, FormatPercent(Anrechenbar(stat, value) / max));
+    }
+
+    /// <summary>Leben und Schaden höchstens bis zur Grenze des Spiels, alles andere unverändert.</summary>
+    private static double Anrechenbar(int stat, double value) => stat is Health or Attack ? Math.Min(value, Grenze(stat)) : value;
+
+    /// <summary>
+    /// So viel Leben und Schaden wendet das Spiel höchstens an (1 Mrd). Seine Fenster nennen auch höhere gespeicherte Werte.
+    /// </summary>
+    private static double Grenze(int stat)
+    {
+        try
+        {
+            var regeln = Core.Wave.Options;
+            double g = regeln == null ? 0 : stat == Health ? regeln.HPCap : regeln.StrengthCap;
+            if (g > 0) return g;
+        }
+        catch { } // noch keine Partie geladen
+        return 1e9;
+    }
+
+    /// <summary>Werte-Fenster der gezogenen Karte: Dort stehen die Werte des Feldes unter der Karte.</summary>
+    private static void ApplyKarten()
+    {
+        var ansicht = GameplayInterface.GameplayUI.Instance == null ? null : GameplayInterface.GameplayUI.HoverCardView;
+        if (ansicht == null || !ansicht.IsDragging) return;
+        var fenster = ansicht.m_HandCard?.Popup;
+        if (fenster == null || !fenster.Showing) return;
+        Begrenzen(fenster.m_HealthStatText, fenster.m_HealthStatValue, Health);
+        Begrenzen(fenster.m_StrengthStatText, fenster.m_StrengthStatValue, Attack);
+    }
+
+    private static void Begrenzen(TMP_Text txt, double value, int stat)
+    {
+        if (txt == null || !txt.gameObject.activeInHierarchy) return;
+        double grenze = Grenze(stat);
+        if (value >= grenze) Rewrite(txt, Heereswerte.Maximal(grenze));
+    }
+
+    // Vorschau auf den nächsten Wert im Maus-Over-Fenster, solange eine Karte über das Feld gehalten wird
+    public static void NextHealthPrefix(ref string text, double nextHealth) => Vorschau(ref text, nextHealth, Health);
+    public static void NextAttackPrefix(ref string text, double nextAttack) => Vorschau(ref text, nextAttack, Attack);
+
+    private static void Vorschau(ref string text, double wert, int stat)
+    {
+        try
+        {
+            double grenze = Grenze(stat);
+            if (wert >= grenze) text = Heereswerte.Maximal(grenze);
+            else if (S.FormatNumbers.Value && wert >= 1000) text = FormatNumber(wert, true);
+        }
+        catch (Exception e) { Fail("Vorschau", e); }
     }
 
     private static double ShownAttackSpeed(double raw)
@@ -203,10 +270,26 @@ internal static class PercentMode
         try { return TerrainPopup.GetDisplayedAttackSpeed(raw); } catch { return raw; }
     }
 
+    /// <summary>Gesundheit und Schaden eines Felds als Anteil am stärksten Feld (1 = das stärkste), NaN = das Feld hat diesen Wert nicht. mauer = Gesundheit eines Mauerbauers als Zahl, sonst NaN. …Max = Obergrenze des Spiels erreicht.</summary>
+    public static void Feldanteile(KingdomArea area, out double gesundheit, out double schaden, out double mauer, out bool gesundheitMax, out bool schadenMax)
+    {
+        gesundheit = schaden = mauer = double.NaN;
+        gesundheitMax = schadenMax = false;
+        if (area == null || _tryGetPopupData == IntPtr.Zero || _popupDataBroken) return;
+        if (Time.realtimeSinceStartup - _statMaxAt > 0.5f) RefreshStatMax();
+        if (!_feldwerte.TryGetValue(area.Pointer, out var w)) return;
+        gesundheitMax = w.Health >= Grenze(Health); // NaN ergibt false
+        schadenMax = w.Attack >= Grenze(Attack);
+        if (w.Mauerbauer) mauer = Anrechenbar(Health, w.Health);
+        if (_statMax[Health] > 0) gesundheit = Anrechenbar(Health, w.Health) / _statMax[Health];
+        if (_statMax[Attack] > 0) schaden = Anrechenbar(Attack, w.Attack) / _statMax[Attack];
+    }
+
     private static void RefreshStatMax()
     {
         _statMaxAt = Time.realtimeSinceStartup;
         for (int i = 0; i < StatCount; i++) _statMax[i] = 0;
+        _feldwerte.Clear();
         var areas = KingdomAreaManager.areas;
         if (areas == null) return;
         for (int i = 0; i < areas.Length; i++)
@@ -214,7 +297,10 @@ internal static class PercentMode
             var a = areas[i];
             if (a == null || !a.Unlocked || !a.HasPlaced) continue;
             if (!ReadStats(a, out var args, out var vis)) continue;
-            if (vis.ShowHealth) Max(Health, args.health);
+            // Der Mauerbauer sammelt viel schneller Gesundheit als Truppen: Er setzt nicht das Maximum und kann über 100 % liegen.
+            bool mauerbauer = vis.ShowHealth && Tuerme.IstMauerbauer(a);
+            _feldwerte[a.Pointer] = (vis.ShowHealth ? args.health : double.NaN, vis.ShowAttack ? args.attackStrength : double.NaN, mauerbauer);
+            if (vis.ShowHealth && !mauerbauer) Max(Health, args.health);
             if (vis.ShowAttack) Max(Attack, args.attackStrength);
             if (vis.ShowAttackSpeed) Max(AttackSpeed, ShownAttackSpeed(args.attackSpeed));
             if (vis.ShowStun) Max(Stun, args.stunDuration);
@@ -225,6 +311,7 @@ internal static class PercentMode
 
     private static void Max(int stat, double v)
     {
+        v = Anrechenbar(stat, v);
         if (!double.IsNaN(v) && !double.IsInfinity(v) && v > _statMax[stat]) _statMax[stat] = v;
     }
 
@@ -308,15 +395,23 @@ internal static class PercentMode
 
     private static readonly string[] UnitsDe = { "Mio", "Mrd", "Bio", "Brd", "Trio", "Trd" };
     private static readonly string[] UnitsEn = { "M", "B", "T", "Qa", "Qi", "Sx" };
+
+    /// <summary>Weiter rechnet das Spiel nicht, höhere Werte setzt es auf diese Zahl (SafeMath.MAX_SAFE_DOUBLE).</summary>
+    private const double Obergrenze = 1e300;
+
+    /// <summary>true = genau an der Rechengrenze. Summen mehrerer Werte können darüber liegen und bleiben Zahlen.</summary>
+    private static bool AnObergrenze(double v) => Math.Abs(v / Obergrenze - 1) < 1e-9;
+
     private static string[] Units => Spielsprache.Deutsch ? UnitsDe : UnitsEn;
 
     /// <summary>
     /// 1.450.000 (unter 10 Millionen mit Tausenderpunkten), darüber 40,1 Mio / 2,15 Mrd / 383 Bio ...
-    /// immer drei gültige Stellen. Noch größere Zahlen als Trd bleiben in E-Schreibweise.
+    /// immer drei gültige Stellen. Größere Zahlen als Trd stehen als 5,2 x 10^45 da, die Rechengrenze des Spiels als „10^300 (MAX)“.
     /// </summary>
     public static string FormatNumber(double v, bool oneDecimal = false)
     {
         double a = Math.Abs(v);
+        if (AnObergrenze(a)) return "10^300 (MAX)";
         if (a < 1e7)
         {
             // 89187,1 -> 89.187,1 (Tausenderpunkt, Komma für die Nachkommastelle)
@@ -326,20 +421,24 @@ internal static class PercentMode
         int idx = 0;
         double scaled = a / 1e6;
         while (scaled >= 999.5 && idx < Units.Length - 1) { scaled /= 1000; idx++; }
-        if (scaled >= 999.5) return Komma(v.ToString("0.##E+0", CultureInfo.InvariantCulture));
+        if (scaled >= 999.5) return Komma(v.ToString("0.#E+0", CultureInfo.InvariantCulture)).Replace("E+", " x 10^");
         string fmt = scaled >= 99.95 ? "0" : scaled >= 9.995 ? "0.0" : "0.00";
-        return (v < 0 ? "-" : "") + Komma(scaled.ToString(fmt, CultureInfo.InvariantCulture)) + " " + Units[idx];
+        return (v < 0 ? "-" : "") + Komma(scaled.ToString(fmt, CultureInfo.InvariantCulture)) + Einheit(Units[idx]);
     }
+
+    /// <summary>Kürzel oder Prozentzeichen hinter einer Zahl: auf Deutsch mit Leerzeichen (40,1 Mio, 25 %), sonst ohne (40.1M, 25%).</summary>
+    public static string Einheit(string zeichen) => Spielsprache.Deutsch ? " " + zeichen : zeichen;
 
     /// <summary>Dezimalkomma auf Deutsch, sonst Dezimalpunkt.</summary>
     private static string Komma(string s) => Spielsprache.Deutsch ? s.Replace('.', ',') : s;
 
-    /// <summary>100 % / 45 % / 4,5 % / 0,45 % / 0,045 % ... immer mit Komma.</summary>
+    /// <summary>100 % / 45 % / 4,5 % / 0,45 % / 0,045 % ... (englisch 4.5%)</summary>
     public static string FormatPercent(double fraction)
     {
         double p = fraction * 100.0;
         string s;
         if (p <= 0) s = "0";
+        else if (p >= 10000) return FormatNumber(Math.Round(p)) + Einheit("%"); // nur beim Mauerbauer möglich
         else if (p >= 99.5) s = Math.Round(p).ToString("0", CultureInfo.InvariantCulture);
         else if (p >= 10) s = p.ToString("0", CultureInfo.InvariantCulture);
         else if (p >= 1) s = p.ToString("0.0", CultureInfo.InvariantCulture);
@@ -350,7 +449,7 @@ internal static class PercentMode
             s = p.ToString("0." + new string('#', digits), CultureInfo.InvariantCulture);
             if (s == "0") s = "<0.000000000001";
         }
-        return Komma(s) + " %";
+        return Komma(s) + Einheit("%");
     }
 
     /// <summary>

@@ -53,7 +53,7 @@ internal class BlessingMarks
         }
         catch (Exception e)
         {
-            Plugin.Logger.LogWarning($"Eintreffen des Segens nicht abfangbar, die Markierung endet erst mit dem Jahr des Segens: {e.Message}");
+            Plugin.Logger.LogWarning($"Eintreffen des Segens nicht abfangbar, die Markierung endet nach den Bildschirmen zum Jahreswechsel: {e.Message}");
         }
     }
 
@@ -71,8 +71,21 @@ internal class BlessingMarks
             if (m._grace.Seen == p) m._grace.Done = true;
             m.Refresh();
         }
-        catch { }
+        catch (Exception e)
+        {
+            if (_triggerErrorLogged) return;
+            _triggerErrorLogged = true;
+            Plugin.Logger.LogWarning($"Eintreffen des Segens nicht auswertbar, die Markierung endet nach den Bildschirmen zum Jahreswechsel: {e.Message}");
+        }
     }
+
+    private static bool _triggerErrorLogged;
+
+    /// <summary>
+    /// true = der Jahreswechsel ist vorbei. Das Spiel löst den Segen als letzten Schritt dieser Bildschirmfolge aus und
+    /// nimmt ShowingUI und ShowingEndUIEvents erst danach zurück. Zwischen Kampfende und Folge gilt noch KampfPhase.
+    /// </summary>
+    private static bool YearStarted => !GameplayUI.ShowingUI && !GameplayUI.ShowingEndUIEvents && !KampfPhase.BisAuswahl;
 
     public void Clear()
     {
@@ -118,9 +131,10 @@ internal class BlessingMarks
         }
         else
         {
-            // Im Jahr des Segens bleibt die Markierung, bis das Spiel ihn auslöst. Nach dem Laden eines
-            // Spielstands mitten in diesem Jahr ist er bereits eingetroffen.
-            if (skip || wave > due) s.Done = true;
+            // Im Jahr des Segens bleibt die Markierung, bis das Spiel ihn auslöst, spätestens bis zum Ende des
+            // Jahreswechsels: OnTrigger kam nicht in jedem Durchgang an. Nach dem Laden eines Spielstands mitten in
+            // diesem Jahr ist er bereits eingetroffen.
+            if (skip || wave > due || YearStarted) s.Done = true;
             pending = s.Seen == p && !s.Done;
         }
         if (pending) AddTargets(blessing);

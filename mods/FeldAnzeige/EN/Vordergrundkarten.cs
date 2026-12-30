@@ -53,6 +53,25 @@ internal class Vordergrundkarten
         }
     }
 
+    /// <summary>Rechter Rand der Handkarten (GUI-Koordinaten), 0 = keine Karten auf der Hand.</summary>
+    public float RechterRand(Camera cam)
+    {
+        float rechts = 0f;
+        if (_handDefekt || cam == null) return rechts;
+        try
+        {
+            var karten = GameplayUI.HandCards?.m_Cards;
+            int n = karten == null ? 0 : karten.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var karte = karten[i];
+                if (karte != null && karte.gameObject.activeInHierarchy && Flaeche(karte, cam, out var r)) rechts = Mathf.Max(rechts, r.xMax);
+            }
+        }
+        catch { rechts = 0f; } // Erfassen meldet den Fehler
+        return rechts;
+    }
+
     private void Hand(Camera cam, Vector2 maus)
     {
         var hand = GameplayUI.HandCards;

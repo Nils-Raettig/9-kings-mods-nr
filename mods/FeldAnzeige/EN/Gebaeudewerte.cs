@@ -44,6 +44,7 @@ internal class Gebaeudewerte
                 if (a == null || !a.m_IsMouseOver || !a.Unlocked || !a.HasPlaced) continue;
                 Lesen(a);
                 Wirkungszaehler.Zeilen(a, Zeilen);
+                Turmheilung.Zeilen(a, Zeilen);
                 if (Zeilen.Count > 0) Feld = a;
                 return;
             }

@@ -58,13 +58,18 @@ namespace NineKingsLauncher
                     "• Readable numbers: damage numbers with thousands separators, large values as M, B, T instead of 4.01E+7. This also applies in the hover window.\n" +
                     "• Percentage view (F2 or the \"Values: number / %\" button): damage and unit values as a percentage of the strongest tile. Handy in the late game.\n" +
                     "• Damage above 2.15 B: the game's counter stops there, the mod keeps counting.\n" +
+                    "• Enemy troops: the bar in battle shows the exact number instead of +999, with health and damage below (highest value and total).\n" +
+                    "• Enemies before the battle: a panel on the right shows king, troop count, and health and damage of the strongest unit and of all troops. Switch it with \"Enemy info\" at the top right below the speed controls.\n" +
+                    "• Your army before the battle: the same panel for your own troops, compared with the enemy in percent. Switch it with \"Army info\".\n" +
+                    "• Victory info: a note tells you when battles practically can't be lost anymore with your current tiles. Switch it with \"Victory info\" below that.\n" +
                     "• Red effect: switch the red tint of the endless mode on and off directly in the game with \"Red effect\".\n" +
                     "• Extra info on hover: for support buildings, the area below the info window always shows which effect they currently apply, how often and on how many tiles, " +
                     "e.g. \"Damage +20 %, 3 times per year on 4 tiles\". Below that is what they have done so far.\n" +
-                    "• Tile highlights: while dragging a card, locked tiles are red, free ones blue and tiles with the same card green. For the green ones, hovering over a tile or a hand card is enough. " +
+                    "• Colours while dragging: red = the card can't be used there, green = it can be used, yellow = the tile goes up a level.\n" +
+                    "• Tile highlights: without dragging, locked tiles are red and free ones blue. When you hover over a tile or a hand card, tiles with the same card are green. " +
                     "In expansion mode, unlockable tiles are blue.\n" +
                     "• Blessings: whatever a chosen blessing affects (tiles, gold, well or hand cards) stays highlighted in turquoise until it takes effect.\n" +
-                    "• Unlocking tiles: the eye icon at the bottom centre shows the normal tile view, occupied tiles yellow, free ones blue and locked ones red. Clicks unlock nothing until you click the eye again.\n" +
+                    "• Unlocking tiles: the 'View cards' button at the bottom centre shows your hand cards. A click on a tile first hides them again and unlocks nothing yet.\n" +
                     "• Enlarged or dragged hand cards stay in front of the displays, and the coloured highlights don't cover the info window.\n" +
                     "• The displays are hidden from the effects before a battle until after the card selection and behind game menus, and follow the camera and zoom.\n" +
                     "• Buttons on the left: name/type on/off, levels on/off, isometric view on/off, hover info on/off, stars and text larger/smaller, move position, colours, tiles normal/always/off.\n" +

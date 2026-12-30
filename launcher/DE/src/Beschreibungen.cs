@@ -58,13 +58,18 @@ namespace NineKingsLauncher
                     "• Lesbare Zahlen: Schadenszahlen mit Tausenderpunkten, große Werte als Mio, Mrd, Bio statt 4,01E+7. Das gilt auch im Maus-Over-Fenster.\n" +
                     "• Prozentanzeige (F2 oder Schaltfläche \"Werte: Zahl / %\"): Schaden und Einheitenwerte in Prozent vom stärksten Feld. Gut fürs Lategame.\n" +
                     "• Schaden über 2,15 Mrd: Der Zähler des Spiels bleibt dort stehen, die Mod zählt weiter.\n" +
+                    "• Gegnerische Truppen: Der Balken im Kampf zeigt die genaue Zahl statt +999, darunter Leben und Schaden (Höchstwert und Summe).\n" +
+                    "• Gegner vor dem Kampf: Eine Tafel rechts zeigt König, Truppenzahl sowie Leben und Schaden der stärksten Einheit und aller Truppen. Ein- und ausschalten mit \"Gegner-Info\" oben rechts unter den Tempo-Schaltern.\n" +
+                    "• Eigene Armee vor dem Kampf: Dieselbe Tafel gibt es für deine Truppen, mit Vergleich zum Gegner in Prozent. Ein- und ausschalten mit \"Armee-Info\".\n" +
+                    "• Sieg-Info: Ein Hinweis zeigt, wenn Kämpfe mit deinen aktuellen Feldern praktisch nicht mehr zu verlieren sind. Ein- und ausschalten mit \"Sieg-Info\" darunter.\n" +
                     "• Roteffekt: Die rote Färbung im Endlosmodus lässt sich mit \"Roteffekt\" direkt im Spiel ein- und ausschalten.\n" +
                     "• Zusätzliche Infos beim Mausover: Bei Unterstützungsgebäuden steht unter dem Info-Fenster immer, welchen Effekt sie zurzeit anwenden, wie oft und auf wie vielen Feldern, " +
                     "z.B. \"Schaden +20 %, 3-mal pro Jahr auf 4 Feldern\". Darunter steht, was sie bisher bewirkt haben.\n" +
-                    "• Feldmarkierungen: Beim Ziehen einer Karte sind gesperrte Felder rot, freie blau und Felder mit derselben Karte grün unterlegt. Für das Grün genügt es, mit der Maus über ein Feld oder eine Handkarte zu fahren. " +
+                    "• Farben beim Ziehen: Rot = die Karte lässt sich dort nicht anwenden, grün = sie lässt sich anwenden, gelb = das Feld steigt eine Stufe auf.\n" +
+                    "• Feldmarkierungen: Ohne Ziehen sind gesperrte Felder rot und freie blau. Fährst du mit der Maus über ein Feld oder eine Handkarte, sind Felder mit derselben Karte grün. " +
                     "Im Erweiterungsmodus sind freischaltbare Felder blau.\n" +
                     "• Segen: Was ein gewählter Segen betrifft (Felder, Gold, Brunnen oder Handkarten), bleibt türkis hervorgehoben, bis er eintrifft.\n" +
-                    "• Felder freischalten: Das Augensymbol unten in der Mitte zeigt die normale Feldansicht, belegte Felder gelb, freie blau und gesperrte rot. Klicks schalten nichts frei, bis du das Auge noch einmal anklickst.\n" +
+                    "• Felder freischalten: Die Schaltfläche „Karten ansehen“ unten in der Mitte blendet deine Handkarten ein. Ein Klick auf ein Feld blendet sie erst wieder aus und schaltet noch nichts frei.\n" +
                     "• Vergrößerte oder gezogene Handkarten bleiben vor den Anzeigen, und die farbigen Markierungen verdecken das Info-Fenster nicht.\n" +
                     "• Die Anzeigen sind vom Anwenden der Effekte vor dem Kampf bis nach der Kartenauswahl und über Spielmenüs ausgeblendet und wandern mit Kamera und Zoom mit.\n" +
                     "• Schaltflächen links: Name/Typ an/aus, Stufen an/aus, Iso-Ansicht an/aus, Maus-Info an/aus, Sterne und Schrift größer/kleiner, Lage verschieben, Farben, Felder normal/immer/aus.\n" +

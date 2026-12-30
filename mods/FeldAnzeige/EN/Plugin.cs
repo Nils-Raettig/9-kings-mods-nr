@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.41.0";
+    public const string Version = "3.91.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -27,9 +27,13 @@ public class Plugin : BasePlugin
         Settings = new FieldSettings(Config);
         PercentMode.Init(Guid);
         SchadenZaehler.Patchen(Guid);
+        Truppenzahl.Patchen(Guid);
         Wirkungszaehler.Patchen(Guid);
+        Turmheilung.Patchen(Guid);
         KampfPhase.Patchen(Guid);
-        Feldueberblick.Patchen(Guid);
+        Handkartenblick.Patchen(Guid);
+        Verlassen.Patchen(Guid);
+        Spieltexte.Patchen(Guid);
         AddComponent<FieldLevelBadges>();
         Log.LogInfo($"{Name} {Version} geladen. Ein/Aus: {Settings.ToggleKey.Value}, Prozent: {Settings.PercentKey.Value}");
     }
@@ -38,8 +42,9 @@ public class Plugin : BasePlugin
 public enum TypeColorMode
 {
     Aus,
-    An,
-    Alternativ
+    Variante1,
+    Variante2,
+    Variante3
 }
 
 public enum MarkingMode
@@ -78,22 +83,34 @@ internal class FieldSettings
     public ConfigEntry<bool> ShowBuildingValues;
     public ConfigEntry<bool> VisibleOnStart;
     public ConfigEntry<bool> ShowInCombat;
+    public ConfigEntry<bool> EnemyPreview, OwnPreview, VictoryInfo, BattleInfo, ButtonHints, Comparison, CountReach, CountArea, CountWaste, Learn, BattleRecord;
+    public ConfigEntry<float> EnemyPreviewX, EnemyPreviewY;
+    public const float EnemyPreviewYDefault = 0.83f;
     public ConfigEntry<bool> ShowInTerrainView;
     public ConfigEntry<bool> MarkBlocked;
+    public ConfigEntry<bool> MarkDrag;
+    public ConfigEntry<string> ColorDragOk, ColorDragRaise;
     public ConfigEntry<string> ColorBlocked;
     public ConfigEntry<bool> MarkExpansion;
     public ConfigEntry<string> ColorExpansion;
-    public ConfigEntry<bool> OverviewButton; // Augensymbol im Erweiterungsmodus
-    public ConfigEntry<string> ColorUsed;
-    public ConfigEntry<bool> MarkFree, TypeColors, MarkInTerrainView, MarkSame;
+    public ConfigEntry<bool> HandButton; // Handkarten im Erweiterungsmodus ansehen
+    public ConfigEntry<bool> MarkFree, MarkInTerrainView, MarkSame;
     public ConfigEntry<TypeColorMode> TypeColorModeCfg;
-    public ConfigEntry<string> AltTroop, AltTower, AltBuilding, AltBase, AltSpell;
+    /// <summary>Farben nach Kartenart: je Variante Truppe, Turm, Gebäude, Basis, Zauber. Innerhalb einer Variante so verschieden wie möglich.</summary>
+    private static readonly string[][] TypePalettes =
+    {
+        new[] { "#FF8000", "#0080FF", "#FFFF00", "#00FFFF", "#FF0080" },
+        new[] { "#FF3333", "#00AAFF", "#00FF00", "#FFBB33", "#DD33FF" },
+        new[] { "#00FF00", "#FF33FF", "#FF8000", "#FFFFFF", "#3399FF" },
+    };
+    private static readonly string[] TypeKeys = { "Truppe", "Turm", "Gebaeude", "Basis", "Zauber" };
+    public readonly ConfigEntry<string>[][] TypePalette = new ConfigEntry<string>[TypePalettes.Length][];
     public ConfigEntry<string> ColorSame;
     private const string SameGreen = "#00FF2A";
     public ConfigEntry<bool> MarkBlessing;
     public ConfigEntry<string> ColorBlessing;
     public ConfigEntry<MarkingMode> Marking;
-    public ConfigEntry<string> ColorFree, ColorTroop, ColorTower, ColorBuilding, ColorBase, ColorSpell;
+    public ConfigEntry<string> ColorFree;
     public ConfigEntry<bool> ShowText;
     public ConfigEntry<bool> ShowName;
     public ConfigEntry<bool> ShowButton;
@@ -117,8 +134,8 @@ internal class FieldSettings
     public ConfigEntry<string> IgnoredMenus;
     public ConfigEntry<Position> Place;
     public ConfigEntry<float> Scale;
-    public ConfigEntry<int> MaxPips;
-    public ConfigEntry<string> ColorLow, ColorMid, ColorTop; // Sternenfeld je nach erreichter Stufe
+    public ConfigEntry<int> MaxPips, HighLimitFrom;
+    public ConfigEntry<string> ColorLow, ColorMid, ColorTop, ColorOver, ColorHigh; // Sternenfeld je nach erreichter Stufe
     public ConfigEntry<bool> ShowLabels, ShowStars, Isometric;
 
     public FieldSettings(ConfigFile config)
@@ -126,28 +143,55 @@ internal class FieldSettings
         _config = config;
 
         ToggleKey = config.Bind("1 - Keys", "Taste", KeyCode.F10,
-            "Shows or hides the level displays on the tiles.");
+            "Shows or hides the level displays on the plots.");
         ReloadKey = config.Bind("1 - Keys", "KonfigNeuLadenTaste", KeyCode.F11,
             "Reloads this file without restarting the game.");
         PercentKey = config.Bind("1 - Keys", "ProzentTaste", KeyCode.F2,
-            "Switches the damage number on the tiles and the values in the hover window to percent (100 % = best tile in that category) and back. Shift+key writes the maximum values of all tiles to the log.");
+            "Switches the damage number on the plots and the values in the hover window to percent (100% = best plot in that category) and back. Shift+key writes the maximum values of all plots to the log.");
         PercentOnStart = config.Bind("5 - Percent", "ProzentAn", false,
-            "true = values are shown as a percentage of the best tile. Saved automatically when toggled in the game.");
+            "true = values are shown as a percentage of the best plot. Saved automatically when toggled in the game.");
         FormatNumbers = config.Bind("5 - Percent", "ZahlenLesbar", true,
-            "true = the damage number on the tiles and the values in the hover window (from 1,000) are written readably: 1,450,000 instead of 1450000, 89,187.1 instead of 89187.1, 40.1 M instead of 4.01E+7, 2.15 B instead of 2.15E+9 (applies while the percentage view is off).");
+            "true = the damage number on the plots and the values in the hover window (from 1,000) are written readably: 1,450,000 instead of 1450000, 89,187.1 instead of 89187.1, 40.1M instead of 4.01E+7, 2.15B instead of 2.15E+9 (applies while the percentage view is off).");
 
         VisibleOnStart = config.Bind("2 - Display", "BeimStartSichtbar", true,
             "true = the displays are visible right after the game starts.");
         ShowInCombat = config.Bind("2 - Display", "ImKampfSichtbar", false,
             "true = the displays stay visible around a battle too. false = they are hidden from the moment effects are applied before the battle until the card selection (or the victory or defeat screen), and come back afterwards.");
+        EnemyPreview = config.Bind("2 - Display", "GegnerVorKampfAnzeigen", true,
+            "true = before a battle, a panel on the right shows the enemy king, the number of their troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Enemy info\" button.");
+        EnemyPreviewX = config.Bind("2 - Display", "GegnerVorKampfX", 0.988f,
+            "Right edge of the panel showing the enemies before a battle (0 = left, 1 = right).");
+        EnemyPreviewY = config.Bind("2 - Display", "GegnerVorKampfY", EnemyPreviewYDefault,
+            "Lower edge of the panels before a battle (0 = top, 1 = bottom). With the default 0.83 they sit at the very bottom right and only move up to this height to make way for the king's picture and your hand cards. Any other value is fixed.");
+        if (Mathf.Abs(EnemyPreviewY.Value - 0.765f) < 0.0005f) EnemyPreviewY.Value = EnemyPreviewYDefault; // Standard bis 3.49.0 lag höher
+        OwnPreview = config.Bind("2 - Display", "EigeneArmeeVorKampfAnzeigen", true,
+            "true = before a battle, a second panel shows the same details for your own army: king, number of troops, and health and damage of the strongest unit and of all troops together. Can be toggled in the game with the \"Army info\" button.");
+        VictoryInfo = config.Bind("2 - Display", "SiegInfoAnzeigen", true,
+            "true = between battles, a note at the top right tells you once enemy troops no longer get stronger in terms of army size, maximum damage and maximum health (single player only). Can be toggled in the game with the \"Victory info\" button.");
+        CountReach = config.Bind("2 - Display", "ReichweiteEinrechnen", true,
+            "true = the estimated total strength takes into account how far units reach, how long they walk to the enemy and that adrenaline speeds them up in battle. false = it assumes that everyone attacks from the start (as up to 3.68.0).");
+        CountArea = config.Bind("2 - Display", "FlaecheUndVerstaerkungEinrechnen", true,
+            "true = the estimated total strength also takes into account how many units an area attack hits (boss, ballista, bomber etc., estimated from the formation) and that warpers keep calling new units in battle. Needs ReichweiteEinrechnen. false = estimate as in 3.69.0.");
+        CountWaste = config.Bind("2 - Display", "VergeudeteAngriffeEinrechnen", true,
+            "true = the estimated total strength also takes into account that many units attack the same target at once, so part of the attacks is wasted (fitted to recorded battles). Needs FlaecheUndVerstaerkungEinrechnen. false = estimate as in 3.73.0.");
+        Learn = config.Bind("2 - Display", "AusKaempfenLernen", true,
+            "true = the mod evaluates every battle and uses it to make the estimated total strength more and more accurate, separately by your own king and the enemy. The battles are in BepInEx\\Kampfwissen.csv, the overview in BepInEx\\Kampfauswertung.csv. Needs VergeudeteAngriffeEinrechnen. false = estimate without what was learned.");
+        BattleRecord = config.Bind("2 - Display", "KampfProtokoll", true,
+            "true = after every battle, one line is added to BepInEx\\Kampfprotokoll.csv: estimated strength, values of both armies, result, duration and survivors. BepInEx\\Kampfverlauf.csv also gets one line per second of the battle with what both armies are doing.");
+        BattleInfo = config.Bind("2 - Display", "KampfInfoAnzeigen", true,
+            "true = in battle, the remaining health and the damage of both armies are kept up to date below the two bars, your own with its estimated total strength (troops, towers and base) and compared with the enemies. false = the mod does not count during the battle and needs no computing time for it. Can be toggled in the game with the \"Live battle info\" button, also during a battle.");
+        Comparison = config.Bind("2 - Display", "VergleichAnzeigen", false,
+            "true = every plot with health or damage shows, below the game's damage number, what percentage of the strongest plot it reaches (100% = strongest plot, values count up to the game's limit of 1B). Can be toggled in the game with the \"Compare health and damage\" button.");
+        ButtonHints = config.Bind("2 - Display", "KnopfBeschreibungenAnzeigen", true,
+            "true = with the mouse on a button of this mod, a short text explains what it does. Can be toggled in the game with the \"Hover descriptions\" button.");
         ShowInTerrainView = config.Bind("2 - Display", "BeiAugenansichtSichtbar", true,
-            "true = the displays are visible during card selection when you look at your own tiles via the eye icon.");
+            "true = the displays are visible during card selection when you look at your own plots via the eye icon.");
         MarkBlocked = config.Bind("2 - Display", "NichtBelegbarMarkieren", true,
-            "true = while a card is dragged with the left mouse button held, tiles that are not unlocked yet are highlighted red.");
+            "true = while a card is dragged with the left mouse button held, plots that are not unlocked yet are highlighted red.");
         MarkExpansion = config.Bind("2 - Display", "ErweiterungMarkieren", true,
-            "true = in expansion mode (unlocking new tiles), tiles that are not unlocked yet are highlighted blue.");
+            "true = in expansion mode (unlocking new plots), plots that are not unlocked yet are highlighted blue.");
         HideOnHover = config.Bind("2 - Display", "BeiMausAusblenden", HoverMode.Ueberdeckt,
-            "What is hidden while the mouse is over a tile and the game shows its own info there: Ueberdeckt = exactly the displays that would overlap the game's info window (if the window cannot be found, all), Nachbarn = this tile and all adjacent tiles (also diagonally), Feld = only this tile, Alle = all displays, Aus = hide nothing.");
+            "What is hidden while the mouse is over a plot and the game shows its own info there: Ueberdeckt = exactly the displays that would overlap the game's info window (if the window cannot be found, all), Nachbarn = this plot and all adjacent plots (also diagonally), Feld = only this plot, Alle = all displays, Aus = hide nothing.");
         HideInMenus = config.Bind("2 - Display", "InMenuesAusblenden", true,
             "true = the displays disappear while a game menu is open (reward selection, merchant, edicts, diplomat, prophet, year overview, pause menu, compendium, game over etc.).");
         IgnoredMenus = config.Bind("2 - Display", "MenuesIgnorieren", "",
@@ -155,7 +199,7 @@ internal class FieldSettings
         ShowButton = config.Bind("4 - Button", "SchaltflaecheAnzeigen", true,
             "true = the game has a button to turn the display on and off (like F10).");
         ButtonX = config.Bind("4 - Button", "PositionX", 0.012f,
-            "Distance of the button from the left edge, as a share of the screen width (0 = far left, 1 = far right).");
+            "Distance of the button from the left edge, as a share of the screen width (0 = far left, 1 = far right). If decrees of the game are there, the buttons move to the right of them.");
         ButtonY = config.Bind("4 - Button", "PositionY", 0.36f,
             "Distance of the button from the top edge, as a share of the screen height (0 = top, 1 = bottom). Default: below the round buttons on the left.");
         FontName = config.Bind("2 - Display", "Schriftart", "",
@@ -165,7 +209,7 @@ internal class FieldSettings
         ShowStars = config.Bind("2 - Display", "SternenfeldAnzeigen", true,
             "true = the star field with the level of the card (and the unit count) is visible. Can be switched in the game with the \"Levels\" button.");
         Isometric = config.Bind("2 - Display", "IsometrischeAnsicht", false,
-            "true = isometric view: name and type run along the left edge of the tile, the stars along the right edge, matching the perspective of the game. false = flat view. Size and Position apply to both views; each view remembers its own offset. Can be switched in the game with the \"Iso view\" button.");
+            "true = isometric view: name and type run along the left edge of the plot, the stars along the right edge, matching the perspective of the game. false = flat view. Size and Position apply to both views; each view remembers its own offset. Can be switched in the game with the \"Iso view\" button.");
         ShowName = config.Bind("2 - Display", "NameAnzeigen", true,
             "true = the card's name is shown above the stars (in the game language).");
         ShowType = config.Bind("2 - Display", "ArtAnzeigen", true,
@@ -175,9 +219,9 @@ internal class FieldSettings
         ProgressBonus = config.Bind("2 - Display", "ZusatzstufenBeachten", true,
             "true = if you have the edict that lets your own king's cards level up one step higher, the display shows correspondingly more stars for those cards (e.g. 4 instead of 3).");
         ShowTroops = config.Bind("2 - Display", "EinheitenAnzeigen", true,
-            "true = for troop tiles the number of units is shown after the level, e.g. '3/5  ×12'. Buildings and the castle have no unit count.");
+            "true = for troop plots the number of units is shown after the level, e.g. '3/5  ×12'. Buildings and the castle have no unit count.");
         Place = config.Bind("2 - Display", "Position", Position.Unten,
-            "Where on the tile the display sits: Oben (top), Mitte (middle) or Unten (bottom).");
+            "Where on the plot the display sits: Oben (top), Mitte (middle) or Unten (bottom).");
         Scale = config.Bind("2 - Display", "Groesse", 1f,
             "Size factor for stars, bar and the number next to them (e.g. 0.8 or 1.5). Adjustable in the game with - and + in the \"Stars\" row. How wide the display may become at most is set by MaxBreite.");
         AutoScale = config.Bind("2 - Display", "AnAufloesungAnpassen", true,
@@ -185,66 +229,79 @@ internal class FieldSettings
         TextScale = config.Bind("2 - Display", "SchriftGroesse", 1f,
             "Size factor for the text above the stars (name, type), independent of the stars. Adjustable in the game with - and + in the \"Text\" row.");
         OffsetX = config.Bind("2 - Display", "VerschiebungX", 0f,
-            "Moves the displays on the tiles right (positive) or left (negative), as a share of the tile width (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.");
+            "Moves the displays on the plots right (positive) or left (negative), as a share of the plot width (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.");
         OffsetY = config.Bind("2 - Display", "VerschiebungY", 0f,
-            "Moves the displays on the tiles down (positive) or up (negative), as a share of the tile height (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.");
+            "Moves the displays on the plots down (positive) or up (negative), as a share of the plot height (e.g. 0.04). Adjustable in the game with the arrow buttons in the \"Position\" row.");
         IsoOffsetX = config.Bind("2 - Display", "VerschiebungIsoX", 0f,
             "Like VerschiebungX, but for the isometric view. Each view remembers its own position.");
         IsoOffsetY = config.Bind("2 - Display", "VerschiebungIsoY", 0f,
             "Like VerschiebungY, but for the isometric view.");
         MaxWidth = config.Bind("2 - Display", "MaxBreite", 2f,
-            "How wide the display may be at most, as a multiple of the tile width (1 = never wider than the tile). Larger values allow larger displays, which can then reach over neighbouring tiles.");
+            "How wide the display may be at most, as a multiple of the plot width (1 = never wider than the plot). Larger values allow larger displays, which can then reach over neighbouring plots.");
         MaxPips = config.Bind("2 - Display", "MaxSterne", 10,
             "Up to this maximum level, the level is shown as a row of stars. Above that (and for cards without a level limit) a bar is shown.");
 
         ColorLow = config.Bind("3 - Colours", "StufeNiedrig", "#FF2A2A",
             "Colour of the star field while less than half of the maximum level is reached (HTML colour code).");
         ColorMid = config.Bind("3 - Colours", "StufeMittel", "#FFE600",
-            "Colour of the star field from half of the maximum level on, and for cards without a level limit.");
+            "Colour of the star field from half of the maximum level on.");
         ColorTop = config.Bind("3 - Colours", "StufeMaximal", "#1EFF3C",
             "Colour of the star field when the maximum level is reached.");
+        ColorOver = config.Bind("3 - Colours", "StufeUeberMaximum", "#3F8CFF",
+            "Colour of the star field when the level is above the maximum level, e.g. through a Chaos wildcard. Takes precedence over StufeHoheGrenze.");
+        ColorHigh = config.Bind("3 - Colours", "StufeHoheGrenze", "#19E3DC",
+            "Colour of the star field for cards that can level up especially high (see HoheGrenzeAb) or have no level limit.");
+        HighLimitFrom = config.Bind("2 - Display", "HoheGrenzeAb", 11,
+            "From this maximum level on, a card counts as able to level up especially high (e.g. 99) and its star field gets the colour StufeHoheGrenze. Cards without a level limit always count.");
         ColorBlocked = config.Bind("3 - Colours", "NichtBelegbar", "#E03131",
-            "Colour of the red highlight for tiles not unlocked yet when dragging a card.");
-        OverviewButton = config.Bind("2 - Anzeige", "AugensymbolBeimErweitern", true,
-            "true = in expansion mode (unlocking new tiles) there is an eye icon at the bottom centre. Clicking it shows the normal tile view and highlights occupied, free and locked tiles, another click leads back to unlocking.");
-        ColorUsed = config.Bind("3 - Farben", "Belegt", "#F2B705",
-            "Colour of the highlight for occupied tiles when you click the eye icon in expansion mode.");
+            "Colour of the red highlight for plots not unlocked yet when dragging a card.");
+        HandButton = config.Bind("2 - Display", "HandkartenBeimErweitern", true,
+            "true = in expansion mode (unlocking new plots) there is a button 'View cards' at the bottom centre. It shows your hand cards, another click or a click on a plot hides them again.");
         ColorExpansion = config.Bind("3 - Colours", "Erweiterung", "#2F7DE1",
-            "Colour of the blue highlight for tiles not unlocked yet in expansion mode.");
+            "Colour of the blue highlight for plots not unlocked yet in expansion mode.");
         Marking = config.Bind("2 - Display", "Feldmarkierungen", MarkingMode.Immer,
-            "Red (locked) and blue (free) tile highlights: WieBisher = when dragging a card, in eye view and in expansion mode; Immer = always; Aus = never. Can be toggled in the game with the \"Tiles\" button.");
+            "Red (locked) and blue (free) plot highlights: WieBisher = when dragging a card, in eye view and in expansion mode; Immer = always; Aus = never. Can be toggled in the game with the \"Plots\" button.");
         MarkInTerrainView = config.Bind("2 - Display", "BeiAugenansichtMarkieren", true,
-            "true = when you look at your own tiles via the eye icon during card selection, tiles not unlocked yet are highlighted red and free tiles blue, as when dragging a card.");
+            "true = when you look at your own plots via the eye icon during card selection, plots not unlocked yet are highlighted red and free plots blue, as when dragging a card.");
         MarkSame = config.Bind("2 - Display", "GleicheKarteMarkieren", true,
-            "true = while a card is dragged or the mouse is over a tile or a hand card, the (other) tiles that hold an identical card are highlighted green.");
+            "true = while a card is dragged or the mouse is over a plot or a hand card, the (other) plots that hold an identical card are highlighted green.");
+        // Bis 3.80.0 gab es die Markierung nur für Wildcards: den alten Eintrag entfernen
+        config.Remove(config.Bind("2 - Display", "WildcardMarkieren", true, "").Definition);
+        MarkDrag = config.Bind("2 - Display", "BeimZiehenMarkieren", true,
+            "true = while a card is being dragged with the left mouse button, every plot is highlighted: red = the card cannot be used there, green = it can be used there, yellow = the plot goes up a level. Independent of the \"Plots\" button. false = while dragging, only Feldmarkierungen and GleicheKarteMarkieren apply.");
+        ColorDragOk = config.Bind("3 - Colours", "ZiehenAnwendbar", SameGreen,
+            "Colour while dragging for plots the card can be used on. The other plots use NichtBelegbar.");
+        ColorDragRaise = config.Bind("3 - Colours", "ZiehenAufstieg", "#FFE600",
+            "Colour while dragging for plots that go up a level through the card.");
+        // Bis 3.83.0 war der Aufstieg hellblau. Wer die Farbe nicht selbst geändert hat, bekommt das Gelb.
+        if (string.Equals(ColorDragRaise.Value?.Trim(), "#5CC8FF", StringComparison.OrdinalIgnoreCase)) ColorDragRaise.Value = "#FFE600";
         ColorSame = config.Bind("3 - Colours", "GleicheKarte", SameGreen,
-            "Colour of the green highlight for tiles with an identical card when dragging and hovering.");
+            "Colour of the green highlight for plots with an identical card when dragging and hovering.");
         // Bis 3.36.0 war das Grün blasser. Wer die Farbe nicht selbst geändert hat, bekommt das neue.
         if (string.Equals(ColorSame.Value?.Trim(), "#3FD467", StringComparison.OrdinalIgnoreCase)) ColorSame.Value = SameGreen;
         ShowBuildingValues = config.Bind("2 - Display", "GebaeudewerteAnzeigen", true,
-            "true = with the mouse over a tile for which the game keeps a running value, it is shown next to the info window: fallen allies (demon's altar), permanently lost units (ziggurat), champion (great hall). For support buildings it always shows which effect they currently apply, how often and on how many tiles, and what they have done so far (counted by the mod, even while this is off). Can be switched in the game with the \"Hover info\" button.");
+            "true = with the mouse over a plot for which the game keeps a running value, it is shown next to the info window: fallen allies (demon's altar), permanently lost units (ziggurat), champion (great hall). For support buildings it always shows which effect they currently apply, how often and on how many plots, and what they have done so far (counted by the mod, even while this is off). Can be switched in the game with the \"Hover info\" button.");
         MarkBlessing = config.Bind("2 - Display", "SegenMarkieren", true,
-            "true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: tiles, the gold display, the well or the hand cards. Independent of the \"Tiles\" button.");
+            "true = after choosing a blessing, everything it affects is highlighted in turquoise until it takes effect: plots, the gold display, the well or the hand cards. Independent of the \"Plots\" button.");
         ColorBlessing = config.Bind("3 - Colours", "Segen", "#19E6D2",
             "Colour of the highlight for everything a pending blessing affects.");
         MarkFree = config.Bind("2 - Display", "FreieFelderMarkieren", true,
-            "true = while a card is dragged, unlocked empty tiles are highlighted blue.");
-        TypeColors = config.Bind("2 - Display", "TypFarben", true,
-            "true = every display (frame, background, stars, number, name and type) is kept in the colour of its card type (troop, tower, building, base, spell); false = default colours. Can be toggled in the game with the \"Colours by type\" button.");
-        TypeColorModeCfg = config.Bind("2 - Display", "FarbenNachTyp", TypeColors.Value ? TypeColorMode.An : TypeColorMode.Aus,
-            "Colours by card type: Aus = default colours; An = troop light red, tower light blue, building light green, base light yellow, spell light violet; Alternativ = colours that stand out clearly from the red, blue and green tile highlights (troop orange, tower turquoise, building yellow, base silver-white, spell violet). Can be toggled in the game with the \"Colours by type\" button. Replaces TypFarben.");
-        AltTroop = config.Bind("3 - Colours", "AltTruppe", "#FF9F40", "Alternative colour for troops.");
-        AltTower = config.Bind("3 - Colours", "AltTurm", "#40E0C8", "Alternative colour for towers.");
-        AltBuilding = config.Bind("3 - Colours", "AltGebaeude", "#FFE14D", "Alternative colour for buildings.");
-        AltBase = config.Bind("3 - Colours", "AltBasis", "#E8E8F0", "Alternative colour for the base.");
-        AltSpell = config.Bind("3 - Colours", "AltZauber", "#C68CFF", "Alternative colour for spells.");
+            "true = while a card is dragged, unlocked empty plots are highlighted blue.");
+        // Bis 3.79.0 hieß die Einstellung FarbenNachTyp (Aus, An, Alternativ): die bisherige Wahl übernehmen, den alten Eintrag entfernen
+        var oldMode = config.Bind("2 - Display", "FarbenNachTyp", "An", "");
+        var startMode = oldMode.Value switch { "Aus" => TypeColorMode.Aus, "Alternativ" => TypeColorMode.Variante2, _ => TypeColorMode.Variante1 };
+        config.Remove(oldMode.Definition);
+        TypeColorModeCfg = config.Bind("2 - Display", "Typfarben", startMode,
+            "Colours by card type in the field with name and type: Aus = default colours; Variante1 = troop orange, tower blue, building yellow, base cyan, spell pink; Variante2 = troop red, tower light blue, building green, base golden yellow, spell violet; Variante3 = troop green, tower magenta, building orange, base white, spell blue. Can be toggled in the game with the \"Colors by type\" button.");
+        for (int v = 0; v < TypePalettes.Length; v++)
+        {
+            TypePalette[v] = new ConfigEntry<string>[TypeKeys.Length];
+            for (int k = 0; k < TypeKeys.Length; k++)
+                TypePalette[v][k] = config.Bind("3 - Colours", $"Variante{v + 1}{TypeKeys[k]}", TypePalettes[v][k],
+                    $"Colour in variant #{v + 1} (Truppe = troop, Turm = tower, Gebaeude = building, Basis = base, Zauber = spell).");
+        }
         ColorFree = config.Bind("3 - Colours", "FreiesFeld", "#2F7DE1",
-            "Colour of the blue highlight for free tiles when dragging a card.");
-        ColorTroop = config.Bind("3 - Colours", "Truppe", "#FF9E80", "Text colour for troops.");
-        ColorTower = config.Bind("3 - Colours", "Turm", "#80D8FF", "Text colour for towers.");
-        ColorBuilding = config.Bind("3 - Colours", "Gebaeude", "#B9F6CA", "Text colour for buildings.");
-        ColorBase = config.Bind("3 - Colours", "Basis", "#FFE57F", "Text colour for the base (castle).");
-        ColorSpell = config.Bind("3 - Colours", "Zauber", "#EA80FC", "Text colour for spells.");
+            "Colour of the blue highlight for free plots when dragging a card.");
     }
 
     public void Reload() => _config.Reload();
@@ -346,9 +403,13 @@ internal class BadgeLogic
     private readonly List<FieldBadge> _free = new();    // freie Felder beim Ziehen einer Karte (blau)
     private readonly List<FieldBadge> _blocked = new(); // Felder, auf die die gerade gespielte Karte nicht passt
     private readonly BlessingMarks _blessing = new();   // Ziele eines gewählten, noch nicht eingetroffenen Segens (türkis)
-    private readonly List<FieldBadge> _used = new();    // belegte Felder im Feldüberblick (gelb)
+    private Core.Itens.CardSo _drag;                     // gezogene Karte, solange BeimZiehenMarkieren an ist, sonst null
+    private bool _dragRaises;                            // sie lässt belegte Felder, auf die sie passt, aufsteigen
+    private IntPtr _lastDrag;
+    private readonly List<FieldBadge> _dragNo = new(), _dragOk = new(), _dragRaise = new(); // passt nicht (rot), passt (grün), Aufstieg (gelb)
+    private bool MarksActive => _markMode != 0 || SameName != null || _drag != null;
     private bool _expansion;                             // Erweiterungsmodus ist offen
-    private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau), 3 = Feldüberblick
+    private int _markMode;                               // 0 = keine Markierung, 1 = Karte wird gezogen (rot), 2 = Erweiterungsmodus (blau)
     private float _nextPlacingCheck;
     private string _placingSource = "-";
 
@@ -366,7 +427,7 @@ internal class BadgeLogic
     private Texture2D _starOutline; // nur der Rand eines Sterns
     private GUIStyle _textStyle;
     private static readonly Color ButtonOn = new(0.95f, 0.76f, 0.19f), ButtonOff = new(0.45f, 0.45f, 0.45f);
-    private Color _cLow, _cMid, _cTop, _cBlocked, _cExpansion, _cUsed;
+    private Color _cLow, _cMid, _cTop, _cOver, _cHigh, _cBlocked, _cExpansion;
     private Color _markColor;
 
     private static FieldSettings S => Plugin.Settings;
@@ -386,31 +447,37 @@ internal class BadgeLogic
         _cLow = FieldSettings.ParseColor(S.ColorLow.Value, new Color(1f, 0.16f, 0.16f));
         _cMid = FieldSettings.ParseColor(S.ColorMid.Value, new Color(1f, 0.9f, 0f));
         _cTop = FieldSettings.ParseColor(S.ColorTop.Value, new Color(0.12f, 1f, 0.24f));
+        _cOver = FieldSettings.ParseColor(S.ColorOver.Value, new Color(0.25f, 0.55f, 1f));
+        _cHigh = FieldSettings.ParseColor(S.ColorHigh.Value, new Color(0.10f, 0.89f, 0.86f));
         _cBlocked = FieldSettings.ParseColor(S.ColorBlocked.Value, new Color(0.88f, 0.19f, 0.19f));
         _cExpansion = FieldSettings.ParseColor(S.ColorExpansion.Value, new Color(0.18f, 0.49f, 0.88f));
-        _cUsed = FieldSettings.ParseColor(S.ColorUsed.Value, new Color(0.95f, 0.72f, 0.02f));
-        _aTroop = FieldSettings.ParseColor(S.AltTroop.Value, new Color(1f, 0.62f, 0.25f));
-        _aTower = FieldSettings.ParseColor(S.AltTower.Value, new Color(0.25f, 0.88f, 0.78f));
-        _aBuilding = FieldSettings.ParseColor(S.AltBuilding.Value, new Color(1f, 0.88f, 0.3f));
-        _aBase = FieldSettings.ParseColor(S.AltBase.Value, new Color(0.91f, 0.91f, 0.94f));
-        _aSpell = FieldSettings.ParseColor(S.AltSpell.Value, new Color(0.78f, 0.55f, 1f));
         _cBlessing = FieldSettings.ParseColor(S.ColorBlessing.Value, new Color(0.1f, 0.9f, 0.82f));
         _cSame = FieldSettings.ParseColor(S.ColorSame.Value, new Color(0f, 1f, 0.16f));
+        _cDragOk = FieldSettings.ParseColor(S.ColorDragOk.Value, new Color(0f, 1f, 0.16f));
+        _cDragRaise = FieldSettings.ParseColor(S.ColorDragRaise.Value, new Color(1f, 0.9f, 0f));
         _cFree = FieldSettings.ParseColor(S.ColorFree.Value, new Color(0.18f, 0.49f, 0.88f));
-        _cTroop = FieldSettings.ParseColor(S.ColorTroop.Value, new Color(1f, 0.62f, 0.5f));
-        _cTower = FieldSettings.ParseColor(S.ColorTower.Value, new Color(0.5f, 0.85f, 1f));
-        _cBuilding = FieldSettings.ParseColor(S.ColorBuilding.Value, new Color(0.73f, 0.96f, 0.79f));
-        _cBase = FieldSettings.ParseColor(S.ColorBase.Value, new Color(1f, 0.9f, 0.5f));
-        _cSpell = FieldSettings.ParseColor(S.ColorSpell.Value, new Color(0.92f, 0.5f, 0.99f));
+        for (int v = 0; v < _typeColors.Length; v++)
+        {
+            var entries = S.TypePalette[v];
+            _typeColors[v] = new Color[entries.Length];
+            for (int k = 0; k < entries.Length; k++)
+                _typeColors[v][k] = FieldSettings.ParseColor(entries[k].Value, FieldSettings.ParseColor((string)entries[k].DefaultValue, Color.white));
+        }
     }
-    private Color _aTroop, _aTower, _aBuilding, _aBase, _aSpell;
-    private Color _cBlessing, _cSame, _cFree, _cTroop, _cTower, _cBuilding, _cBase, _cSpell;
+    private readonly Color[][] _typeColors = new Color[3][]; // je Variante: Truppe, Turm, Gebäude, Basis, Zauber
+    private Color _cBlessing, _cSame, _cFree, _cDragOk, _cDragRaise;
 
     public void Update()
     {
         KampfPhase.Tick();
+        Verlassen.Tick();
         SchadenZaehler.Tick();
+        Kampfprotokoll.Tick();
+        Truppenwerte.Tick();
+        Gegnervorschau.Tick();
+        SiegInfo.Tick();
         Wirkungszaehler.Tick();
+        Turmheilung.Tick();
         if (Input.GetKeyDown(S.ToggleKey.Value))
         {
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
@@ -442,6 +509,9 @@ internal class BadgeLogic
             _langCandidates = null; // Sprache neu ermitteln
             _fontSearched = false; _gameFont = null; _buttonStyle = null; _hoverStyles.Clear(); _smallButtonStyle = null; _shadowStyle = null; _panelStyle = null; _textStyle = null;
             _textStyle = null;
+            Gegnervorschau.StileVerwerfen();
+            SiegInfo.StileVerwerfen();
+            Feldvergleich.StileVerwerfen();
             _nextRefresh = 0f;
             Plugin.Logger.LogInfo("Konfiguration neu geladen.");
             LogSizes();
@@ -458,13 +528,13 @@ internal class BadgeLogic
         HandleButtonClicks();
         if (!_visible)
         {
-            if (Feldueberblick.An) Feldueberblick.Setzen(false, IsExpansionMode());
+            if (Handkartenblick.An) Handkartenblick.Setzen(false, IsExpansionMode());
             _expansion = false;
             // Ausgeschaltet: nur so viel prüfen, wie die Schaltfläche braucht (Menü/Kampf).
             if (S.ShowButton.Value && Time.realtimeSinceStartup >= _nextMenuCheck)
             {
                 _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
-                _inCombat = !S.ShowInCombat.Value && (KampfPhase.BisAuswahl || IsInCombat());
+                _inCombat = !S.ShowInCombat.Value && AroundCombat();
                 UpdateMenuState(false);
             }
             return;
@@ -475,14 +545,14 @@ internal class BadgeLogic
         {
             _nextMenuCheck = Time.realtimeSinceStartup + MenuSeconds;
             bool terrainView = S.ShowInTerrainView.Value && IsTerrainViewFromShop();
-            _inCombat = !terrainView && !S.ShowInCombat.Value && (KampfPhase.BisAuswahl || IsInCombat());
+            _inCombat = !terrainView && !S.ShowInCombat.Value && AroundCombat();
             UpdateMenuState(false);
         }
 
         // Maus über einem Feld oder einer Handkarte: sofort die Felder mit derselben Karte suchen.
         if (_hover.Tick(S.MarkSame.Value && _dragName == null && !_menuOpen && !_inCombat))
         {
-            try { CollectLocked(_markMode != 0 || SameName != null); } catch { _same.Clear(); }
+            try { CollectLocked(MarksActive); } catch { _same.Clear(); }
         }
 
         // Markierung der gesperrten Felder: rot beim Ziehen einer Karte, blau im Erweiterungsmodus.
@@ -493,14 +563,16 @@ internal class BadgeLogic
             try
             {
                 _expansion = IsExpansionMode();
-                if (Feldueberblick.An && !(_expansion && S.OverviewButton.Value)) Feldueberblick.Setzen(false, _expansion);
+                if (Handkartenblick.An && !(_expansion && S.HandButton.Value)) Handkartenblick.Setzen(false, _expansion);
                 int mode = MarkMode();
-                if (mode != _markMode || _dragName != _lastDragName)
+                var dragged = _drag == null ? IntPtr.Zero : _drag.Pointer;
+                if (mode != _markMode || _dragName != _lastDragName || dragged != _lastDrag)
                 {
+                    _lastDrag = dragged;
                     _lastDragName = _dragName;
                     _markMode = mode;
                     _markColor = mode == 2 ? _cExpansion : _cBlocked;
-                    CollectLocked(mode != 0 || SameName != null);
+                    CollectLocked(MarksActive);
                 }
             }
             catch (Exception e)
@@ -565,7 +637,7 @@ internal class BadgeLogic
         if (_cam == null) _cam = Camera.main;
 
         // Freigeschaltete Felder können sich ändern: mit auffrischen.
-        if (_markMode != 0 || SameName != null)
+        if (MarksActive)
         {
             try { CollectLocked(true); }
             catch { _blocked.Clear(); }
@@ -592,13 +664,18 @@ internal class BadgeLogic
         catch { return null; }
     }
 
-    /// <summary>1 = Karte wird gezogen, 2 = Erweiterungsmodus, 3 = Feldüberblick im Erweiterungsmodus, sonst 0.</summary>
+    /// <summary>1 = Karte wird gezogen, 2 = Erweiterungsmodus im Erweiterungsmodus, sonst 0.</summary>
     private int MarkMode()
     {
         _dragName = null;
+        _drag = null;
         var drag = FindPlacingCard(out _placingSource);
+        if (drag != null && S.MarkDrag.Value)
+        {
+            _dragRaises = Ziehmarkierung.ErhoehtStufe(drag);
+            _drag = drag;
+        }
         if (drag != null && S.MarkSame.Value) _dragName = GleicheKarte.NameOf(drag);
-        if (Feldueberblick.An) return 3;
         var m = S.Marking.Value;
         if (m == MarkingMode.Aus) return 0;
         if (m == MarkingMode.Immer)
@@ -626,8 +703,10 @@ internal class BadgeLogic
     {
         _blocked.Clear();
         _free.Clear();
-        _used.Clear();
         _same.Clear();
+        _dragNo.Clear();
+        _dragOk.Clear();
+        _dragRaise.Clear();
         if (!active) return;
         var areas = KingdomAreaManager.areas;
         if (areas == null) return;
@@ -639,6 +718,20 @@ internal class BadgeLogic
             try
             {
                 if (!area.gameObject.activeInHierarchy) continue;
+                if (_drag != null)
+                {
+                    // Beim Ziehen nur diese drei Farben, sonst widersprächen sich die Bedeutungen.
+                    var target = Ziehmarkierung.Pruefen(_drag, area, _dragRaises) switch
+                    {
+                        Ziehwirkung.Aufstieg => _dragRaise,
+                        Ziehwirkung.Moeglich => _dragOk,
+                        _ => _dragNo,
+                    };
+                    var wb = new FieldBadge { Area = area };
+                    FillWorldBounds(area, wb);
+                    target.Add(wb);
+                    continue;
+                }
                 if (area.Unlocked)
                 {
                     if (area.HasPlaced)
@@ -647,13 +740,13 @@ internal class BadgeLogic
                         // das Feld unter der Maus selbst nicht
                         bool equal = same != null && (_dragName != null || area.Pointer != _hover.Area)
                                      && string.Equals(GleicheKarte.NameOf(area.Placed), same, StringComparison.Ordinal);
-                        if (!equal && _markMode != 3) continue;
+                        if (!equal) continue;
                         var sb = new FieldBadge { Area = area };
                         FillWorldBounds(area, sb);
-                        (equal ? _same : _used).Add(sb);
+                        _same.Add(sb);
                         continue;
                     }
-                    if (_markMode != 3 && (_markMode != 1 || !S.MarkFree.Value)) continue;
+                    if (_markMode != 1 || !S.MarkFree.Value) continue;
                     free = true;
                 }
                 else if (_markMode == 0) continue;
@@ -940,23 +1033,11 @@ internal class BadgeLogic
         return k;
     }
 
-    private Color KindColor(int kind) => S.TypeColorModeCfg.Value == TypeColorMode.Alternativ ? kind switch
+    private Color KindColor(int kind)
     {
-        1 => _aTroop,
-        2 => _aTower,
-        3 => _aBuilding,
-        4 => _aBase,
-        5 => _aSpell,
-        _ => Color.white,
-    } : kind switch
-    {
-        1 => _cTroop,
-        2 => _cTower,
-        3 => _cBuilding,
-        4 => _cBase,
-        5 => _cSpell,
-        _ => Color.white,
-    };
+        int v = (int)S.TypeColorModeCfg.Value - 1;
+        return v >= 0 && v < _typeColors.Length && kind >= 1 && kind <= _typeColors[v].Length ? _typeColors[v][kind - 1] : Color.white;
+    }
 
     private string CardType(Core.Itens.CardSo card)
     {
@@ -1073,7 +1154,7 @@ internal class BadgeLogic
         {
             var areas = KingdomAreaManager.areas;
             if (areas == null) return;
-            var sb = new System.Text.StringBuilder("Tile levels:");
+            var sb = new System.Text.StringBuilder("Plot levels:");
             for (int i = 0; i < areas.Length; i++)
             {
                 var area = areas[i];
@@ -1326,7 +1407,7 @@ internal class BadgeLogic
             Val("HandCard", () => { var hc = GameplayUI.HandCards; var c = hc == null ? null : hc.SelectedCard; return c == null ? "-" : (c.Card == null ? "?" : c.Card.name) + (c.Selected ? " (ausgewählt)" : ""); });
             Val("GespielteKarte", () => { var c = FindPlacingCard(out var src); return c == null ? "-" : c.name + " / " + src; });
             Val("Erweiterungsmodus", () => IsExpansionMode());
-            Val("MarkierteFelder", () => _blocked.Count + (_markMode == 2 ? " (blau)" : _markMode is 1 or 3 ? " (rot)" : ""));
+            Val("MarkierteFelder", () => _blocked.Count + (_markMode == 2 ? " (blau)" : _markMode == 1 ? " (rot)" : ""));
             Plugin.Logger.LogInfo(sb.ToString());
         }
         catch (Exception e)
@@ -1375,6 +1456,9 @@ internal class BadgeLogic
         }
     }
 
+    /// <summary>Vom Anwenden der Effekte bis zur Kartenauswahl, außer in der Pause vor dem Kampf: Dort will man sich ja umsehen.</summary>
+    private bool AroundCombat() => !VorKampf.Pause && (KampfPhase.BisAuswahl || IsInCombat());
+
     private bool IsInCombat()
     {
         if (_combatCheckBroken) return false;
@@ -1393,16 +1477,30 @@ internal class BadgeLogic
 
     /// <summary>Münze und Brunnen bei ausstehendem Segen einfärben, unter denselben Bedingungen wie die übrigen Anzeigen.</summary>
     public void UpdateSymbols()
-        => _blessing.UpdateSymbols(!_broken && _visible && !_inCombat && !_menuOpen, _cBlessing);
+        => _blessing.UpdateSymbols(!_broken && !Verlassen.Laeuft && _visible && !_inCombat && !_menuOpen, _cBlessing);
 
     public void OnGUI()
     {
-        if (_broken || Event.current == null) return;
+        if (_broken || Event.current == null || Verlassen.Laeuft) return;
+        if (Event.current.type == EventType.Repaint)
+        {
+            if (_cam == null) _cam = Camera.main;
+            Spieltexte.Erfassen(_cam);
+        }
+        if (Gegnervorschau.Sichtbar) { EnsureResources(); Gegnervorschau.Zeichnen(_gameFont, Event.current.type == EventType.Repaint ? _cards.RechterRand(_cam) : 0f, S.ShowButton.Value && _rightButtonsBottom > 0f ? _rightButtonsBottom : TempoSchalter.UntenRechts().y); } // unabhängig von F10
+        if (_inCombat && !_menuOpen && S.ShowButton.Value && _smallButtonStyle != null) DrawTopRightButtons(nurKampf: true);
+        DrawMain();
+        DrawButtonHint(); // zuletzt, damit nichts darüber liegt
+    }
+
+    private void DrawMain()
+    {
         if (_inCombat || _menuOpen) return;
 
         if (S.ShowButton.Value) DrawToggleButton();
+        DrawVictoryInfo();
 
-        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _used.Count == 0 && !_expansion && !_blessing.Any)) return;
+        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _dragNo.Count == 0 && _dragOk.Count == 0 && _dragRaise.Count == 0 && !_expansion && !_blessing.Any)) return;
         if (Event.current.type != EventType.Repaint) return;
 
         var cam = _cam;
@@ -1430,21 +1528,20 @@ internal class BadgeLogic
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
                 DrawBlocked(plot, _cFree, MarkSize(b));
             }
-            foreach (var b in _used)
-            {
-                if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawBlocked(plot, _cUsed, MarkSize(b));
-            }
             foreach (var b in _same)
             {
                 if (!TryGetScreenRect(cam, b, out var plot)) continue;
-                DrawSame(plot, MarkSize(b));
+                DrawStrong(plot, _cSame, MarkSize(b));
             }
+            DrawDragMarks(cam, _dragNo, _cBlocked);
+            DrawDragMarks(cam, _dragOk, _cDragOk);
+            DrawDragMarks(cam, _dragRaise, _cDragRaise);
             var hovered = HoveredArea();
             if (!(hovered != null && S.HideOnHover.Value == HoverMode.Alle))
             {
                 var hidden = HiddenAreas(hovered);
                 _popupRectsActive = false;
+                Feldvergleich.NeuesBild();
                 if (hovered != null && S.HideOnHover.Value == HoverMode.Ueberdeckt)
                 {
                     ScanPopups(cam);
@@ -1457,10 +1554,11 @@ internal class BadgeLogic
                     if (!TryGetScreenRect(cam, b, out var plot)) continue;
                     DrawBadge(plot, b);
                 }
+                if (ComparisonOn) DrawComparison(cam, hidden);
                 badgesDone:;
             }
             if (S.ShowBuildingValues.Value && _dragName == null) DrawBuildingValues(cam);
-            if (_expansion && S.OverviewButton.Value) DrawOverviewButton(cam);
+            if (_expansion && S.HandButton.Value && Handkartenblick.Moeglich) DrawHandButton(cam);
         }
         catch (Exception e)
         {
@@ -1515,39 +1613,55 @@ internal class BadgeLogic
         _textStyle.alignment = oldAlign;
     }
 
-    // ---------- Augensymbol im Erweiterungsmodus ----------
+    // ---------- Handkarten im Erweiterungsmodus ansehen ----------
 
-    private Texture2D _eye;
-    private GUIStyle _eyeStyle, _eyeStyleHover;
+    private GUIStyle _handStyle, _handStyleHover;
 
     /// <summary>
-    /// Augensymbol über dem Titel des Erweiterungsmodus, an derselben Stelle wie das Auge des Spiels bei der
-    /// Kartenauswahl. Eingeschaltet steht darüber, welche Farbe was bedeutet, mit der Anzahl der Felder.
+    /// Schaltfläche über dem Titel des Erweiterungsmodus. Sind die Karten eingeblendet, rückt sie über deren Oberkante
+    /// und macht einer groß hervorgehobenen Karte Platz.
     /// </summary>
-    private void DrawOverviewButton(Camera cam)
+    private void DrawHandButton(Camera cam)
     {
-        if (_eye == null) _eye = Feldueberblick.AugeErzeugen(128, 80);
-        if (_eyeStyle == null || _eyeStyle.normal.background == null)
+        if (_handStyle == null || _handStyle.normal.background == null)
         {
-            _eyeStyle = EyeStyle(PanelTexture.Create(new Color32(16, 42, 44, 235), new Color32(70, 140, 130, 255), new Color32(8, 22, 24, 255)));
-            _eyeStyleHover = EyeStyle(PanelTexture.Create(new Color32(28, 66, 68, 245), new Color32(120, 210, 190, 255), new Color32(8, 22, 24, 255)));
+            _handStyle = HandButtonStyle(PanelTexture.Create(new Color32(16, 42, 44, 235), new Color32(70, 140, 130, 255), new Color32(8, 22, 24, 255)));
+            _handStyleHover = HandButtonStyle(PanelTexture.Create(new Color32(28, 66, 68, 245), new Color32(120, 210, 190, 255), new Color32(8, 22, 24, 255)));
         }
 
-        bool on = Feldueberblick.An;
-        float ui = Screen.height / 1080f;
-        float w = Mathf.Round(84f * ui), h = Mathf.Round(60f * ui), gap = Mathf.Round(8f * ui);
-        var r = new Rect(Mathf.Round((Screen.width - w) / 2f), Mathf.Round(Feldueberblick.TitelOben(cam) - h - gap), w, h);
-        Feldueberblick.Gezeichnet(r);
-        GUI.color = Color.white;
-        GUI.Box(r, "", Hover(r) ? _eyeStyleHover : _eyeStyle);
-        float ew = Mathf.Round(56f * ui), eh = Mathf.Round(35f * ui);
-        GUI.color = on ? ButtonOn : Color.white;
-        GUI.DrawTexture(Snap(new Rect(r.center.x - ew / 2f, r.center.y - eh / 2f, ew, eh)), _eye);
-        GUI.color = Color.white;
-        if (on) DrawOverviewLegend(r, ui, gap);
+        bool on = Handkartenblick.An, de = Spielsprache.Deutsch;
+        string text = on ? (de ? "Karten ausblenden" : "Hide cards") : (de ? "Karten ansehen" : "View cards");
+        float ui = Screen.height / 1080f, gap = Mathf.Round(8f * ui);
+        int oldSize = _textStyle.fontSize;
+        var oldAlign = _textStyle.alignment;
+        _textStyle.fontSize = Mathf.RoundToInt(20f * ui);
+        _textStyle.alignment = TextAnchor.MiddleCenter;
+        float w = Mathf.Ceil(_textStyle.CalcSize(new GUIContent(text)).x) + Mathf.Round(40f * ui), h = Mathf.Round(46f * ui);
+        var r = new Rect(Mathf.Round((Screen.width - w) / 2f), Mathf.Round(Handkartenblick.TitelOben(cam) - h - gap), w, h);
+        bool covered = false;
+        if (on)
+        {
+            foreach (var card in _cards.Karten)
+            {
+                if (_cards.Hervorgehoben.Contains(card) || card.xMax < r.xMin || card.xMin > r.xMax) continue;
+                r.y = Mathf.Min(r.y, Mathf.Round(card.yMin - h - gap));
+            }
+            r.y = Mathf.Max(r.y, Mathf.Round(Screen.height * 0.3f));
+            foreach (var card in _cards.Hervorgehoben) covered |= card.Overlaps(r);
+        }
+        if (covered) Handkartenblick.NichtGezeichnet();
+        else
+        {
+            Handkartenblick.Gezeichnet(r);
+            GUI.color = Color.white;
+            GUI.Box(r, "", Hover(r) ? _handStyleHover : _handStyle);
+            SharpLabel(r, text, _textStyle);
+        }
+        _textStyle.fontSize = oldSize;
+        _textStyle.alignment = oldAlign;
     }
 
-    private static GUIStyle EyeStyle(Texture2D background)
+    private static GUIStyle HandButtonStyle(Texture2D background)
     {
         var style = new GUIStyle();
         style.normal.background = background;
@@ -1555,45 +1669,11 @@ internal class BadgeLogic
         return style;
     }
 
-    private void DrawOverviewLegend(Rect button, float ui, float gap)
-    {
-        bool de = Spielsprache.Deutsch;
-        int used = _used.Count + _same.Count; // Felder mit derselben Karte wie unter der Maus sind grün statt gelb
-        var texts = new[] { $"{(de ? "Belegt" : "Occupied")}: {used}", $"{(de ? "Frei" : "Free")}: {_free.Count}", $"{(de ? "Gesperrt" : "Locked")}: {_blocked.Count}" };
-        var colors = new[] { _cUsed, _cFree, _cBlocked };
-
-        int oldSize = _textStyle.fontSize;
-        var oldAlign = _textStyle.alignment;
-        _textStyle.fontSize = Mathf.RoundToInt(16f * ui);
-        _textStyle.alignment = TextAnchor.MiddleLeft;
-        float h = Mathf.Round(34f * ui), iconW = Mathf.Round(28f * ui), pad = Mathf.Round(14f * ui), w = pad;
-        var widths = new float[texts.Length];
-        for (int i = 0; i < texts.Length; i++)
-        {
-            widths[i] = Mathf.Ceil(_textStyle.CalcSize(new GUIContent(texts[i])).x);
-            w += iconW + gap + widths[i] + pad;
-        }
-        var box = new Rect(Mathf.Round(button.center.x - w / 2f), button.y - gap - h, w, h);
-        GUI.Box(box, "", _eyeStyle);
-        float x = box.x + pad;
-        for (int i = 0; i < texts.Length; i++)
-        {
-            GUI.color = colors[i];
-            if (_diamond != null) GUI.DrawTexture(new Rect(x, box.center.y - iconW / 4f, iconW, iconW / 2f), _diamond);
-            GUI.color = Color.white;
-            x += iconW + gap;
-            SharpLabel(new Rect(x, box.y, widths[i] + 2f, h), texts[i], _textStyle);
-            x += widths[i] + pad;
-        }
-        _textStyle.fontSize = oldSize;
-        _textStyle.alignment = oldAlign;
-    }
-
     // ---------- Schaltfläche ----------
 
     private GUIStyle _buttonStyle, _smallButtonStyle, _shadowStyle;
-    private Rect _btnPercent, _btnRed, _btnLabels, _btnIso, _btnInfo;
-    private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks; // GUI-Koordinaten (y nach unten)
+    private Rect _btnEnemy, _btnOwn, _btnVictory, _btnBattle, _btnPercent, _btnCompare, _btnRed, _btnLabels, _btnIso, _btnInfo;
+    private Rect _btnToggle, _btnStarMinus, _btnStarPlus, _btnTextMinus, _btnTextPlus, _btnLeft, _btnUp, _btnDown, _btnRight, _btnCenter, _btnColors, _btnMarks, _btnHints; // GUI-Koordinaten (y nach unten)
 
     private void DrawStepper(float x, float y, float h, string caption, float value, ref Rect minus, ref Rect plus, float gap)
     {
@@ -1610,7 +1690,7 @@ internal class BadgeLogic
         GUI.Box(minus, "-", Hover(minus) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
 
         _textStyle.alignment = TextAnchor.MiddleCenter;
-        string pct = Mathf.RoundToInt(value * 100) + " %";
+        string pct = Mathf.RoundToInt(value * 100) + PercentMode.Einheit("%");
         float pw = Mathf.Round(_textStyle.CalcSize(new GUIContent("300 %")).x + 2f * gap);
         var pr = new Rect(minus.xMax, y, pw, h);
         SharpLabel(new Rect(pr.x + 1f, pr.y + 1f, pr.width, pr.height), pct, ShadowStyle());
@@ -1623,6 +1703,8 @@ internal class BadgeLogic
         _textStyle.alignment = oldAlign;
     }
     private float _buttonsSeenAt = -10f;             // wann die Schaltflächen zuletzt gezeichnet wurden
+    private float _battleButtonSeenAt = -1f;
+    private float _rightButtonsBottom;               // Unterkante der Knöpfe oben rechts, auch solange sie einem Maus-Over-Text Platz machen
     private readonly Dictionary<GUIStyle, GUIStyle> _hoverStyles = new();
 
     private static Vector2 MouseGui()
@@ -1649,13 +1731,14 @@ internal class BadgeLogic
     // _visible ist der Hauptschalter (F10) für alles samt Feldmarkierungen, darunter lassen sich Namens- und Sternenfeld einzeln schalten.
     private bool LabelsOn => _visible && S.ShowLabels.Value;
     private bool StarsOn => _visible && S.ShowStars.Value;
+    private bool ComparisonOn => _visible && S.Comparison.Value;
 
     /// <summary>F10: alles ausblenden bzw. wieder einblenden. Sind beide Felder einzeln abgeschaltet, kommen beide zurück.</summary>
     private void ToggleAll()
     {
-        if (LabelsOn || StarsOn) { _visible = false; return; }
+        if (LabelsOn || StarsOn || ComparisonOn) { _visible = false; return; }
         _visible = true;
-        if (S.ShowLabels.Value || S.ShowStars.Value) return;
+        if (S.ShowLabels.Value || S.ShowStars.Value || S.Comparison.Value) return;
         S.ShowLabels.Value = true;
         S.ShowStars.Value = true;
     }
@@ -1669,6 +1752,7 @@ internal class BadgeLogic
             _visible = true;
             S.ShowLabels.Value = labels;
             S.ShowStars.Value = !labels;
+            S.Comparison.Value = false;
         }
         else if (labels) S.ShowLabels.Value = !S.ShowLabels.Value;
         else S.ShowStars.Value = !S.ShowStars.Value;
@@ -1677,22 +1761,47 @@ internal class BadgeLogic
         Plugin.Logger.LogInfo($"Name/Typ: {(LabelsOn ? "an" : "aus")}, Stufen: {(StarsOn ? "an" : "aus")} (Schaltfläche)");
     }
 
+    /// <summary>Knopf "Vergleich Gesundheit und Schaden".</summary>
+    private void ToggleComparison()
+    {
+        if (!_visible)
+        {
+            // Wie bei den anderen Knöpfen: War alles per F10 aus, erscheint nur das Angeklickte.
+            _visible = true;
+            S.ShowLabels.Value = S.ShowStars.Value = false;
+            S.Comparison.Value = true;
+        }
+        else S.Comparison.Value = !S.Comparison.Value;
+        _nextRefresh = 0f;
+        _lastMenu = "-";
+        Plugin.Logger.LogInfo("Vergleich Gesundheit und Schaden: " + (ComparisonOn ? "an" : "aus"));
+    }
+
     /// <summary>Mausklick auf die Schaltflächen auswerten (aus Update aufgerufen).</summary>
     private void HandleButtonClicks()
     {
-        if (!Input.GetMouseButtonDown(0)) return;
-        if (Feldueberblick.MausAufKnopf)
+        if (!Input.GetMouseButtonDown(0) || Verlassen.Laeuft) return;
+        if (Handkartenblick.MausAufKnopf)
         {
             _expansion = IsExpansionMode();
-            Feldueberblick.Setzen(_expansion && !Feldueberblick.An, _expansion);
-            _nextPlacingCheck = 0f; // Markierungen sofort umstellen
+            Handkartenblick.Setzen(_expansion && !Handkartenblick.An, _expansion);
             return;
         }
         if (!S.ShowButton.Value) return;
-        if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         var p = MouseGui();
+        if (Time.realtimeSinceStartup - _battleButtonSeenAt <= 0.5f && _btnBattle.Contains(p)) { Truppenwerte.Umschalten(); return; } // auch im Kampf
+        if (Time.realtimeSinceStartup - _buttonsSeenAt > 0.5f) return; // gerade nicht sichtbar
         if (_btnPercent.Contains(p)) PercentMode.Toggle(" (button)");
+        else if (_btnCompare.Contains(p)) ToggleComparison();
         else if (_btnRed.Contains(p)) Roteffekt.Umschalten();
+        else if (_btnHints.Contains(p))
+        {
+            S.ButtonHints.Value = !S.ButtonHints.Value;
+            Plugin.Logger.LogInfo("Maus-Over-Beschreibung: " + (S.ButtonHints.Value ? "an" : "aus"));
+        }
+        else if (_btnEnemy.Contains(p)) Gegnervorschau.Umschalten();
+        else if (_btnOwn.Contains(p)) EigeneArmee.Umschalten();
+        else if (_btnVictory.Contains(p)) SiegInfo.Umschalten();
         else if (_btnLabels.Contains(p)) ToggleField(labels: true);
         else if (_btnToggle.Contains(p)) ToggleField(labels: false);
         else if (_btnIso.Contains(p))
@@ -1722,8 +1831,7 @@ internal class BadgeLogic
         }
         else if (_btnColors.Contains(p))
         {
-            S.TypeColorModeCfg.Value = S.TypeColorModeCfg.Value switch { TypeColorMode.Aus => TypeColorMode.An, TypeColorMode.An => TypeColorMode.Alternativ, _ => TypeColorMode.Aus };
-            S.TypeColors.Value = S.TypeColorModeCfg.Value != TypeColorMode.Aus;
+            S.TypeColorModeCfg.Value = (TypeColorMode)(((int)S.TypeColorModeCfg.Value + 1) % 4);
             _kindPanels.Clear();
             Plugin.Logger.LogInfo("Farben nach Kartenart: " + S.TypeColorModeCfg.Value);
         }
@@ -1876,6 +1984,37 @@ internal class BadgeLogic
         => Plugin.Logger.LogInfo($"Größe: Schrift {Mathf.RoundToInt(S.TextScale.Value * 100)} %, Sterne {Mathf.RoundToInt(S.Scale.Value * 100)} %"
             + (S.AutoScale.Value ? $" (mal {Screen.height / 1080f:0.00} wegen Auflösung {Screen.width}x{Screen.height})" : ""));
 
+    /// <summary>Hinweis unter den Knöpfen oben rechts, ohne Knöpfe direkt unter den Tempo-Schaltern. Unabhängig von F10.</summary>
+    private void DrawVictoryInfo()
+    {
+        if (!SiegInfo.Sichtbar) return;
+        EnsureResources();
+        var tempo = TempoSchalter.UntenRechts();
+        if (TempoSchalter.ErklaerungOffen) return;
+        float gap = 8f * Schrift.Aufloesung;
+        bool knoepfe = S.ShowButton.Value && _rightButtonsBottom > 0f;
+        SiegInfo.Zeichnen(_gameFont, new Vector2(tempo.x, (knoepfe ? _rightButtonsBottom : tempo.y) + gap));
+    }
+
+    private float _leftSize = 1f; // Größe der Schalter links, kleiner als 1 nur, wenn sie sonst Felder verdecken
+
+    /// <summary>Größte lesbare Größe suchen, bei der die Schalter links kein Feld verdecken und nicht unten aus dem Bild ragen. Sie gilt ab dem nächsten Bild.</summary>
+    private void FitLeftButtons()
+    {
+        if (Event.current.type != EventType.Repaint) return;
+        float drawn = _leftSize, size = 1f;
+        foreach (float g in Spielfeld.Groessen)
+        {
+            if (!Spielfeld.Lesbar(g, 16f * 0.85f * Schrift.Aufloesung)) break;
+            size = g;
+            if (Free(_btnLabels) && Free(_btnToggle) && Free(_btnIso) && Free(_btnInfo) && Free(_btnStarPlus) && Free(_btnTextPlus) && Free(_btnRight) && Free(_btnPercent) && Free(_btnCompare) && Free(_btnColors) && Free(_btnMarks) && Free(_btnRed) && Free(_btnHints)) break;
+
+            // Die Spalte wächst und schrumpft von der linken oberen Ecke aus.
+            bool Free(Rect r) => r.width <= 0f || _btnLabels.y + (r.yMax - _btnLabels.y) * g / drawn <= Screen.height && Spielfeld.Frei(new Rect(_btnLabels.x + (r.x - _btnLabels.x) * g / drawn, _btnLabels.y + (r.y - _btnLabels.y) * g / drawn, r.width * g / drawn, r.height * g / drawn));
+        }
+        _leftSize = size;
+    }
+
     private void DrawToggleButton()
     {
         bool inRun;
@@ -1883,7 +2022,8 @@ internal class BadgeLogic
         if (!inRun) return;
 
         EnsureResources();
-        float ui = Schrift.Aufloesung; // Bedienfeld: gemeinsame Auflösungsregel aller Mods
+        // Bedienfeld: gemeinsame Auflösungsregel aller Mods, etwas kleiner, weil es neben den Erlassen des Spiels steht
+        float ui = Schrift.Aufloesung * 0.85f * _leftSize;
         if (_buttonStyle == null)
         {
             _btnBg = PanelTexture.Create(new Color32(18, 46, 48, 235), new Color32(70, 150, 140, 255), new Color32(8, 22, 24, 255));
@@ -1917,7 +2057,16 @@ internal class BadgeLogic
         float h = Mathf.Round(34f * ui);
         float x = Mathf.Round(Mathf.Clamp01(S.ButtonX.Value) * Screen.width);
         float y = Mathf.Round(Mathf.Clamp01(S.ButtonY.Value) * Screen.height);
+        float erlasse = Erlassspalte.Rechts;
+        if (erlasse > 0f) x = Mathf.Max(x, Mathf.Round(erlasse + 45f * ui)); // auch die Stapelzahl am Erlass bleibt frei
         x = Mathf.Min(x, Screen.width - w); y = Mathf.Min(y, Screen.height - h);
+        // Bis wohin die Spalte reicht, steht vom letzten Zeichnen fest.
+        var spalte = Rect.MinMaxRect(x, y, Mathf.Max(x + w, _btnHints.xMax, _btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax), Mathf.Max(y + h, _btnHints.yMax));
+        if ((Erlassspalte.MausDarauf || Spieltexte.Verdeckt(spalte)) && _smallButtonStyle != null)
+        {
+            DrawTopRightButtons(); // links ist jetzt Platz für die Erklärung des Erlasses oder einen anderen Maus-Over-Text
+            return;
+        }
         var r = new Rect(x, y, w, h);
 
         // Klicks werten wir selbst in Update() aus (Input.GetMouseButtonDown), weil das Spiel
@@ -1958,7 +2107,7 @@ internal class BadgeLogic
         // Trennbalken zwischen den Gruppen: Statusanzeige | Werte | Felder
         float sp = Mathf.Round(9f * ui);
         float colW = Mathf.Max(w, Mathf.Max(_btnStarPlus.xMax, _btnTextPlus.xMax, _btnRight.xMax) - x);
-        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
+        colW = Mathf.Max(colW, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal"))).x + 2f * pad));
         DrawDivider(x, sy + sp, colW, ui);
         _btnPercent = new Rect(x, Mathf.Min(sy + 2f * sp, Screen.height - 3f * h - 4f * sp), Mathf.Max(w, Mathf.Min(pw, w * 1.05f)), h);
         GUI.Box(_btnPercent, ptext, Hover(_btnPercent) ? HoverStyle(_buttonStyle) : _buttonStyle);
@@ -1968,15 +2117,23 @@ internal class BadgeLogic
 
         // Darunter: Farben nach Kartenart und Feldmarkierungen
         {
-            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal"))).x + 2f * pad));
-            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off"))).x + 2f * pad));
-            DrawDivider(x, _btnPercent.yMax + sp, colW, ui);
-            float by = _btnPercent.yMax + 2f * sp;
-            _btnColors = new Rect(x, by, bw, h);
-            GUI.Box(_btnColors, S.TypeColorModeCfg.Value switch { TypeColorMode.An => (Spielsprache.Deutsch ? "Farben nach Typ: an" : "Colours by type: on"), TypeColorMode.Alternativ => (Spielsprache.Deutsch ? "Farben nach Typ: alt." : "Colours by type: alt."), _ => (Spielsprache.Deutsch ? "Farben nach Typ: aus" : "Colours by type: off") }, Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            float bw = Mathf.Max(_btnPercent.width, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal"))).x + 2f * pad));
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Farben nach Typ:" : "Colors by type:"))).x + 2f * pad));
+            bw = Mathf.Max(bw, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent((Spielsprache.Deutsch ? "Vergleich Gesundheit" : "Compare health"))).x + 2f * pad));
+            // Zweizeilig, damit die Spalte nicht breiter wird
+            _btnCompare = new Rect(x, _btnPercent.yMax + Mathf.Round(6f * ui), bw, Mathf.Round(h * 1.55f));
+            GUI.Box(_btnCompare, (Spielsprache.Deutsch ? "Vergleich Gesundheit\nund Schaden: " : "Compare health\nand damage: ") + (ComparisonOn ? (Spielsprache.Deutsch ? "an" : "on") : (Spielsprache.Deutsch ? "aus" : "off")),
+                Hover(_btnCompare) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            DrawDivider(x, _btnCompare.yMax + sp, colW, ui);
+            float by = _btnCompare.yMax + 2f * sp;
+            // Zweizeilig, damit die Spalte nicht breiter wird
+            _btnColors = new Rect(x, by, bw, Mathf.Round(h * 1.55f));
+            int variant = (int)S.TypeColorModeCfg.Value;
+            GUI.Box(_btnColors, (Spielsprache.Deutsch ? "Farben nach Typ:\n" : "Colors by type:\n") + (variant == 0 ? (Spielsprache.Deutsch ? "Aus" : "Off") : (Spielsprache.Deutsch ? "Variante #" : "Variant #") + variant),
+                Hover(_btnColors) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             by = _btnColors.yMax + Mathf.Round(6f * ui);
             _btnMarks = new Rect(x, by, bw, h);
-            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Tiles: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Tiles: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Tiles: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+            GUI.Box(_btnMarks, S.Marking.Value switch { MarkingMode.Immer => (Spielsprache.Deutsch ? "Felder: immer" : "Plots: always"), MarkingMode.Aus => (Spielsprache.Deutsch ? "Felder: aus" : "Plots: off"), _ => (Spielsprache.Deutsch ? "Felder: normal" : "Plots: normal") }, Hover(_btnMarks) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
             DrawDivider(x, _btnMarks.yMax + sp, colW, ui);
             // Eigene Gruppe: rote Färbung im Endlosmodus, dieselbe Einstellung wie in den Optionen des Spiels
             _btnRed = default;
@@ -1986,6 +2143,11 @@ internal class BadgeLogic
                 GUI.Box(_btnRed, red ? (Spielsprache.Deutsch ? "Roteffekt: an" : "Red effect: on") : (Spielsprache.Deutsch ? "Roteffekt: aus" : "Red effect: off"), Hover(_btnRed) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
                 DrawDivider(x, _btnRed.yMax + sp, colW, ui);
             }
+            // Zweizeilig, damit die Spalte nicht breiter wird. Bewusst ohne eigene Beschreibung.
+            float hy = (_btnRed.height > 0f ? _btnRed : _btnMarks).yMax + 2f * sp;
+            _btnHints = new Rect(x, hy, bw, Mathf.Round(h * 1.55f));
+            GUI.Box(_btnHints, (Spielsprache.Deutsch ? "Maus-Over-\nBeschreibung: " : "Hover\ndescriptions: ") + (S.ButtonHints.Value ? (Spielsprache.Deutsch ? "an" : "on") : (Spielsprache.Deutsch ? "aus" : "off")),
+                Hover(_btnHints) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
         }
         if (Event.current.type == EventType.Repaint)
         {
@@ -1994,6 +2156,139 @@ internal class BadgeLogic
             DrawButtonIcon(_btnIso, _diamond, S.Isometric.Value, pad, icon, icon * 0.6f);
             GUI.color = Color.white;
         }
+        FitLeftButtons();
+        DrawTopRightButtons();
+    }
+
+    /// <summary>
+    /// Knöpfe für die Tafeln vor dem Kampf und den Hinweis auf sichere Siege, oben rechts unter den Tempo-Schaltern.
+    /// </summary>
+    private void DrawTopRightButtons(bool nurKampf = false)
+    {
+        bool de = Spielsprache.Deutsch;
+        float ui = Schrift.Aufloesung;
+        float h = Mathf.Round(34f * ui), pad = Mathf.Round(8f * ui);
+        _smallButtonStyle.fontSize = (int)Mathf.Round(16f * ui) + 2;
+        var tempo = TempoSchalter.UntenRechts();
+        _btnEnemy = _btnOwn = _btnVictory = _btnBattle = default;
+        _rightButtonsBottom = 0f;
+        if (!TempoSchalter.ErklaerungOffen)
+        {
+            float ew = 0f, ey = Mathf.Round(tempo.y + 8f * ui), abstand = Mathf.Round(6f * ui);
+            bool links = true;
+            foreach (var name in de ? new[] { "Gegner-Info", "Armee-Info", "Sieg-Info", "Live Kampf-Info" } : new[] { "Enemy info", "Army info", "Victory info", "Live battle info" })
+                ew = Mathf.Max(ew, Mathf.Round(_smallButtonStyle.CalcSize(new GUIContent(name + (de ? ": aus" : ": off"))).x + 2f * pad));
+            _rightButtonsBottom = ey + 2f * h + abstand;
+            // Im Kampf steht dort nur der Knopf unten rechts.
+            float breite = nurKampf ? ew : 2f * ew + abstand, hoehe = nurKampf ? h : 2f * h + abstand;
+            if (Spieltexte.Verdeckt(new Rect(Mathf.Round(tempo.x - ew) + ew - breite, _rightButtonsBottom - hoehe, breite, hoehe))) return;
+            _btnEnemy = SwitchButton(de ? "Gegner-Info" : "Enemy info", S.EnemyPreview.Value);
+            _btnOwn = SwitchButton(de ? "Armee-Info" : "Army info", S.OwnPreview.Value);
+            _btnVictory = SwitchButton(de ? "Sieg-Info" : "Victory info", S.VictoryInfo.Value);
+            _btnBattle = SwitchButton(de ? "Live Kampf-Info" : "Live battle info", S.BattleInfo.Value, imKampf: true);
+            if (Event.current.type == EventType.Repaint) _battleButtonSeenAt = Time.realtimeSinceStartup;
+
+            // Zwei Spalten zu je zwei Knöpfen. Im Kampf bleibt nur der Knopf dafür stehen, an derselben Stelle wie sonst.
+            Rect SwitchButton(string name, bool on, bool imKampf = false)
+            {
+                var b = new Rect(Mathf.Round(tempo.x - ew) - (links ? ew + abstand : 0f), ey, ew, h);
+                if (!nurKampf || imKampf) GUI.Box(b, name + (on ? (de ? ": an" : ": on") : (de ? ": aus" : ": off")), Hover(b) ? HoverStyle(_smallButtonStyle) : _smallButtonStyle);
+                if (!links) ey = b.yMax + abstand;
+                links = !links;
+                return b;
+            }
+        }
+    }
+
+    private GUIStyle _hintStyle;
+
+    /// <summary>Kurze Beschreibung zu dem Knopf unter der Maus: links rechts daneben, oben rechts darunter.</summary>
+    private void DrawButtonHint()
+    {
+        if (Event.current.type != EventType.Repaint || !S.ShowButton.Value || !S.ButtonHints.Value) return;
+        string text = null;
+        Rect button = default;
+        bool left = false;
+        float now = Time.realtimeSinceStartup;
+        if (now - _battleButtonSeenAt <= 0.1f && Hover(_btnBattle)) (button, text) = (_btnBattle, BattleHint()); // auch im Kampf
+        else if (now - _buttonsSeenAt <= 0.1f) (button, text, left) = HintUnderMouse();
+        if (text == null) return;
+
+        EnsureResources();
+        if (_hintStyle == null)
+        {
+            _hintStyle = Gegnervorschau.Stil(_gameFont, Color.white, TextAnchor.UpperLeft);
+            _hintStyle.wordWrap = true;
+        }
+        float ui = Schrift.Aufloesung;
+        _hintStyle.fontSize = Mathf.RoundToInt(15f * ui);
+        float rand = Mathf.Round(10f * ui), innen = Mathf.Round(300f * ui), abstand = Mathf.Round(6f * ui);
+        float h = Mathf.Ceil(_hintStyle.CalcHeight(new GUIContent(text), innen)), w = innen + 2f * rand;
+        float x = left ? button.xMax + abstand : button.xMax - w, y = left ? button.y : button.yMax + abstand;
+        h += 2f * rand;
+        var tafel = new Rect(Mathf.Clamp(x, 0f, Mathf.Max(0f, Screen.width - w)), Mathf.Clamp(y, 0f, Mathf.Max(0f, Screen.height - h)), w, h);
+        if (Spieltexte.Verdeckt(tafel)) return;
+        GUI.Box(tafel, "", Gegnervorschau.Feld);
+        Gegnervorschau.Schreiben(new Rect(tafel.x + rand, tafel.y + rand, innen, h - 2f * rand), text, _hintStyle);
+    }
+
+    private static string BattleHint() => Spielsprache.Deutsch
+        ? "Zeigt im Kampf laufend Leben, Schaden und Gesamtstärke unter den Balken.\nAuf langsamen PCs kann es für die Performance besser sein, die Live-Info auszuschalten."
+        : "Keeps health, damage and total strength up to date below the bars during a battle.\nOn slow PCs, turning the live info off can improve performance.";
+
+    /// <summary>Knopf unter der Maus mit seiner Beschreibung, null = keiner. Left = Knopf in der linken Spalte.</summary>
+    private (Rect Button, string Text, bool Left) HintUnderMouse()
+    {
+        bool de = Spielsprache.Deutsch;
+        if (Hover(_btnLabels)) return (_btnLabels, de
+            ? "Zeigt auf jedem belegten Feld den Namen und die Art der Karte."
+            : "Shows the name and type of the card on every occupied plot.", true);
+        if (Hover(_btnToggle)) return (_btnToggle, de
+            ? "Zeigt auf jedem belegten Feld die Stufe als Sterne, bei Truppen auch die Zahl der Einheiten."
+            : "Shows the level as stars on every occupied plot, for troops also the number of units.", true);
+        if (Hover(_btnIso)) return (_btnIso, de
+            ? "An: Name und Sterne laufen schräg an den Kanten der Felder entlang.\nAus: Sie stehen waagerecht auf den Feldern."
+            : "On: name and stars run along the slanted edges of the plots.\nOff: they sit horizontally on the plots.", true);
+        if (Hover(_btnInfo)) return (_btnInfo, de
+            ? "Zeigt Zusatzinfos, wenn die Maus auf bestimmten Gebäuden steht, z.B. was ein Gebäude bewirkt und bisher bewirkt hat."
+            : "Shows extra info while the mouse is over certain buildings, e.g. what a building does and has done so far.", true);
+        if (Hover(_btnStarMinus) || Hover(_btnStarPlus)) return (_btnStarPlus, de
+            ? "Macht die Sterne auf den Feldern kleiner oder größer."
+            : "Makes the stars on the plots smaller or larger.", true);
+        if (Hover(_btnTextMinus) || Hover(_btnTextPlus)) return (_btnTextPlus, de
+            ? "Macht Name und Art auf den Feldern kleiner oder größer."
+            : "Makes name and type on the plots smaller or larger.", true);
+        if (Hover(_btnUp) || Hover(_btnLeft) || Hover(_btnDown) || Hover(_btnRight)) return (_btnRight, de
+            ? "Verschiebt die Anzeigen auf den Feldern."
+            : "Moves the displays on the plots.", true);
+        if (Hover(_btnCenter)) return (_btnCenter, de
+            ? "Setzt die verschobenen Anzeigen auf ihre normale Lage zurück."
+            : "Moves the displays back to their normal position.", true);
+        if (Hover(_btnPercent)) return (_btnPercent, de
+            ? "Zeigt den Schaden auf den Feldern und die Werte im Info-Fenster als Zahl oder in Prozent vom besten Feld."
+            : "Shows the damage on the plots and the values in the info window as numbers or as a percentage of the best plot.", true);
+        if (Hover(_btnCompare)) return (_btnCompare, de
+            ? "Zeigt auf den Feldern, wie viel Prozent Gesundheit und Schaden sie im Vergleich zum jeweils stärksten Feld haben."
+            : "Shows on the plots how much health and damage they have as a percentage of the strongest plot in each.", true);
+        if (Hover(_btnColors)) return (_btnColors, de
+            ? "Färbt die Anzeigen nach der Art der Karte, z.B. Truppe, Turm oder Gebäude.\nDrei Varianten mit kräftigen, klar verschiedenen Farben stehen zur Wahl."
+            : "Colors the displays by card type, e.g. troop, tower or building.\nThere are three variants with vivid, clearly different colors.", true);
+        if (Hover(_btnMarks)) return (_btnMarks, de
+            ? "Markiert gesperrte Felder rot und freie Felder blau.\nNormal: nur, wenn es gerade hilft, z.B. beim Ziehen einer Karte."
+            : "Highlights locked plots in red and free plots in blue.\nNormal: only when it helps, e.g. while dragging a card.", true);
+        if (Hover(_btnRed)) return (_btnRed, de
+            ? "Schaltet die rote Färbung des Bildes im Endlosmodus ein oder aus. Dieselbe Einstellung steht in den Optionen des Spiels."
+            : "Turns the red tint of the picture in endless mode on or off. The same setting is in the game's options.", true);
+        if (Hover(_btnEnemy)) return (_btnEnemy, de
+            ? "Zeigt vor dem Kampf den gegnerischen König mit Zahl, Leben und Schaden seiner Truppen."
+            : "Shows the enemy king before a battle, with the number, health and damage of their troops.", false);
+        if (Hover(_btnOwn)) return (_btnOwn, de
+            ? "Zeigt vor dem Kampf die Werte deiner Armee und den Vergleich mit dem Gegner." + Lernen.Bericht()
+            : "Shows your army's values before a battle, compared with the enemy." + Lernen.Bericht(), false);
+        if (Hover(_btnVictory)) return (_btnVictory, de
+            ? "Zeigt einen Hinweis, sobald gegnerische Truppen nicht mehr stärker werden (Truppengröße, maximaler Schaden und maximale Gesundheit)."
+            : "Shows a note once enemy troops no longer get stronger (army size, maximum damage and maximum health).", false);
+        return default;
     }
 
     /// <summary>Zeichen links in einem Knopf (gelb = an, grau = aus).</summary>
@@ -2172,6 +2467,7 @@ internal class BadgeLogic
     {
         _obstacles.Clear();
         _obstacles.AddRange(_cards.Karten);
+        _obstacles.AddRange(Spieltexte.Hinweise);
         // Das Info-Fenster gehört zur Karte auf dem Feld unter der Maus und erscheint auch beim Ziehen einer Karte über
         // ein Feld. Nach dem Verlassen weiter prüfen, bis es zu ist.
         if (!PopupOpen() && !AnyFieldHovered() && _popupVisible.Count == 0) return;
@@ -2241,14 +2537,20 @@ internal class BadgeLogic
         finally { GUI.EndClip(); }
     }
 
-    /// <summary>Feld mit derselben Karte: kräftiger gefüllt als die übrigen Markierungen und mit deckendem Rand.</summary>
-    private void DrawSame(Rect plot, float size)
+    private void DrawDragMarks(Camera cam, List<FieldBadge> fields, Color c)
     {
-        DrawBlocked(plot, _cSame, size, 0.6f);
+        foreach (var b in fields)
+            if (TryGetScreenRect(cam, b, out var plot)) DrawStrong(plot, c, MarkSize(b));
+    }
+
+    /// <summary>Feld mit derselben Karte: kräftiger gefüllt als die übrigen Markierungen und mit deckendem Rand.</summary>
+    private void DrawStrong(Rect plot, Color c, float size)
+    {
+        DrawBlocked(plot, c, size, 0.6f);
         if (_diamondEdge == null) _diamondEdge = DiamondTexture.Create(256, 128, 0.9f);
         if (_diamondEdge == null) return;
         float w = plot.width * 0.94f * size, h = plot.height * 0.94f * size;
-        GUI.color = new Color(_cSame.r, _cSame.g, _cSame.b, 1f);
+        GUI.color = new Color(c.r, c.g, c.b, 1f);
         DrawBehindCards(new Rect(plot.center.x - w / 2f, plot.center.y - h / 2f, w, h), _diamondEdge);
         GUI.color = Color.white;
     }
@@ -2366,6 +2668,7 @@ internal class BadgeLogic
     private bool CoversForeground(Rect r)
     {
         foreach (var c in _cards.Hervorgehoben) if (c.Overlaps(r)) return true;
+        if (Spieltexte.VerdecktHinweis(r)) return true;
         // Auch ohne Feld unter der Maus kann das Info-Fenster offen sein, etwa beim Ziehen einer Karte.
         if (S.HideOnHover.Value == HoverMode.Ueberdeckt)
             foreach (var p in _popupVisible) if (p.Overlaps(r)) return true;
@@ -2436,7 +2739,7 @@ internal class BadgeLogic
         public int Font, Level, Max;
         public bool Pips, Single;
         public float Pip, Gap, Pad, Sep, Symbols, Width, Height;
-        public int State; // 0 = unter der Hälfte, 1 = ab der Hälfte, 2 = Höchststufe
+        public int State; // siehe LevelState
     }
 
     /// <summary>Maße des Felds mit Name und Art (eine oder zwei Zeilen).</summary>
@@ -2445,6 +2748,14 @@ internal class BadgeLogic
         public string[] Lines;
         public int Font;
         public float Pad, LineHeight, Width, Height;
+    }
+
+    /// <summary>Gesundheit und Schaden im Vergleich zum stärksten Feld, erst nach allen Anzeigen, damit deren Flächen frei bleiben.</summary>
+    private void DrawComparison(Camera cam, HashSet<IntPtr> hidden)
+    {
+        foreach (var b in _badges)
+            if (TryGetScreenRect(cam, b, out var plot)) Feldvergleich.Erfassen(cam, plot, b.Area);
+        Feldvergleich.Zeichnen(_gameFont, TextScaleEff(), hidden == null || hidden.Count == 0, a => hidden != null && hidden.Contains(a.Pointer), CoversForeground);
     }
 
     private void DrawBadge(Rect plot, FieldBadge b)
@@ -2475,6 +2786,7 @@ internal class BadgeLogic
 
         // Würde die Anzeige das Info-Fenster des Spiels überlagern, nicht zeichnen.
         float width = Mathf.Max(sf.Width, nf.Width);
+        Feldvergleich.Belegen(new Rect(cx - width / 2f, top, width, height)); // auch verdeckt, sonst würde der Vergleich kurz größer
         if (CoversForeground(new Rect(cx - width / 2f, top, width, height))) return;
 
         bool starsFirst = S.Place.Value == Position.Oben;
@@ -2516,6 +2828,8 @@ internal class BadgeLogic
         var starRect = new Rect(cx + Mathf.Max(gap, plot.width * 0.25f - sf.Width / 2f), back ? corner : corner - sf.Height, sf.Width, sf.Height);
         float nameSlope = back ? -slope : slope;
 
+        if (label) Feldvergleich.Belegen(nameRect, nameSlope, cx);
+        if (stars) Feldvergleich.Belegen(starRect, -nameSlope, cx);
         if (label && CoversForeground(ShearedBounds(nameRect, nameSlope, cx))) return;
         if (stars && CoversForeground(ShearedBounds(starRect, -nameSlope, cx))) return;
 
@@ -2573,7 +2887,7 @@ internal class BadgeLogic
         var f = new StarField { Level = Mathf.Max(0, b.Level), Max = b.MaxLevel };
         f.Pips = f.Max > 0 && f.Max <= Mathf.Max(1, S.MaxPips.Value);
         f.Single = f.Max <= 0; // ohne Stufengrenze: ein Stern + Zahl
-        f.State = f.Max <= 0 ? 1 : f.Level >= f.Max ? 2 : f.Level * 2 >= f.Max ? 1 : 0;
+        f.State = LevelState(f.Level, f.Max, S.HighLimitFrom.Value);
 
         if (S.ShowText.Value) f.Text = f.Max > 0 ? $"{f.Level}/{f.Max}" : (Spielsprache.Deutsch ? $"St. {f.Level}" : $"Lv. {f.Level}");
         if (b.Troops >= 0) f.Text = (f.Text == null ? "" : f.Text + "  ") + "×" + b.Troops;
@@ -2583,6 +2897,18 @@ internal class BadgeLogic
         // Nie breiter als erlaubt: notfalls alles gemeinsam verkleinern.
         if (f.Width > limit && f.Width > 0f) Size(ref f, scale * limit / f.Width, 7f);
         return f;
+    }
+
+    /// <summary>
+    /// Farbe des Sternenfelds: 0 = unter der Hälfte, 1 = ab der Hälfte, 2 = Höchststufe, 3 = über der Höchststufe,
+    /// 4 = Karte mit besonders hoher oder ohne Stufengrenze (max = 0).
+    /// </summary>
+    internal static int LevelState(int level, int max, int highFrom)
+    {
+        if (max <= 0) return 4;
+        if (level > max) return 3;
+        if (max >= highFrom) return 4;
+        return level == max ? 2 : level * 2 >= max ? 1 : 0;
     }
 
     private void Size(ref StarField f, float scale, float minFont)
@@ -2621,7 +2947,7 @@ internal class BadgeLogic
     }
 
     /// <summary>
-    /// Sternenfeld: Die Fläche selbst leuchtet rot, gelb oder grün, Sterne und Zahl sind dunkel darauf.
+    /// Sternenfeld: Die Fläche selbst leuchtet rot, gelb, grün, blau oder türkis, Sterne und Zahl sind dunkel darauf.
     /// So hebt es sich immer vom dunklen Namensfeld ab, auch mit "Farben nach Typ".
     /// </summary>
     private void DrawStarField(StarField f, float x, float y)
@@ -2701,12 +3027,12 @@ internal class BadgeLogic
 
     private readonly Dictionary<int, GUIStyle> _levelPanels = new();
 
-    /// <summary>Leuchtende Fläche des Sternenfelds: 0 = rot, 1 = gelb, 2 = grün.</summary>
+    /// <summary>Leuchtende Fläche des Sternenfelds: 0 = rot, 1 = gelb, 2 = grün, 3 = blau, 4 = türkis.</summary>
     private void LevelPanel(Rect r, int state)
     {
         if (!_levelPanels.TryGetValue(state, out var st) || st == null || st.normal.background == null)
         {
-            Color32 fill = state switch { 2 => _cTop, 1 => _cMid, _ => _cLow };
+            Color32 fill = state switch { 4 => _cHigh, 3 => _cOver, 2 => _cTop, 1 => _cMid, _ => _cLow };
             fill.a = 245;
             st = new GUIStyle();
             st.normal.background = PanelTexture.Create(fill, fill, new Color32(10, 10, 10, 255));
@@ -2732,7 +3058,7 @@ internal class BadgeLogic
     private void Panel(Rect r, int kind)
     {
         if (kind <= 0) { Panel(r); return; }
-        int pk = kind + (S.TypeColorModeCfg.Value == TypeColorMode.Alternativ ? 10 : 0);
+        int pk = kind + 10 * (int)S.TypeColorModeCfg.Value;
         if (!_kindPanels.TryGetValue(pk, out var st) || st == null || st.normal.background == null)
         {
             var c = KindColor(kind);
