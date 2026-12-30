@@ -31,14 +31,14 @@ Die Mod verträgt sich mit der Speed-Mod (F6 bis F9) und der Feldanzeige (F10, F
 BepInEx ist bei dir schon installiert (Speed-Mod, Feldanzeige). Dann reicht:
 
 1. **`NineKingsAblage.dll`** nach `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\BepInEx\plugins\` kopieren.
-2. Spiel starten. In `BepInEx\LogOutput.log` sollte stehen: `9 Kings Faehigkeiten-Ablage 1.8.0 geladen.`
+2. Spiel starten. In `BepInEx\LogOutput.log` sollte stehen: `9 Kings Faehigkeiten-Ablage 1.14.0 geladen.`
 3. Einen König wählen und die Fähigkeitenauswahl öffnen. Die beiden Felder erscheinen standardmäßig rechts am Bildschirmrand. Im Log steht dann `Faehigkeiten-Auswahl erkannt (Koenig: …)`.
 
 ## Einstellungen
 
 Nach dem ersten Start gibt es `BepInEx\config\nils.ninekings.ablage.cfg`:
 
-- `Groesse`: Größenfaktor für die Felder, Standard `1.2`, z.B. `1.0` oder `1.5`
+- `Groesse`: Größenfaktor für die Felder, Standard `1.0`, z.B. `1.2` oder `1.5`
 - `SymbolGroesse`: wie groß die Symbole sind
 - `FeldBreite`, `FeldHoehe`: Größe der Felder (Pixel bei 1080p)
 - `NamenSchrift`: Schriftgröße der Namen unter den Symbolen

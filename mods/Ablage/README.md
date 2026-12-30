@@ -1,4 +1,4 @@
-# 9 Kings Perk Shelf (`NineKingsAblage.dll`, 1.13.1)
+# 9 Kings Perk Shelf (`NineKingsAblage.dll`, 1.14.0)
 
 Adds two shelves, **Not** and **Maybe**, to the **perk selection before a run**. Perks you put there disappear from the long row at the bottom. The row stays easy to scan, and you can see separately what you never take and what might be worth it.
 
@@ -41,7 +41,7 @@ The mod works together with the Speed Mod (F6 to F9) and Tile Info (F10, F11). A
 
 After the first start you will find `BepInEx\config\nils.ninekings.ablage.cfg` (sections `[1 - Keys]`, `[2 - Display]`, `[3 - Position]`, `[4 - Sound]` in the English version):
 
-- `Groesse`: size factor of the shelves, default `1.2`, e.g. `1.0` or `1.5`
+- `Groesse`: size factor of the shelves, default `1.0`, e.g. `1.2` or `1.5`
 - `SymbolGroesse`: size of the icons
 - `FeldBreite`, `FeldHoehe`: size of the shelves (pixels at 1080p)
 - `NamenSchrift`: text size of the names below the icons

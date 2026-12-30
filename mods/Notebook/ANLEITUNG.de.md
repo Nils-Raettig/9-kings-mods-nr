@@ -48,7 +48,7 @@ Alles wird nur im Arbeitsspeicher geändert. Beim Ausschalten werden die Origina
 ## Installation
 
 `NineKingsNotebook.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log (`BepInEx\LogOutput.log`) stehen dann
-`9 Kings Low-PC-Modus 1.3.1 geladen. Low-PC-Modus: aus ...`. Im Hauptmenü folgt `Knopf 'Leistung' im Hauptmenü eingefügt.`, beim ersten Esc im Durchgang `Knopf 'Leistung' im Pause-Menü eingefügt (...)`. Sobald etwas aktiv ist, folgt eine Zeile `Grafik vorher: ...` mit den Originalwerten.
+`9 Kings Low-PC-Modus 1.7.1 geladen. Low-PC-Modus: aus ...`. Im Hauptmenü folgt `Knopf 'Leistung' im Hauptmenü eingefügt.`, beim ersten Esc im Durchgang `Knopf 'Leistung' im Pause-Menü eingefügt (...)`. Sobald etwas aktiv ist, folgt eine Zeile `Grafik vorher: ...` mit den Originalwerten.
 
 Am besten zusammen mit dem **RuckelFix** verwenden, der die Ruckler durch die Erfolgs-Aufrufe behebt.
 

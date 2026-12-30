@@ -51,7 +51,7 @@ Verträgt sich mit Speed-Mod (F6–F9), Feldanzeige (F10, F11) und Ablage (F5).
 ## Installation
 
 1. **`NineKingsStatistik.dll`** nach `C:\Program Files\GOG Galaxy\Games\9 Kings\BepInEx\plugins\` kopieren.
-2. Spiel starten. In `BepInEx\LogOutput.log` sollte stehen: `9 Kings Statistik 1.12.1 geladen.` und kurz danach `Knopf 'Statistik' im Hauptmenü eingefügt`.
+2. Spiel starten. In `BepInEx\LogOutput.log` sollte stehen: `9 Kings Statistik 1.27.1 geladen.` und kurz danach `Knopf 'Statistik' im Hauptmenü eingefügt`.
 
 ## Einstellungen
 
