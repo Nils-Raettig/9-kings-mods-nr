@@ -19,7 +19,7 @@ internal static class Schrift
     public static void Binden(ConfigFile cfg, string abschnitt)
     {
         Stufe = cfg.Bind(abschnitt, "Schriftgroesse", 1f, new ConfigDescription(
-            "This mod's own text size (1 = default, 1.2 = 20 % larger). It is always based on the current screen resolution. " +
+            "This mod's own text size (1 = default, 1.2 = 20% larger). It is always based on the current screen resolution. " +
             "Can be changed in the game with the A- and A+ switches.",
             new AcceptableValueRange<float>(Kleinste, Groesste)));
     }
@@ -58,5 +58,5 @@ internal static class Schrift
         return true;
     }
 
-    public static string Prozent => Mathf.RoundToInt(Nutzer * 100f) + " %";
+    public static string Prozent => Mathf.RoundToInt(Nutzer * 100f) + (Spielsprache.Deutsch ? " %" : "%");
 }

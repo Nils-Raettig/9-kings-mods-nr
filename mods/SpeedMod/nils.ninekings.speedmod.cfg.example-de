@@ -24,6 +24,30 @@ Stufen = 1, 2, 3, 5, 10, 15, 20, 30, 50
 ## Text vor der Knopfreihe im Spiel.
 Beschriftung = Kampftempo
 
+## true = der Kampf wird normal berechnet, läuft aber so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.
+Ueberspringen = false
+
+## Taste zum Umschalten von Kampf überspringen. None = keine Taste.
+UeberspringenTaste = None
+
+## Hält den Kampf an oder lässt ihn weiterlaufen, wie der Knopf im Spiel. None = keine Taste.
+PauseTaste = Pause
+
+## true = jeder Kampf hält nach kurzer Zeit von selbst an, z. B. um die Stärke der gegnerischen Armee abzulesen. Lässt sich im Spiel umschalten.
+PauseVonSelbst = false
+
+## Kampfzeit in Sekunden bis zu dieser Pause, gerechnet bei normalem Tempo ab Beginn des Kampfs. Erlaubt: 0.1 bis 600.
+PauseNachSekunden = 2
+
+## true = nach der letzten Karte wartet das Spiel vor dem Kampf, bis du auf weiter klickst oder die PauseTaste drückst, z. B. um die Truppenstärken zu vergleichen. Lässt sich im Spiel umschalten.
+PauseVorKampf = false
+
+## true = jeder Kampf hält schon nach einer Sekunde von selbst an. Unabhängig von PauseVonSelbst: Sind beide an, hält der Kampf zweimal an.
+FruehePause = false
+
+## Kampfzeit in Sekunden bis zur frühen Pause, gerechnet wie bei PauseNachSekunden. Erlaubt: 0.1 bis 600.
+FruehePauseNachSekunden = 1
+
 [3 - Allgemein]
 
 ## Setzt beide Schalter auf ihre erste Stufe zurück.
@@ -45,6 +69,9 @@ VerschiebungX = 0
 
 ## Verschiebt die Knöpfe nach oben (positiv) oder unten (negativ), in Spiel-Pixeln.
 VerschiebungY = 0
+
+## true = unter der Reihe Kampftempo steht eine zweite Reihe zum Verlangsamen mit denselben Stufen und einem Minuszeichen davor. -2x = halbes Tempo. false = der Kampf lässt sich nicht verlangsamen.
+VerlangsamenAnzeigen = true
 
 [5 - Spieltempo]
 
