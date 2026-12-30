@@ -169,17 +169,17 @@ namespace NineKingsLauncher
                     "Spielstand-Sicherung",
                     "Sichert deinen Spielstand automatisch bei jedem Spielstart und jeder Speicherung, " +
                     "damit ein verlorener oder kaputter Lauf nicht alles kostet.\n\n" +
-                    "Von jedem laufenden Run bleiben die fünf neuesten Sicherungen erhalten, auch von geparkten Runs. " +
+                    "Von jedem laufenden Run bleiben die Sicherungen der fünf neuesten Jahre erhalten, auch von geparkten Runs. " +
                     "Im Tab \"Spielstände\" kannst du sie wiederherstellen.",
                     "Sichert deinen Spielstand automatisch, damit ein verlorener oder zurückgesetzter Lauf nicht alles kostet.\n\n" +
                     "• Bei jedem Spielstart und jeder Speicherung kopiert die Mod den Spielstand in einen eigenen Ordner mit Datum, Uhrzeit und Welle.\n" +
                     "• Ort: der Ordner Sicherungen im genutzten Spielstand-Ordner, normalerweise C:\\Users\\<Name>\\AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen.\n" +
-                    "• Von jedem laufenden Run bleiben die fünf neuesten Sicherungen erhalten, ältere werden automatisch entfernt.\n" +
+                    "• Von jedem laufenden Run bleiben die Sicherungen der fünf neuesten Jahre erhalten, je Jahr höchstens drei. Ältere werden automatisch entfernt.\n" +
                     "• Speicherungen, die sich nur in der Spielzeit unterscheiden (z.B. reines Neuladen), verdrängen keine ältere Sicherung.\n" +
                     "• Stände, in denen die Truppenwerte auf 0 stehen, werden als defekt markiert. Sie zählen nicht mit und verdrängen keine gesunde Sicherung.\n" +
                     "• Quests und Mehrspieler-Matches werden nicht gesichert.\n" +
                     "• Wiederherstellen: im Launcher im Tab \"Spielstände\".\n\n" +
-                    "Einstellungen: BepInEx\\config\\nils.ninekings.sicherung.cfg (z.B. wie viele Sicherungen behalten werden).")
+                    "Einstellungen: BepInEx\\config\\nils.ninekings.sicherung.cfg (z.B. aus wie vielen Jahren Sicherungen behalten werden).")
             },
             {
                 "NineKingsSpeedMod", new ModBeschreibung(

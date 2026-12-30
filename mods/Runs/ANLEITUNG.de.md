@@ -66,7 +66,7 @@ Zwischen zwei Versionen auf demselben PC überträgt der Launcher alles mit „S
 
 ## Zusammen mit den anderen Mods
 
-- **Spielstand-Sicherung** ab 1.4.0 behält fünf Sicherungen je laufendem Run. Ältere Versionen behalten fünf für alle zusammen. Ab 1.4.1 überspringt sie Mehrspieler-Matches.
+- **Spielstand-Sicherung** ab 1.4.0 behält fünf Sicherungen je laufendem Run. Ältere Versionen behalten fünf für alle zusammen. Ab 1.4.1 überspringt sie Mehrspieler-Matches. Ab 1.4.2 behält sie die Sicherungen der fünf neuesten Jahre je Run.
 - **Launcher:** Der Reiter „Spielstände“ zeigt jeden Run mit seinen Sicherungen. Stellst du die Sicherung eines anderen Runs wieder her, wird der laufende geparkt. Er kann Runs auch löschen. Sie landen im selben Ordner `Runs\Papierkorb` wie im Spiel gelöschte.
 - **Spielstand-Schutz** und **Kartenverlauf** unterscheiden die Runs selbst.
 

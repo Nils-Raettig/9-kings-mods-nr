@@ -1,6 +1,6 @@
 ﻿// 9 Kings Spielstand-Sicherung
 // Legt bei jeder Speicherung des Spiels automatisch eine Kopie des Spielstands an
-// und behält je laufendem Durchgang die letzten N (Standard 5). Speicherungen, die sich nur in der
+// und behält je laufendem Durchgang die letzten N Jahre (Standard 5). Speicherungen, die sich nur in der
 // Spielzeit unterscheiden (z. B. mehrmaliges Neuladen), ersetzen keine Sicherung.
 // Stände, in denen die Truppenwerte auf 0 stehen, bekommen den Zusatz _DEFEKT und zählen nicht mit.
 using System;
@@ -13,7 +13,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.4.1")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Save Backup", "1.4.2")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -26,7 +26,7 @@ namespace NineKingsSicherung
         public override void Load()
         {
             _anzahl = Config.Bind("General", "AnzahlSicherungen", 5,
-                "How many backups are kept per run (the newest).");
+                "How many years per run keep their backups (the newest years, at most three backups per year).");
             _ziel = Config.Bind("General", "Ordner", "",
                 "Target folder of the backups. Empty = subfolder 'Sicherungen' in the save folder in use (default: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, with a separate save the folder of this version)");
 
@@ -48,8 +48,8 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Save Backup 1.4.1 loaded. Keeping " + _anzahl.Value +
-                            " backups per run in " + ZielOrdner());
+                Log.LogInfo("9 Kings Save Backup 1.4.2 loaded. Keeping " + _anzahl.Value +
+                            " years per run in " + ZielOrdner());
             }
             catch (Exception ex)
             {

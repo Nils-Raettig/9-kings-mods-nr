@@ -1,6 +1,6 @@
 ﻿// 9 Kings Spielstand-Sicherung
 // Legt bei jeder Speicherung des Spiels automatisch eine Kopie des Spielstands an
-// und behält je laufendem Durchgang die letzten N (Standard 5). Speicherungen, die sich nur in der
+// und behält je laufendem Durchgang die letzten N Jahre (Standard 5). Speicherungen, die sich nur in der
 // Spielzeit unterscheiden (z. B. mehrmaliges Neuladen), ersetzen keine Sicherung.
 // Stände, in denen die Truppenwerte auf 0 stehen, bekommen den Zusatz _DEFEKT und zählen nicht mit.
 using System;
@@ -13,7 +13,7 @@ using BepInEx.Unity.IL2CPP;
 
 namespace NineKingsSicherung
 {
-    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Spielstand-Sicherung", "1.4.1")]
+    [BepInPlugin("nils.ninekings.sicherung", "9 Kings Spielstand-Sicherung", "1.4.2")]
     public class SicherungPlugin : BasePlugin
     {
         private ConfigEntry<int> _anzahl;
@@ -26,7 +26,7 @@ namespace NineKingsSicherung
         public override void Load()
         {
             _anzahl = Config.Bind("Allgemein", "AnzahlSicherungen", 5,
-                "Wie viele Sicherungen je Durchgang behalten werden (die neuesten).");
+                "Aus wie vielen Jahren je Durchgang Sicherungen behalten werden (die neuesten Jahre, je Jahr höchstens drei Sicherungen).");
             _ziel = Config.Bind("Allgemein", "Ordner", "",
                 "Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)");
 
@@ -48,8 +48,8 @@ namespace NineKingsSicherung
                 _watcher.Renamed += delegate(object s, RenamedEventArgs e) { Geaendert(s, e); };
                 _watcher.EnableRaisingEvents = true;
 
-                Log.LogInfo("9 Kings Spielstand-Sicherung 1.4.1 geladen. Behalte " + _anzahl.Value +
-                            " Sicherungen je Durchgang in " + ZielOrdner());
+                Log.LogInfo("9 Kings Spielstand-Sicherung 1.4.2 geladen. Behalte " + _anzahl.Value +
+                            " Jahre je Durchgang in " + ZielOrdner());
             }
             catch (Exception ex)
             {

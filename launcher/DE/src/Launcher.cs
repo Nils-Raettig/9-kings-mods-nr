@@ -428,7 +428,7 @@ namespace NineKingsLauncher
             // Mod-Check: Liste mit den Dateien abgleichen, wenn sich in plugins/plugins_aus etwas ändert
             // oder das Fenster wieder in den Vordergrund kommt (Versionen nachtragen, fehlende Mods entfernen).
             _abgleichUhr.Tick += delegate { _abgleichUhr.Stop(); ListeAbgleichen(); };
-            Activated += delegate { ListeAbgleichen(); };
+            Activated += delegate { ListeAbgleichen(); SpielstaendeAbgleichen(); };
             FormClosed += delegate
             {
                 _abgleichUhr.Stop();

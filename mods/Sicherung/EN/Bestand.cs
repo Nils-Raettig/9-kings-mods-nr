@@ -15,6 +15,7 @@ namespace NineKingsSicherung
     {
         public const string Zusatz = "_DEFEKT";
         private const int DefekteBehalten = 2;
+        private const int JeJahrBehalten = 3;
 
         public static bool IstDefekt(string ordner)
         {
@@ -112,25 +113,53 @@ namespace NineKingsSicherung
         }
 
         /// <summary>
-        /// Behält je laufendem Durchgang die neuesten gesunden Sicherungen und getrennt davon die zwei neuesten defekten.
+        /// Behält je laufendem Durchgang die gesunden Sicherungen der neuesten Jahre und getrennt davon die zwei neuesten defekten.
+        /// Gezählt werden Jahre, nicht Sicherungen: Wer einen älteren Stand wiederherstellt und dasselbe Jahr mehrmals speichert,
+        /// verdrängt damit keine Jahre davor. Je Jahr bleiben die erste und die zwei neuesten Sicherungen.
         /// Durchgänge, die es nicht mehr gibt, teilen sich zusammen noch einmal dieselbe Anzahl.
         /// </summary>
         public static void Aufraeumen(string ziel, int behalten, HashSet<string> laufende)
         {
-            Dictionary<string, int> gezaehlt = new Dictionary<string, int>();
+            Dictionary<string, HashSet<string>> jahre = new Dictionary<string, HashSet<string>>();
+            Dictionary<string, List<string>> jeJahr = new Dictionary<string, List<string>>();
+            Dictionary<string, int> defekte = new Dictionary<string, int>();
+            List<string> weg = new List<string>();
             List<string> l = Alle(ziel);
             for (int i = l.Count - 1; i >= 0; i--)
             {
-                string gruppe = Durchgang(Path.Combine(l[i], "GameSnapshot.json"));
-                if (gruppe == null || !laufende.Contains(gruppe)) gruppe = "beendet";
-                bool defekt = IstDefekt(l[i]);
-                if (defekt) gruppe += Zusatz;
-                int n;
-                gezaehlt.TryGetValue(gruppe, out n);
-                gezaehlt[gruppe] = ++n;
-                bool weg = n > (defekt ? DefekteBehalten : Math.Max(1, behalten));
-                if (weg) Directory.Delete(l[i], true);
+                string durchgang = Durchgang(Path.Combine(l[i], "GameSnapshot.json"));
+                string gruppe = durchgang == null || !laufende.Contains(durchgang) ? "beendet" : durchgang;
+                if (IstDefekt(l[i]))
+                {
+                    int n;
+                    defekte.TryGetValue(gruppe, out n);
+                    defekte[gruppe] = ++n;
+                    if (n > DefekteBehalten) weg.Add(l[i]);
+                    continue;
+                }
+                HashSet<string> bekannt;
+                if (!jahre.TryGetValue(gruppe, out bekannt)) jahre[gruppe] = bekannt = new HashSet<string>();
+                string jahr = durchgang + "/" + Jahr(l[i]);
+                if (!bekannt.Contains(jahr))
+                {
+                    if (bekannt.Count >= Math.Max(1, behalten)) { weg.Add(l[i]); continue; }
+                    bekannt.Add(jahr);
+                    jeJahr[gruppe + "|" + jahr] = new List<string>();
+                }
+                jeJahr[gruppe + "|" + jahr].Add(l[i]);
             }
+            // Die neueste steht vorn, die erste des Jahres hinten.
+            foreach (List<string> j in jeJahr.Values)
+                for (int i = JeJahrBehalten - 1; i < j.Count - 1; i++) weg.Add(j[i]);
+            foreach (string d in weg) Directory.Delete(d, true);
+        }
+
+        /// <summary>Jahr aus dem Ordnernamen. Ohne Angabe zählt der Ordner als eigenes Jahr.</summary>
+        private static string Jahr(string ordner)
+        {
+            string n = Path.GetFileName(ordner);
+            Match m = Regex.Match(n, "_Welle(-?\\d+)");
+            return m.Success ? m.Groups[1].Value : n;
         }
 
         private static string Datei(string ordner)

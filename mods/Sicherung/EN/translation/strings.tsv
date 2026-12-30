@@ -8,14 +8,14 @@
 8	NineKingsSicherung.cs	nils.ninekings.sicherung
 9	NineKingsSicherung.cs	Allgemein
 10	NineKingsSicherung.cs	AnzahlSicherungen
-11	NineKingsSicherung.cs	Wie viele Sicherungen je Durchgang behalten werden (die neuesten).
+11	NineKingsSicherung.cs	Aus wie vielen Jahren je Durchgang Sicherungen behalten werden (die neuesten Jahre, je Jahr höchstens drei Sicherungen).
 12	NineKingsSicherung.cs	Ordner
 13	NineKingsSicherung.cs	Zielordner der Sicherungen. Leer = Unterordner 'Sicherungen' im genutzten Spielstand-Ordner (Standard: AppData\\LocalLow\\SadSocket\\9Kings\\Sicherungen, bei eigenem Spielstand der Ordner dieser Version)
 14	NineKingsSicherung.cs	Sicherung enthält Nullwerte und zählt nicht mehr mit: 
 15	NineKingsSicherung.cs	Spielstart
 16	NineKingsSicherung.cs	Speicherung
-17	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung 1.4.1 geladen. Behalte 
-18	NineKingsSicherung.cs	 Sicherungen je Durchgang in 
+17	NineKingsSicherung.cs	9 Kings Spielstand-Sicherung 1.4.2 geladen. Behalte 
+18	NineKingsSicherung.cs	 Jahre je Durchgang in 
 19	NineKingsSicherung.cs	Sicherung konnte nicht starten: 
 20	NineKingsSicherung.cs	AppData
 21	NineKingsSicherung.cs	LocalLow
