@@ -25,7 +25,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.ablage";
     public const string Name = "9 Kings Perk Shelf";
-    public const string Version = "1.13.1";
+    public const string Version = "1.14.0";
 
     internal static ManualLogSource Logger;
     internal static AblageSettings Settings;
@@ -163,6 +163,29 @@ internal class AblageStore
             if (kv.Key.StartsWith(prefix, StringComparison.Ordinal))
                 list.Add(new KeyValuePair<string, Bin>(kv.Key.Substring(prefix.Length), kv.Value));
         return list;
+    }
+
+    /// <summary>Alle abgelegten Fähigkeiten eines Königs, alle Ansichten.</summary>
+    public List<AblagePlatz> AllEntries(string king)
+    {
+        var prefix = king + "\t";
+        var list = new List<AblagePlatz>();
+        foreach (var kv in _map)
+        {
+            if (!kv.Key.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            var p = kv.Key.Split('\t');
+            if (p.Length == 3) list.Add(new AblagePlatz(kv.Value, p[1], p[2]));
+        }
+        return list;
+    }
+
+    /// <summary>Ersetzt die ganze Ablage eines Königs.</summary>
+    public void ReplaceKing(string king, IEnumerable<AblagePlatz> entries)
+    {
+        var neu = entries.ToList();
+        foreach (var a in AllEntries(king)) _map.Remove(Key(king, a.Ansicht, a.Id));
+        foreach (var a in neu) _map[Key(king, a.Ansicht, a.Id)] = a.Bin;
+        Save();
     }
 
     private void Load()
@@ -352,7 +375,7 @@ internal class IconInfo
 /// Abgelegte Fähigkeiten werden mit PerksUIHandPerks.RemovePerk aus der Reihe genommen,
 /// genau so, als wären sie eingesetzt worden. Zurück kommen sie mit PerksUI.RefreshHand.
 /// </summary>
-internal class AblageLogic
+internal partial class AblageLogic
 {
     private const float FindSeconds = 0.5f;
     private const float TickSeconds = 0.05f;
@@ -436,6 +459,7 @@ internal class AblageLogic
             }
 
             bool open = _enabled && _ui != null && _ui.gameObject.activeInHierarchy;
+            if (open && _stdAktion != StdAktion.Keine) StdAusfuehren();
             if (open) Tick();
             else { _notItems.Clear(); _maybeItems.Clear(); _rowButtons.Clear(); }
             try { if (open) { FitDescription(); RefillDescription(); } else RestoreDescription(); }
@@ -997,6 +1021,7 @@ internal class AblageLogic
             {
                 PlaceBlocker(_notBlocker, _notRect);
                 PlaceBlocker(_maybeBlocker, _maybeRect);
+                PlaceBlocker(_stdBlocker, Rect.MinMaxRect(_stdSpeichern.xMin, _stdSpeichern.yMin, _stdLaden.xMax, _stdLaden.yMax));
             }
         }
         catch (Exception e)
@@ -1016,6 +1041,7 @@ internal class AblageLogic
         _blockerRoot.AddComponent<GraphicRaycaster>();
         _notBlocker = CreateBlocker("Not");
         _maybeBlocker = CreateBlocker("Maybe");
+        _stdBlocker = CreateBlocker("Standard");
     }
 
     private RectTransform CreateBlocker(string name)
@@ -1171,6 +1197,8 @@ internal class AblageLogic
         _notRect = Layout(Bin.Not, _notItems, S.NotX.Value, S.NotY.Value, sc);
         _maybeRect = Layout(Bin.Maybe, _maybeItems, S.MaybeX.Value, S.MaybeY.Value, sc);
 
+        StdLayout(sc);
+
         HandleMouse(e, sc);
         HandleKeys(e);
 
@@ -1179,6 +1207,8 @@ internal class AblageLogic
         var oldColor = GUI.color;
         DrawPanel(Bin.Not, "Not", new Color(0.78f, 0.22f, 0.22f), _notRect, _notItems, sc);
         DrawPanel(Bin.Maybe, "Maybe", new Color(0.85f, 0.65f, 0.15f), _maybeRect, _maybeItems, sc);
+        StdZeichnen(e.mousePosition, sc);
+        _descStyle.fontSize = FontPx(22, sc);
 
         if (_dragging && _pressItem != null)
         {
@@ -1526,6 +1556,7 @@ internal class AblageLogic
             }
             case EventType.MouseDown when e.button == 0:
                 ResetMouse();
+                if (StdKlick(mp)) { e.Use(); return; }
                 foreach (var pr in new[] { _notRect, _maybeRect })
                     for (int d = -1; d <= 1; d += 2)
                         if (FontBtn(pr, sc, d).Contains(mp))

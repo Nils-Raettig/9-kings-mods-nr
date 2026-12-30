@@ -19,6 +19,8 @@ Fügt der **Fähigkeitenauswahl vor dem Start eines Durchgangs** zwei Ablagefeld
 | Zurück in die Reihe | Symbol im Feld **anklicken**, aus dem Feld herausziehen, oder Maus darüber und **Rücktaste** |
 | Feld verschieben | An der farbigen Kopfzeile packen und ziehen (die Position wird gespeichert) |
 | Name und Effekt einer Fähigkeit | Maus über das Symbol im Feld halten |
+| **Als Standard speichern** (oben rechts) | Merkt sich, wo jede Fähigkeit liegt: Raster, Not, Maybe oder Reihe |
+| **Standard laden** (oben rechts) | Ersetzt die Einstellung des angezeigten Königs durch den Standard (zweimal klicken) |
 | **F5** | Ablage ein/aus (aus = alle Fähigkeiten stehen wieder in der Reihe, nichts geht verloren) |
 | **Shift + F5** | Aufbau des Fähigkeiten-Bildschirms ins Log schreiben (für die Fehlersuche) |
 
@@ -48,6 +50,13 @@ Nach dem ersten Start gibt es `BepInEx\config\nils.ninekings.ablage.cfg`:
 Änderungen an dieser Datei gelten nach einem Neustart des Spiels. Die Datei `nils.ninekings.ablage.cfg.beispiel` zeigt den Inhalt vorab.
 
 Die Ablage selbst steht in `BepInEx\config\nils.ninekings.ablage.txt`, eine Zeile pro abgelegter Fähigkeit. Wer alles zurücksetzen will, löscht diese Datei bei geschlossenem Spiel.
+
+## Standardeinstellung (neu in 1.14.0)
+
+- Allgemeine Fähigkeiten (universell und Regenbogen) werden einmal für alle Könige gespeichert, Königsfähigkeiten für jeden König getrennt.
+- Laden wirkt nur auf den angezeigten König und nur auf den gewählten Platz (1 bis 3). Sind für diesen König noch keine Königsfähigkeiten gespeichert, bleiben sie, wie sie sind.
+- Allgemeine Fähigkeiten behalten ihr Feld im Raster. Eine Königsfähigkeit, deren Feld belegt ist, rückt auf das nächste freie. Gibt es keines, kommt sie in die Reihe.
+- Der Standard steht in `BepInEx\config\nils.ninekings.ablage.standard.txt`, die vorige Fassung daneben als `.bak`.
 
 ## Wenn etwas nicht klappt
 
