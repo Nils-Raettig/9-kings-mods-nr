@@ -1,4 +1,4 @@
-# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.20.2)
+# 9 Kings Speed Mod (`NineKingsSpeedMod.dll`, 1.21.0)
 
 Three rows to speed the game up and one to slow the battle down, right in the game below the speed buttons at the top right:
 
@@ -24,6 +24,8 @@ The mod multiplies the speed you set in the game. If the game is on "fast" and t
 **Slow battle:** this row slows the battle down by the same degree as `Battle speed` speeds it up. –2x is half speed, –10x a tenth. Its steps are light blue. Only one step applies, faster or slower. Click the selected slow step again, or 1x, for normal speed. A skipped battle is not slowed down. The automatic pause counts battle time: at –10x `after 1 s` comes after ten real seconds, but at the same point of the battle.
 
 At 1x a row leaves the game at its normal speed. Point at a row's title to see a short explanation.
+
+**Last state is kept:** the mod saves all selected steps and switches with every change. They apply to your next new game and after a restart too.
 
 If one of the game's hover texts lies under the panel, e.g. for the timeline at the top, the panel hides until the text is gone. It stays visible while the mouse is on it.
 
@@ -51,7 +53,7 @@ The keyboard works too:
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsSpeedMod.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. The log should contain `9 Kings Speed Mod 1.20.2 loaded.`
+3. Start the game. The log should contain `9 Kings Speed Mod 1.21.0 loaded.`
 
 ## Changing the steps
 
@@ -65,6 +67,8 @@ Stufen = 1, 4, 8, 20
 ```
 
 Save and press **F9** in the game. The button rows are rebuilt with the new steps. The row for slowing down uses all steps above 1 from the battle section.
+
+`GewaehlteStufe` in sections 1, 2 and 5 holds the step selected last (0 = first step; in the battle section e.g. -2 stands for half speed). If you remove a step, the nearest one applies.
 
 `Ueberspringen` in section `[2 - Battle]` holds the state of the switch. With `UeberspringenTaste` you can assign a key to it (default: none).
 

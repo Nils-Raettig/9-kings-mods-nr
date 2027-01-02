@@ -26,7 +26,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.notebook";
     public const string Name = "9 Kings Low-PC-Modus";
-    public const string Version = "1.7.1";
+    public const string Version = "1.8.0";
 
     internal static ManualLogSource Logger;
     internal static NotebookSettings Settings;
@@ -294,10 +294,10 @@ public class NotebookController : MonoBehaviour
             bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
             if (Input.GetKeyDown(s.ToggleKey.Value))
             {
-                if (shift) _showFps = !_showFps;
+                if (shift) s.ShowFps.Value = _showFps = !_showFps;
                 else
                 {
-                    s.LowPc = !s.LowPc;
+                    s.LowPcMode.Value = s.LowPc = !s.LowPc;
                     RestoreAll();      // sauber neu anfangen, danach gelten die neuen Werte
                     _nextScan = 0f;
                     _logApplied = true;

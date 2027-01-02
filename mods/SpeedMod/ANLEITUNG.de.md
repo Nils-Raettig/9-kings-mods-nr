@@ -23,6 +23,8 @@ Ein Klick auf eine Zahl stellt die Stufe ein. Die Reihen liegen auf einer dunkle
 
 Bei 1x lässt eine Reihe das normale Tempo des Spiels unverändert. Fährst du mit der Maus auf den Titel einer Reihe, erscheint eine kurze Erklärung.
 
+**Letzter Stand bleibt:** Die Mod merkt sich bei jeder Änderung alle gewählten Stufen und Schalter. Sie gelten beim nächsten neuen Spiel und auch nach einem Neustart.
+
 Liegt ein Maus-Over-Text des Spiels unter der Leiste, z.B. der zur Zeitleiste oben, blendet sie sich so lange aus. Steht die Maus auf der Leiste, bleibt sie sichtbar.
 
 **Kampf überspringen:** Ist dieser Schalter an, schwenkt das Spiel nur kurz zum Schlachtfeld, und der Kampf ist so schnell vorbei, wie der Rechner ihn berechnen kann. Das Spiel berechnet ihn dabei ganz normal: Sieg, Niederlage, Verluste, Belohnungen und Statistik kommen aus dem echten Kampf. Ein Hinweis oben zeigt, wie es ausging. Die festen Wartezeiten des Spiels vor und nach dem Kampf entfallen, die Sterbeszene eines Bosses läuft normal. Der Schalter bleibt gespeichert.
@@ -55,7 +57,7 @@ Die Mod multipliziert das Tempo, das du im Spiel eingestellt hast. Steht das Spi
      Danach liegen dort u.a. `winhttp.dll`, `doorstop_config.ini` und der Ordner `BepInEx`.
 2. **Spiel einmal starten** und warten, bis das Hauptmenü da ist. Beim ersten Start öffnet sich ein Konsolenfenster und BepInEx braucht ein bis zwei Minuten, um seine Dateien zu erzeugen. Spiel wieder beenden.
 3. **`NineKingsSpeedMod.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren.
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.20.2 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Speed Mod 1.21.0 geladen.`
 
 Alternativ geht Schritt 1 und 2 auch mit dem Mod-Manager r2modman / Thunderstore App. Dann die DLL in den `BepInEx\plugins`-Ordner des Profils legen.
 
@@ -71,6 +73,8 @@ Stufen = 1, 4, 8, 20
 ```
 
 Speichern, im Spiel **F9** drücken, fertig. Die Knopfreihen werden dabei mit den neuen Stufen neu gebaut. Die Reihe zum Verlangsamen übernimmt alle Stufen über 1 aus dem Abschnitt Kampf.
+
+`GewaehlteStufe` in Abschnitt 1, 2 und 5 enthält die zuletzt gewählte Stufe (0 = erste Stufe, im Abschnitt Kampf steht z.B. -2 für halbes Tempo). Streichst du eine Stufe, gilt die nächstgelegene.
 
 `Ueberspringen` in Abschnitt 2 enthält den Stand des Schalters. Mit `UeberspringenTaste` lässt sich eine Taste dafür festlegen (Standard: keine).
 

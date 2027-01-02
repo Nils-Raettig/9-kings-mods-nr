@@ -112,7 +112,7 @@ namespace NineKingsLauncher
                     "Texturschärfe, Bildschärfe (FSR), Nachbearbeitung aus, halbe Texturauflösung.\n" +
                     "• Unten auf der Seite steht in Grün, was gerade wirklich gilt.\n" +
                     "• Schrift: passend zur Bildschirmauflösung und gestochen scharf. Oben rechts auf der Seite machen A– und A+ sie kleiner oder größer (gilt auch für die FPS-Anzeige).\n" +
-                    "• Tasten: F3 Low-PC-Modus an/aus zum Vergleichen (nicht gespeichert), Shift+F3 FPS-Anzeige, Shift+F10 Systemdaten ins Log.\n\n" +
+                    "• Tasten: F3 Low-PC-Modus an/aus zum Vergleichen (bleibt gespeichert), Shift+F3 FPS-Anzeige, Shift+F10 Systemdaten ins Log.\n\n" +
                     "Alles wird nur im Arbeitsspeicher geändert. Ohne die Mod ist das Spiel genau wie vorher. Passt gut zum RuckelFix.")
             },
             {

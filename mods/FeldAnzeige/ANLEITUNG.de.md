@@ -46,7 +46,7 @@ So sieht eine Anzeige aus (am unteren Rand des Feldes, auf dunklem Hintergrund):
 
 | Taste | Wirkung |
 |---|---|
-| **F10** | Alle Anzeigen und Feldmarkierungen ein/aus |
+| **F10** | Alle Anzeigen und Feldmarkierungen ein/aus (bleibt gespeichert) |
 | **F2** / **Schaltfläche „Werte: Zahl/%“** | Feldschaden und Einheitenwerte in Prozent vom besten Feld ein/aus |
 | **Shift + F2** | Höchstwerte und Werte aller Felder ins Log schreiben (Fehlersuche Prozentanzeige) |
 | **Schaltfläche „Name/Typ: an/aus“** | Feld mit Name und Art ein/aus (links, rechts neben den erhaltenen Erlassen; steht die Maus auf einem Erlass, machen die Knöpfe seiner Erklärung Platz) |
@@ -79,7 +79,7 @@ Wenn BepInEx schon für die Speed-Mod installiert ist, reicht Schritt 3.
      `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\`
 2. **Spiel einmal starten**, bis das Hauptmenü erscheint (beim ersten Mal dauert das ein bis zwei Minuten), dann beenden.
 3. **`NineKingsFeldAnzeige.dll`** nach `...\9 Kings\BepInEx\plugins\` kopieren (eine ältere Version einfach überschreiben).
-4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.91.0 geladen.`
+4. Spiel starten. In der Konsole sollte stehen: `9 Kings Feldanzeige 3.92.0 geladen.`
 
 ## Einstellungen
 
@@ -119,7 +119,7 @@ Wenn sich eine ältere Konfig aus Version 1 noch im Ordner befindet, kannst du s
 
 ## Wenn gar nichts erscheint
 
-In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.91.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
+In `BepInEx\LogOutput.log` muss nach dem Start `9 Kings Feldanzeige 3.92.0 geladen.` und `Feldanzeige aktiv.` stehen. Fehlt eine der Zeilen oder steht dort ein Fehler mit „Feldanzeige“, schick mir das Log.
 
 ## Wenn die Anzeigen fehlen, obwohl kein Menü offen ist
 

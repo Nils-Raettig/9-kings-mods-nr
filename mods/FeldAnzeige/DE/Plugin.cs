@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.91.0";
+    public const string Version = "3.92.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -154,7 +154,7 @@ internal class FieldSettings
             "true = die Schadenszahl auf den Feldern und die Werte im Maus-Over-Fenster (ab 1.000) werden lesbar geschrieben: 1.450.000 statt 1450000, 89.187,1 statt 89187,1, 40,1 Mio statt 4,01E+7, 2,15 Mrd statt 2,15E+9 (gilt, solange die Prozentanzeige aus ist).");
 
         VisibleOnStart = config.Bind("2 - Anzeige", "BeimStartSichtbar", true,
-            "true = die Anzeigen sind nach dem Spielstart sofort sichtbar.");
+            "Stand des Hauptschalters (Taste F10). Wird beim Umschalten im Spiel automatisch gespeichert, der letzte Stand gilt auch beim nächsten Spielstart. true = Anzeigen sichtbar.");
         ShowInCombat = config.Bind("2 - Anzeige", "ImKampfSichtbar", false,
             "true = die Anzeigen bleiben rund um den Kampf sichtbar. false = sie sind vom Anwenden der Effekte vor dem Kampf bis zur Kartenauswahl (oder zum Sieges- bzw. Niederlagenbildschirm) ausgeblendet und danach wieder da.");
         EnemyPreview = config.Bind("2 - Anzeige", "GegnerVorKampfAnzeigen", true,
@@ -386,7 +386,7 @@ internal class BadgeLogic
     private const float MenuSeconds = 0.15f;
     private bool _placingErrorLogged;
 
-    private bool _visible;
+    private static bool Visible { get => S.VisibleOnStart.Value; set => S.VisibleOnStart.Value = value; } // gespeichert, gilt auch nach einem Neustart
     private float _nextRefresh;
     private bool _broken;
     private int _errorCount;
@@ -435,7 +435,6 @@ internal class BadgeLogic
     public BadgeLogic()
     {
         _values = new Gebaeudewerte(CardName);
-        _visible = S.VisibleOnStart.Value;
         LoadColors();
         LogSizes();
     }
@@ -490,7 +489,7 @@ internal class BadgeLogic
                 ToggleAll();
                 _nextRefresh = 0f;
                 _lastMenu = "-"; // Menü-Zustand nach dem Umschalten erneut ins Log schreiben
-                Plugin.Logger.LogInfo(_visible ? "Feldanzeige eingeschaltet" : "Feldanzeige ausgeschaltet");
+                Plugin.Logger.LogInfo(Visible ? "Feldanzeige eingeschaltet" : "Feldanzeige ausgeschaltet");
             }
         }
 
@@ -526,7 +525,7 @@ internal class BadgeLogic
             _nextRefresh = 0f;
         }
         HandleButtonClicks();
-        if (!_visible)
+        if (!Visible)
         {
             if (Handkartenblick.An) Handkartenblick.Setzen(false, IsExpansionMode());
             _expansion = false;
@@ -1477,7 +1476,7 @@ internal class BadgeLogic
 
     /// <summary>Münze und Brunnen bei ausstehendem Segen einfärben, unter denselben Bedingungen wie die übrigen Anzeigen.</summary>
     public void UpdateSymbols()
-        => _blessing.UpdateSymbols(!_broken && !Verlassen.Laeuft && _visible && !_inCombat && !_menuOpen, _cBlessing);
+        => _blessing.UpdateSymbols(!_broken && !Verlassen.Laeuft && Visible && !_inCombat && !_menuOpen, _cBlessing);
 
     public void OnGUI()
     {
@@ -1500,7 +1499,7 @@ internal class BadgeLogic
         if (S.ShowButton.Value) DrawToggleButton();
         DrawVictoryInfo();
 
-        if (!_visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _dragNo.Count == 0 && _dragOk.Count == 0 && _dragRaise.Count == 0 && !_expansion && !_blessing.Any)) return;
+        if (!Visible || (_badges.Count == 0 && _blocked.Count == 0 && _free.Count == 0 && _same.Count == 0 && _dragNo.Count == 0 && _dragOk.Count == 0 && _dragRaise.Count == 0 && !_expansion && !_blessing.Any)) return;
         if (Event.current.type != EventType.Repaint) return;
 
         var cam = _cam;
@@ -1728,16 +1727,16 @@ internal class BadgeLogic
         return h;
     }
 
-    // _visible ist der Hauptschalter (F10) für alles samt Feldmarkierungen, darunter lassen sich Namens- und Sternenfeld einzeln schalten.
-    private bool LabelsOn => _visible && S.ShowLabels.Value;
-    private bool StarsOn => _visible && S.ShowStars.Value;
-    private bool ComparisonOn => _visible && S.Comparison.Value;
+    // Visible ist der Hauptschalter (F10) für alles samt Feldmarkierungen, darunter lassen sich Namens- und Sternenfeld einzeln schalten.
+    private bool LabelsOn => Visible && S.ShowLabels.Value;
+    private bool StarsOn => Visible && S.ShowStars.Value;
+    private bool ComparisonOn => Visible && S.Comparison.Value;
 
     /// <summary>F10: alles ausblenden bzw. wieder einblenden. Sind beide Felder einzeln abgeschaltet, kommen beide zurück.</summary>
     private void ToggleAll()
     {
-        if (LabelsOn || StarsOn || ComparisonOn) { _visible = false; return; }
-        _visible = true;
+        if (LabelsOn || StarsOn || ComparisonOn) { Visible = false; return; }
+        Visible = true;
         if (S.ShowLabels.Value || S.ShowStars.Value || S.Comparison.Value) return;
         S.ShowLabels.Value = true;
         S.ShowStars.Value = true;
@@ -1746,10 +1745,10 @@ internal class BadgeLogic
     /// <summary>Knöpfe "Name/Typ" und "Stufen": genau dieses eine Feld umschalten.</summary>
     private void ToggleField(bool labels)
     {
-        if (!_visible)
+        if (!Visible)
         {
             // Alles war per F10 aus: nur das angeklickte Feld einschalten.
-            _visible = true;
+            Visible = true;
             S.ShowLabels.Value = labels;
             S.ShowStars.Value = !labels;
             S.Comparison.Value = false;
@@ -1764,10 +1763,10 @@ internal class BadgeLogic
     /// <summary>Knopf "Vergleich Gesundheit und Schaden".</summary>
     private void ToggleComparison()
     {
-        if (!_visible)
+        if (!Visible)
         {
             // Wie bei den anderen Knöpfen: War alles per F10 aus, erscheint nur das Angeklickte.
-            _visible = true;
+            Visible = true;
             S.ShowLabels.Value = S.ShowStars.Value = false;
             S.Comparison.Value = true;
         }

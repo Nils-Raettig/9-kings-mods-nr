@@ -1,4 +1,4 @@
-# 9 Kings Low-PC Mode (`NineKingsNotebook.dll`, 1.7.1)
+# 9 Kings Low-PC Mode (`NineKingsNotebook.dll`, 1.8.0)
 
 Less graphics load, so 9 Kings runs more smoothly on weak laptops (integrated graphics, little cooling).
 
@@ -43,14 +43,14 @@ Everything is changed in memory only. When you turn something off, the original 
 ## Keys
 
 - **Performance button in the main menu or pause menu (Esc)**: page with all settings.
-- **F3**: Low-PC Mode on/off live, for direct comparison. The top right briefly shows what applies. This is not saved; switch the mode permanently in the menu.
-- **Shift+F3**: FPS display at the top right on/off. It shows the average and "1 % low", i.e. how fast the slowest frames are. The second value shows stutters.
+- **F3**: Low-PC Mode on/off live, for direct comparison. The top right briefly shows what applies. The last state is saved.
+- **Shift+F3**: FPS display at the top right on/off (saved). It shows the average and "1 % low", i.e. how fast the slowest frames are. The second value shows stutters.
 - **Shift+F10**: writes the state to the log (graphics card, CPU, RAM, pipeline values, cameras).
 - **Text [A–] 100 % [A+]** at the top right of the page: makes the text of the page and the FPS display smaller or larger in 10 % steps (60 % to 250 %). Saved as `Schriftgroesse` in section `[1 - General]` (1 = default, 1.2 = 20 % larger).
 
 ## Installation
 
-Copy `NineKingsNotebook.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). `BepInEx\LogOutput.log` then contains `9 Kings Low-PC Mode 1.7.1 geladen. Low-PC-Modus: aus ...` (the start line is German in both versions). In the main menu the line `Button 'Performance' added to the main menu.` follows.
+Copy `NineKingsNotebook.dll` to `...\9 Kings\BepInEx\plugins\` and start the game (or use the 9 Kings Mod Launcher). `BepInEx\LogOutput.log` then contains `9 Kings Low-PC Mode 1.8.0 geladen. Low-PC-Modus: aus ...` (the start line is German in both versions). In the main menu the line `Button 'Performance' added to the main menu.` follows.
 
 Works best together with **StutterFix**, which removes the stutters caused by achievement calls.
 

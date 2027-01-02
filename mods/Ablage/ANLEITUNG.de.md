@@ -21,7 +21,7 @@ Fügt der **Fähigkeitenauswahl vor dem Start eines Durchgangs** zwei Ablagefeld
 | Name und Effekt einer Fähigkeit | Maus über das Symbol im Feld halten |
 | **Als Standard speichern** (oben rechts) | Merkt sich, wo jede Fähigkeit liegt: Raster, Not, Maybe oder Reihe |
 | **Standard laden** (oben rechts) | Ersetzt die Einstellung des angezeigten Königs durch den Standard (zweimal klicken) |
-| **F5** | Ablage ein/aus (aus = alle Fähigkeiten stehen wieder in der Reihe, nichts geht verloren) |
+| **F5** | Ablage ein/aus (aus = alle Fähigkeiten stehen wieder in der Reihe, nichts geht verloren; bleibt gespeichert) |
 | **Shift + F5** | Aufbau des Fähigkeiten-Bildschirms ins Log schreiben (für die Fehlersuche) |
 
 Die Mod verträgt sich mit der Speed-Mod (F6 bis F9) und der Feldanzeige (F10, F11). Alle können gleichzeitig im Plugins-Ordner liegen.
@@ -31,7 +31,7 @@ Die Mod verträgt sich mit der Speed-Mod (F6 bis F9) und der Feldanzeige (F10, F
 BepInEx ist bei dir schon installiert (Speed-Mod, Feldanzeige). Dann reicht:
 
 1. **`NineKingsAblage.dll`** nach `C:\Program Files (x86)\GOG Galaxy\Games\9 Kings\BepInEx\plugins\` kopieren.
-2. Spiel starten. In `BepInEx\LogOutput.log` sollte stehen: `9 Kings Faehigkeiten-Ablage 1.14.0 geladen.`
+2. Spiel starten. In `BepInEx\LogOutput.log` sollte stehen: `9 Kings Faehigkeiten-Ablage 1.15.0 geladen.`
 3. Einen König wählen und die Fähigkeitenauswahl öffnen. Die beiden Felder erscheinen standardmäßig rechts am Bildschirmrand. Im Log steht dann `Faehigkeiten-Auswahl erkannt (Koenig: …)`.
 
 ## Einstellungen

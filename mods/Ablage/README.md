@@ -1,4 +1,4 @@
-# 9 Kings Perk Shelf (`NineKingsAblage.dll`, 1.14.0)
+# 9 Kings Perk Shelf (`NineKingsAblage.dll`, 1.15.0)
 
 Adds two shelves, **Not** and **Maybe**, to the **perk selection before a run**. Perks you put there disappear from the long row at the bottom. The row stays easy to scan, and you can see separately what you never take and what might be worth it.
 
@@ -23,7 +23,7 @@ Adds two shelves, **Not** and **Maybe**, to the **perk selection before a run**.
 | **A– / A+** in the header | make all shelf texts smaller or larger in 10 % steps (60 % to 250 %) |
 | **Save as default** (top right) | remember where every perk is: grid, Not, Maybe or row |
 | **Load default** (top right) | replace the shown king's setup with the default (click twice) |
-| **F5** | shelves on/off (off = all perks are back in the row, nothing is lost) |
+| **F5** | shelves on/off (off = all perks are back in the row, nothing is lost; saved) |
 | **Shift + F5** | write the structure of the perk screen to the log (for troubleshooting) |
 
 The game's large explanation text at the bottom centre is shrunk to 85 % and wraps as soon as it would otherwise reach under a shelf, so it is never wider than the space between Not and Maybe. With F5 off, it gets its original size back.
@@ -34,7 +34,7 @@ The mod works together with the Speed Mod (F6 to F9) and Tile Info (F10, F11). A
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once, or use the 9 Kings Mod Launcher.
 2. Copy `NineKingsAblage.dll` to `...\9 Kings\BepInEx\plugins\`.
-3. Start the game. `BepInEx\LogOutput.log` should contain `9 Kings Perk Shelf 1.14.0 loaded.`
+3. Start the game. `BepInEx\LogOutput.log` should contain `9 Kings Perk Shelf 1.15.0 loaded.`
 4. Choose a king and open the perk selection. By default the two shelves appear at the right edge of the screen, and the log says `Perk Shelf active.`
 
 ## Settings

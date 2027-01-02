@@ -1,4 +1,4 @@
-# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.91.0)
+# 9 Kings Tile Info (`NineKingsFeldAnzeige.dll`, 3.92.0)
 
 Shows the current upgrade level and the maximum level **on every occupied plot**, right in the game. This includes the castle.
 
@@ -45,7 +45,7 @@ A display looks like this (at the bottom of the plot, on a dark background):
 
 | Key / button | Effect |
 |---|---|
-| **F10** | all displays and plot highlights on/off |
+| **F10** | all displays and plot highlights on/off (saved) |
 | **F2** / button **"Values: number/%"** | plot damage and unit values as percent of the best plot, on/off |
 | **Shift + F2** | write the maximum values and the values of all plots to the log (for troubleshooting the percentage view) |
 | button **"Name/type: on/off"** | field with name and type on/off (on the left, next to your decrees; while the mouse is on a decree, the buttons make way for its description) |
@@ -72,7 +72,7 @@ The mod works together with the Speed Mod (F6 to F9). Both can be in the plugins
 
 1. Install BepInEx 6 for IL2CPP (see the [main README](../../README.md#installation)) and start the game once.
 2. Copy `NineKingsFeldAnzeige.dll` to `...\9 Kings\BepInEx\plugins\` (just overwrite an older version).
-3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.91.0 geladen.` (the log lines of this mod are German in both versions).
+3. Start the game. `BepInEx\LogOutput.log` should contain the line `9 Kings Tile Info 3.92.0 geladen.` (the log lines of this mod are German in both versions).
 
 With the 9 Kings Mod Launcher, this happens automatically.
 
@@ -115,7 +115,7 @@ All mods choose their text size by the same rule: base size at 1080p times scree
 
 ## If nothing appears
 
-After start, `BepInEx\LogOutput.log` must contain the line `... 3.91.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
+After start, `BepInEx\LogOutput.log` must contain the line `... 3.92.0 geladen.` and `Feldanzeige aktiv.` If a line is missing or there is an error mentioning "Feldanzeige", please open an issue with the log.
 
 ## If the displays are missing although no menu is open
 

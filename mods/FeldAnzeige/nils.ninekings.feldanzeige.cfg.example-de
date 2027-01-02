@@ -20,7 +20,7 @@ ProzentTaste = F2
 
 [2 - Anzeige]
 
-## true = die Anzeigen sind nach dem Spielstart sofort sichtbar.
+## Stand des Hauptschalters (Taste F10). Wird beim Umschalten im Spiel automatisch gespeichert, der letzte Stand gilt auch beim nächsten Spielstart. true = Anzeigen sichtbar.
 # Setting type: Boolean
 # Default value: true
 BeimStartSichtbar = true

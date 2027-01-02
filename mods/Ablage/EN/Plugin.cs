@@ -25,7 +25,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.ablage";
     public const string Name = "9 Kings Perk Shelf";
-    public const string Version = "1.14.0";
+    public const string Version = "1.15.0";
 
     internal static ManualLogSource Logger;
     internal static AblageSettings Settings;
@@ -46,6 +46,7 @@ internal class AblageSettings
     private readonly ConfigFile _config;
 
     public ConfigEntry<KeyCode> ToggleKey;
+    public ConfigEntry<bool> Enabled;
     public ConfigEntry<KeyCode> NotKey;
     public ConfigEntry<KeyCode> MaybeKey;
     public ConfigEntry<KeyCode> BackKey;
@@ -66,6 +67,8 @@ internal class AblageSettings
 
         ToggleKey = config.Bind("1 - Keys", "Taste", KeyCode.F5,
             "Turns the shelves on or off. When off, all perks are back in the normal row. Shift+key writes the layout of the perk screen to the log (for troubleshooting).");
+        Enabled = config.Bind("2 - Display", "FelderAn", true,
+            "State of the switch for the shelves (key F5). Saved automatically when you toggle it in the game.");
         NotKey = config.Bind("1 - Keys", "NotTaste", KeyCode.N,
             "Hover over a perk and press this key: the perk goes to the 'Not' shelf.");
         MaybeKey = config.Bind("1 - Keys", "MaybeTaste", KeyCode.M,
@@ -384,7 +387,6 @@ internal partial class AblageLogic
     private static AblageSettings S => Plugin.Settings;
 
     private readonly AblageStore _store;
-    private bool _enabled = true;
     private bool _broken;
     private int _errorCount;
     private float _nextFind, _nextTick;
@@ -458,7 +460,7 @@ internal partial class AblageLogic
                 _ui = FindUi();
             }
 
-            bool open = _enabled && _ui != null && _ui.gameObject.activeInHierarchy;
+            bool open = S.Enabled.Value && _ui != null && _ui.gameObject.activeInHierarchy;
             if (open && _stdAktion != StdAktion.Keine) StdAusfuehren();
             if (open) Tick();
             else { _notItems.Clear(); _maybeItems.Clear(); _rowButtons.Clear(); }
@@ -1172,9 +1174,10 @@ internal partial class AblageLogic
             if (e.shift) Dump();
             else
             {
-                _enabled = !_enabled;
-                Plugin.Logger.LogInfo(_enabled ? "Shelves on" : "Shelves off");
-                if (!_enabled) RebuildHand(); // alle Fähigkeiten zurück in die Reihe
+                S.Enabled.Value = !S.Enabled.Value;
+                S.Save();
+                Plugin.Logger.LogInfo(S.Enabled.Value ? "Shelves on" : "Shelves off");
+                if (!S.Enabled.Value) RebuildHand(); // alle Fähigkeiten zurück in die Reihe
                 _nextTick = 0f;
             }
             e.Use();
@@ -1667,7 +1670,7 @@ internal partial class AblageLogic
     private void Dump()
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"=== Ablage-Dump: aktiv={_enabled}, Bildschirm offen={_screenOpen}, Koenig={_king}, Ansicht={_view}");
+        sb.AppendLine($"=== Ablage-Dump: aktiv={S.Enabled.Value}, Bildschirm offen={_screenOpen}, Koenig={_king}, Ansicht={_view}");
         try
         {
             if (_ui != null)

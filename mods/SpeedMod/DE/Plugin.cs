@@ -19,7 +19,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.speedmod";
     public const string Name = "9 Kings Speed Mod";
-    public const string Version = "1.20.2";
+    public const string Version = "1.21.0";
 
     internal static ManualLogSource Logger;
     internal static SpeedSettings Settings;
@@ -29,6 +29,7 @@ public class Plugin : BasePlugin
         Logger = Log;
         Settings = new SpeedSettings(Config);
         SpeedController.Instance = AddComponent<SpeedController>();
+        SpeedController.Instance.Uebernehmen();
         SegenMarkierung.Binden(Config);
         SegenMarkierung.Patchen(Guid);
         KampfPhase.Patchen(Guid);
@@ -53,6 +54,7 @@ internal class SpeedSettings
     public ConfigEntry<KeyCode> CombatKey;
     public ConfigEntry<string> CombatLevelsRaw;
     public ConfigEntry<string> CombatLabel;
+    public ConfigEntry<float> EffectChosen, CombatChosen, GameChosen; // zuletzt gewählte Stufen, siehe SpeedController.Uebernehmen
     public ConfigEntry<bool> CombatSkip;
     public ConfigEntry<KeyCode> CombatSkipKey;
     public ConfigEntry<KeyCode> PauseKey;
@@ -88,16 +90,20 @@ internal class SpeedSettings
         EffectKey = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Taste", KeyCode.F6,
             "Schaltet das Effekttempo eine Stufe hoch. Es wirkt ab dem Moment, in dem vor dem Kampf Effekte angewendet werden, bis die Truppen ihre Position eingenommen haben. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
         EffectLevelsRaw = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Stufen", DefaultLevels,
-            "Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.");
+            "Beschleunigungsstufen, durch Komma getrennt. Die erste Stufe gilt beim allerersten Start und nach dem Zurücksetzen (1 = normales Tempo). Dezimalzahlen mit Punkt, z.B. 1.5. Erlaubt: 0.1 bis 100.");
         EffectLabel = config.Bind("1 - Felder (Effekte und Verbesserungen)", "Beschriftung", "Effekttempo",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
+        EffectChosen = config.Bind("1 - Felder (Effekte und Verbesserungen)", "GewaehlteStufe", 0f,
+            "Zuletzt im Spiel gewählte Stufe, z.B. 10. Wird bei jeder Änderung gespeichert und gilt beim nächsten Spiel wieder. 0 = erste Stufe.");
 
         CombatKey = config.Bind("2 - Kampf", "Taste", KeyCode.F7,
             "Schaltet das Kampftempo eine Stufe hoch. Es wirkt nur, während der Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) eine Stufe runter, unter 1x wird verlangsamt.");
         CombatLevelsRaw = config.Bind("2 - Kampf", "Stufen", DefaultLevels,
-            "Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe ist der Startwert.");
+            "Beschleunigungsstufen für den Kampf, durch Komma getrennt. Die erste Stufe gilt beim allerersten Start und nach dem Zurücksetzen.");
         CombatLabel = config.Bind("2 - Kampf", "Beschriftung", "Kampftempo",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
+        CombatChosen = config.Bind("2 - Kampf", "GewaehlteStufe", 0f,
+            "Zuletzt im Spiel gewählte Stufe, z.B. 10. Wird bei jeder Änderung gespeichert und gilt beim nächsten Spiel wieder. 0 = erste Stufe. Werte unter 0 stehen für die Reihe zum Verlangsamen: -2 = halbes Tempo.");
         CombatSkip = config.Bind("2 - Kampf", "Ueberspringen", false,
             "true = der Kampf wird normal berechnet, läuft aber so schnell, wie der Rechner ihn berechnen kann. Sieg, Niederlage, Verluste und Belohnungen bleiben wie bei einem angesehenen Kampf. Lässt sich im Spiel umschalten.");
         CombatSkipKey = config.Bind("2 - Kampf", "UeberspringenTaste", KeyCode.None,
@@ -118,9 +124,11 @@ internal class SpeedSettings
         GameKey = config.Bind("5 - Spieltempo", "Taste", KeyCode.F1,
             "Schaltet die Reihe Sonstiges Spiel eine Stufe hoch. Sie wirkt nur, wenn gerade keine Effekte angewendet werden und kein Kampf stattfindet. Mit gedrückter Umschalttaste (Shift) eine Stufe runter.");
         GameLevelsRaw = config.Bind("5 - Spieltempo", "Stufen", DefaultLevels,
-            "Beschleunigungsstufen für das übrige Spiel, durch Komma getrennt. Die erste Stufe ist der Startwert (1 = normales Tempo).");
+            "Beschleunigungsstufen für das übrige Spiel, durch Komma getrennt. Die erste Stufe gilt beim allerersten Start und nach dem Zurücksetzen (1 = normales Tempo).");
         GameLabel = config.Bind("5 - Spieltempo", "Beschriftung", "Sonstiges Spiel",
             "Text vor der Knopfreihe im Spiel. Der Standardtext folgt automatisch der Spielsprache, ein eigener Text gilt immer.");
+        GameChosen = config.Bind("5 - Spieltempo", "GewaehlteStufe", 0f,
+            "Zuletzt im Spiel gewählte Stufe, z.B. 10. Wird bei jeder Änderung gespeichert und gilt beim nächsten Spiel wieder. 0 = erste Stufe.");
 
         ResetKey = config.Bind("3 - Allgemein", "ZuruecksetzenTaste", KeyCode.F8,
             "Setzt alle drei Reihen auf ihre erste Stufe zurück.");
@@ -248,9 +256,50 @@ public class SpeedController : MonoBehaviour
         _ => 1f,
     };
 
-    internal void SetEffectIndex(int i) { _effectIndex = Mathf.Clamp(i, 0, S.EffectLevels.Count - 1); Announce(); }
-    internal void SetCombatIndex(int i) { _combatIndex = Limit(i, S.CombatLevels, S.CombatSlow); Announce(); }
-    internal void SetGameIndex(int i) { _gameIndex = Mathf.Clamp(i, 0, S.GameLevels.Count - 1); Announce(); }
+    internal void SetEffectIndex(int i)
+    {
+        _effectIndex = Mathf.Clamp(i, 0, S.EffectLevels.Count - 1);
+        S.EffectChosen.Value = S.EffectLevels[_effectIndex];
+        Announce();
+    }
+
+    internal void SetCombatIndex(int i)
+    {
+        _combatIndex = Limit(i, S.CombatLevels, S.CombatSlow);
+        S.CombatChosen.Value = _combatIndex < 0 ? -S.CombatSlow[-_combatIndex - 1] : S.CombatLevels[_combatIndex];
+        Announce();
+    }
+
+    internal void SetGameIndex(int i)
+    {
+        _gameIndex = Mathf.Clamp(i, 0, S.GameLevels.Count - 1);
+        S.GameChosen.Value = S.GameLevels[_gameIndex];
+        Announce();
+    }
+
+    /// <summary>
+    /// Stellt die zuletzt gewählten Stufen wieder ein. Gespeichert ist das Tempo und nicht der Platz in der Reihe:
+    /// Nach einer Änderung der Stufen in der Konfig gilt so die Stufe, die dem gewählten Tempo am nächsten kommt.
+    /// </summary>
+    internal void Uebernehmen()
+    {
+        _effectIndex = Platz(S.EffectChosen.Value, S.EffectLevels);
+        _gameIndex = Platz(S.GameChosen.Value, S.GameLevels);
+        float kampf = S.CombatChosen.Value;
+        if (kampf >= 0f) _combatIndex = Platz(kampf, S.CombatLevels);
+        else _combatIndex = S.CombatSlow.Count > 0 ? -Platz(-kampf, S.CombatSlow) - 1 : 0;
+        Announce();
+    }
+
+    /// <summary>Platz der Stufe, die dem Tempo am nächsten kommt. 0 oder weniger = noch nichts gewählt, also die erste Stufe.</summary>
+    internal static int Platz(float tempo, List<float> stufen)
+    {
+        int platz = 0;
+        if (!(tempo > 0f)) return platz;
+        for (int i = 1; i < stufen.Count; i++)
+            if (Math.Abs(stufen[i] - tempo) < Math.Abs(stufen[platz] - tempo)) platz = i;
+        return platz;
+    }
 
     internal void SetPauseBefore(bool an) { S.PauseBefore.Value = an; AnnounceSwitches(); }
     internal void SetEarlyPause(bool an) { S.EarlyPause.Value = an; AnnounceSwitches(); }
@@ -262,39 +311,26 @@ public class SpeedController : MonoBehaviour
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
 
         if (Input.GetKeyDown(S.EffectKey.Value))
-        {
-            _effectIndex = Step(_effectIndex, S.EffectLevels.Count, 0, shift);
-            Announce();
-        }
+            SetEffectIndex(Step(_effectIndex, S.EffectLevels.Count, 0, shift));
         if (Input.GetKeyDown(S.CombatKey.Value))
-        {
-            _combatIndex = Step(_combatIndex, S.CombatLevels.Count, S.CombatSlow.Count, shift);
-            Announce();
-        }
+            SetCombatIndex(Step(_combatIndex, S.CombatLevels.Count, S.CombatSlow.Count, shift));
         if (Input.GetKeyDown(S.GameKey.Value))
-        {
-            _gameIndex = Step(_gameIndex, S.GameLevels.Count, 0, shift);
-            Announce();
-        }
+            SetGameIndex(Step(_gameIndex, S.GameLevels.Count, 0, shift));
         if (Pressed(S.CombatSkipKey)) SetCombatSkip(!S.CombatSkip.Value);
         if (Pressed(S.PauseKey)) KampfPause.Umschalten();
         if (Input.GetKeyDown(S.ResetKey.Value))
         {
-            _effectIndex = 0;
-            _combatIndex = 0;
-            _gameIndex = 0;
-            Announce();
+            SetEffectIndex(0);
+            SetCombatIndex(0);
+            SetGameIndex(0);
         }
         if (Input.GetKeyDown(S.ReloadKey.Value))
         {
             S.Reload();
-            _effectIndex = Mathf.Clamp(_effectIndex, 0, S.EffectLevels.Count - 1);
-            _combatIndex = Limit(_combatIndex, S.CombatLevels, S.CombatSlow);
-            _gameIndex = Mathf.Clamp(_gameIndex, 0, S.GameLevels.Count - 1);
             Plugin.Logger.LogInfo($"Konfiguration neu geladen. Effekte: {S.EffectLevelsRaw.Value} | Kampf: {S.CombatLevelsRaw.Value} | Sonstiges: {S.GameLevelsRaw.Value}");
             _panel.Destroy(); // wird mit neuen Stufen/Beschriftungen neu gebaut
             _nextPanelCheck = 0f;
-            Announce();
+            Uebernehmen();
         }
 
         UpdatePanel();

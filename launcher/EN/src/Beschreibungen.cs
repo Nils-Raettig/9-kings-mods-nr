@@ -112,7 +112,7 @@ namespace NineKingsLauncher
                     "texture sharpness, image sharpening (FSR), post-processing off, half texture resolution.\n" +
                     "• At the bottom of the page, green text shows what is actually in effect.\n" +
                     "• Text: matched to the screen resolution and crisp. A– and A+ at the top right of the page make it smaller or larger (also for the FPS display).\n" +
-                    "• Keys: F3 Low-PC Mode on/off for comparison (not saved), Shift+F3 FPS display, Shift+F10 system data to the log.\n\n" +
+                    "• Keys: F3 Low-PC Mode on/off for comparison (saved), Shift+F3 FPS display, Shift+F10 system data to the log.\n\n" +
                     "Everything is changed in memory only. Without the mod the game is exactly as before. Goes well with StutterFix.")
             },
             {

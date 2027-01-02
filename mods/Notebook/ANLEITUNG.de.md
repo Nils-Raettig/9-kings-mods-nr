@@ -41,14 +41,14 @@ Alles wird nur im Arbeitsspeicher geändert. Beim Ausschalten werden die Origina
  Tasten
 
 - **Knopf „Leistung“ im Hauptmenü oder im Pause-Menü (Esc)**: Seite mit allen Einstellungen.
-- **F3**: Low-PC-Modus live an/aus, zum direkten Vergleichen. Oben rechts erscheint kurz, was gerade gilt. Das wird nicht gespeichert. Dauerhaft schaltest du den Modus im Menü um.
-- **Shift+F3**: FPS-Anzeige oben rechts ein/aus. Sie zeigt den Durchschnitt und „1 % tief“, also wie schnell die langsamsten Bilder sind. Der zweite Wert zeigt Ruckler.
+- **F3**: Low-PC-Modus live an/aus, zum direkten Vergleichen. Oben rechts erscheint kurz, was gerade gilt. Der letzte Stand bleibt gespeichert.
+- **Shift+F3**: FPS-Anzeige oben rechts ein/aus (bleibt gespeichert). Sie zeigt den Durchschnitt und „1 % tief“, also wie schnell die langsamsten Bilder sind. Der zweite Wert zeigt Ruckler.
 - **Shift+F10**: schreibt den Zustand ins Log (Grafikkarte, Prozessor, RAM, Pipeline-Werte, Kameras), passend zu den anderen Shift+F10-Dumps.
 
 ## Installation
 
 `NineKingsNotebook.dll` nach `...\9 Kings\BepInEx\plugins\` kopieren und das Spiel starten. Im Log (`BepInEx\LogOutput.log`) stehen dann
-`9 Kings Low-PC-Modus 1.7.1 geladen. Low-PC-Modus: aus ...`. Im Hauptmenü folgt `Knopf 'Leistung' im Hauptmenü eingefügt.`, beim ersten Esc im Durchgang `Knopf 'Leistung' im Pause-Menü eingefügt (...)`. Sobald etwas aktiv ist, folgt eine Zeile `Grafik vorher: ...` mit den Originalwerten.
+`9 Kings Low-PC-Modus 1.8.0 geladen. Low-PC-Modus: aus ...`. Im Hauptmenü folgt `Knopf 'Leistung' im Hauptmenü eingefügt.`, beim ersten Esc im Durchgang `Knopf 'Leistung' im Pause-Menü eingefügt (...)`. Sobald etwas aktiv ist, folgt eine Zeile `Grafik vorher: ...` mit den Originalwerten.
 
 Am besten zusammen mit dem **RuckelFix** verwenden, der die Ruckler durch die Erfolgs-Aufrufe behebt.
 
