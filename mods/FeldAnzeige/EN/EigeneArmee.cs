@@ -199,19 +199,21 @@ internal static class EigeneArmee
             double gegnerHaltbar = x.Haltbar(schadenJeTreffer * schwachMitTuermen);
             gesamtstaerke = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, false, kampf.Ziele, x.Anzahl);
             truppenstaerke = Kampfstaerke.Verhaeltnis(kampf.Angriffe, kampf.Haltbar, x.Angriffe, x.Haltbar(kampf.SchadenJeTreffer * schwachTruppen), nurTruppen, sie, false, kampf.Ziele, x.Anzahl);
-            double grundwert = gesamtstaerke, gelernt = Lernen.Faktor(mauer > 0);
-            gesamtstaerke *= gelernt;
-            truppenstaerke *= gelernt;
-            Letzte = new Vorschauwerte
+            double grundwert = gesamtstaerke;
+            var werte = new Vorschauwerte
             {
                 Grundwert = grundwert, Mauer = mauer,
-                Staerke = gesamtstaerke, StaerkeTruppen = truppenstaerke, OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),
+                OhneReichweite = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar),
                 OhneFlaeche = Kampfstaerke.Verhaeltnis(angriffe, haltbar, x.Angriffe, gegnerHaltbar, eigene, sie, true),
                 Eigene = new Vorschauwerte.Seite { Anzahl = anzahl, Leben = lebenSumme, Schaden = schadenSumme, Angriffe = angriffe, JeTreffer = schadenJeTreffer, Haltbar = haltbar, Beginn = eigene.Beginn, Verzauberungen = jeEinheit,
                     HoechstesLeben = leben, JeAngriff = eigene.JeAngriff, Verstaerkung = eigene.Verstaerkung(haltbar), Arten = string.Join(", ", System.Linq.Enumerable.Select(arten, a => a.Key + " " + a.Value)) },
                 Gegner = new Vorschauwerte.Seite { Anzahl = x.Anzahl, Leben = x.LebenSumme, Schaden = x.SchadenSumme, Angriffe = x.Angriffe, JeTreffer = x.SchadenJeTreffer, Haltbar = gegnerHaltbar, Beginn = sie.Beginn, Verzauberungen = x.Verzauberungen,
                     HoechstesLeben = x.Leben, JeAngriff = sie.JeAngriff, Verstaerkung = sie.Verstaerkung(gegnerHaltbar), Arten = x.Arten },
             };
+            double gelernt = Lernen.Faktor(grundwert, mauer > 0, Lernregel.Merkmale(werte.Eigene, werte.Gegner, (Core.Wave.Data?.Wave ?? 0) + 1));
+            werte.Staerke = gesamtstaerke *= gelernt;
+            werte.StaerkeTruppen = truppenstaerke *= gelernt;
+            Letzte = werte;
         }
         Werte.Vergleich = gegner is { } g
             ? new Vergleich

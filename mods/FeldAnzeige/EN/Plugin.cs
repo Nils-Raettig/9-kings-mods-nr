@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Tile Info";
-    public const string Version = "3.92.0";
+    public const string Version = "3.93.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -175,7 +175,7 @@ internal class FieldSettings
         CountWaste = config.Bind("2 - Display", "VergeudeteAngriffeEinrechnen", true,
             "true = the estimated total strength also takes into account that many units attack the same target at once, so part of the attacks is wasted (fitted to recorded battles). Needs FlaecheUndVerstaerkungEinrechnen. false = estimate as in 3.73.0.");
         Learn = config.Bind("2 - Display", "AusKaempfenLernen", true,
-            "true = the mod evaluates every battle and uses it to make the estimated total strength more and more accurate, separately by your own king and the enemy. The battles are in BepInEx\\Kampfwissen.csv, the overview in BepInEx\\Kampfauswertung.csv. Needs VergeudeteAngriffeEinrechnen. false = estimate without what was learned.");
+            "true = the mod evaluates every battle and adjusts the estimated total strength to it on its own, anew in every run. Everything stays on this PC. The battles are in BepInEx\\Kampfwissen.csv, the overview in BepInEx\\Kampfauswertung.csv. Needs VergeudeteAngriffeEinrechnen. false = estimate without what was learned.");
         BattleRecord = config.Bind("2 - Display", "KampfProtokoll", true,
             "true = after every battle, one line is added to BepInEx\\Kampfprotokoll.csv: estimated strength, values of both armies, result, duration and survivors. BepInEx\\Kampfverlauf.csv also gets one line per second of the battle with what both armies are doing.");
         BattleInfo = config.Bind("2 - Display", "KampfInfoAnzeigen", true,

@@ -133,7 +133,7 @@ internal static class Truppenwerte
                     foreach (var t in tuerme.Trupps) alle.Dazu(t.Angriffe, 0, t.MitAdrenalin, t.Hoechstens, t.Weitere);
                     foreach (var t in verstaerkung) alle.Dazu(0, 0, 0, 0, 0, t.Nachschub, 0, 0, t.NachschubAdrenalin);
                 }
-                double gelernt = Lernen.Faktor(tuerme.Mauer > 0 || Kampfprotokoll.MitMauer);
+                double gelernt = Kampfprotokoll.Anpassung;
                 alle.MitMauer(mauer, tuerme.Mauer, eigene.AngriffeSchaden, tuerme.TrefferSchaden);
                 if (mauer > 0) alle.Betaeubung = Fallen.JeGegner(Fallen.Sekunden(0), gegner.Lebend);
                 double verhaeltnis = Kampfstaerke.Verhaeltnis(angriffe, eigene.Haltbar + mauer, gegner.Angriffe, gegner.Haltbar, alle, gegner.Verlauf, false, eigene.Ziele, gegner.Ziele) * gelernt;

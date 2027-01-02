@@ -22,9 +22,7 @@ internal static class Kampfstaerke
     public static double Angriffe(double pause) => pause > 0 ? 1 / pause : 0;
 
     /// <summary>Kurzer Hinweis für die Anzeigen, was die Schätzung nicht berücksichtigt.</summary>
-    public static string Hinweis => Lernen.An && EigeneArmee.Letzte?.Mauer > 0
-        ? Spielsprache.Deutsch ? "mit Mauer, ohne Gelerntes" : "with a wall, without learned values"
-        : Lernen.Hinweis() ?? Offen;
+    public static string Hinweis => Lernen.Hinweis() ?? Offen;
 
     /// <summary>Eigene Zeile unter der Schätzung vor dem Kampf.</summary>
     public static string NurSchaetzung => Spielsprache.Deutsch ? "Nur eine Schätzung, der Kampf kann anders ausgehen." : "Only an estimate, the battle may turn out differently.";

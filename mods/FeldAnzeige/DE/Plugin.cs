@@ -16,7 +16,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "nils.ninekings.feldanzeige";
     public const string Name = "9 Kings Feldanzeige";
-    public const string Version = "3.92.0";
+    public const string Version = "3.93.0";
 
     internal static ManualLogSource Logger;
     internal static FieldSettings Settings;
@@ -175,7 +175,7 @@ internal class FieldSettings
         CountWaste = config.Bind("2 - Anzeige", "VergeudeteAngriffeEinrechnen", true,
             "true = die geschätzte Gesamtstärke berücksichtigt auch, dass viele Einheiten zugleich dasselbe Ziel angreifen und ein Teil der Angriffe deshalb verfällt (angepasst an protokollierte Kämpfe). Braucht FlaecheUndVerstaerkungEinrechnen. false = Schätzung wie in 3.73.0.");
         Learn = config.Bind("2 - Anzeige", "AusKaempfenLernen", true,
-            "true = die Mod wertet jeden Kampf aus und passt die geschätzte Gesamtstärke damit immer genauer an, getrennt nach eigenem König und Gegner. Die Kämpfe stehen in BepInEx\\Kampfwissen.csv, die Übersicht in BepInEx\\Kampfauswertung.csv. Braucht VergeudeteAngriffeEinrechnen. false = Schätzung ohne Gelerntes.");
+            "true = die Mod wertet jeden Kampf aus und passt die geschätzte Gesamtstärke selbst daran an, in jedem Durchgang aufs Neue. Alles bleibt auf diesem PC. Die Kämpfe stehen in BepInEx\\Kampfwissen.csv, die Übersicht in BepInEx\\Kampfauswertung.csv. Braucht VergeudeteAngriffeEinrechnen. false = Schätzung ohne Gelerntes.");
         BattleRecord = config.Bind("2 - Anzeige", "KampfProtokoll", true,
             "true = nach jedem Kampf kommt eine Zeile in BepInEx\\Kampfprotokoll.csv: geschätzte Stärke, Werte beider Armeen, Ausgang, Dauer und Überlebende. Dazu kommt in BepInEx\\Kampfverlauf.csv für jede Sekunde des Kampfs eine Zeile, was beide Armeen gerade tun.");
         BattleInfo = config.Bind("2 - Anzeige", "KampfInfoAnzeigen", true,
